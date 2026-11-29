@@ -49,7 +49,9 @@ import OyunSahnesi from '../bilesenler/OyunSahnesi'
 import OyunOnizleme from '../bilesenler/OyunOnizleme'
 import { AltSerit, AracSeridi, ARAC_YUKSEKLIK, KodSerit } from '../bilesenler/PerdeKabugu'
 import { KATMAN, KATMAN_SINIFI, SERIT_SINIFI, useSahne, useUstKatman } from '../lib/katmanlar'
-import { MOD_METINLERI } from '../lib/oturumBaglami'
+import { MOD_METINLERI, kalanYazisi, useYoklamaOzeti } from '../lib/oturumBaglami'
+import YedekYoklama from '../bilesenler/YedekYoklama'
+import { oku, sakla } from '../lib/cihaz'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -280,6 +282,7 @@ export default function Sahne() {
 
   const acik = !!oturum && oturum.yoklama_acik && !oturum.bitti
   const kod = useDersKodu(oturumId, !!oturum && !oturum.bitti)
+  const [yoklamaOzeti, kodYoklamaAyarla] = useYoklamaOzeti(oturumId, null, oturum?.tur === 'ders' && !oturum.bitti)
   const sinif = useSinifDurumu(oturumId, null, !!oturum && !oturum.bitti, true)
 
   // Oturum, sınıf mevcudu ve akış
@@ -335,6 +338,8 @@ export default function Sahne() {
 
   // Gelenler listesi: ilk yüklemede ve her yeni kayıtta yeniden çekilir.
   const etkinlikOturumu = oturum?.tur === 'etkinlik'
+  const dersKimligiRef = useRef<string | null>(null)
+  dersKimligiRef.current = oturum?.course_id ?? null
   const gelenleriYukle = useCallback(async () => {
     // Etkinlikte yoklama yoktur: katılanlar takma adlarıyla listelenir
     if (etkinlikOturumu) {
@@ -349,6 +354,14 @@ export default function Sahne() {
       .order('zaman', { ascending: false })
       .limit(1000)
     if (!data) return
+    // Sınıf listesi ders açıkken değişebilir; mevcut da yenilenir
+    const ders = dersKimligiRef.current
+    if (ders)
+      void supabase
+        .from('students')
+        .select('id', { count: 'exact', head: true })
+        .eq('course_id', ders)
+        .then(({ count }) => count !== null && setMevcut(count))
     setGelenler(
       (data as unknown as { student_id: string; zaman: string; students: { ad_soyad: string } | null }[]).map((r) => ({
         student_id: r.student_id,
@@ -728,8 +741,23 @@ export default function Sahne() {
 
   const araclar = (
     <div className="flex w-full min-w-0 flex-nowrap items-center gap-1.5 [&_button]:whitespace-nowrap [&_button]:shrink-0 [&_button]:!py-1 [&_button]:!min-h-10 [&_button]:!min-w-10 [&_summary]:!py-1 [&_summary]:!min-h-10 [&_summary]:!min-w-10 [&_summary]:flex [&_summary]:items-center [&_summary]:justify-center">
+      <span
+        data-denetim="mod"
+        className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide whitespace-nowrap hidden @[900px]:inline ${etkinlikMi ? 'border-fuchsia-300/60 text-fuchsia-200' : 'border-emerald-300/60 text-emerald-200'}`}
+        title={MOD_METINLERI[etkinlikMi ? 'etkinlik' : 'ders'].rozet}
+      >
+        <span className="@[1500px]:hidden">{MOD_METINLERI[etkinlikMi ? 'etkinlik' : 'ders'].kisaRozet}</span>
+        <span className="hidden @[1500px]:inline">{MOD_METINLERI[etkinlikMi ? 'etkinlik' : 'ders'].rozet}</span>
+      </span>
+      {kahootAkisi && (
+        <span className="min-w-0 shrink truncate text-sm font-bold hidden @[640px]:block" data-denetim="oyun-basligi" title={`${oturum.baslik ?? ''} · ${zapootOyunu ? OYUNLAR[zapootOyunu].ad : 'Zapoot'}`}>
+          {zapootOyunu ? OYUNLAR[zapootOyunu].ad : 'Zapoot'}
+          {oturum.baslik ? ` · ${oturum.baslik}` : ''}
+        </span>
+      )}
       <select
-        className="giris-kutusu !w-auto !py-1 text-sm max-w-52 min-w-0 shrink hidden @[640px]:block"
+        hidden={!!kahootAkisi}
+        className={`giris-kutusu !w-auto !py-1 text-sm max-w-52 min-w-0 shrink hidden ${kahootAkisi ? '' : '@[640px]:block'}`}
         value={aktif ? (oturum.lesson_id ?? '') : ''}
         onChange={(e) => akisSec(e.target.value)}
         aria-label="Akış seç"
@@ -805,9 +833,12 @@ export default function Sahne() {
           <button className="ikincil-buton" onClick={geri} disabled={aktifSira <= 0} aria-label="Önceki adım">
             ◀
           </button>
-          <span className="text-sm font-mono text-slate-300 tabular-nums whitespace-nowrap">
-            {aktifSira + 1} / {adimlar.length}
-          </span>
+          {/* Oyunda soru sayacı alt şerittedir; üstte ikinci bir sayaç gösterilmez */}
+          {!kahootAkisi && (
+            <span className="text-sm font-mono text-slate-300 tabular-nums whitespace-nowrap">
+              {aktifSira + 1} / {adimlar.length}
+            </span>
+          )}
           <button className="ikincil-buton" onClick={ileri} disabled={aktifSira >= adimlar.length - 1} aria-label="Sonraki adım">
             ▶
           </button>
@@ -827,6 +858,7 @@ export default function Sahne() {
           ⋯
         </summary>
         <div className={`absolute right-0 top-full mt-1 ${SERIT_SINIFI.aracMenusu} w-64 max-h-[calc(100dvh-56px)] overflow-y-auto cam-panel rounded-2xl p-2 grid gap-1 text-sm [&_button]:!whitespace-normal [&_button]:!leading-snug`}>
+          {!etkinlikMi && yoklamaOzeti && <YedekYoklama ozet={yoklamaOzeti} ayarla={kodYoklamaAyarla} />}
           {!etkinlikMi && (
             <button className="ikincil-buton text-left" onClick={() => yoklamaDurumu(!acik)}>
               {acik ? '🔒 Yoklamayı kapat' : '🔓 Yoklamayı aç'}
@@ -897,7 +929,14 @@ export default function Sahne() {
         </div>
       </details>
       <span className="flex-1" />
-      <button className="tehlike-buton whitespace-nowrap" onClick={dersiBitir} title="Dersi bitir">
+      {yoklamaOzeti?.kod_acik && (
+        <button className="rounded-xl bg-amber-400 text-slate-950 font-bold text-sm px-3" onClick={() => void kodYoklamaAyarla(0)} title="Kodla yoklama açık. Kapatmak için dokun">
+          ⌨ {yoklamaOzeti.kod_kalan_sn === null ? '' : `${kalanYazisi(yoklamaOzeti.kod_kalan_sn)} · `}
+          {yoklamaOzeti.kod_sayi}
+          <span className="hidden @[1180px]:inline"> kodla · Kapat</span>
+        </button>
+      )}
+      <button className="tehlike-buton whitespace-nowrap" onClick={dersiBitir} title={etkinlikMi ? 'Etkinliği bitir' : 'Dersi bitir'}>
         ⏹ Bitir
       </button>
     </div>
@@ -1357,9 +1396,12 @@ function YoklamaSahnesi({
           </>
         }
       />
-      <footer className="cam-panel rounded-2xl px-5 py-3 text-center">
-        <AdresSeridi buyuk />
-      </footer>
+      {/* Adres kodla birlikte zaten yazılıdır; yalnız kod gizliyken altta gösterilir */}
+      {!kod && (
+        <footer className="cam-panel rounded-2xl px-5 py-3 text-center">
+          <AdresSeridi buyuk />
+        </footer>
+      )}
     </main>
   )
 }
@@ -1457,7 +1499,18 @@ function SoruSahnesi({
   /** Zapoot'ta perde oyunu seçiliyse: soru ekranı yerine yalnızca kontrol çubuğu çizilir (sorular telefonlardadır) */
   oyunKilitli?: { ad: string; emoji: string; oyun: OyunAnahtari; adlar: string[]; ileri?: () => void; geri?: () => void; final?: () => void }
 }) {
-  const [soruGoster, setSoruGoster] = useState(false)
+  // Sınıf soruyu perdede de görsün diye oyunlarda soru ve şıklar varsayılan olarak açıktır; hocanın seçimi saklanır
+  const [soruGoster, setSoruGosterDurum] = useState(() => {
+    const secim = oku('amfi_perde_soru')
+    // Dar hoca ekranında (telefon) soru kartı araçların üstüne binerdi; orada kapalı başlar
+    return secim === null ? window.innerWidth >= 900 && window.innerHeight >= 560 : secim === '1'
+  })
+  const setSoruGoster = (f: (g: boolean) => boolean) =>
+    setSoruGosterDurum((g) => {
+      const yeni = f(g)
+      sakla('amfi_perde_soru', yeni ? '1' : '0')
+      return yeni
+    })
   const [durum, setDurum] = useState<DersDurumu['adim']>(null)
   const [bitis, setBitis] = useState<number | null>(null)
   const [cevap, setCevap] = useState(0)
@@ -1632,13 +1685,15 @@ function SoruSahnesi({
         {!sonuc && kalan !== null && kalan > 0 && kalan <= 5000 && <div className={`pointer-events-none fixed inset-0 ${SERIT_SINIFI.gerilim} gerilim-nabiz`} aria-hidden />}
         <AltSerit>
         {soruGoster && (
-          <div data-denetim="siklar" className="cam-panel rounded-2xl p-3 w-full max-w-[min(70rem,100%)] space-y-1.5">
-            <p className="text-[clamp(14px,2.6vh,22px)] font-bold leading-snug">{durum?.soru}</p>
-            <ul className="grid gap-1.5 grid-cols-2 lg:grid-cols-4 text-[clamp(12px,2.2vh,18px)]">
+          <div data-denetim="siklar" className="cam-panel rounded-2xl px-3 py-2 w-full max-w-[min(70rem,100%)] space-y-1 max-h-[24vh] overflow-hidden">
+            <p className="text-[clamp(13px,2.2vh,20px)] font-bold leading-tight line-clamp-3">{durum?.soru}</p>
+            <ul className="grid gap-1 grid-cols-2 lg:grid-cols-4 text-[clamp(11px,1.8vh,16px)] leading-tight">
               {secenekler.map((x, i) => (
                 <li data-denetim="sik" key={i} className={`rounded-xl px-3 py-1 ${SIKLAR[i % SIKLAR.length].renk} ${sonuc && durum?.dogru_index !== i ? 'opacity-40' : ''}`}>
-                  <b>{SIKLAR[i % SIKLAR.length].harf}</b> {x}
-                  {sonuc && durum?.dogru_index === i && ' ✓'}
+                  <span className="line-clamp-2">
+                    <b>{SIKLAR[i % SIKLAR.length].harf}</b> {x}
+                    {sonuc && durum?.dogru_index === i && ' ✓'}
+                  </span>
                 </li>
               ))}
             </ul>

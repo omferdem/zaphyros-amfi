@@ -20,6 +20,8 @@ import ZombiPaneli from '../bilesenler/ZombiPaneli'
 import BaglantiUyarisi from '../bilesenler/BaglantiUyarisi'
 import { tepkiAyarGonder } from '../lib/tepki'
 import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KulePaneli, OrmanPaneli, RoketPaneli, KalePaneli } from '../bilesenler/GrafikOyunlari'
+import { MOD_METINLERI, useYoklamaOzeti } from '../lib/oturumBaglami'
+import YedekYoklama from '../bilesenler/YedekYoklama'
 
 interface KumandaDurumu extends DersDurumu {
   katilan: number
@@ -52,6 +54,9 @@ export default function Kumanda() {
   const [mesgul, setMesgul] = useState(false)
   const [listeAcik, setListeAcik] = useState(false)
   const gorsel = useSlaytGorseli(durum?.adim?.tur === 'slayt' ? durum.adim.gorsel : null)
+  const [ozet, kodAyarla] = useYoklamaOzeti(oturum, anahtar ?? null, !!oturum && !!anahtar)
+  const etkinlik = ozet?.tur === 'etkinlik'
+  const metin = MOD_METINLERI[etkinlik ? 'etkinlik' : 'ders']
 
   // Anahtar: adresten gelir ve saklanır (adres çubuğundan silinir); yoksa saklanandan ya da hoca girişinden.
   useEffect(() => {
@@ -154,7 +159,7 @@ export default function Kumanda() {
         <p className="text-6xl" aria-hidden>
           🎉
         </p>
-        <h1 className="text-2xl font-extrabold renkli-yazi pb-1">Ders bitti</h1>
+        <h1 className="text-2xl font-extrabold renkli-yazi pb-1">{metin.bitti}</h1>
         <p className="text-sm text-slate-400">{durum.ders}</p>
         {hata && <p className="text-sm text-rose-200 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
         <div className="flex flex-col gap-2 pt-2">
@@ -162,7 +167,7 @@ export default function Kumanda() {
             🏠 Ana sayfa
           </Link>
           <button className="ikincil-buton !py-3" disabled={mesgul} onClick={() => komut('ders_ac')}>
-            Dersi yeniden aç
+            {etkinlik ? 'Etkinliği yeniden aç' : 'Dersi yeniden aç'}
           </button>
         </div>
       </Kabuk>
@@ -178,12 +183,17 @@ export default function Kumanda() {
       <header className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
         <div className="min-w-0">
           <p className="text-[11px] font-mono font-bold text-turkuaz truncate">{durum.ders}</p>
+          {ozet && (
+            <p data-denetim="mod" className={`inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold ${etkinlik ? 'border-fuchsia-300/60 text-fuchsia-200' : 'border-emerald-300/60 text-emerald-200'}`}>
+              {metin.rozet}
+            </p>
+          )}
           <h1 className="text-base font-extrabold truncate">{durum.baslik ?? 'Ders'}</h1>
         </div>
         {durum.kod && (
           <button
             className="shrink-0 rounded-xl bg-sari/15 border border-sari/40 px-2.5 py-1 font-mono text-xs font-extrabold text-sari"
-            title="Ders kodunu kopyala (geç gelenler için; yoklama yazmaz)"
+            title={`${metin.kod}: kopyala`}
             onClick={() => {
               void navigator.clipboard?.writeText(durum.kod!.kod).then(() => {
                 setKopyalandi(true)
@@ -219,6 +229,30 @@ export default function Kumanda() {
       {hata && <p className="text-sm text-rose-200 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
 
       <BaglantiUyarisi />
+      {sekme === 'ders' && ozet && !etkinlik && (
+        <section className="cam-panel rounded-2xl p-4 space-y-3" data-denetim="kumanda-yoklama">
+          <div className="flex items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="text-2xl font-extrabold tabular-nums">
+                {ozet.sayi}
+                <span className="text-base text-slate-400 font-semibold"> / {ozet.mevcut}</span>
+              </p>
+              <p className="text-xs text-slate-400">
+                {ozet.acik ? `Yoklama açık · ${ozet.tur_no}. tur` : ozet.tur_no > 0 ? `Yoklama kapalı · ${ozet.tur_no} tur yapıldı` : 'Yoklama kapalı'}
+              </p>
+            </div>
+            <button className={ozet.acik ? 'ikincil-buton' : 'parlak-buton rounded-xl px-4 py-3 font-bold'} disabled={mesgul} onClick={() => komut(ozet.acik ? 'yoklama_kapat' : 'yoklama_ac')}>
+              {ozet.acik ? 'Yoklamayı kapat' : ozet.tur_no > 0 ? 'Yoklamayı yeniden aç' : 'Yoklamayı aç'}
+            </button>
+          </div>
+          <details>
+            <summary className="cursor-pointer text-sm text-slate-300 py-1">Karekod gösteremiyorum{ozet.kod_acik ? ' (kodla yoklama açık)' : ''}</summary>
+            <div className="pt-2">
+              <YedekYoklama ozet={ozet} ayarla={kodAyarla} />
+            </div>
+          </details>
+        </section>
+      )}
       {sekme === 'ders' && <LazerYuzeyi oturum={oturum} />}
       {sekme === 'ders' && anahtar && <KumandaNotu oturum={oturum} anahtar={anahtar} />}
       {sekme === 'ders' && <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="kumanda" />}
@@ -386,18 +420,11 @@ export default function Kumanda() {
           </button>
         </div>
       </section>
-      <section className="cam-panel rounded-2xl p-4 flex items-center gap-3">
-        <div className="flex-1">
-          <p className="text-2xl font-extrabold tabular-nums">
-            {durum.katilan}
-            <span className="text-base text-slate-400 font-semibold"> / {durum.mevcut}</span>
-          </p>
-          <p className="text-xs text-slate-400">{durum.yoklama_acik ? 'Yoklama açık' : 'Yoklama kapalı'}</p>
-        </div>
-        <button className="ikincil-buton" disabled={mesgul} onClick={() => komut(durum.yoklama_acik ? 'yoklama_kapat' : 'yoklama_ac')}>
-          {durum.yoklama_acik ? 'Yoklamayı kapat' : 'Yoklamayı aç'}
-        </button>
-      </section>
+      {etkinlik && (
+        <section className="cam-panel rounded-2xl p-4">
+          <p className="text-sm text-slate-300">Katılanlar perdede takma adlarıyla görünür.</p>
+        </section>
+      )}
 
       <section className="cam-panel rounded-2xl p-4 flex items-center gap-3">
         <div className="flex-1">
@@ -421,16 +448,16 @@ export default function Kumanda() {
           className="tehlike-buton flex-1"
           disabled={mesgul}
           onClick={() => {
-            if (window.confirm(DERSI_BITIR_SORUSU)) komut('ders_bitir')
+            if (window.confirm(etkinlik ? 'Etkinlik bitirilsin mi? Katılanların ekranında "Etkinlik bitti" görünür.' : DERSI_BITIR_SORUSU)) komut('ders_bitir')
           }}
         >
-          ⏹ Dersi bitir
+          ⏹ {etkinlik ? 'Etkinliği bitir' : 'Dersi bitir'}
         </button>
       </section>
 
       {durum.kod && (
         <section className="cam-panel rounded-2xl p-4 text-center">
-          <p className="text-xs text-slate-400">Geç gelenler için ders kodu (derse katılım; yoklama yazmaz)</p>
+          <p className="text-xs text-slate-400">{etkinlik ? 'Giriş kodu' : ozet?.kod_acik ? 'Ders kodu (şu an yoklama yazıyor)' : 'Geç gelenler için ders kodu (derse katılım; yoklama yazmaz)'}</p>
           <p className="text-3xl font-mono font-extrabold tracking-widest">
             {durum.kod.kod.slice(0, 3)} {durum.kod.kod.slice(3)}
           </p>

@@ -153,7 +153,7 @@ function Ozet({ d, kapat }: { d: ZombiDurumu; kapat: () => void }) {
       <div className="flex items-center gap-2">
         <b>🧟 Zombi kaçışı</b>
         <span className="text-xs text-slate-400">
-          soru {d.oynanan} / {d.toplamSoru}
+          biten soru {d.oynanan} / {d.toplamSoru}
         </span>
         <button className="ml-auto text-xs text-slate-500 hover:text-white" onClick={kapat} title="Zombi kaçışını gizle">
           ✕
@@ -242,7 +242,7 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold zombi-baslik">🧟 Zombi Kaçışı</h2>
         <span className="text-slate-300 text-sm">
-          Soru {d.oynanan} / {d.toplamSoru}
+          Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
         <span className="text-sm">
           Zirvede <b className="text-emerald-300 text-lg tabular-nums">{d.zirvede}</b>

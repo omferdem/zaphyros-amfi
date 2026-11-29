@@ -162,7 +162,7 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold kule-baslik">🏗️ Kule Yarışı</h2>
         <span className="text-sm text-slate-300">
-          Soru {d.oynanan} / {d.toplamSoru}
+          Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
         <span className="text-sm text-slate-300">Hedef: {d.hedef} blok (doğru oranı 3 bloğa kadar kazandırır)</span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>

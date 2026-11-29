@@ -84,7 +84,7 @@ export default function HedefSahnesi({ d, soru, toplam, kucult }: { d: HedefDuru
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold">{dart ? '🎯 Hedefi Vur: Dart' : '🏹 Hedefi Vur: Okçuluk'}</h2>
         {toplam !== undefined && (
           <span className="text-sm text-slate-300">
-            Soru {soru} / {toplam}
+            Biten soru {soru} / {toplam}
           </span>
         )}
         {d.bekleyen > 0 && <span className="text-sm font-bold text-ze-yellow">{d.bekleyen} kişi nişan alıyor…</span>}

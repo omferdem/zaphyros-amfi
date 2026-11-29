@@ -213,7 +213,7 @@ export function RoketPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       konum="bottom-28"
       ozet={(d) => (
         <p className="text-sm">
-          Soru {d.oynanan} / {d.toplamSoru} · bitiren <b className="text-emerald-300">{d.bitirenler}</b> · lider <b>{d.siralama[0]?.ad ?? '-'}</b>
+          Biten soru {d.oynanan} / {d.toplamSoru} · bitiren <b className="text-emerald-300">{d.bitirenler}</b> · lider <b>{d.siralama[0]?.ad ?? '-'}</b>
         </p>
       )}
       sahne={(d, kucult) => <RoketSahnesi d={d} kucult={kucult} />}
@@ -266,7 +266,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold roket-baslik">🚀 Roket Yarışı</h2>
         <span className="text-sm text-slate-300">
-          Soru {d.oynanan} / {d.toplamSoru}
+          Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
         <span className="text-sm text-slate-300">Bitiş çizgisi: {d.hedef} doğru</span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
@@ -540,7 +540,7 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold ejderha-baslik">🐉 Ejderha Savaşı</h2>
         <span className="text-sm text-slate-300">
-          Soru {d.oynanan} / {d.toplamSoru}
+          Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
         <span className="text-sm">
           Ayakta <b className="text-emerald-300 tabular-nums">{d.ayakta}</b> / {n}
@@ -622,7 +622,7 @@ export function OrmanPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       konum="bottom-28"
       ozet={(d) => (
         <p className="text-sm">
-          Evde <b className="text-emerald-300">{d.oyuncular.filter((o) => o.durum === 'evde').length}</b> / {d.oyuncular.length} · soru {d.oynanan} / {d.toplamSoru}
+          Evde <b className="text-emerald-300">{d.oyuncular.filter((o) => o.durum === 'evde').length}</b> / {d.oyuncular.length} · biten soru {d.oynanan} / {d.toplamSoru}
         </p>
       )}
       sahne={(d, kucult) => <OrmanSahnesi d={d} kucult={kucult} />}
@@ -642,7 +642,7 @@ export function ArenaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       konum="bottom-28"
       ozet={(d) => (
         <p className="text-sm">
-          Ayakta <b className="text-emerald-300">{d.ayakta}</b> / {d.oyuncular.length} · soru {d.oynanan} / {d.toplamSoru}
+          Ayakta <b className="text-emerald-300">{d.ayakta}</b> / {d.oyuncular.length} · biten soru {d.oynanan} / {d.toplamSoru}
         </p>
       )}
       sahne={(d, kucult) => <ArenaSahnesi d={d} kucult={kucult} />}
@@ -720,7 +720,7 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold arena-baslik">⚔️ Son Kalan Arenası</h2>
         <span className="text-sm text-slate-300">
-          Soru {d.oynanan} / {d.toplamSoru}
+          Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
         <span className="text-sm">
           Ayakta <b className="text-emerald-300 tabular-nums">{d.ayakta}</b> / {n}
@@ -836,7 +836,7 @@ export function KulePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
         const en = [...d.satirlar].sort((a, b) => a.sira - b.sira)[0]
         return (
           <p className="text-sm">
-            Soru {d.oynanan} / {d.toplamSoru} · önde {en ? `${takimBilgisi(en.takim).emoji} ${takimBilgisi(en.takim).ad}` : '-'}
+            Biten soru {d.oynanan} / {d.toplamSoru} · önde {en ? `${takimBilgisi(en.takim).emoji} ${takimBilgisi(en.takim).ad}` : '-'}
           </p>
         )
       }}
@@ -888,7 +888,7 @@ export function KalePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
         const en = [...d.takimlar].sort((a, b) => b.ic - a.ic || b.toplam - a.toplam)[0]
         return (
           <p className="text-sm">
-            Soru {d.oynanan} · önde {en && en.toplam > 0 ? `${takimBilgisi(en.takim).emoji} ${takimBilgisi(en.takim).ad} (iç halka ${en.ic}/${HUCRE_SAYISI})` : '-'}
+            Biten soru {d.oynanan} · önde {en && en.toplam > 0 ? `${takimBilgisi(en.takim).emoji} ${takimBilgisi(en.takim).ad} (iç halka ${en.ic}/${HUCRE_SAYISI})` : '-'}
           </p>
         )
       }}
@@ -949,7 +949,7 @@ export function KaleSahnesi({ d, kucult }: { d: KaleDurumu; kucult: () => void }
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold kule-baslik">🏰 Kale Kuşatması</h2>
         <span className="text-sm text-slate-300">
-          Soru {d.oynanan} / {d.toplamSoru}
+          Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
         <span className="text-sm text-slate-300">
           Hedef: kişi başına {d.hedef} doğru ({d.yuruyus} yürüyüş + {d.kusatma} kuşatma)

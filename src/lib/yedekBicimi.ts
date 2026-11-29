@@ -9,7 +9,7 @@ export interface YedekOturum {
   basladi: string
   bitti: string | null
   telefon_modu: boolean
-  yoklamalar: { no: string; yontem: 'qr' | 'elle'; zaman: string }[]
+  yoklamalar: { no: string; yontem: 'qr' | 'elle' | 'kod'; zaman: string }[]
 }
 
 export interface YedekSube {

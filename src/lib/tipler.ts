@@ -189,7 +189,7 @@ export interface PuanSatiri {
 export interface Yoklama {
   session_id: string
   student_id: string
-  yontem: 'qr' | 'elle'
+  yontem: 'qr' | 'elle' | 'kod'
   zaman: string
   /** Ders ortası "hâlâ buradayım" doğrulaması (yoksa boş) */
   ara_dogrulama?: string | null

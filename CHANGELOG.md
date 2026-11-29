@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.73.1 (30 Kasım 2026)
+Veritabanı değişikliği yok.
+- **Kodla yoklama (yedek):** perdede ⋯ menüsünden ve telefon kumandasından 2 dk, 5 dk ya da elle kapatılana kadar açılır; açıkken araç şeridinde geri sayım ve kodla yazılan sayısı görünür. Yoklama listesinde "⌨ kodla" rozeti, süzgeci ve sayısı; Excel'de "Kodla".
+- **Kumanda:** derste yoklama aç/kapat tek düğme, kaçıncı tur olduğu ve yedek mod "Ders" sekmesinde; etkinlikte yoklama hiç yok. Perde ve kumandada mod rozeti.
+- **Oyunlarda perdede soru ve şıklar** varsayılan olarak görünür (👁 Soru ile kapatılır; telefon genişliğinde kapalı başlar).
+- Oyunda üstte ikinci sayaç yok; araç şeridinde oyun adı yazıyor; sahnelerdeki sayaç "Biten soru" diye adlandırıldı. Adres satırı yoklama ekranında bir kez yazılıyor; sınıf mevcudu ders açıkken yenileniyor.
+
 ## v0.73.0 (29 Kasım 2026)
 `0057_iki_mod.sql` PGlite testinden geçti ve onayla apply_migration ile canlıya uygulandı (`sessions.tur`, `kod_yoklama_bitis`, `yoklama_turu`, `attendance.yontem = 'kod'`, `kod_yoklama_ayarla`, `yoklama_ozeti`, `oturum_bilgisi`, `etkinlik_temizle` + saat başı pg_cron).
 - **Etkinlik girişi:** karekod okutulunca telefon hemen takma ad sorar; ad perdede anında görünür, "Katılanlar" sayılır, "Başlat" ancak en az bir ad yazılınca açılır. Takım oyununda takım seçmeyenler de listelenir. Takma ad 2-16 karakter, küfür engellenir, aynı ada sayı eklenir.

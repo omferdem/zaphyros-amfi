@@ -144,7 +144,7 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
         <span className={`inline-block rounded-full px-4 py-1 font-display font-extrabold text-xl text-white bg-gradient-to-r ${a.renk}`}>
           {a.emoji} {a.ad}
         </span>
-        <span className="mx-auto text-sm font-bold text-white/80 tabular-nums">🪢 Halat çekme · Soru {h.oynanan}</span>
+        <span className="mx-auto text-sm font-bold text-white/80 tabular-nums">🪢 Halat çekme · Biten soru {h.oynanan}</span>
         <span className={`inline-block rounded-full px-4 py-1 font-display font-extrabold text-xl text-white bg-gradient-to-r ${b.renk}`}>
           {b.ad} {b.emoji}
         </span>

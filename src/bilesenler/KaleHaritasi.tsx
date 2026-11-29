@@ -101,7 +101,7 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult }: { h: KaleHaritasi;
       )}
       <div className="flex items-center gap-3 flex-wrap">
         <h2 className="text-2xl font-display font-extrabold">🏰 Kale kuşatması</h2>
-        <span className="text-sm text-slate-300 tabular-nums">Soru {h.oynanan}</span>
+        <span className="text-sm text-slate-300 tabular-nums">Biten soru {h.oynanan}</span>
         <span className="text-xs text-slate-400 hidden xl:inline">2 doğruda 1 hücre; boş toprak bitince rakibin komşu hücresi alınır. İç halkayı tutan takım kaleyi kuşatır.</span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
           Küçült

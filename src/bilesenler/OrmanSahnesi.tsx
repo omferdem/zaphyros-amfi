@@ -186,7 +186,7 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl font-display font-extrabold">🌲 Orman'dan eve dönüş</h2>
         <span className="text-sm text-slate-300 tabular-nums">
-          Soru {d.oynanan} / {d.toplamSoru}
+          Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
         <span className="text-sm">
           Evde <b className="text-emerald-300 tabular-nums">{evde.length}</b> / {n}

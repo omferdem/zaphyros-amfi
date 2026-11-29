@@ -12,7 +12,7 @@ export default function OturumDetay() {
   const [oturum, setOturum] = useState<(Oturum & { courses: Ders }) | null | undefined>(undefined)
   const [ogrenciler, setOgrenciler] = useState<Ogrenci[]>([])
   const [yoklamalar, setYoklamalar] = useState<Yoklama[]>([])
-  const [filtre, setFiltre] = useState<'hepsi' | 'var' | 'yok'>('hepsi')
+  const [filtre, setFiltre] = useState<'hepsi' | 'var' | 'yok' | 'kod'>('hepsi')
   const [hata, setHata] = useState<string | null>(null)
   const [puanlar, setPuanlar] = useState<PuanSatiri[]>([])
   const [ortak, setOrtak] = useState<Map<string, Set<string>>>(new Map())
@@ -88,7 +88,7 @@ export default function OturumDetay() {
       </p>
     )
 
-  const gorunen = ogrenciler.filter((o) => filtre === 'hepsi' || (filtre === 'var') === kayit.has(o.id))
+  const gorunen = ogrenciler.filter((o) => filtre === 'hepsi' || (filtre === 'kod' ? kayit.get(o.id)?.yontem === 'kod' : (filtre === 'var') === kayit.has(o.id)))
   const acik = oturum.yoklama_acik && !oturum.bitti
 
   return (
@@ -110,6 +110,7 @@ export default function OturumDetay() {
         </p>
         <p className="text-sm text-slate-400 flex-1">
           {acik ? 'Yoklama açık, öğrenciler QR ile katılabilir.' : 'Yoklama kapalı.'}
+          {yoklamalar.some((y) => y.yontem === 'kod') && <span className="block text-amber-200">⌨ Kodla yazılan: {yoklamalar.filter((y) => y.yontem === 'kod').length}</span>}
         </p>
         <Link to={`/sahne/${oturum.id}`} className="ikincil-buton">
           Sahneyi aç
@@ -156,13 +157,13 @@ export default function OturumDetay() {
 
       <section className="cam-panel rounded-2xl p-5 space-y-3">
         <div className="flex gap-2 text-sm">
-          {(['hepsi', 'var', 'yok'] as const).map((f) => (
+          {(['hepsi', 'var', 'yok', ...(yoklamalar.some((y) => y.yontem === 'kod') ? (['kod'] as const) : [])] as const).map((f) => (
             <button
               key={f}
               onClick={() => setFiltre(f)}
               className={`rounded-full px-3 py-1 ${filtre === f ? 'bg-indigo-500/30 text-white' : 'text-slate-400 hover:text-white'}`}
             >
-              {f === 'hepsi' ? 'Hepsi' : f === 'var' ? 'Gelenler' : 'Gelmeyenler'}
+              {f === 'hepsi' ? 'Hepsi' : f === 'var' ? 'Gelenler' : f === 'kod' ? '⌨ Kodla girenler' : 'Gelmeyenler'}
             </button>
           ))}
         </div>
@@ -187,6 +188,11 @@ export default function OturumDetay() {
                   </td>
                   <td className="py-1.5 text-xs text-slate-400 w-28">
                     {y && `${saat(y.zaman)} ${y.yontem === 'elle' ? '(elle)' : ''}`}
+                    {y?.yontem === 'kod' && (
+                      <span className="ml-1 rounded-md bg-amber-500/20 text-amber-200 font-bold px-1.5" title="Kodla yoklamayla yazıldı; hatalıysa sağdaki düğmeyle Yok yap">
+                        ⌨ kodla
+                      </span>
+                    )}
                     {y?.ara_dogrulama && <span className="block text-emerald-300">✓ ders ortası {saat(y.ara_dogrulama)}</span>}
                   </td>
                   <td className="py-1.5 text-right w-24">

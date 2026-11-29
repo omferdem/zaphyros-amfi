@@ -59,7 +59,7 @@ export function HocaYarisSahnesi({
       <div className="flex items-center gap-3 px-5 pt-4">
         <h2 className="text-2xl font-display font-extrabold">🥊 Hocayla yarış</h2>
         <span className="text-sm text-slate-300 tabular-nums">
-          Soru {oynanan} / {toplam}
+          Biten soru {oynanan} / {toplam}
         </span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kapat}>
           {bitti ? 'Kapat' : 'Küçült'}

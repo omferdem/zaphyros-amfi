@@ -100,7 +100,7 @@ export async function oturumuExceleAktar(ders: Ders, oturum: Oturum, ogrenciler:
         { value: o.ad_soyad, type: String },
         { value: y ? 'Var' : 'Yok', type: String },
         { value: y ? new Date(y.zaman).toLocaleTimeString('tr-TR') : '', type: String },
-        { value: y ? (y.yontem === 'qr' ? 'QR' : 'Elle') : '', type: String },
+        { value: y ? (y.yontem === 'qr' ? 'QR' : y.yontem === 'kod' ? 'Kodla' : 'Elle') : '', type: String },
         ...(araVar ? [{ value: y?.ara_dogrulama ? new Date(y.ara_dogrulama).toLocaleTimeString('tr-TR') : '', type: String }] : []),
       ]
     }),

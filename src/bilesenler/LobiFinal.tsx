@@ -129,10 +129,14 @@ export function Lobi({
   const toplamUye = takimlar.reduce((a, t) => a + t.adlar.length, 0)
   // Etkinlik lobisi (giriş adresi verilir): tek karekod ve katılanlar; ders lobisinde karekod yoktur, öğrenci zaten derstedir
   const etkinlik = !!girisAdresi
-  const katilanSayisi = Math.max(cevrimici, adlar.length)
+  // Etkinlikte yalnız takma adını yazmış olanlar katılımcıdır: sayfayı açıp henüz ad yazmayan sayılmaz
+  const katilanSayisi = etkinlik ? adlar.length : Math.max(cevrimici, adlar.length)
   // Etkinlikte oyun, oyuncu gelmeden başlamaz
   const baslayabilir = !etkinlik || katilanSayisi > 0
   baslayabilirRef.current = baslayabilir
+  // takim_listesi adları sunucuda kısaltılmış olabilir; takma adlar etkinlikte olduğu gibi döner
+  const takimdakiler = new Set(takimlar.flatMap((t) => t.adlar))
+  const takimsizlar = adlar.filter((ad) => !takimdakiler.has(ad))
   const takimKatilim = takimli ? (
             <div
               className="grid gap-3 w-full max-w-5xl"
@@ -193,7 +197,7 @@ export function Lobi({
             <p className="text-slate-300">
               {paketAdi} · {sureDk ? `${sureDk} dakika` : `${soruSayisi} soru`}
             </p>
-            <p className="text-lg font-bold text-ze-lime">{takimli ? `${toplamUye} kişi takımını seçti` : `${Math.max(cevrimici, adlar.length)} öğrenci katıldı`}</p>
+            <p className="text-lg font-bold text-ze-lime">{takimli ? `${etkinlik ? `${katilanSayisi} kişi hazır · ` : ''}${toplamUye} kişi takımını seçti` : etkinlik ? `${katilanSayisi} kişi hazır` : `${katilanSayisi} öğrenci katıldı`}</p>
           </div>
           {etkinlik ? (
             <GirisEkrani
@@ -208,7 +212,28 @@ export function Lobi({
                   {adres && <p className="text-cyan-200 font-mono text-lg">{adres}</p>}
                 </div>
               }
-              sag={takimli ? takimKatilim : <Katilanlar sayi={katilanSayisi} adlar={adlar.map(ilkAd)} />}
+              sag={
+                takimli ? (
+                  <>
+                    {takimKatilim}
+                    {/* Takım oyununda da herkes adını perdede görür: henüz takım seçmeyenler altta listelenir */}
+                    {takimsizlar.length > 0 && (
+                      <div data-denetim="takimsizlar">
+                        <p className="text-sm font-mono uppercase tracking-widest text-emerald-300 mb-2">Takım seçmedi ({takimsizlar.length})</p>
+                        <ul className="flex flex-wrap gap-2 max-h-28 overflow-hidden">
+                          {takimsizlar.slice(0, 60).map((ad) => (
+                            <li key={ad} className="rounded-full px-3 py-1 text-sm font-semibold bg-white/10 text-slate-200">
+                              {ad}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <Katilanlar baslik="Katılanlar" sayi={katilanSayisi} adlar={adlar} />
+                )
+              }
             />
           ) : (
             takimKatilim

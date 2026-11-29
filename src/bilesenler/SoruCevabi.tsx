@@ -302,7 +302,7 @@ function TakmaAdFormu({ oturum, tamam, numarali = false }: { oturum: string; tam
     if (error || !s.durum) {
       setHata(
         s.hata === 'numara_gecersiz'
-          ? 'Bu numara sınıf listesinde yok. Numaranı kontrol et.'
+          ? 'Bu numara bu derste kayıtlı değil, hocana söyle.'
           : s.hata === 'numara_kullanildi'
             ? 'Bu numarayla başka bir telefondan girilmiş.'
             : s.hata === 'ad_kullaniliyor'

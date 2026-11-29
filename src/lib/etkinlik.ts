@@ -14,9 +14,9 @@ export const BOLUMLER: Record<EtkinlikBolumu, { ad: string; emoji: string; acikl
 export const GIZLI_DONEM = '__etkinlik'
 export const GIZLI_KOD_ONEKI = '__etkinlik_'
 
-/** Oturum ders dışı bir etkinlik mi (gizli etkinlik dersine bağlı)? Lobi ve karekod kararlarının tek kaynağı. */
-export function oturumEtkinlikMi(oturum: { courses?: { kod?: string | null } | null } | null | undefined): boolean {
-  return !!oturum?.courses?.kod?.startsWith(GIZLI_KOD_ONEKI)
+/** Oturum ders dışı bir etkinlik mi? Mod `sessions.tur` alanından okunur; lobi ve karekod kararlarının tek kaynağıdır. */
+export function oturumEtkinlikMi(oturum: { tur?: 'ders' | 'etkinlik' } | null | undefined): boolean {
+  return oturum?.tur === 'etkinlik'
 }
 
 export interface EtkinlikSatiri {
@@ -60,6 +60,20 @@ export async function etkinlikleriGetir(courseId: string, arsiv = false): Promis
     .order('olusturuldu')
   if (error) throw error
   return data as EtkinlikSatiri[]
+}
+
+/** Bu etkinlik bölümünde son 12 saatte açılmış ve hâlâ süren oturum */
+export async function acikEtkinlik(courseId: string): Promise<{ id: string; baslik: string | null } | null> {
+  const { data, error } = await supabase
+    .from('sessions')
+    .select('id, baslik')
+    .eq('course_id', courseId)
+    .is('bitti', null)
+    .gt('basladi', new Date(Date.now() - 12 * 3600 * 1000).toISOString())
+    .order('basladi', { ascending: false })
+    .limit(1)
+  if (error) throw error
+  return (data?.[0] as { id: string; baslik: string | null } | undefined) ?? null
 }
 
 export async function etkinlikEkle(courseId: string, alanlar: Omit<EtkinlikSatiri, 'id' | 'course_id' | 'sira' | 'arsiv' | 'akis_id'> & { akis_id?: string | null }, sira: number): Promise<void> {

@@ -86,8 +86,8 @@ begin
   v := sinif_goster(sid, k);
   assert jsonb_array_length(v -> 'olaylar') = 6, 'HATA: olay sayisi: ' || v::text;  -- 3 soru + 3 sikildim
   assert (v ->> 'katilan')::int = 3, 'HATA: katilan: ' || v::text;
-  -- İlk ad (0018): "Ahmet Can Yılmaz" -> "Ahmet Can"; takma ad olduğu gibi
-  assert exists (select 1 from jsonb_array_elements(v -> 'olaylar') o where o ->> 'ad' = 'Ahmet Can'), 'HATA: kisa ad: ' || v::text;
+  -- Ders adı (0057): "Ahmet Can Yılmaz" -> "Ahmet Can Y."; takma ad olduğu gibi
+  assert exists (select 1 from jsonb_array_elements(v -> 'olaylar') o where o ->> 'ad' = 'Ahmet Can Y.'), 'HATA: kisa ad: ' || v::text;
   assert exists (select 1 from jsonb_array_elements(v -> 'olaylar') o where o ->> 'ad' = 'Kral Ali'), 'HATA: takma ad degisti: ' || v::text;
 
   -- Soruyu cevaplandı say

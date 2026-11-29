@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.73.0 (29 Kasım 2026)
+`0057_iki_mod.sql` PGlite testinden geçti ve onayla apply_migration ile canlıya uygulandı (`sessions.tur`, `kod_yoklama_bitis`, `yoklama_turu`, `attendance.yontem = 'kod'`, `kod_yoklama_ayarla`, `yoklama_ozeti`, `oturum_bilgisi`, `etkinlik_temizle` + saat başı pg_cron).
+- **Etkinlik girişi:** karekod okutulunca telefon hemen takma ad sorar; ad perdede anında görünür, "Katılanlar" sayılır, "Başlat" ancak en az bir ad yazılınca açılır. Takım oyununda takım seçmeyenler de listelenir. Takma ad 2-16 karakter, küfür engellenir, aynı ada sayı eklenir.
+- **Ders girişi:** kodla gelen öğrenci tek kartta numarasını yazar; adı soyadının baş harfiyle görünür; "Ben değilim" ile düzeltir.
+- Etkinlikte yoklama hiç yazılmaz; perde, menü ve bitiş ekranında yoklama sözü kaldırıldı.
+- Aynı bölümde yeni etkinlik başlatmak süren etkinliği artık sormadan bitirmez (canlı denemede kendiliğinden kapanmanın nedeni buydu).
+- `#/katil` doğrudan kod kutusunu açar; son oturum "Devam et" olarak önerilir.
+- Oyun sorusu ekrandayken takım değiştirilemez.
+- Henüz yok: "Kodla yoklama (yedek)" için hoca ve kumanda düğmesi (sunucu ve telefon tarafı hazır), mod rozeti, kodla girenler listesi, perdede soru metni (E7), nick simgeleri ve öteki ek tasarımlar.
+
 ## v0.71.2 (29 Kasım 2026)
 Veritabanı değişikliği yok.
 - **Perdede tek ekran:** oyun, lobi, sihirbaz, quiz paneli, final ve rehber açıkken alttaki ekran artık görünmez ve dokunulmaz; sesi susar, kendiliğinden sonraki soruya geçmez. Katman sırası `src/lib/katmanlar.ts` dosyasında. Test (`scripts/sahne-testi.mjs`): üst üste iki ekran görülen geçiş 16'da 7 iken 0.

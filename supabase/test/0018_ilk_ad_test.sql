@@ -1,6 +1,6 @@
 -- YALNIZCA YEREL TEST İÇİN (bkz. supabase_taklit.sql). Adlar uydurmadır.
 -- Düz SQL'dir: hepsi geçerse son satırda "0018 tamam" yazar.
--- Beklenen: oyunlarda ve sınıf düğmelerinde öğrencinin ilk adı görünür; aynı ilk ad ikinci kez gelirse soyad baş harfi eklenir;
+-- Beklenen: oyunlarda ve sınıf düğmelerinde öğrencinin adı ve soyadının baş harfi görünür (0057);
 -- takma ad olduğu gibi kalır.
 
 insert into auth.users (id, email) values ('f9999999-9999-9999-9999-999999999999', 'hoca18@ornek.edu.tr');
@@ -26,19 +26,19 @@ insert into session_players (session_id, cihaz_id, takma_ad) values (current_set
 do $$
 declare sid uuid := current_setting('t18.sid')::uuid;
 begin
-  assert ozel.oyuncu_adi(sid, 'cihaz-ilkad-0001') = 'Ahmet Can', 'HATA: cok adli ilk ad: ' || coalesce(ozel.oyuncu_adi(sid, 'cihaz-ilkad-0001'), 'null');
+  assert ozel.oyuncu_adi(sid, 'cihaz-ilkad-0001') = 'Ahmet Can D.', 'HATA: cok adli ilk ad: ' || coalesce(ozel.oyuncu_adi(sid, 'cihaz-ilkad-0001'), 'null');
   assert ozel.oyuncu_adi(sid, 'cihaz-ilkad-0002') = 'Zeynep', 'HATA: tek ad';
-  -- Aynı ilk adı taşıyan tek yoklamalı öğrenci: soyad eklenmez
-  assert ozel.oyuncu_adi(sid, 'cihaz-ilkad-0003') = 'Ali', 'HATA: tek Ali: ' || coalesce(ozel.oyuncu_adi(sid, 'cihaz-ilkad-0003'), 'null');
+  -- 0057'den beri derste görünen ad her zaman soyadın baş harfini taşır
+  assert ozel.oyuncu_adi(sid, 'cihaz-ilkad-0003') = 'Ali V.', 'HATA: tek Ali: ' || coalesce(ozel.oyuncu_adi(sid, 'cihaz-ilkad-0003'), 'null');
   assert ozel.oyuncu_adi(sid, 'cihaz-ilkad-0009') = 'Kral Can', 'HATA: takma ad degisti';
-  assert ozel.sinif_adi(sid, 'cihaz-ilkad-0001') = 'Ahmet Can', 'HATA: sinif adi';
+  assert ozel.sinif_adi(sid, 'cihaz-ilkad-0001') = 'Ahmet Can D.', 'HATA: sinif adi';
   assert ozel.oyuncu_adi(sid, 'cihaz-yok-000000') is null, 'HATA: yabanci cihaz adli';
 
-  -- İkinci Ali yoklamaya girince ikisine de soyad baş harfi eklenir
+  -- İkinci Ali girince baş harfler ayırt etmeye yeter
   insert into attendance (session_id, student_id, yontem, cihaz_id) values (sid, current_setting('t18.ali2')::uuid, 'qr', 'cihaz-ilkad-0004');
   assert ozel.oyuncu_adi(sid, 'cihaz-ilkad-0003') = 'Ali V.', 'HATA: cakisan ad (1): ' || ozel.oyuncu_adi(sid, 'cihaz-ilkad-0003');
   assert ozel.oyuncu_adi(sid, 'cihaz-ilkad-0004') = 'Ali Y.', 'HATA: cakisan ad (2): ' || ozel.oyuncu_adi(sid, 'cihaz-ilkad-0004');
-  assert ozel.oyuncu_adi(sid, 'cihaz-ilkad-0001') = 'Ahmet Can', 'HATA: baska ad etkilendi';
+  assert ozel.oyuncu_adi(sid, 'cihaz-ilkad-0001') = 'Ahmet Can D.', 'HATA: baska ad etkilendi';
 end $$;
 
 select '0018 tamam' as sonuc;

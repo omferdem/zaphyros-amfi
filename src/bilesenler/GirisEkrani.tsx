@@ -12,11 +12,11 @@ export default function GirisEkrani({ sol, sag, className = '' }: { sol: React.R
 }
 
 /** Sağ sütunda ortak sayaç ve ad balonları. */
-export function Katilanlar({ sayi, adlar, ek }: { sayi: number; adlar: string[]; ek?: React.ReactNode }) {
+export function Katilanlar({ sayi, adlar, ek, baslik = 'Katılan' }: { sayi: number; adlar: string[]; ek?: React.ReactNode; baslik?: string }) {
   return (
     <>
       <div>
-        <p className="text-sm font-mono uppercase tracking-widest text-emerald-300">Katılan</p>
+        <p className="text-sm font-mono uppercase tracking-widest text-emerald-300">{baslik}</p>
         <p className="text-7xl lg:text-8xl font-display font-extrabold leading-none mt-2 tabular-nums renkli-yazi pb-2" data-denetim="katilan-sayisi">
           {sayi}
           {ek}

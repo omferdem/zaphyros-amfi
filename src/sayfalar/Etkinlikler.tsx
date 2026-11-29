@@ -9,6 +9,7 @@ import { paketleriGrupla } from '../lib/paket'
 import { oturumBaslat } from '../lib/veri'
 import {
   BOLUMLER,
+  acikEtkinlik,
   etkinlikAlani,
   etkinlikEkle,
   etkinlikGuncelle,
@@ -182,6 +183,23 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
     setMesgul(e.id)
     setHata(null)
     try {
+      // Bir bölümün bütün etkinlikleri aynı gizli şubeyi paylaşır ve yeni oturum açıktakini bitirir: sorulmadan
+      // yapılırsa süren etkinlik katılanların telefonunda kendiliğinden "bitti" olur
+      const acik = await acikEtkinlik(alan.courseId)
+      if (acik) {
+        const ayni = acik.baslik === e.ad
+        if (window.confirm(`Şu anda açık bir etkinlik var: "${acik.baslik ?? 'Etkinlik'}".
+
+Tamam: açık etkinliğe dön${ayni ? '' : ' (yenisini başlatmaz)'}.
+İptal: seçenekleri gör.`)) {
+          navigate(`/sahne/${acik.id}`)
+          return
+        }
+        if (!window.confirm(`"${acik.baslik ?? 'Etkinlik'}" bitirilip "${e.ad}" yeniden başlatılsın mı? Katılanların ekranında "Etkinlik bitti" görünür.`)) {
+          setMesgul(null)
+          return
+        }
+      }
       const oturum = await oturumBaslat(alan.courseId, e.ad, null, false)
       if (e.akis_id) {
         // Slaytlı etkinlik: önce giriş ekranı (kod ve karekod); hoca "Derse geç" ile akışı açar. Yoklama alınmaz.

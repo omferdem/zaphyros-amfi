@@ -19,9 +19,9 @@ do $$
 declare sid uuid := current_setting('t53.sid')::uuid; v jsonb;
 begin
   v := numarayla_katil(sid, 'cihaz-0001-aaaa', '1001');
-  assert v ->> 'durum' = 'tamam' and v ->> 'ad' = 'Ahmet Can', 'HATA: ilk ad: ' || v::text;
+  assert v ->> 'durum' = 'tamam' and v ->> 'ad' = 'Ahmet Can Y.', 'HATA: ad ve bas harf: ' || v::text;
   v := numarayla_katil(sid, 'cihaz-0002-bbbb', '1002');
-  assert v ->> 'durum' = 'tamam' and v ->> 'ad' = 'Ahmet', 'HATA: ikinci ogrenci: ' || v::text;
+  assert v ->> 'durum' = 'tamam' and v ->> 'ad' = 'Ahmet D.', 'HATA: ikinci ogrenci: ' || v::text;
   assert numarayla_katil(sid, 'cihaz-0003-cccc', '9999') ->> 'hata' = 'numara_gecersiz', 'HATA: gecersiz numara';
   assert numarayla_katil(sid, 'cihaz-0004-dddd', '1001') ->> 'hata' = 'numara_kullanildi', 'HATA: ayni numara ikinci cihaz';
   assert numarayla_katil(sid, 'kisa', '1001') ->> 'hata' = 'cihaz_gecersiz', 'HATA: cihaz';

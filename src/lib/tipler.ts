@@ -44,6 +44,8 @@ export interface Oturum {
   course_id: string
   baslik: string | null
   yoklama_acik: boolean
+  /** Oturumun modu; modun tek kaynağıdır */
+  tur?: 'ders' | 'etkinlik'
   basladi: string
   bitti: string | null
   lesson_id: string | null

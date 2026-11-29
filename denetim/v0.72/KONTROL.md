@@ -30,5 +30,5 @@ Birden fazla sahne görülen geçiş: önce 7, sonra 0.
 - Görsel denetim: 124 görüntü, ölçüm ihlali yok; son düzeltmeden sonra kale, orman, halat ve okçuluk yeniden alındı, ihlal yok. Depoya seçilmiş görüntüler küçültülerek alındı.
 - Yapılmadı: öğrenci telefonu ve kumanda için aynı kural (madde 4); testte etkinlik bitişi ayrı denenmedi, quiz ekranını kapatan düğme bulunamadığı için quiz → ders geçişi ölçülmedi; canlı sitede ayrıca denenmedi.
 
-## Bölüm 1, 3, 4
+## Bölüm 1, 3, 4 (sürüyor)
 Henüz yapılmadı.

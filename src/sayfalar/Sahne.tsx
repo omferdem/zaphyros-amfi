@@ -49,6 +49,7 @@ import OyunSahnesi from '../bilesenler/OyunSahnesi'
 import OyunOnizleme from '../bilesenler/OyunOnizleme'
 import { AltSerit, AracSeridi, ARAC_YUKSEKLIK, KodSerit } from '../bilesenler/PerdeKabugu'
 import { KATMAN, KATMAN_SINIFI, SERIT_SINIFI, useSahne, useUstKatman } from '../lib/katmanlar'
+import { MOD_METINLERI } from '../lib/oturumBaglami'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -333,7 +334,14 @@ export default function Sahne() {
   const { belgeler } = usePdfBelgeleri(oturum?.courses.subject_id, [...sunumlar.keys()])
 
   // Gelenler listesi: ilk yüklemede ve her yeni kayıtta yeniden çekilir.
+  const etkinlikOturumu = oturum?.tur === 'etkinlik'
   const gelenleriYukle = useCallback(async () => {
+    // Etkinlikte yoklama yoktur: katılanlar takma adlarıyla listelenir
+    if (etkinlikOturumu) {
+      const { data } = await supabase.from('session_players').select('cihaz_id, takma_ad').eq('session_id', oturumId).limit(1000)
+      if (data) setGelenler((data as { cihaz_id: string; takma_ad: string }[]).map((r) => ({ student_id: r.cihaz_id, zaman: '', ad: r.takma_ad })))
+      return
+    }
     const { data } = await supabase
       .from('attendance')
       .select('student_id, zaman, students(ad_soyad)')
@@ -348,7 +356,14 @@ export default function Sahne() {
         ad: kisaAd(r.students?.ad_soyad ?? ''),
       })),
     )
-  }, [oturumId])
+  }, [oturumId, etkinlikOturumu])
+
+  // Takma adlar yayın kanalına bağlı değildir; etkinlik açıkken 2,5 saniyede bir sorulur
+  useEffect(() => {
+    if (!etkinlikOturumu || oturum?.bitti) return
+    const t = setInterval(() => void gelenleriYukle(), 2500)
+    return () => clearInterval(t)
+  }, [etkinlikOturumu, oturum?.bitti, gelenleriYukle])
 
   const bekleyen = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
@@ -720,7 +735,7 @@ export default function Sahne() {
         aria-label="Akış seç"
         title="Yoklama ekranına dön ya da bir akışa geç"
       >
-        <option value="">📋 Yoklama ekranı</option>
+        <option value="">📋 {MOD_METINLERI[etkinlikMi ? 'etkinlik' : 'ders'].anaEkran}</option>
         {akislar.map((a) => (
           <option key={a.id} value={a.id}>
             {a.ad.length > 50 ? `${a.ad.slice(0, 49)}…` : a.ad}
@@ -757,7 +772,7 @@ export default function Sahne() {
           onClick={dersedon}
           title="Zapoottan çık, kaldığın slayta dön"
         >
-          ↩ Derse dön
+          ↩ {etkinlikMi ? 'Oyundan çık' : 'Derse dön'}
         </button>
         </>
       ) : (
@@ -812,9 +827,11 @@ export default function Sahne() {
           ⋯
         </summary>
         <div className={`absolute right-0 top-full mt-1 ${SERIT_SINIFI.aracMenusu} w-64 max-h-[calc(100dvh-56px)] overflow-y-auto cam-panel rounded-2xl p-2 grid gap-1 text-sm [&_button]:!whitespace-normal [&_button]:!leading-snug`}>
-          <button className="ikincil-buton text-left" onClick={() => yoklamaDurumu(!acik)}>
-            {acik ? '🔒 Yoklamayı kapat' : '🔓 Yoklamayı aç'}
-          </button>
+          {!etkinlikMi && (
+            <button className="ikincil-buton text-left" onClick={() => yoklamaDurumu(!acik)}>
+              {acik ? '🔒 Yoklamayı kapat' : '🔓 Yoklamayı aç'}
+            </button>
+          )}
           {acik && !yoklamaSahnesiMi && (
             <button className="ikincil-buton text-left" onClick={() => setYoklamaKatmani((g) => !g)}>
               {yoklamaKatmani ? '📱 Karekodu gizle' : '📱 Karekodu göster'}
@@ -869,9 +886,11 @@ export default function Sahne() {
           <button className="ikincil-buton text-left" onClick={tamEkran}>
             ⛶ Tam ekran
           </button>
-          <Link to={`/panel/oturum/${oturum.id}`} className="ikincil-buton text-left">
-            📋 Yoklama listesi
-          </Link>
+          {!etkinlikMi && (
+            <Link to={`/panel/oturum/${oturum.id}`} className="ikincil-buton text-left">
+              📋 Yoklama listesi
+            </Link>
+          )}
           <Link to="/panel" className="ikincil-buton text-left" title="Ders açık kalır; sahneye Dersler sayfasından dönebilirsin">
             🏠 Ana sayfa
           </Link>
@@ -1056,6 +1075,7 @@ function Hazirlaniyor() {
 function DersBitti({ oturum, katilan, yenidenAc }: { oturum: Oturum & { courses: Ders }; katilan: number; yenidenAc: () => void }) {
   // Derste bilgi yarışması oynandıysa bugünün yıldızları (ilk üç) kapanışta gösterilir
   const yildizlar = usePuanlar(oturum.id, true, 3)
+  const etkinlik = oturumEtkinlikMi(oturum)
   return (
     <main className="min-h-screen flex items-center justify-center p-6">
       <Konfeti />
@@ -1064,17 +1084,17 @@ function DersBitti({ oturum, katilan, yenidenAc }: { oturum: Oturum & { courses:
           🎉
         </p>
         <div className="space-y-1">
-          <h1 className="text-4xl sm:text-5xl font-extrabold renkli-yazi pb-1">Ders bitti</h1>
+          <h1 className="text-4xl sm:text-5xl font-extrabold renkli-yazi pb-1">{MOD_METINLERI[etkinlik ? 'etkinlik' : 'ders'].bitti}</h1>
           <p className="text-sm font-mono text-indigo-300">{dersEtiketi(oturum.courses)}</p>
           <p className="text-slate-300">{oturumAdi(oturum)}</p>
         </div>
         <p>
           <b className="text-6xl font-display font-extrabold tabular-nums">{katilan}</b>
-          <span className="block text-slate-400 mt-1">öğrenci yoklamaya katıldı</span>
+          <span className="block text-slate-400 mt-1">{etkinlik ? 'katılımcı · takma adlar 24 saat sonra silinir' : 'öğrenci yoklamaya katıldı'}</span>
         </p>
         {yildizlar && yildizlar.length >= 3 && (
           <div className="space-y-1">
-            <p className="text-sm font-bold text-amber-200">⭐ Bugünün yıldızları</p>
+            <p className="text-sm font-bold text-amber-200">⭐ {etkinlik ? 'Skor tablosu' : 'Bugünün yıldızları'}</p>
             <Podyum puanlar={yildizlar} />
           </div>
         )}
@@ -1082,11 +1102,13 @@ function DersBitti({ oturum, katilan, yenidenAc }: { oturum: Oturum & { courses:
           <Link to="/panel" className="parlak-buton rounded-full px-6 py-3">
             🏠 Ana sayfaya dön
           </Link>
-          <Link to={`/panel/oturum/${oturum.id}`} className="ikincil-buton !py-3">
-            Yoklama listesi
-          </Link>
+          {!etkinlik && (
+            <Link to={`/panel/oturum/${oturum.id}`} className="ikincil-buton !py-3">
+              Yoklama listesi
+            </Link>
+          )}
           <button className="ikincil-buton !py-3" onClick={yenidenAc}>
-            Dersi yeniden aç
+            {etkinlik ? 'Etkinliği yeniden aç' : 'Dersi yeniden aç'}
           </button>
         </div>
       </section>
@@ -1111,12 +1133,12 @@ function AdresSeridi({ buyuk = false }: { buyuk?: boolean }) {
   )
 }
 
-function KodSeridi({ kod, buyuk = false }: { kod: string; buyuk?: boolean }) {
+function KodSeridi({ kod, buyuk = false, etiket = 'Ders kodu' }: { kod: string; buyuk?: boolean; etiket?: string }) {
   if (buyuk) {
     return (
       <div className="w-full space-y-2">
         <div className="w-full rounded-2xl bg-sari/15 border-2 border-sari px-4 py-2.5 text-center">
-          <span className="text-sm lg:text-base font-bold text-slate-200 mr-3">Ders kodu</span>
+          <span className="text-sm lg:text-base font-bold text-slate-200 mr-3">{etiket}</span>
           <b className="font-mono font-extrabold text-3xl lg:text-4xl tracking-wider text-sari">{kodBicimle(kod)}</b>
         </div>
         <AdresSeridi buyuk />
@@ -1270,6 +1292,7 @@ function YoklamaSahnesi({
     }
   }, [acik, kod])
   const oran = mevcut ? gelenler.length / mevcut : 0
+  const metin = MOD_METINLERI[etkinlik ? 'etkinlik' : 'ders']
 
   return (
     <main className="min-h-full flex flex-col p-5 lg:p-8 gap-5">
@@ -1282,7 +1305,7 @@ function YoklamaSahnesi({
 
       {dersegec && (
         <button className="parlak-buton rounded-2xl px-6 py-3 text-lg font-extrabold self-center" onClick={dersegec.git} title="Yoklama ekranından çıkıp ders akışına geç; yoklama açık kalır, ⋯ menüsünden kapatırsın">
-          ▶ Derse geç: {dersegec.ad.length > 40 ? `${dersegec.ad.slice(0, 39)}…` : dersegec.ad}
+          ▶ {etkinlik ? 'Etkinliğe geç' : 'Derse geç'}: {dersegec.ad.length > 40 ? `${dersegec.ad.slice(0, 39)}…` : dersegec.ad}
         </button>
       )}
 
@@ -1310,23 +1333,23 @@ function YoklamaSahnesi({
           ) : (
             <div className="text-center space-y-3">
               <p className="text-sm font-mono uppercase tracking-widest text-slate-400">
-                {gelenler.length ? 'Yoklama kapandı' : 'Yoklama kapalı'}
+                {etkinlik ? 'Karekodu okut ya da kodu yaz, takma adını gir' : gelenler.length ? 'Yoklama kapandı' : 'Yoklama kapalı'}
               </p>
-              {gelenler.length > 0 && (
+              {!etkinlik && gelenler.length > 0 && (
                 <>
                   <p className="text-6xl font-extrabold">{gelenler.length}</p>
                   <p className="text-slate-300">öğrenci derse katıldı</p>
                 </>
               )}
               {etkinlik && girisQr && !acik && !lobiAcik && <img src={girisQr} alt="Giriş karekodu" className="rounded-2xl bg-white p-2 [image-rendering:pixelated]" style={{ width: 'min(34vh, 380px)', height: 'min(34vh, 380px)' }} />}
-              {kod && <KodSeridi kod={kod} buyuk />}
+              {kod && <KodSeridi kod={kod} buyuk etiket={metin.kod} />}
             </div>
           )
         }
         sag={
           <>
-            <Katilanlar sayi={gelenler.length} adlar={gelenler.map((g) => g.ad)} ek={mevcutGoster ? <span className="text-3xl lg:text-4xl text-slate-500 font-bold"> / {mevcut}</span> : undefined} />
-            {mevcutGoster && mevcut > 0 && (
+            <Katilanlar baslik={metin.katilan} sayi={gelenler.length} adlar={gelenler.map((g) => g.ad)} ek={mevcutGoster && !etkinlik ? <span className="text-3xl lg:text-4xl text-slate-500 font-bold"> / {mevcut}</span> : undefined} />
+            {mevcutGoster && !etkinlik && mevcut > 0 && (
               <div className="h-3 rounded-full bg-white/10 overflow-hidden">
                 <div className="h-full bg-linear-to-r from-emerald-400 to-cyan-400 transition-[width] duration-500" style={{ width: `${oran * 100}%` }} />
               </div>

@@ -14,6 +14,8 @@ import { useSlaytGorseli } from '../lib/gorsel'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import SinifDugmeleri from '../bilesenler/SinifDugmeleri'
 import { BuradayimPenceresi } from '../bilesenler/Buradayim'
+import KimlikKarti, { takmaAnahtari } from '../bilesenler/KimlikKarti'
+import { MOD_METINLERI, useOturumBilgisi } from '../lib/oturumBaglami'
 
 interface Bilet {
   bilet: string
@@ -30,13 +32,12 @@ type Durum =
 
 const HATALAR: Record<string, string> = {
   oturum_yok: 'Bu ders oturumu bulunamadı. Perdedeki QR kodu yeniden okut.',
-  yoklama_kapali: 'Bu dersin yoklaması kapandı. Bir sorun varsa hocana söyle.',
+  yoklama_kapali: 'Yoklama şu an kapalı, hocan yeniden açabilir.',
   kod_eski: 'Okuttuğun kodun süresi dolmuş. Perdedeki güncel QR kodu yeniden okut.',
   bilet_gecersiz: 'Süre doldu. Perdedeki QR kodu yeniden okutup numaranı tekrar gir.',
   cihaz_gecersiz: 'Tarayıcın tanınamadı. Sayfayı yenileyip tekrar dene.',
   numara_gecersiz: 'Numarayı yalnızca rakam (ve gerekiyorsa harf) olarak yaz.',
-  liste_disi:
-    'Bu numara bu dersin (şubenin) listesinde yok. Numaranı kontrol et. Başka bir şubedeysen kendi şubenin ders kodunu ya da QR kodunu kullan; doğruysa hocana söyle.',
+  liste_disi: 'Bu numara bu derste kayıtlı değil, hocana söyle. Başka bir şubedeysen kendi şubenin kodunu kullan.',
   numara_kullanildi: 'Bu numarayla bu derste başka bir telefondan yoklama verilmiş. Hatalıysa hocana söyle.',
   cihaz_kullanildi: 'Bu telefondan bu derste başka bir numarayla yoklama verildi. Her öğrenci kendi telefonunu kullanmalı.',
   tekrar_dene: 'Bir çakışma oldu. Lütfen tekrar dene.',
@@ -66,31 +67,30 @@ export default function Katil() {
   const [numara, setNumara] = useState(() => oku('amfi_ogrenci_no') ?? '')
   const [gonderiliyor, setGonderiliyor] = useState(false)
   const [formHata, setFormHata] = useState<string | null>(null)
-  const basladi = useRef(false)
+  const basladi = useRef<string | null | undefined>(undefined)
+  const [devam, setDevam] = useState<{ s: string; ders: string } | null>(null)
 
   useEffect(() => {
-    if (basladi.current) return
-    basladi.current = true
+    if (basladi.current === oturum) return
+    basladi.current = oturum
 
     if (!oturum) {
-      // Sayfa yenilendi ya da bağlantı kopup geldi: son 12 saatte katıldığı açık derse kod sorulmadan geri dön
+      // Kod kutusu her zaman hemen açılır. Son 12 saatte katılınan ders hâlâ açıksa "Devam et" olarak önerilir; kendiliğinden yönlendirilmez
+      setDurum({ tur: 'kod' })
       try {
         const kayit = JSON.parse(oku('amfi_son_oturum') ?? 'null') as { s: string; t: number } | null
-        if (kayit && Date.now() - kayit.t < 12 * 3600 * 1000) {
-          supabase.rpc('ders_durumu', { p_session: kayit.s }).then(({ data }) => {
+        if (kayit && Date.now() - kayit.t < 12 * 3600 * 1000 && (oku(katildiAnahtari(kayit.s)) !== null || oku(dersAnahtari(kayit.s)) !== null)) {
+          void supabase.rpc('ders_durumu', { p_session: kayit.s }).then(({ data }) => {
             const d = data as { bitti?: boolean; hata?: string; ders?: string } | null
-            if (d && !d.hata && !d.bitti && oku(katildiAnahtari(kayit.s) ) !== null) navigate(`/katil?s=${kayit.s}`, { replace: true })
-            else if (d && !d.hata && !d.bitti && oku(dersAnahtari(kayit.s)) !== null) navigate(`/katil?s=${kayit.s}`, { replace: true })
-            else setDurum({ tur: 'kod' })
+            if (d && !d.hata && !d.bitti) setDevam({ s: kayit.s, ders: d.ders ?? '' })
           })
-          return
         }
       } catch {
-        /* kayıt okunamadıysa kod ekranı açılır */
+        /* kayıt okunamadıysa yalnızca kod ekranı görünür */
       }
-      setDurum({ tur: 'kod' })
       return
     }
+    // Adres bir oturuma bağlandı: kod ekranından "Devam et" ile gelindiyse akış baştan değerlendirilir
     sakla('amfi_son_oturum', JSON.stringify({ s: oturum, t: Date.now() }))
 
     if (!token) {
@@ -237,7 +237,25 @@ export default function Katil() {
         </div>
       )}
 
-      {durum.tur === 'kod' && <KodFormu gonder={kodlaKatil} />}
+      {durum.tur === 'kod' && (
+        <div className="space-y-4">
+          {devam && (
+            <button
+              className="glass-panel w-full p-4 text-left border-ze-cyan/50"
+              onClick={() => {
+                const katildi = oku(katildiAnahtari(devam.s))
+                setDurum(katildi ? { tur: 'ders', ...(JSON.parse(katildi) as { ad: string; ders: string }) } : { tur: 'ders', ad: null, ders: devam.ders })
+                basladi.current = devam.s
+                navigate(`/katil?s=${devam.s}`, { replace: true })
+              }}
+            >
+              <b className="block text-ze-cyan">Devam et</b>
+              <span className="text-sm text-slate-300">{devam.ders}</span>
+            </button>
+          )}
+          <KodFormu gonder={kodlaKatil} />
+        </div>
+      )}
 
       {durum.tur === 'hata' && (
         <div className="space-y-5 animate-pop">
@@ -258,7 +276,7 @@ export default function Katil() {
           <div className="glass-panel p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="min-w-0">
-                <span className="font-mono text-xs text-ze-cyan font-bold">Canlı yoklama</span>
+                <span className="font-mono text-xs text-ze-cyan font-bold">Yoklama</span>
                 <h1 className="font-display font-extrabold text-xl truncate">{durum.bilet.ders}</h1>
                 {durum.bilet.baslik && <p className="text-xs text-slate-400 truncate">{durum.bilet.baslik}</p>}
               </div>
@@ -323,12 +341,12 @@ function KodFormu({ gonder, kucuk = false }: { gonder: (kod: string) => Promise<
                 <span className="font-display font-extrabold text-2xl text-ze-gradient">ZE</span>
               </div>
             </div>
-          <h1 className="font-display font-extrabold text-3xl tracking-tight">Derse katıl</h1>
+          <h1 className="font-display font-extrabold text-3xl tracking-tight">Katıl</h1>
         </div>
       )}
       <div className="glass-panel p-5 space-y-4">
         <label htmlFor="ders-kodu" className="text-xs font-mono uppercase tracking-wider text-slate-300 block text-center">
-          6 haneli ders kodu
+          6 haneli kod
         </label>
         <input
           id="ders-kodu"
@@ -337,7 +355,7 @@ function KodFormu({ gonder, kucuk = false }: { gonder: (kod: string) => Promise<
           autoComplete="off"
           maxLength={7}
           placeholder="123 456"
-          aria-label="6 haneli sayısal ders kodu"
+          aria-label="6 haneli sayısal kod"
           value={kod}
           onChange={(e) => {
             setKod(e.target.value)
@@ -426,8 +444,13 @@ function dosyaAdi(ders: string, baslik: string | null | undefined, slayt: number
   return `${sade(ders) || 'Ders'}_${hafta ? `Hafta${hafta}_` : ''}Slayt${slayt ?? 0}.png`
 }
 
-function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; ders: string }) {
+function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | null; ders: string }) {
   const [durum, setDurum] = useState<DersDurumu | null>(null)
+  const [bilgi, bilgiYenile] = useOturumBilgisi(oturum)
+  // Yoklama bu sayfadayken (yedek modda) yazılabilir
+  const [yazilanAd, setYazilanAd] = useState<string | null>(null)
+  const ad = ilkAd ?? yazilanAd
+  const [takma, setTakma] = useState(() => oku(takmaAnahtari(oturum)))
   // Hocanın "hâlâ buradayım" isteği: yayın geldiği an (her yeni istek pencereyi yeniden açar)
   const [buradaIstek, setBuradaIstek] = useState(0)
 
@@ -484,6 +507,18 @@ function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; d
     })
   }, [dersBitti, oturum])
 
+  const tur = bilgi?.tur ?? null
+  const dersMi = tur === 'ders'
+  // Kimliği olmayan öğrenci önce tek giriş kartını görür (derste numara, etkinlikte takma ad)
+  const kimliksiz = tur !== null && ad === null && !takma && !durum?.bitti
+  function kimlikTamam(yeni: string, yoklamaYazildi: boolean) {
+    setTakma(yeni)
+    if (yoklamaYazildi) {
+      sakla(katildiAnahtari(oturum), JSON.stringify({ ad: yeni, ders: durum?.ders ?? ders }))
+      setYazilanAd(yeni)
+    }
+    bilgiYenile()
+  }
   const adim = durum?.adim
   // Veri tasarrufu: açıkken slayt görseli telefona indirilmez (yalnızca slaytın yazısı görünür)
   const [tasarruf, setTasarruf] = useState(() => oku('amfi_veri_tasarrufu') === '1')
@@ -531,7 +566,32 @@ function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; d
         </div>
       )}
 
-      {ad === null && durum?.yoklama_acik && !durum.bitti && (
+      {kimliksiz && tur && <KimlikKarti oturum={oturum} tur={tur} kodYoklama={!!bilgi?.kod_yoklama} tamam={kimlikTamam} />}
+
+      {!kimliksiz && ad === null && takma && !durum?.bitti && (
+        <p className="text-sm text-slate-300 flex items-center justify-between gap-2" data-denetim="girdin">
+          <span>
+            <b className="text-white">{takma}</b> olarak girdin
+          </span>
+          <button
+            className="underline text-slate-400 py-2"
+            onClick={() => {
+              sakla(takmaAnahtari(oturum), '')
+              setTakma('')
+            }}
+          >
+            {dersMi ? 'Ben değilim' : 'Adımı değiştir'}
+          </button>
+        </p>
+      )}
+
+      {dersMi && !kimliksiz && ad === null && !durum?.bitti && bilgi?.kod_yoklama && <KimlikKarti oturum={oturum} tur="ders" kodYoklama tamam={kimlikTamam} />}
+
+      {dersMi && !kimliksiz && ad === null && !durum?.bitti && !bilgi?.kod_yoklama && !bilgi?.yoklama_acik && (
+        <p className="rounded-2xl bg-white/5 border border-white/10 p-3 text-sm text-slate-300">Yoklama şu an kapalı. Derse katılabilirsin; yoklama için hocan karekodu ya da kodla yoklamayı açabilir.</p>
+      )}
+
+      {dersMi && !kimliksiz && ad === null && durum?.yoklama_acik && !durum.bitti && !bilgi?.kod_yoklama && (
         <div className="rounded-2xl bg-sari/10 border border-sari/35 p-3 flex gap-3 items-start">
           <span className="w-9 h-9 shrink-0 rounded-xl bg-sari/20 text-sari flex items-center justify-center text-lg" aria-hidden>
             📲
@@ -543,8 +603,8 @@ function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; d
         </div>
       )}
 
-      <section className="glass-panel p-4 flex-1 flex flex-col">
-        {!durum ? (
+      <section className={`glass-panel p-4 flex-1 flex flex-col ${kimliksiz ? 'hidden' : ''}`}>
+        {!durum || (kimliksiz && adim) ? (
           <div className="my-auto space-y-4" aria-busy="true">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl p-1 animate-spin" style={{ background: 'conic-gradient(from 0deg, #ff4d9d, #7c5cff, #22e3d2, #ff4d9d)' }}>
@@ -574,8 +634,8 @@ function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; d
                   <span className="font-display font-extrabold text-xl text-ze-gradient">ZE</span>
                 </div>
               </div>
-              <h1 className="font-display font-extrabold text-2xl">{durum.ders?.startsWith('Etkinlik:') ? 'Etkinlik bitti, teşekkürler' : 'Ders bitti, teşekkürler'}</h1>
-              <p className="text-xs text-slate-300">{durum.ders}</p>
+              <h1 className="font-display font-extrabold text-2xl">{MOD_METINLERI[tur ?? 'ders'].bitti}, teşekkürler</h1>
+              <p className="text-xs text-slate-300">{tur === 'etkinlik' ? 'Takma adlar 24 saat sonra silinir.' : durum.ders}</p>
             </div>
             {karne && (
               <div className="glass-panel p-5 space-y-3 text-left border-ze-cyan/40">
@@ -681,7 +741,7 @@ function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; d
             )}
           </div>
         ) : adim?.tur === 'soru' ? (
-          <SoruCevabi key={adim.id} oturum={oturum} adim={adim} yoklamali={ad !== null} numarali={!!durum?.ders && !durum.ders.startsWith('Etkinlik:')} />
+          <SoruCevabi key={`${adim.id}-${takma}`} oturum={oturum} adim={adim} yoklamali={ad !== null} numarali={dersMi} />
         ) : adim?.tur === 'fikir' || adim?.tur === 'oylama' || adim?.tur === 'video' ? (
           <EtkinlikCevabi key={adim.id} oturum={oturum} adim={adim} telefonModu={!!durum?.telefon_modu} />
         ) : adim?.tur === 'yoklama' ? (
@@ -700,19 +760,19 @@ function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; d
               <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="relative z-10 w-14 h-14" />
             </div>
             <div className="space-y-2">
-              <h1 className="font-display font-bold text-xl leading-snug">Hocanın ekranını izle. Bir sonraki adım burada görünecek.</h1>
-              <p className="text-xs text-slate-400">Ders akışı canlı bağlı. Yeni soru ya da etkinlik başlayınca ekranın kendiliğinden açılır.</p>
+              <h1 className="font-display font-bold text-xl leading-snug">Perdeyi izle. Bir sonraki adım burada görünecek.</h1>
+              <p className="text-xs text-slate-400">Bağlantın canlı. Yeni soru başlayınca ekranın kendiliğinden açılır.</p>
             </div>
           </div>
         )}
       </section>
 
       {durum && !durum.bitti && ad !== null && buradaIstek > 0 && <BuradayimPenceresi oturum={oturum} istek={buradaIstek} />}
-      {durum && !durum.bitti && <SinifDugmeleri oturum={oturum} numarali={!!durum.ders && !durum.ders.startsWith('Etkinlik:')} />}
+      {durum && !durum.bitti && !kimliksiz && <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={adim?.tur === 'soru'} />}
       <TelefonFinali oturum={oturum} />
       {durum && !durum.bitti && !(adim?.tur === 'soru' && adim.soru_durum === 'acik') && <TepkiSeridi oturum={oturum} />}
-      {oturumKodu && !durum?.bitti && (
-        <span className="fixed right-3 bottom-3 z-20 rounded-lg bg-ze-bg/80 border border-white/10 px-2 py-1 font-mono text-[11px] text-slate-400 backdrop-blur" title="Ders kodu (sayfa yenilenirse kod sorulmaz)">
+      {oturumKodu && !durum?.bitti && !bilgi?.bitti && (
+        <span className="fixed right-3 bottom-3 z-20 rounded-lg bg-ze-bg/80 border border-white/10 px-2 py-1 font-mono text-[11px] text-slate-400 backdrop-blur" title="Katılım kodu (sayfa yenilenirse kod sorulmaz)">
           Kod {oturumKodu.slice(0, 3)} {oturumKodu.slice(3)}
         </span>
       )}

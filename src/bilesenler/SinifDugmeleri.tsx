@@ -12,7 +12,7 @@ interface Durumum {
 }
 
 const HATALAR: Record<string, string> = {
-  katilmadin: 'Düğmeleri kullanmak için yoklama vermiş ya da takma ad almış olmalısın.',
+  katilmadin: 'Düğmeleri kullanmak için önce giriş yap.',
   metin_kisa: 'Sorun çok kısa. Birkaç kelimeyle yaz.',
   metin_uzun: 'Sorun çok uzun (en fazla 280 harf).',
   sinir: 'Cevap bekleyen 3 sorun var. Birinin cevaplanmasını bekle.',
@@ -21,7 +21,7 @@ const HATALAR: Record<string, string> = {
 }
 
 /** Derse katılmış öğrencinin düğmeleri: parmak kaldır, soru sor, sıkıldım. Mola ve çekiliş durumu da burada görünür. */
-export default function SinifDugmeleri({ oturum, numarali = false }: { oturum: string; /** Ders oturumu: kimlik için öğrenci numarası istenir (yoklama yazmaz) */ numarali?: boolean }) {
+export default function SinifDugmeleri({ oturum, numarali = false, oyunda = false }: { oturum: string; /** Ders oturumu: kimlik için öğrenci numarası istenir */ numarali?: boolean; /** Soru ekrandayken seçilmiş takım değiştirilemez */ oyunda?: boolean }) {
   const [d, setD] = useState<Durumum | null>(null)
   const [takim, setTakim] = useState<{ sayi: number; takim: number | null }>({ sayi: 0, takim: null })
   const [soruAcik, setSoruAcik] = useState(false)
@@ -49,7 +49,7 @@ export default function SinifDugmeleri({ oturum, numarali = false }: { oturum: s
     setMesgul(false)
     const hata = (data as { hata?: string } | null)?.hata
     if (hata) {
-      setMesaj({ tur: 'kotu', metin: hata === 'kilitli' ? 'Cevap verdikten sonra takım değiştirilemez.' : (HATALAR[hata] ?? 'Takım seçilemedi.') })
+      setMesaj({ tur: 'kotu', metin: hata === 'kilitli' ? 'Oyun başladıktan sonra takım değiştirilemez.' : (HATALAR[hata] ?? 'Takım seçilemedi.') })
       return
     }
     await sor()
@@ -153,10 +153,10 @@ export default function SinifDugmeleri({ oturum, numarali = false }: { oturum: s
               return (
                 <button
                   key={no}
-                  disabled={mesgul}
-                  onClick={() => takimSec(no)}
+                  disabled={mesgul || (oyunda && takim.takim !== null && takim.takim !== no)}
+                  onClick={() => takim.takim !== no && takimSec(no)}
                   className={`rounded-xl px-3 py-2 text-sm font-bold border transition active:scale-95 ${
-                    takim.takim === no ? `bg-gradient-to-br ${b.renk} border-white/40 text-white` : 'bg-white/5 border-white/10 hover:bg-white/10'
+                    takim.takim === no ? `bg-gradient-to-br ${b.renk} border-white/40 text-white` : 'bg-white/5 border-white/10 hover:bg-white/10 disabled:opacity-35'
                   }`}
                 >
                   {b.emoji} {b.ad}
@@ -164,6 +164,7 @@ export default function SinifDugmeleri({ oturum, numarali = false }: { oturum: s
               )
             })}
           </div>
+          {oyunda && takim.takim !== null && <p className="text-xs text-slate-400">Oyun sürerken takım değişmez.</p>}
         </div>
       )}
       <div className="grid grid-cols-3 gap-2">
@@ -231,7 +232,7 @@ export default function SinifDugmeleri({ oturum, numarali = false }: { oturum: s
       {bekleyen && (
         <form onSubmit={adAlVeDevamEt} className="cam-panel rounded-2xl p-3 space-y-2 girdi">
           <p className="text-sm font-bold">{numarali ? 'Önce öğrenci numaranı yaz' : 'Önce kendine bir takma ad seç'}</p>
-          <p className="text-xs text-slate-400">{numarali ? 'Perdede adınla görünürsün. Bu yoklama yerine geçmez.' : 'Perdede bu adla görünürsün. Yoklamaya girmediysen de düğmeleri kullanabilirsin.'}</p>
+          <p className="text-xs text-slate-400">{numarali ? 'Perdede adın ve soyadının baş harfiyle görünürsün.' : 'Perdede bu adla görünürsün.'}</p>
           <div className="flex gap-2">
             <input autoFocus required minLength={numarali ? 1 : 2} maxLength={numarali ? 20 : 24} inputMode={numarali ? 'numeric' : undefined} className="giris-kutusu" placeholder={numarali ? 'Öğrenci numaran' : 'Takma ad'} value={adGirdisi} onChange={(e) => setAdGirdisi(e.target.value)} />
             <button disabled={mesgul} className="parlak-buton rounded-xl px-4 py-2 text-sm font-bold">Tamam</button>

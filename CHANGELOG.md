@@ -1,5 +1,10 @@
 # Sürüm Geçmişi
 
+## v0.70.0 (29 Kasım 2026)
+`0054_buradayim.sql` PGlite testinden geçti ve apply_migration ile canlıya uygulandı (`sessions.burada_istek`, `attendance.ara_dogrulama`, `burada_ac`, `buradayim`).
+- **"Hâlâ buradayım" (isteğe bağlı):** hoca ⋯ menüsünden isteyince yoklaması olan öğrencilerin telefonunda 20 saniyelik pencere açılır; hoca doğrulayan sayısını görür. Basmayanın yoklaması değişmez. Oturum listesinde ve Excel'de (yalnızca istek yapılmışsa) "Ders ortası doğrulama" sütunu. Ders dışı etkinliklerde yoktur. Telefon o anda kapalıysa ya da bağlantısı yoksa pencere sonradan açılmaz. Uçtan uca test: `scripts/buradayim-testi.mjs`.
+- ⋯ menüsündeki uzun yazılar artık panelden taşmıyor; menü kısa ekranda kaydırılır.
+
 ## v0.69.1 (29 Kasım 2026)
 Veritabanı değişikliği yok.
 - **Oyun başa dönmüyor:** perdede kendi kendine oynayan örnek sahne canlı oyunda artık yok. İlk sorunun sonucu açılana kadar yalnızca gerçek katılımcıların başlangıç dizilişi durur; sonrasında tek sahne gerçek verilidir. Botlarla 6 soruluk merdiven, orman ve ejderha oynandı: her soruda sonuçlar birikti ve sonda final/sonuç açıklandı (`scripts/oyun-butunlugu-testi.mjs`).

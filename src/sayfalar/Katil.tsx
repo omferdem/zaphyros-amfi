@@ -13,6 +13,7 @@ import { EtkinlikCevabi } from '../bilesenler/Etkinlik'
 import { useSlaytGorseli } from '../lib/gorsel'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import SinifDugmeleri from '../bilesenler/SinifDugmeleri'
+import { BuradayimPenceresi } from '../bilesenler/Buradayim'
 
 interface Bilet {
   bilet: string
@@ -427,6 +428,8 @@ function dosyaAdi(ders: string, baslik: string | null | undefined, slayt: number
 
 function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; ders: string }) {
   const [durum, setDurum] = useState<DersDurumu | null>(null)
+  // Hocanın "hâlâ buradayım" isteği: yayın geldiği an (her yeni istek pencereyi yeniden açar)
+  const [buradaIstek, setBuradaIstek] = useState(0)
 
   useEffect(() => {
     let iptal = false
@@ -441,6 +444,7 @@ function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; d
         if (payload && typeof payload === 'object' && 'ders' in payload) setDurum(payload as DersDurumu)
         else sor()
       })
+      .on('broadcast', { event: 'burada' }, () => setBuradaIstek(Date.now()))
       .subscribe()
     const t = setInterval(sor, 5000)
     const gorunur = () => {
@@ -703,6 +707,7 @@ function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; d
         )}
       </section>
 
+      {durum && !durum.bitti && ad !== null && buradaIstek > 0 && <BuradayimPenceresi oturum={oturum} istek={buradaIstek} />}
       {durum && !durum.bitti && <SinifDugmeleri oturum={oturum} numarali={!!durum.ders && !durum.ders.startsWith('Etkinlik:')} />}
       <TelefonFinali oturum={oturum} />
       {durum && !durum.bitti && !(adim?.tur === 'soru' && adim.soru_durum === 'acik') && <TepkiSeridi oturum={oturum} />}

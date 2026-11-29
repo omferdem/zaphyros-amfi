@@ -13,7 +13,7 @@ export async function dersYoklamalari(oturumIdleri: string[]): Promise<Yoklama[]
   for (let bas = 0; ; bas += SAYFA) {
     const { data, error } = await supabase
       .from('attendance')
-      .select('session_id, student_id, yontem, zaman')
+      .select('session_id, student_id, yontem, zaman, ara_dogrulama')
       .in('session_id', oturumIdleri)
       .order('zaman')
       .order('student_id')

@@ -187,6 +187,7 @@ export default function OturumDetay() {
                   </td>
                   <td className="py-1.5 text-xs text-slate-400 w-28">
                     {y && `${saat(y.zaman)} ${y.yontem === 'elle' ? '(elle)' : ''}`}
+                    {y?.ara_dogrulama && <span className="block text-emerald-300">✓ ders ortası {saat(y.ara_dogrulama)}</span>}
                   </td>
                   <td className="py-1.5 text-right w-24">
                     <button

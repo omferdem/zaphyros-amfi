@@ -81,6 +81,8 @@ export async function raporuExceleAktar(ders: Ders, ogrenciler: Ogrenci[], oturu
 export async function oturumuExceleAktar(ders: Ders, oturum: Oturum, ogrenciler: Ogrenci[], yoklamalar: Yoklama[]) {
   const { default: writeXlsxFile } = await import('write-excel-file/browser')
   const kayit = new Map(yoklamalar.map((y) => [y.student_id, y]))
+  // Ek sütun yalnızca bu oturumda doğrulama istenmişse
+  const araVar = yoklamalar.some((y) => y.ara_dogrulama)
   const kalin = { fontWeight: 'bold' as const }
   const veri = [
     [
@@ -89,6 +91,7 @@ export async function oturumuExceleAktar(ders: Ders, oturum: Oturum, ogrenciler:
       { value: 'Durum', ...kalin },
       { value: 'Saat', ...kalin },
       { value: 'Yöntem', ...kalin },
+      ...(araVar ? [{ value: 'Ders ortası doğrulama', ...kalin }] : []),
     ],
     ...ogrenciler.map((o) => {
       const y = kayit.get(o.id)
@@ -98,12 +101,13 @@ export async function oturumuExceleAktar(ders: Ders, oturum: Oturum, ogrenciler:
         { value: y ? 'Var' : 'Yok', type: String },
         { value: y ? new Date(y.zaman).toLocaleTimeString('tr-TR') : '', type: String },
         { value: y ? (y.yontem === 'qr' ? 'QR' : 'Elle') : '', type: String },
+        ...(araVar ? [{ value: y?.ara_dogrulama ? new Date(y.ara_dogrulama).toLocaleTimeString('tr-TR') : '', type: String }] : []),
       ]
     }),
   ]
   await writeXlsxFile(veri, {
     sheet: 'Yoklama',
-    columns: [{ width: 14 }, { width: 28 }, { width: 8 }, { width: 10 }, { width: 8 }],
+    columns: [{ width: 14 }, { width: 28 }, { width: 8 }, { width: 10 }, { width: 8 }, ...(araVar ? [{ width: 22 }] : [])],
     stickyRowsCount: 1,
   }).toFile(dosyaAdi(`Yoklama ${dosyaEtiketi(ders)} ${oturumAdi(oturum)}.xlsx`))
 }

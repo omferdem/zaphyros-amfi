@@ -189,6 +189,8 @@ export interface Yoklama {
   student_id: string
   yontem: 'qr' | 'elle'
   zaman: string
+  /** Ders ortası "hâlâ buradayım" doğrulaması (yoksa boş) */
+  ara_dogrulama?: string | null
   /** Başka şubede misafir olarak katıldığı için bu şubenin oturumunda var sayılan kayıt (gerçek kayıt değil) */
   baska_sube?: boolean
 }

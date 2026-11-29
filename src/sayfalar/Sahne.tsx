@@ -23,6 +23,7 @@ import { oyunuAc, TAKIM_SECILEBILIR } from '../lib/oyunAc'
 import { zorlukBekleyenAl, zorlukBekleyenAyarla, zorlukYaz } from '../lib/zorluk'
 import { GIZLI_KOD_ONEKI, oturumEtkinlikMi } from '../lib/etkinlik'
 import GirisEkrani, { Katilanlar } from '../bilesenler/GirisEkrani'
+import { BuradayimDugmesi } from '../bilesenler/Buradayim'
 import YorumBandi, { yorumYayinla } from '../bilesenler/YorumBandi'
 import { sinifYorumlari } from '../lib/yorum'
 import OyunProvasi from '../bilesenler/OyunProvasi'
@@ -679,6 +680,7 @@ export default function Sahne() {
   if (oturum.bitti) return <DersBitti oturum={oturum} katilan={gelenler.length} yenidenAc={dersiYenidenAc} />
 
   const yoklamaSahnesiMi = !(aktif?.tur === 'soru' || aktif?.tur === 'fikir' || aktif?.tur === 'oylama' || aktif?.tur === 'video' || aktif?.tur === 'oyun' || (slaytGorunumu && aktif))
+  const etkinlikMi = oturumEtkinlikMi(oturum)
 
   const araclar = (
     <div className="flex w-full min-w-0 flex-nowrap items-center gap-1.5 [&_button]:whitespace-nowrap [&_button]:shrink-0 [&_button]:!py-1 [&_button]:!min-h-10 [&_button]:!min-w-10 [&_summary]:!py-1 [&_summary]:!min-h-10 [&_summary]:!min-w-10 [&_summary]:flex [&_summary]:items-center [&_summary]:justify-center">
@@ -780,7 +782,7 @@ export default function Sahne() {
         <summary className="ikincil-buton cursor-pointer list-none select-none" title="Yoklama, kod, tam ekran ve diğer ayarlar">
           ⋯
         </summary>
-        <div className="absolute right-0 top-full mt-1 z-[70] w-56 cam-panel rounded-2xl p-2 grid gap-1 text-sm">
+        <div className="absolute right-0 top-full mt-1 z-[70] w-64 max-h-[calc(100dvh-56px)] overflow-y-auto cam-panel rounded-2xl p-2 grid gap-1 text-sm [&_button]:!whitespace-normal [&_button]:!leading-snug">
           <button className="ikincil-buton text-left" onClick={() => yoklamaDurumu(!acik)}>
             {acik ? '🔒 Yoklamayı kapat' : '🔓 Yoklamayı aç'}
           </button>
@@ -789,6 +791,7 @@ export default function Sahne() {
               {yoklamaKatmani ? '📱 Karekodu gizle' : '📱 Karekodu göster'}
             </button>
           )}
+          {!etkinlikMi && <BuradayimDugmesi oturum={oturumId} yoklamaSayisi={gelenler.length} />}
           <button className="ikincil-buton text-left" onClick={() => setKodGoster((g) => !g)}>
             {kodGoster ? '🙈 Kodu gizle' : '👁 Kodu göster'}
           </button>
@@ -853,7 +856,6 @@ export default function Sahne() {
   )
 
   const kodSeridiGoster = kodGoster && !!kod && !yoklamaSahnesiMi
-  const etkinlikMi = oturumEtkinlikMi(oturum)
 
   return (
     <>

@@ -13,3 +13,6 @@
 Depo adı, Supabase proje adı ve yerel klasör adı teknik kimliklerdir; ürün adı değişse de çalışmayı etkilemez, değiştirmek bağlantıları kırar.
 
 Soru: Ürün adı **ZAPEDU** mu kalsın (Zaphyros yalnızca marka sahibi/filigran, amfios kalıntıları temizlensin)?
+
+## Karar (29 Kasım 2026)
+Ürün adı **ZAPEDU**. Kodda görünen yerlerde zaten ZAPEDU; değiştirilecek kullanıcıya görünen metin bulunmadı. Bilerek bırakılanlar: masaüstü `appId` (`tr.edu.zaphyros.amfios`) ve paket adı (`amfios-masaustu`), dosya türü kimlikleri `amfios-icerik` ve `amfios-sube-yedegi` (eski dosyalar açılmaya devam etsin), CHANGELOG ve eski prototipteki AmfiOS kayıtları.

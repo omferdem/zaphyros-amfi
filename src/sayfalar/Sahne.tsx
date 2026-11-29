@@ -52,6 +52,7 @@ import { KATMAN, KATMAN_SINIFI, SERIT_SINIFI, useSahne, useUstKatman } from '../
 import { MOD_METINLERI, kalanYazisi, useYoklamaOzeti } from '../lib/oturumBaglami'
 import YedekYoklama from '../bilesenler/YedekYoklama'
 import { oku, sakla } from '../lib/cihaz'
+import EnerjiPaneli from '../bilesenler/EnerjiPaneli'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -1097,6 +1098,7 @@ export default function Sahne() {
       <KalePaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <HedefPaneli bicim="okculuk" oturum={oturum.id} anahtar={null} mod="perde" />
       <HedefPaneli bicim="dart" oturum={oturum.id} anahtar={null} mod="perde" />
+      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun={zapootOyunu} />}
     </>
   )
 }

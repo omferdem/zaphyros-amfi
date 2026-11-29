@@ -154,7 +154,7 @@ export function Merdiven({ d, sonSonuc, kucuk, joker, kapat, jokerler, tamEkran 
           })}
         </ol>
       ) : (
-        <MerdivenSahnesi d={d} sonSonuc={sonSonuc} jokerler={jokerler} oyuncular={oyuncular} />
+        <MerdivenSahnesi sigdir={tamEkran} d={d} sonSonuc={sonSonuc} jokerler={jokerler} oyuncular={oyuncular} />
       )}
       <div className="flex flex-wrap items-center gap-3 text-sm">
         {d.kazandi ? (
@@ -220,10 +220,10 @@ export function Merdiven({ d, sonSonuc, kucuk, joker, kapat, jokerler, tamEkran 
 }
 
 /** Perdede merdiven: Zirveye Tırmanış sahnesi ve yanında kurallar. */
-function MerdivenSahnesi({ d, sonSonuc, jokerler, oyuncular }: { d: MerdivenDurumu; sonSonuc: 'cikti' | 'dustu' | 'joker' | null; jokerler?: SoruJokerleri; oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] }) {
+function MerdivenSahnesi({ d, sonSonuc, jokerler, oyuncular, sigdir }: { sigdir: boolean; d: MerdivenDurumu; sonSonuc: 'cikti' | 'dustu' | 'joker' | null; jokerler?: SoruJokerleri; oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] }) {
   return (
-    <div className="flex-1 min-h-0 flex items-center justify-center">
-      <ZirveSahnesi d={d} sonSonuc={sonSonuc} jokerler={jokerler} sonOran={d.sonOran} oyuncular={oyuncular} />
+    <div className="flex-1 min-h-0 flex items-center justify-center" style={sigdir ? { containerType: 'size' } : undefined}>
+      <ZirveSahnesi sigdir={sigdir} d={d} sonSonuc={sonSonuc} jokerler={jokerler} sonOran={d.sonOran} oyuncular={oyuncular} />
     </div>
   )
 }

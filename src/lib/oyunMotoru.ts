@@ -36,8 +36,10 @@ export function enerjiHesapla(sonuclar: OyuncuSonucu[], hizli: (1 | 0)[] = []): 
   let enSeri = 0
   let son: EnerjiDurumu['son'] = null
   let sonDegisim = 0
+  // Derse geç katılan taban enerjiyle girer: ilk cevabından önceki cevapsız sorular sayılmaz
+  const ilkCevap = sonuclar.findIndex((s) => s === 1 || s === 0)
   for (const [i, s] of sonuclar.entries()) {
-    if (s === null) continue
+    if (s === null || (s === -1 && i < ilkCevap)) continue
     let d = 0
     if (s === 1) {
       d = ENERJI_DOGRU + (hizli[i] === 1 ? ENERJI_HIZLI : 0)

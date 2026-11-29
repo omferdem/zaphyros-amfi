@@ -63,6 +63,9 @@ h1, h2, h3, .baslik {
   bottom: var(--perde-alt, 0px);
 }
 
+/* Oyun sahnesinin sağında enerji paneli açıkken sahne daralır */
+.perde-alan[data-sahne='oyun'] { right: calc(var(--perde-sag, 0px) + var(--enerji-sag, 0px)); }
+
 /* ------------------------------------------------------------------ yüzeyler */
 .cam-panel {
   background: linear-gradient(155deg, rgba(36, 40, 96, 0.55), rgba(14, 17, 46, 0.78));

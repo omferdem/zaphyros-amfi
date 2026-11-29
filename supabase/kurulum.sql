@@ -1,6 +1,6 @@
 -- ZAPEDU kurulum SQL'i (bu dosya otomatik üretilir, elle düzenleme; kaynağı supabase/migrations)
 -- Yeni bir Supabase projesinde SQL Editor'e bu dosyanın tamamını yapıştırıp bir kez çalıştır.
--- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql
+-- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql
 
 -- ===========================================================================
 -- 0001_saglik.sql
@@ -8212,3 +8212,70 @@ begin
     perform cron.schedule('etkinlik-temizligi', '17 * * * *', 'select ozel.etkinlik_temizle()');
   end if;
 end $$;
+
+-- ===========================================================================
+-- 0058_ogrenci_enerjisi.sql
+-- ===========================================================================
+
+-- 0058: Öğrenci telefonda kendi enerjisini ve takımının toplamını görür
+--
+-- Enerji istemcide tek formülle (enerjiHesapla) hesaplanır; bu fonksiyon yalnızca gereken sonuç dizilerini verir:
+-- çağıran cihazın kendi dizisi ve takım arkadaşlarının ADSIZ dizileri (kimin ne yaptığı anlaşılmaz). Salt okunur.
+-- Dizi: açılan her soru için 1 doğru, 0 yanlış, -1 cevapsız, null henüz açılmamış (zombi_goster ile aynı kural).
+
+create function public.benim_enerjim(p_session uuid, p_cihaz text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with o as (
+    select s.lesson_id, s.aktif_adim, s.soru_durum, s.aktif_tur from public.sessions s
+    where s.id = p_session and p_cihaz ~ '^[0-9A-Za-z-]{8,64}$'
+  ),
+  sorular as (
+    select st.id, q.sure_sn,
+           row_number() over (order by st.sira, st.id)::integer as n,
+           ((st.id is distinct from o.aktif_adim or o.soru_durum = 'sonuc')
+            and exists (select 1 from public.responses r where r.session_id = p_session and r.step_id = st.id)) as acildi
+    from o
+    join public.lesson_steps st on st.lesson_id = o.lesson_id and st.tur = 'soru' and st.tur_id is not distinct from o.aktif_tur
+    join public.questions q on q.id = st.question_id
+  ),
+  benim as (
+    select u.takim from public.takim_uyeleri u
+    join public.takim_ayar a on a.session_id = u.session_id and u.takim <= a.sayi
+    where u.session_id = p_session and u.cihaz_id = p_cihaz
+  ),
+  cihazlar as (
+    select p_cihaz as cihaz
+    union
+    select u.cihaz_id from public.takim_uyeleri u where u.session_id = p_session and u.takim = (select takim from benim)
+  ),
+  diziler as (
+    select c.cihaz,
+      jsonb_build_object(
+        'sonuc', coalesce((
+          select jsonb_agg(case when not x.acildi then null when r.dogru is null then -1 when r.dogru then 1 else 0 end order by x.n)
+          from sorular x
+          left join public.responses r on r.session_id = p_session and r.step_id = x.id and r.cihaz_id = c.cihaz), '[]'::jsonb),
+        'hizli', coalesce((
+          select jsonb_agg(case when x.acildi and r.dogru and r.sure_ms <= x.sure_sn * 1000 / 3 then 1 else 0 end order by x.n)
+          from sorular x
+          left join public.responses r on r.session_id = p_session and r.step_id = x.id and r.cihaz_id = c.cihaz), '[]'::jsonb)
+      ) as d
+    from cihazlar c
+    limit 250
+  )
+  select case when not exists (select 1 from o) then jsonb_build_object('hata', 'oturum_yok')
+    else jsonb_build_object(
+      'soru', (select count(*) from sorular where acildi),
+      'ben', (select d from diziler where cihaz = p_cihaz),
+      'takim', (select takim from benim),
+      'uyeler', case when exists (select 1 from benim) then (select jsonb_agg(d order by cihaz) from diziler) end
+    ) end
+$$;
+
+revoke all on function public.benim_enerjim(uuid, text) from public;
+grant execute on function public.benim_enerjim(uuid, text) to anon, authenticated;

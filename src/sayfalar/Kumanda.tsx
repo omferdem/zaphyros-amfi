@@ -22,6 +22,7 @@ import { tepkiAyarGonder } from '../lib/tepki'
 import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KulePaneli, OrmanPaneli, RoketPaneli, KalePaneli } from '../bilesenler/GrafikOyunlari'
 import { MOD_METINLERI, useYoklamaOzeti } from '../lib/oturumBaglami'
 import YedekYoklama from '../bilesenler/YedekYoklama'
+import { EnerjiOzeti } from '../bilesenler/EnerjiPaneli'
 
 interface KumandaDurumu extends DersDurumu {
   katilan: number
@@ -262,6 +263,7 @@ export default function Kumanda() {
           {anahtar && <HocaYarisiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
           {anahtar && <MerdivenPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
           {anahtar && <KumandaBaslat oturum={oturum} anahtar={anahtar} />}
+          {anahtar && <EnerjiOzeti oturum={oturum} anahtar={anahtar} />}
           {anahtar && <ZombiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
           {anahtar && <RoketPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
           {anahtar && <EjderhaPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}

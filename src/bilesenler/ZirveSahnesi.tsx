@@ -28,7 +28,7 @@ interface Nokta {
   y: number
 }
 
-export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular }: { d: MerdivenDurumu; sonSonuc: 'cikti' | 'dustu' | 'joker' | null; jokerler?: SoruJokerleri; sonOran: number | null; oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] }) {
+export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular, sigdir = false }: { /** Harita, kapsayıcısının genişlik ve yüksekliğine sığar (perde) */ sigdir?: boolean; d: MerdivenDurumu; sonSonuc: 'cikti' | 'dustu' | 'joker' | null; jokerler?: SoruJokerleri; sonOran: number | null; oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] }) {
   const n = Math.max(1, d.toplam)
   useOyunSesi(d.gecmis.length, d.kazandi, true, 'merdiven')
   const yolRef = useRef<SVGPathElement>(null)
@@ -156,7 +156,7 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
   const guvenliKamp = (b: number) => b % GUVENLI_ARALIK === 0
 
   return (
-    <div className="relative mx-auto overflow-hidden rounded-3xl border border-white/10 [container-type:inline-size]" style={{ aspectRatio: '16 / 9', width: 'min(100%, calc((100dvh - var(--perde-ust, 0px) - var(--perde-alt, 0px) - 7rem) * 16 / 9))', background: `url("${gorselAdresi('arka-dag.webp')}") center / cover, linear-gradient(to top, #1e1b4b, #312e81 45%, #0ea5e9 130%)` }}>
+    <div className="relative mx-auto overflow-hidden rounded-3xl border border-white/10 [container-type:inline-size]" style={{ aspectRatio: '16 / 9', width: sigdir ? 'min(100cqw, calc(100cqh * 16 / 9))' : 'min(100%, calc((100dvh - var(--perde-ust, 0px) - var(--perde-alt, 0px) - 7rem) * 16 / 9))', background: `url("${gorselAdresi('arka-dag.webp')}") center / cover, linear-gradient(to top, #1e1b4b, #312e81 45%, #0ea5e9 130%)` }}>
       {/* gökyüzü: yükseldikçe kararır */}
       <div className="absolute inset-0 bg-slate-950 pointer-events-none transition-opacity duration-[1500ms]" style={{ opacity: ilerleme * 0.22 }} aria-hidden />
       {/* patika: yalnızca konum hesabı için (görseldeki gerçek patikayı izler), çizilmez */}

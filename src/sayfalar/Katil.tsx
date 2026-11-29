@@ -15,6 +15,7 @@ import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import SinifDugmeleri from '../bilesenler/SinifDugmeleri'
 import { BuradayimPenceresi } from '../bilesenler/Buradayim'
 import KimlikKarti, { takmaAnahtari } from '../bilesenler/KimlikKarti'
+import TelefonEnerjisi from '../bilesenler/TelefonEnerjisi'
 import { MOD_METINLERI, useOturumBilgisi } from '../lib/oturumBaglami'
 
 interface Bilet {
@@ -602,6 +603,9 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
           </p>
         </div>
       )}
+
+      {/* Enerji satırı sorunun üstünde ince bir şerittir; soruyu örtmez */}
+      {durum && !durum.bitti && !kimliksiz && <TelefonEnerjisi oturum={oturum} anahtar={`${adim?.id ?? ''}-${adim?.soru_durum ?? ''}`} />}
 
       <section className={`glass-panel p-4 flex-1 flex flex-col ${kimliksiz ? 'hidden' : ''}`}>
         {!durum || (kimliksiz && adim) ? (

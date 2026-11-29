@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.74.0 (30 Kasım 2026)
+`0058_ogrenci_enerjisi.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`benim_enerjim`, salt okunur).
+- **Her oyunda enerji:** perdede oyunun sağında panel. Takım modunda takım enerjisi üyelerin toplamı (kapasite üye x 100), yanında kişi başı ortalama; üyeler küçük karakter, ad ve barla; kalabalıkta en yüksek 8, en düşük 3 ve "+N kişi". Bireyselde karakterlerinde bar olan oyunlarda tek satır sınıf ortalaması, ötekilerde liste. Enerji yalnız göstergedir, kazananı değiştirmez.
+- Derse geç katılan taban enerjiyle girer (ilk cevabından önceki boş sorular sayılmaz).
+- Kumandada takım toplamları ve "yardım gereken" üç öğrenci; telefonda kendi enerjin ve takım toplamın.
+- Zirve haritası dar alanda başlığın üstüne taşmıyor.
+
 ## v0.73.1 (30 Kasım 2026)
 Veritabanı değişikliği yok.
 - **Kodla yoklama (yedek):** perdede ⋯ menüsünden ve telefon kumandasından 2 dk, 5 dk ya da elle kapatılana kadar açılır; açıkken araç şeridinde geri sayım ve kodla yazılan sayısı görünür. Yoklama listesinde "⌨ kodla" rozeti, süzgeci ve sayısı; Excel'de "Kodla".

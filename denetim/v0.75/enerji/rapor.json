@@ -1,0 +1,112 @@
+[
+  {
+    "ad": "kule-3-21",
+    "gecti": true,
+    "takimlar": [
+      {
+        "toplam": 385,
+        "uyeToplami": 385,
+        "uye": 7
+      },
+      {
+        "toplam": 385,
+        "uyeToplami": 385,
+        "uye": 7
+      },
+      {
+        "toplam": 385,
+        "uyeToplami": 385,
+        "uye": 7
+      }
+    ],
+    "ortalama": null,
+    "hatalar": []
+  },
+  {
+    "ad": "kale-3-21",
+    "gecti": true,
+    "takimlar": [
+      {
+        "toplam": 490,
+        "uyeToplami": 490,
+        "uye": 7
+      },
+      {
+        "toplam": 525,
+        "uyeToplami": 525,
+        "uye": 7
+      },
+      {
+        "toplam": 525,
+        "uyeToplami": 525,
+        "uye": 7
+      }
+    ],
+    "ortalama": null,
+    "hatalar": []
+  },
+  {
+    "ad": "halat-2-14",
+    "gecti": true,
+    "takimlar": [
+      {
+        "toplam": 525,
+        "uyeToplami": 525,
+        "uye": 7
+      },
+      {
+        "toplam": 420,
+        "uyeToplami": 420,
+        "uye": 7
+      }
+    ],
+    "ortalama": null,
+    "hatalar": []
+  },
+  {
+    "ad": "merdiven-3-21",
+    "gecti": true,
+    "takimlar": [
+      {
+        "toplam": 420,
+        "uyeToplami": 420,
+        "uye": 7
+      },
+      {
+        "toplam": 455,
+        "uyeToplami": 455,
+        "uye": 7
+      },
+      {
+        "toplam": 490,
+        "uyeToplami": 490,
+        "uye": 7
+      }
+    ],
+    "ortalama": null,
+    "hatalar": []
+  },
+  {
+    "ad": "kule-3-40",
+    "gecti": true,
+    "takimlar": [
+      {
+        "toplam": 945,
+        "uyeToplami": 945,
+        "uye": 14
+      },
+      {
+        "toplam": 995,
+        "uyeToplami": 995,
+        "uye": 13
+      },
+      {
+        "toplam": 925,
+        "uyeToplami": 925,
+        "uye": 13
+      }
+    ],
+    "ortalama": null,
+    "hatalar": []
+  }
+]

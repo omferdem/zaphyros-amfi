@@ -5,6 +5,8 @@ import { GUVENLI_ARALIK, merdivenHesapla, type MerdivenDurumu, type MerdivenSoru
 import { OYUN_OLAYI } from '../lib/oyun'
 import { zorlukOku } from '../lib/zorluk'
 import { useSahne } from '../lib/katmanlar'
+import { useEnerjiler } from './EnerjiPaneli'
+import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
 
 const ANAHTAR = (oturum: string) => `amfi_merdiven_${oturum}`
 
@@ -85,6 +87,7 @@ export default function MerdivenPaneli({ oturum, anahtar, mod, dugme = true }: {
   }, [oturum])
 
   const katman = useSahne('oyun', mod === 'perde' && kayit.acik && sorular.length > 0)
+  const enerji = useEnerjiler(oturum, anahtar)
   const perde = mod === 'perde'
   if (sorular.length === 0) return null
 
@@ -104,7 +107,7 @@ export default function MerdivenPaneli({ oturum, anahtar, mod, dugme = true }: {
 
   return (
     <div {...katman} className={perde ? 'perde-alan z-40 bg-slate-950/95 flex items-stretch justify-center p-2 overflow-hidden' : ''}>
-      <Merdiven tamEkran={perde} oyuncular={oyuncular} d={d} jokerler={{ kullanilan: jokerDurumu.kullanilan, seyirci: jokerDurumu.seyirci, kullan: jokerKullan, hata: jokerHata }} sonSonuc={sonSonuc?.sonuc ?? null} kucuk={!perde} joker={() => d.jokerlenebilir && kaydet({ ...kayit, jokerler: [...kayit.jokerler, d.jokerlenebilir] })} kapat={() => kaydet({ ...kayit, acik: false })} />
+      <Merdiven kisiler={perde ? enerji.oyuncular : []} tamEkran={perde} oyuncular={oyuncular} d={d} jokerler={{ kullanilan: jokerDurumu.kullanilan, seyirci: jokerDurumu.seyirci, kullan: jokerKullan, hata: jokerHata }} sonSonuc={sonSonuc?.sonuc ?? null} kucuk={!perde} joker={() => d.jokerlenebilir && kaydet({ ...kayit, jokerler: [...kayit.jokerler, d.jokerlenebilir] })} kapat={() => kaydet({ ...kayit, acik: false })} />
     </div>
   )
 }
@@ -119,7 +122,7 @@ export interface SoruJokerleri {
 
 const SIK_HARFLERI = ['A', 'B', 'C', 'D', 'E', 'F']
 
-export function Merdiven({ d, sonSonuc, kucuk, joker, kapat, jokerler, tamEkran = false, oyuncular }: { d: MerdivenDurumu; sonSonuc: 'cikti' | 'dustu' | 'joker' | null; kucuk: boolean; joker: () => void; kapat: () => void; jokerler?: SoruJokerleri; tamEkran?: boolean; oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] }) {
+export function Merdiven({ d, sonSonuc, kucuk, joker, kapat, jokerler, tamEkran = false, oyuncular, kisiler }: { kisiler?: EnerjiliOyuncu[]; d: MerdivenDurumu; sonSonuc: 'cikti' | 'dustu' | 'joker' | null; kucuk: boolean; joker: () => void; kapat: () => void; jokerler?: SoruJokerleri; tamEkran?: boolean; oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] }) {
   const basamaklar = Array.from({ length: d.toplam }, (_, i) => i + 1)
   return (
     <div className={`cam-panel rounded-3xl p-4 space-y-3 ${kucuk ? 'w-full' : tamEkran ? 'w-full h-full overflow-hidden flex flex-col' : 'w-[min(60rem,94vw)]'}`}>
@@ -154,7 +157,7 @@ export function Merdiven({ d, sonSonuc, kucuk, joker, kapat, jokerler, tamEkran 
           })}
         </ol>
       ) : (
-        <MerdivenSahnesi sigdir={tamEkran} d={d} sonSonuc={sonSonuc} jokerler={jokerler} oyuncular={oyuncular} />
+        <MerdivenSahnesi kisiler={kisiler} sigdir={tamEkran} d={d} sonSonuc={sonSonuc} jokerler={jokerler} oyuncular={oyuncular} />
       )}
       <div className="flex flex-wrap items-center gap-3 text-sm">
         {d.kazandi ? (
@@ -220,10 +223,10 @@ export function Merdiven({ d, sonSonuc, kucuk, joker, kapat, jokerler, tamEkran 
 }
 
 /** Perdede merdiven: Zirveye Tırmanış sahnesi ve yanında kurallar. */
-function MerdivenSahnesi({ d, sonSonuc, jokerler, oyuncular, sigdir }: { sigdir: boolean; d: MerdivenDurumu; sonSonuc: 'cikti' | 'dustu' | 'joker' | null; jokerler?: SoruJokerleri; oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] }) {
+function MerdivenSahnesi({ d, sonSonuc, jokerler, oyuncular, sigdir, kisiler }: { kisiler?: EnerjiliOyuncu[]; sigdir: boolean; d: MerdivenDurumu; sonSonuc: 'cikti' | 'dustu' | 'joker' | null; jokerler?: SoruJokerleri; oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] }) {
   return (
     <div className="flex-1 min-h-0 flex items-center justify-center" style={sigdir ? { containerType: 'size' } : undefined}>
-      <ZirveSahnesi sigdir={sigdir} d={d} sonSonuc={sonSonuc} jokerler={jokerler} sonOran={d.sonOran} oyuncular={oyuncular} />
+      <ZirveSahnesi kisiler={kisiler} sigdir={sigdir} d={d} sonSonuc={sonSonuc} jokerler={jokerler} sonOran={d.sonOran} oyuncular={oyuncular} />
     </div>
   )
 }

@@ -66,6 +66,16 @@ h1, h2, h3, .baslik {
 /* Oyun sahnesinin sağında enerji paneli açıkken sahne daralır */
 .perde-alan[data-sahne='oyun'] { right: calc(var(--perde-sag, 0px) + var(--enerji-sag, 0px)); }
 
+/* Sahnedeki öğrenciler: doğru bilen blok taşır / ilerler, yanlış bilen elini boş çevirir / duraksar */
+.kisi-tasi { animation: kisi-tasi 1.6s ease-in-out 2; }
+@keyframes kisi-tasi { 0%, 100% { translate: 0 0 } 25% { translate: -0.6cqh -1.4cqh } 50% { translate: 0 0 } 75% { translate: 0.6cqh -1.4cqh } }
+.kisi-ilerle { animation: kisi-ilerle 1.8s ease-out forwards; }
+@keyframes kisi-ilerle { from { translate: 0 0 } to { translate: 0 -1.8cqh } }
+.kisi-bos { animation: kisi-bos 0.5s ease-in-out 3; }
+@keyframes kisi-bos { 0%, 100% { rotate: 0deg } 25% { rotate: -9deg } 75% { rotate: 9deg } }
+.kisi-dur { opacity: 0.55; filter: grayscale(0.6); }
+@media (prefers-reduced-motion: reduce) { .kisi-tasi, .kisi-ilerle, .kisi-bos { animation: none; } }
+
 /* ------------------------------------------------------------------ yüzeyler */
 .cam-panel {
   background: linear-gradient(155deg, rgba(36, 40, 96, 0.55), rgba(14, 17, 46, 0.78));

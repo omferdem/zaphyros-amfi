@@ -1,6 +1,6 @@
 import GirisEkrani, { Katilanlar } from './GirisEkrani'
 import QRCode from 'qrcode'
-import { TAKIMLAR } from '../lib/takim'
+import { TAKIMLAR, takimBilgisi } from '../lib/takim'
 import { useEffect, useRef, useState } from 'react'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { GRUPLU_OYUNLAR } from '../lib/oyunAc'
@@ -147,7 +147,7 @@ export function Lobi({
               {takimSutunlari.map((t) => (
                 <div key={t.takim} className="glass-panel p-3 min-h-40">
                   <p className={`font-display font-extrabold text-lg ${TAKIM_RENKLERI[(t.takim - 1) % TAKIM_RENKLERI.length]}`}>
-                    Takım {t.takim} <span className="text-slate-400 text-sm">({t.adlar.length})</span>
+                    {takimBilgisi(t.takim).emoji} {takimBilgisi(t.takim).ad} <span className="text-slate-400 text-sm">({t.adlar.length})</span>
                   </p>
                   <ul className="mt-2 space-y-1 text-sm max-h-48 overflow-hidden">
                     {t.adlar.slice(0, 12).map((a, i) => (
@@ -346,7 +346,7 @@ export function Final({ oturumId, takimli, hedef = false, kapat }: { oturumId: s
         {hedef && ilk3[0] && asama >= 3 && <p className="text-3xl font-display font-extrabold text-ze-cyan animate-pop">🎯 Nişancı ödülü: {ilk3[0].ad}</p>}
         {takimli && kazananTakim && (
           <p className="text-2xl font-bold text-ze-yellow animate-pop">
-            Kazanan takım: Takım {kazananTakim.takim} · {hedef ? 'toplam' : 'üye başı'} {kazananTakim.ortalama} puan
+            Kazanan takım: {takimBilgisi(kazananTakim.takim).emoji} {takimBilgisi(kazananTakim.takim).ad} · {hedef ? 'toplam' : 'üye başı'} {kazananTakim.ortalama} puan
           </p>
         )}
         {!puanlar && <p className="text-slate-400">Sonuçlar hazırlanıyor…</p>}
@@ -374,7 +374,7 @@ export function Final({ oturumId, takimli, hedef = false, kapat }: { oturumId: s
             {takimlar.map((t) => (
               <li key={t.takim} className="glass-panel px-4 py-2 flex justify-between">
                 <span className="font-bold">
-                  {t.sira}. Takım {t.takim}
+                  {t.sira}. {takimBilgisi(t.takim).emoji} {takimBilgisi(t.takim).ad}
                 </span>
                 <span className="font-mono">{hedef ? 'toplam' : 'üye başı'} {t.ortalama}</span>
               </li>

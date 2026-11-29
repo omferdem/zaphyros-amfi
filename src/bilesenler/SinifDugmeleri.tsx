@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { cihazKimligi, sakla } from '../lib/cihaz'
 import { takimBilgisi } from '../lib/takim'
@@ -54,6 +54,21 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
     }
     await sor()
   }
+
+  // Oyun başladıktan sonra gelen öğrenci en az kişili takıma kendiliğinden yerleşir; oyun akışı beklemez
+  const atandi = useRef(false)
+  useEffect(() => {
+    if (!oyunda || takim.sayi === 0 || takim.takim !== null || atandi.current) return
+    atandi.current = true
+    // En az kişili takımı sunucu seçer (aynı anda gelenler sırayla yerleşir)
+    void supabase.rpc('takim_otomatik', { p_session: oturum, p_cihaz: cihazKimligi() }).then(async ({ data }) => {
+      const v = data as { durum?: string; takim?: number } | null
+      if (v?.durum && v.takim) {
+        setMesaj({ tur: 'iyi', metin: `Oyun sürüyor: ${takimBilgisi(v.takim).emoji} ${takimBilgisi(v.takim).ad} takıma katıldın.` })
+        await sor()
+      } else atandi.current = false
+    })
+  }, [oyunda, takim.sayi, takim.takim, oturum, sor])
 
   useEffect(() => {
     sor()

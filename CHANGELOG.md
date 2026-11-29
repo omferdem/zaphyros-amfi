@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.75.0 (30 Kasım 2026)
+`0059_gec_gelen_ve_kayip.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`takim_otomatik`, `giris_denemeleri`, `giris_denemesi_yaz`).
+- **Sahnede her öğrenci:** Kule'de her üye ayrı işçi (doğru bilen blok taşır, bilemeyen elini boş çevirir) ve enerji barı; Kale'de öğrenci başına takım renginde asker (doğru bilen ilerler, bilemeyen duraksar); Zirve'de herkes kendi doğru sayısındaki noktada tırmanır; Halat'ta en enerjik üye öne çıkar.
+- **Takım adları** lobi, final ve sahnelerde aynı: ad ve her takıma ayrı şekil (renk körü dostu).
+- **Geç gelen** oyun sürerken en az kişili takıma kendiliğinden yerleşir.
+- **Kim kayıp?** Derste listede olmayan numarayla deneyenler yoklama listesinde görünür; hoca doğru öğrenciyi seçince "Var" yazılır.
+
 ## v0.74.0 (30 Kasım 2026)
 `0058_ogrenci_enerjisi.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`benim_enerjim`, salt okunur).
 - **Her oyunda enerji:** perdede oyunun sağında panel. Takım modunda takım enerjisi üyelerin toplamı (kapasite üye x 100), yanında kişi başı ortalama; üyeler küçük karakter, ad ve barla; kalabalıkta en yüksek 8, en düşük 3 ve "+N kişi". Bireyselde karakterlerinde bar olan oyunlarda tek satır sınıf ortalaması, ötekilerde liste. Enerji yalnız göstergedir, kazananı değiştirmez.

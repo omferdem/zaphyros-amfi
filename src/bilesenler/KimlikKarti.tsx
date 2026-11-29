@@ -45,6 +45,9 @@ export default function KimlikKarti({
       : await supabase.rpc('takma_ad_al', { p_session: oturum, p_cihaz: cihazKimligi(), p_ad: deger })
     setMesgul(false)
     const s = (data ?? {}) as { durum?: string; ad?: string; hata?: string; yoklama?: boolean }
+    // Hoca "kim kayıp?" listesinde görsün: yanlış numara yazılmış olabilir
+    // Supabase sorgusu ancak then() ile gönderilir
+    if (ders && s.hata === 'numara_gecersiz') void supabase.rpc('giris_denemesi_yaz', { p_session: oturum, p_cihaz: cihazKimligi(), p_numara: deger }).then(() => {})
     if (error || !s.durum) return setHata(HATALAR[s.hata ?? ''] ?? 'Gönderilemedi. İnternet bağlantını kontrol et.')
     const ad = s.ad ?? deger
     sakla(ders ? 'amfi_ogrenci_no' : 'amfi_son_nick', ders ? deger : ad)

@@ -1,0 +1,22 @@
+[
+  {
+    "ad": "geç gelen en az kişili takıma (3.) kendiliğinden yerleşir",
+    "gecti": true,
+    "not": "[2,1,1]"
+  },
+  {
+    "ad": "telefonda takımına katıldığı yazar",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "hoca listesinde yanlış numara görünür",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "seçilen öğrenciye \"elle\" Var yazılır ve deneme kalkar",
+    "gecti": true,
+    "not": "[{\"yontem\":\"elle\",\"students\":{\"ogrenci_no\":\"902\"}}]"
+  }
+]

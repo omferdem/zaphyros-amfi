@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Ders, Ogrenci, Oturum, PuanSatiri, Yoklama } from '../lib/tipler'
+import KayipDenemeleri from '../bilesenler/KayipDenemeleri'
 import { DERSI_BITIR_SORUSU, ogrencileriGetir, ortakTelefonlar, oturumGetir, oturumlariGetir, oturumYoklamalari, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
 import { oturumuExceleAktar, yarismayiExceleAktar } from '../lib/rapor'
 import { dersEtiketi, oturumAdi, saat, tarihSaat } from '../lib/bicim'
@@ -131,6 +132,8 @@ export default function OturumDetay() {
           Excel'e aktar
         </button>
       </section>
+
+      <KayipDenemeleri oturum={oturumId} ogrenciler={ogrenciler} varOlanlar={new Set(kayit.keys())} degisti={() => void yukle()} />
 
       {puanlar.length > 0 && (
         <section className="cam-panel rounded-2xl p-5 space-y-3">

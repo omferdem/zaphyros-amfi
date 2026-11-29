@@ -19,6 +19,7 @@ import { takimBilgisi } from '../lib/takim'
 import { EJDERHA_ORANI, KAHRAMAN_CANI, ejderhaHesapla, type EjderhaDurumu } from '../lib/ejderha'
 import type { ZombiOyuncusu, ZombiSorusu } from '../lib/zombi'
 import Konfeti from './Konfeti'
+import { useEnerjiler } from './EnerjiPaneli'
 import HedefSahnesi from './HedefSahnesi'
 import type { HedefBicimi, HedefDurumu } from '../lib/hedef'
 import { BuyukVurgu, HavaiFisek } from './FinalEfekti'
@@ -845,28 +846,20 @@ export function KulePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
   )
 }
 
-/** Kule sahnesi ve takım üyelerinin adları (5 sn'de bir tazelenir). */
+/** Kule sahnesi ve takım üyeleri (ad, enerji, son sonuç). */
 function KuleSahnesiAdli({ oturum, anahtar, d, kucult }: { oturum: string; anahtar: string | null; d: KuleDurumu; kucult: () => void }) {
-  const [uyeler, setUyeler] = useState<Record<number, string[]>>({})
-  useEffect(() => {
-    let iptal = false
-    async function cek() {
-      const { data } = await supabase.rpc('takim_listesi', { p_session: oturum, p_anahtar: anahtar })
-      const l = (data as { takimlar?: { takim: number; adlar: string[] }[] } | null)?.takimlar
-      if (!iptal && l) setUyeler(Object.fromEntries(l.map((t) => [t.takim, t.adlar])))
-    }
-    void cek()
-    const t = setInterval(() => void cek(), 5000)
-    return () => {
-      iptal = true
-      clearInterval(t)
-    }
-  }, [oturum, anahtar])
+  const { takimlar } = useEnerjiler(oturum, anahtar)
+  const uyeler = useMemo(() => Object.fromEntries(takimlar.map((t) => [t.takim, t.uyeler])), [takimlar])
   return <KuleSantiyesi d={d} kucult={kucult} uyeler={uyeler} />
 }
 
-export function KuleSahnesi({ d, kucult, uyeler }: { d: KuleDurumu; kucult: () => void; uyeler?: Record<number, string[]> }) {
-  return <KuleSantiyesi d={d} kucult={kucult} uyeler={uyeler} />
+export function KuleSahnesi({ d, kucult }: { d: KuleDurumu; kucult: () => void }) {
+  return <KuleSantiyesi d={d} kucult={kucult} />
+}
+
+function KaleSahnesiAdli({ oturum, anahtar, d, kucult }: { oturum: string; anahtar: string | null; d: KaleHaritasi; kucult: () => void }) {
+  const { oyuncular } = useEnerjiler(oturum, anahtar)
+  return <KaleHaritaSahnesi h={d} takimSayisi={d.takimlar.length} kucult={kucult} askerler={oyuncular} />
 }
 
 // -------------------------------------------------------------------------------------------------- Kale kuşatması
@@ -892,7 +885,7 @@ export function KalePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
           </p>
         )
       }}
-      sahne={(d, kucult) => <KaleHaritaSahnesi h={d} takimSayisi={d.takimlar.length} kucult={kucult} />}
+      sahne={(d, kucult) => <KaleSahnesiAdli oturum={oturum} anahtar={anahtar} d={d} kucult={kucult} />}
     />
   )
 }

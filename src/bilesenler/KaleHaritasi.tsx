@@ -7,6 +7,8 @@ import { takimBilgisi } from '../lib/takim'
 import Konfeti from './Konfeti'
 import { BuyukVurgu, HavaiFisek } from './FinalEfekti'
 import { useSahne } from '../lib/katmanlar'
+import SahneKisisi from './SahneKisisi'
+import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
 
 export interface KaleHaritaGirdisi {
   takimSayisi: number
@@ -83,7 +85,7 @@ function KaleCizimi({ bayrak }: { bayrak: string }) {
 const KALE_STIL = `@keyframes kale-bayrak { 0%,100% { transform: skewY(0deg) scaleX(1) } 50% { transform: skewY(-9deg) scaleX(.88) } }`
 
 /** Kale kuşatması hücre haritası: ortada hedef kale, takımların kampları halkalar hâlinde toprağı paylaşır. */
-export function KaleHaritaSahnesi({ h, takimSayisi, kucult }: { h: KaleHaritasi; takimSayisi: number; kucult: () => void }) {
+export function KaleHaritaSahnesi({ h, takimSayisi, kucult, askerler = [] }: { h: KaleHaritasi; takimSayisi: number; kucult: () => void; /** Her öğrenci bir asker: ad, takım, enerji, son sonuç */ askerler?: EnerjiliOyuncu[] }) {
   const katman = useSahne('oyun')
   useOyunSesi(h.oynanan, h.bitti, true, 'kale')
   const sirali = [...h.takimlar].sort((a, b) => b.ic - a.ic || b.toplam - a.toplam)
@@ -108,8 +110,8 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult }: { h: KaleHaritasi;
         </button>
       </div>
       <div className="flex-1 min-h-0 grid lg:grid-cols-[1fr_12rem] gap-3">
-        <div className="relative min-h-0 rounded-3xl overflow-hidden border border-white/10 flex items-center justify-center" style={{ background: 'radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 80%)' }}>
-          <svg viewBox="0 0 100 100" className="h-full max-h-full w-auto max-w-full" role="img" aria-label="Kale haritası">
+        <div className="relative min-h-0 rounded-3xl overflow-hidden border border-white/10 flex flex-col items-center justify-center" style={{ containerType: 'size', background: 'radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 80%)' }}>
+          <svg viewBox="0 0 100 100" className="flex-1 min-h-0 max-h-full w-auto max-w-full" role="img" aria-label="Kale haritası">
             <defs>
               <filter id="kale-doku" x="0" y="0" width="100%" height="100%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="g" />
@@ -207,6 +209,36 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult }: { h: KaleHaritasi;
                 )
               })}
           </svg>
+          {askerler.length > 0 && (
+            <div className="shrink-0 w-full flex justify-around items-end gap-2 px-2 pt-[1cqh] pb-1 bg-slate-950/50" data-denetim="askerler">
+              {Array.from({ length: takimSayisi }, (_, t) => {
+                const ordu = askerler.filter((o) => o.takim === t + 1).sort((a, b) => b.enerji - a.enerji)
+                const gorunen = ordu.slice(0, 10)
+                return (
+                  <div key={t} className="flex flex-col items-center min-w-0 flex-1">
+                    <ul className="flex flex-wrap items-end justify-center gap-x-1 w-full" aria-label={`${takimBilgisi(t + 1).ad} ordusu`}>
+                      {gorunen.map((o, i) => (
+                        <SahneKisisi
+                          key={`${o.ad}-${i}`}
+                          o={o}
+                          raund={h.oynanan}
+                          genislik="clamp(30px, 6.4cqh, 64px)"
+                          dogruSinifi="kisi-ilerle"
+                          yanlisSinifi="kisi-dur"
+                          gorsel={
+                            <svg viewBox="0 0 36 54" className="h-[6.4cqh] min-h-[26px] w-auto" aria-hidden>
+                              <image href={gorselAdresi('kale-asker.webp')} width="36" height="54" filter={`url(#kale-boya-${t % RENKLER.length})`} />
+                            </svg>
+                          }
+                        />
+                      ))}
+                    </ul>
+                    {ordu.length > 10 && <span className="text-[11px] font-bold text-slate-200">+{ordu.length - 10} asker</span>}
+                  </div>
+                )
+              })}
+            </div>
+          )}
           {h.bitti && (
             <div className="absolute inset-0 flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px]">
               <div className="cam-panel rounded-[2rem] p-8 text-center space-y-2 girdi">

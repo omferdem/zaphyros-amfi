@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import Gorsel, { gorselAdresi } from './Gorsel'
+import Gorsel, { gorselAdresi, adIndeksi } from './Gorsel'
 import { DAG_GENISLIK, DAG_YOLU, DAG_YUKSEKLIK, ZIRVE_YUZDE } from '../lib/dagYolu'
 import Konfeti from './Konfeti'
 import { HavaiFisek } from './FinalEfekti'
 import { GUVENLI_ARALIK, type MerdivenDurumu } from '../lib/merdiven'
 import { sesCal, useOyunSesi } from '../lib/ses'
 import type { SoruJokerleri } from './MerdivenPaneli'
+import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
+import { takimBilgisi } from '../lib/takim'
 
 /**
  * Zirveye Tırmanış: sınıf bir tırmanış ekibidir. Dağın eteğinden zirveye kıvrılan patikada kamplar sıralanır;
@@ -28,7 +30,7 @@ interface Nokta {
   y: number
 }
 
-export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular, sigdir = false }: { /** Harita, kapsayıcısının genişlik ve yüksekliğine sığar (perde) */ sigdir?: boolean; d: MerdivenDurumu; sonSonuc: 'cikti' | 'dustu' | 'joker' | null; jokerler?: SoruJokerleri; sonOran: number | null; oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] }) {
+export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular, sigdir = false, kisiler = [] }: { /** Her öğrenci kendi doğru sayısındaki noktada tırmanır; takım oyununda halkası takım rengindedir */ kisiler?: EnerjiliOyuncu[]; /** Harita, kapsayıcısının genişlik ve yüksekliğine sığar (perde) */ sigdir?: boolean; d: MerdivenDurumu; sonSonuc: 'cikti' | 'dustu' | 'joker' | null; jokerler?: SoruJokerleri; sonOran: number | null; oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] }) {
   const n = Math.max(1, d.toplam)
   useOyunSesi(d.gecmis.length, d.kazandi, true, 'merdiven')
   const yolRef = useRef<SVGPathElement>(null)
@@ -187,6 +189,37 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
           <HavaiFisek />
         </>
       )}
+
+      {/* her öğrenci kendi noktasında: doğru sayısı kadar yukarıda */}
+      <ul className="contents" aria-label="Tırmanıcılar">
+        {[...kisiler]
+          .sort((a, b) => a.dogru - b.dogru || a.ad.localeCompare(b.ad, 'tr'))
+          .slice(0, 40)
+          .map((o, i, tum) => {
+            const kamp = Math.min(n, o.dogru)
+            const q = noktalar[kamp] ?? noktalar[0]
+            if (!q) return null
+            // Aynı noktadakiler yan yana dizilir
+            const sira = tum.slice(0, i).filter((x) => Math.min(n, x.dogru) === kamp).length
+            return (
+              <li
+                key={`${o.ad}-${i}`}
+                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition-all duration-[1500ms] z-[5]"
+                style={{ left: `${(q.x / DAG_GENISLIK) * 100 + ((sira % 2 ? -1 : 1) * Math.ceil(sira / 2) % 7) * 2.6 - 4}%`, top: `${(q.y / DAG_YUKSEKLIK) * 100 + Math.floor(sira / 14) * 4 + 4}%` }}
+                title={`${o.ad}: ${o.dogru} doğru, enerji ${o.enerji}`}
+                data-tirmanici
+              >
+                <span className="block rounded-full p-[0.15cqw]" style={{ boxShadow: o.takim ? `0 0 0 0.22cqw ${takimBilgisi(o.takim).hex}` : undefined }}>
+                  <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz={o.son === 'eksi' ? 'dus' : 'tirman'} emoji="🧗" className="w-[2.4cqw] h-[2.4cqw] drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[1.6cqw]" />
+                </span>
+                <span className="block w-[2.6cqw] h-[0.35cqw] rounded-full bg-black/70 overflow-hidden">
+                  <span className={`block h-full ${o.enerji >= 60 ? 'bg-emerald-400' : o.enerji >= 30 ? 'bg-amber-400' : 'bg-rose-500'}`} style={{ width: `${o.enerji}%` }} />
+                </span>
+                {kisiler.length <= 14 && <span className="max-w-[5cqw] truncate rounded bg-black/60 px-1 text-[0.85cqw] font-bold leading-tight">{o.ad.split(' ')[0]}</span>}
+              </li>
+            )
+          })}
+      </ul>
 
       {/* ekip */}
       <div ref={grupRef} className="absolute -translate-x-1/2 -translate-y-[85%] z-10" style={{ left: '9%', top: '95%' }}>

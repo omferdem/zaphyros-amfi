@@ -80,7 +80,10 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
   const kayma = h.konum * 9
 
   function takimAlani(t: 1 | 2) {
-    const uyeler = kisiler.filter((k) => k.takim === t).sort((x, y) => x.ad.localeCompare(y.ad, 'tr'))
+    // En enerjik üye halatın ortaya yakın ucunda öne çıkar
+    const enerjiye = kisiler.filter((k) => k.takim === t).sort((x, y) => y.enerji - x.enerji || x.ad.localeCompare(y.ad, 'tr'))
+    const onder = enerjiye.length > 1 ? enerjiye[0] : null
+    const uyeler = t === 1 ? [...enerjiye].reverse() : enerjiye
     const { sutun, satir } = takimDizilimi(uyeler.length)
     const boy = `min(calc(41vw / ${sutun}), calc(46vh / ${satir}), 7rem)`
     const yon = t === 1 ? -1 : 1 // takımın çektiği yön
@@ -101,7 +104,8 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
           return (
             <div
               key={`${k.ad}-${i}`}
-              className="relative flex flex-col items-center"
+              className={`relative flex flex-col items-center ${k === onder ? 'z-10 [scale:1.22]' : ''}`}
+              data-onder={k === onder ? '' : undefined}
               style={{ width: boy, ['--egim' as string]: `${yon * -8}deg`, transformOrigin: '50% 100%', animation: hareket, transform: sinif ? undefined : `rotate(${yon * -8}deg)` }}
             >
               <div className="relative w-[88%] h-[4px] sm:h-[5px] rounded-full bg-black/55 overflow-hidden" style={{ minHeight: 3 }} title={`Enerji ${k.enerji}`}>

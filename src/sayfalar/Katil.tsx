@@ -154,6 +154,8 @@ export default function Katil() {
       return
     }
     const sonuc = data as { durum?: string; ad?: string; hata?: string }
+    // Supabase sorgusu ancak then() ile gönderilir
+    if (sonuc.hata === 'liste_disi') void supabase.rpc('giris_denemesi_yaz', { p_session: oturum, p_cihaz: cihazKimligi(), p_numara: numara }).then(() => {})
     if (sonuc.hata) {
       const metin = HATALAR[sonuc.hata] ?? 'Bir sorun oldu. Tekrar dene.'
       if (KALICI.has(sonuc.hata)) {

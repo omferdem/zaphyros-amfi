@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import Konfeti from './Konfeti'
 import { HavaiFisek } from './FinalEfekti'
-import Gorsel, { arkaPlan, gorselAdresi } from './Gorsel'
+import Gorsel, { adIndeksi, arkaPlan, gorselAdresi } from './Gorsel'
+import SahneKisisi from './SahneKisisi'
+import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
 import { TAKIMLAR, takimBilgisi } from '../lib/takim'
 import { sesCal, useOyunSesi } from '../lib/ses'
 import type { KuleDurumu } from '../lib/kule'
@@ -16,7 +18,7 @@ const ZEMIN = 13
  * Kule yarışı: her takımın kendi şantiyesi. Bloklar gerçek görselleriyle sabit boyutta üst üste biner; kule yükseldikçe
  * kamera yukarı kayar (bloklar küçülmez). Yeni bloklar gökten iner, toz kalkar; rüzgâr kuralı işleyince üst blok sallanıp düşer.
  */
-export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucult: () => void; /** Takım numarasına göre üye adları */ uyeler?: Record<number, string[]> }) {
+export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucult: () => void; /** Takım numarasına göre üyeler */ uyeler?: Record<number, EnerjiliOyuncu[]> }) {
   const katman = useSahne('oyun')
   // Son güncellemede blok kazanan takımlar (işçileri birkaç saniye sevinir)
   const [sevinen, setSevinen] = useState<Set<number>>(new Set())
@@ -239,25 +241,35 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
             Blok kazanan takımın işçileri birkaç saniye sevinir; altlarında takım üyelerinin adları yazar. */}
         <div className="absolute inset-x-[2%] bottom-[7cqh] flex justify-around items-end z-20 pointer-events-none" data-denetim="isciler">
           {satirlar.map((s) => {
-            const sevinir = sevinen.has(s.takim) || d.bitti
-            const adlar = uyeler[s.takim] ?? []
-            return (
-              <div key={s.takim} className="flex flex-col items-center gap-0.5" style={{ width: genislik }}>
-                <div className="flex items-end -space-x-[1cqh]">
+            const ekip = [...(uyeler[s.takim] ?? [])].sort((a, b) => b.enerji - a.enerji)
+            // Üye adları henüz gelmediyse (önizleme) örnek üç işçi durur
+            if (ekip.length === 0)
+              return (
+                <div key={s.takim} className="flex items-end justify-center -space-x-[1cqh]" style={{ width: genislik }}>
                   {[0, 1, 2].map((i) => (
-                    <Gorsel key={i} ad={`ogrenci-${((s.takim * 3 + i) % 8) + 1}.webp`} poz={sevinir ? 'sevin' : 'kos'} emoji="👷" className="h-[11cqh] w-auto drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[5cqh]" />
+                    <Gorsel key={i} ad={`ogrenci-${((s.takim * 3 + i) % 8) + 1}.webp`} poz={sevinen.has(s.takim) || d.bitti ? 'sevin' : 'kos'} emoji="👷" className="h-[11cqh] w-auto drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[5cqh]" />
                   ))}
                 </div>
-                {adlar.length > 0 && (
-                  <ul className="flex flex-wrap justify-center gap-1 max-h-[6.4cqh] overflow-hidden max-w-full" aria-label={`${takimBilgisi(s.takim).ad} takım üyeleri`}>
-                    {adlar.slice(0, 8).map((ad, i) => (
-                      <li key={`${ad}-${i}`} className="rounded-full bg-slate-950/80 border px-1.5 text-[clamp(9px,1.7cqh,14px)] font-bold leading-snug whitespace-nowrap" style={{ borderColor: TAKIMLAR[(s.takim - 1) % TAKIMLAR.length].hex }}>
-                        {ad.split(' ')[0]}
-                      </li>
-                    ))}
-                    {adlar.length > 8 && <li className="text-[clamp(9px,1.7cqh,14px)] text-slate-200">+{adlar.length - 8}</li>}
-                  </ul>
-                )}
+              )
+            const gorunen = ekip.slice(0, 8)
+            return (
+              <div key={s.takim} className="flex flex-col items-center" style={{ width: genislik }}>
+                <ul className="flex flex-wrap items-end justify-center gap-x-[0.4cqh] gap-y-[0.3cqh] w-full" aria-label={`${takimBilgisi(s.takim).ad} takım işçileri`}>
+                  {gorunen.map((o, i) => (
+                    <SahneKisisi
+                      key={`${o.ad}-${i}`}
+                      o={o}
+                      raund={d.oynanan}
+                      genislik={gorunen.length > 4 ? '23%' : '30%'}
+                      dogruSinifi="kisi-tasi"
+                      yanlisSinifi="kisi-bos"
+                      dogruSimgesi={<img src={gorselAdresi('kule-tugla.webp')} alt="" className="absolute -top-[1.2cqh] left-1/2 -translate-x-1/2 h-[3cqh] w-auto z-10" />}
+                      yanlisSimgesi={<span className="absolute -top-[1.6cqh] right-0 text-[2.4cqh] leading-none z-10" aria-label="blok taşımadı">🤷</span>}
+                      gorsel={<Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz={d.bitti ? 'sevin' : o.son === 'arti' ? 'kos' : undefined} emoji="👷" className={`${gorunen.length > 4 ? 'h-[7.5cqh]' : 'h-[10cqh]'} w-auto drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]`} emojiClass="text-[5cqh]" />}
+                    />
+                  ))}
+                </ul>
+                {ekip.length > 8 && <span className="text-[clamp(9px,1.7cqh,14px)] font-bold rounded bg-slate-950/80 px-1">+{ekip.length - 8} işçi</span>}
               </div>
             )
           })}

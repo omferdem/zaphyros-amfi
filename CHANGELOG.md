@@ -1,5 +1,13 @@
 # Sürüm Geçmişi
 
+## v0.69.0 (29 Kasım 2026)
+Veritabanı değişikliği yok. Aynı gün canlı Supabase API'si (PostgREST) 28 Kasım'dan beri bağlantı alamıyordu (PGRST002/003); onayla proje yeniden başlatıldı.
+- **Giriş ekranı tek düzen:** solda tek karekod, sağda katılanlar (`GirisEkrani`); `oturumEtkinlikMi` lobi ve karekod kararlarının tek kaynağı. Ders içinden açılan oyun lobisinde karekod yok; etkinlik lobisinde oyuncu gelmeden Başlat kapalı; etkinlik quizinde de lobi. Kabul testi `scripts/giris-testi.mjs` (6/6 geçti).
+- **Görseller:** 88 görsel; Zirve 8 öğrenci, orman (zemin, ev, kurt, gözler), kale (zemin, merkez, takım renginde çadır ve asker, mancınık), hoca pozları. `ogrenci-8-tirman` ayrılamadığı için koşu pozu kullanılır.
+- Büyük oyun sahnesi perdede varsayılan açık (sayfa yenilenince boş perde kalmaz).
+- Yük testi (`scripts/yuk-testi.mjs`, 200 bot): `denetim/v0.69/YUK-TESTI.md`; bağlantı kopması: `KOPMA.md`.
+- Bilinen sorun: Hocayla yarış büyük sahnesi yukarı kayıyor ve üstte iki kat çiziliyor. Yapılmadı: "hâlâ buradayım", sıfırdan kurulum denemesi, marka adı kararı.
+
 ## v0.67.3 (24 Kasım 2026)
 `0053_numarayla_katil.sql` PGlite testinden geçti ve apply_migration ile canlıya uygulandı (`session_players.ogrenci_id`, `numarayla_katil`).
 - **Slayt okları:** ileri/geri okları slaydın üstüne binmiyor; slaydın altında ayrı bir şeritte (telefonda da okunur).

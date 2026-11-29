@@ -73,7 +73,8 @@ function OyunKabugu<D, V = Veri>({
       return false
     }
   })
-  const [buyuk, setBuyuk] = useState(false)
+  // Perdede büyük sahne varsayılan açıktır (sayfa yenilense de boş perde kalmaz); hoca küçültebilir
+  const [buyuk, setBuyuk] = useState(() => mod === 'perde')
   const [veri, setVeri] = useState<V | null>(null)
 
   const yenile = useCallback(async () => {

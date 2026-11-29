@@ -1,0 +1,101 @@
+{
+  "surum": "v0.69",
+  "sonuclar": [
+    {
+      "durum": "oyun-zombi-soru",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-zombi-soru__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-soru",
+      "ekran": "telefon-390",
+      "dosya": "oyun-zombi-soru__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-sonuc",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-zombi-sonuc__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-sonuc",
+      "ekran": "telefon-390",
+      "dosya": "oyun-zombi-sonuc__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-ejderha-soru",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-ejderha-soru__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-ejderha-soru",
+      "ekran": "telefon-390",
+      "dosya": "oyun-ejderha-soru__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-ejderha-sonuc",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-ejderha-sonuc__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-ejderha-sonuc",
+      "ekran": "telefon-390",
+      "dosya": "oyun-ejderha-sonuc__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-soru",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-orman-soru__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-soru",
+      "ekran": "telefon-390",
+      "dosya": "oyun-orman-soru__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-sonuc",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-orman-sonuc__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-sonuc",
+      "ekran": "telefon-390",
+      "dosya": "oyun-orman-sonuc__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-hoca-soru",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-hoca-soru__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-hoca-soru",
+      "ekran": "telefon-390",
+      "dosya": "oyun-hoca-soru__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-hoca-sonuc",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-hoca-sonuc__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-hoca-sonuc",
+      "ekran": "telefon-390",
+      "dosya": "oyun-hoca-sonuc__telefon-390.png",
+      "ihlaller": []
+    }
+  ]
+}

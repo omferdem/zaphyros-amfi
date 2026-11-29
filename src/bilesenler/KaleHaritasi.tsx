@@ -1,3 +1,4 @@
+import { gorselAdresi } from './Gorsel'
 import { TAKIMLAR } from '../lib/takim'
 import { supabase } from '../lib/supabase'
 import { useOyunSesi } from '../lib/ses'
@@ -47,25 +48,15 @@ const ZEMIN = ['#4d7c2f', '#7a6330', '#6b6b66']
 const ZEMIN_ACIK = ['#6a9a43', '#9a8244', '#8b8b85']
 
 /** Hücrenin sahibi takımın rengiyle çadır, bayrak ve asker çizer (halka küçüldükçe ölçek küçülür). */
-function KampCizimi({ x, y, renk, olcek, ad }: { x: number; y: number; renk: string; olcek: number; ad: string }) {
+function KampCizimi({ x, y, renk, olcek, ad, takim }: { x: number; y: number; renk: string; olcek: number; ad: string; takim: number }) {
   return (
     <g transform={`translate(${x} ${y + 0.8 * olcek}) scale(${olcek})`}>
       <ellipse cx="0" cy="2.2" rx="4.2" ry="1.1" fill="rgba(0,0,0,0.35)" />
-      {/* çadır */}
-      <polygon points="-2.8,1.9 0,-2.5 2.8,1.9" fill={renk} stroke="rgba(0,0,0,0.55)" strokeWidth="0.25" />
-      <polygon points="-0.8,1.9 0,-0.2 0.8,1.9" fill="rgba(0,0,0,0.55)" />
-      <polygon points="0,-2.5 -2.8,1.9 -1.6,1.9" fill="rgba(255,255,255,0.18)" />
+      <image href={gorselAdresi('kale-cadir.webp')} x="-3.4" y="-3.6" width="6.8" height="6" filter={`url(#kale-boya-${takim})`} />
+      <image href={gorselAdresi('kale-asker.webp')} x="-5.4" y="-3.4" width="3.6" height="5.4" filter={`url(#kale-boya-${takim})`} />
       {/* bayrak */}
-      <line x1="0" y1="-2.5" x2="0" y2="-5.6" stroke="#3f2d1a" strokeWidth="0.3" />
-      <polygon points="0,-5.6 2.9,-4.7 0,-3.8" fill={renk} stroke="#fff" strokeWidth="0.2" style={{ transformOrigin: '0px -4.7px', animation: 'kale-bayrak 1.6s ease-in-out infinite' }} />
-      {/* asker */}
-      <g transform="translate(-3.5 1.2)">
-        <line x1="1.1" y1="-3.4" x2="1.1" y2="1.4" stroke="#a8a29e" strokeWidth="0.22" />
-        <polygon points="1.1,-4.1 0.8,-3.3 1.4,-3.3" fill="#e5e7eb" />
-        <rect x="-0.7" y="-1.4" width="1.4" height="2.2" rx="0.4" fill={renk} stroke="rgba(0,0,0,0.5)" strokeWidth="0.15" />
-        <circle cx="0" cy="-2.1" r="0.75" fill="#fcd9b6" />
-        <path d="M-0.8 -2.3 A0.8 0.8 0 0 1 0.8 -2.3 Z" fill="#6b7280" />
-      </g>
+      <line x1="2.6" y1="0.5" x2="2.6" y2="-5.6" stroke="#3f2d1a" strokeWidth="0.3" />
+      <polygon points="2.6,-5.6 5.5,-4.7 2.6,-3.8" fill={renk} stroke="#fff" strokeWidth="0.2" />
       {ad && (
         <text x="0" y="4.4" fontSize="1.7" textAnchor="middle" fill="#fff" fontWeight="bold" stroke="rgba(0,0,0,0.7)" strokeWidth="0.3" paintOrder="stroke">
           {ad}
@@ -79,28 +70,9 @@ function KampCizimi({ x, y, renk, olcek, ad }: { x: number; y: number; renk: str
 function KaleCizimi({ bayrak }: { bayrak: string }) {
   return (
     <g transform="translate(50 50)">
-      <circle r="16.6" fill="#0c4a6e" />
+      <circle r="16.6" fill="#0c4a6e" opacity="0.65" />
       <circle r="16.6" fill="none" stroke="#38bdf8" strokeWidth="0.5" strokeDasharray="1.2 1.6" opacity="0.7" />
-      <circle r="14.6" fill="#78716c" stroke="#44403c" strokeWidth="0.5" />
-      {Array.from({ length: 20 }, (_, i) => (
-        <rect key={i} x="-0.7" y="-15.7" width="1.4" height="1.6" fill="#a8a29e" stroke="#44403c" strokeWidth="0.15" transform={`rotate(${i * 18})`} />
-      ))}
-      <circle r="12.4" fill="#a8a29e" />
-      <circle r="12.4" fill="none" stroke="#57534e" strokeWidth="0.3" />
-      {[45, 135, 225, 315].map((a) => (
-        <g key={a} transform={`rotate(${a}) translate(0 -10.6)`}>
-          <circle r="3" fill="#d6d3d1" stroke="#57534e" strokeWidth="0.3" />
-          <polygon points="0,-6 -3.4,-1.6 3.4,-1.6" fill="#9a3412" stroke="#431407" strokeWidth="0.25" transform="rotate(0)" />
-          <rect x="-0.4" y="-0.4" width="0.8" height="1.4" fill="#292524" />
-        </g>
-      ))}
-      <rect x="-5.4" y="-4.8" width="10.8" height="9.2" fill="#e7e5e4" stroke="#57534e" strokeWidth="0.35" />
-      {Array.from({ length: 5 }, (_, i) => (
-        <rect key={i} x={-5.4 + i * 2.2} y="-5.8" width="1.4" height="1.2" fill="#e7e5e4" stroke="#57534e" strokeWidth="0.25" />
-      ))}
-      <path d="M-1.5 4.4 V0.6 A1.5 1.5 0 0 1 1.5 0.6 V4.4 Z" fill="#451a03" stroke="#1c1917" strokeWidth="0.3" />
-      <rect x="-4.3" y="-2.4" width="1.3" height="2" rx="0.5" fill="#1c1917" />
-      <rect x="3" y="-2.4" width="1.3" height="2" rx="0.5" fill="#1c1917" />
+      <image href={gorselAdresi('kale-merkez.webp')} x="-15" y="-13" width="30" height="26" preserveAspectRatio="xMidYMid meet" />
       <line x1="0" y1="-5.8" x2="0" y2="-11.4" stroke="#3f2d1a" strokeWidth="0.35" />
       <polygon points="0,-11.4 5,-9.8 0,-8.2" fill={bayrak} stroke="#fff" strokeWidth="0.25" style={{ transformOrigin: '0px -9.8px', animation: 'kale-bayrak 1.6s ease-in-out infinite' }} />
     </g>
@@ -141,6 +113,15 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult }: { h: KaleHaritasi;
                 <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="g" />
                 <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.04  0 0 0 0 0.02  0 0 0 0.55 -0.12" />
               </filter>
+              {/* Beyaz çadır ve zırh takım rengine boyanır (renkler tek kaynaktan: takim.ts) */}
+              {RENKLER.map((hex, i) => {
+                const [r, g, b] = [1, 3, 5].map((k) => (0.25 + 0.75 * (parseInt(hex.slice(k, k + 2), 16) / 255)).toFixed(3))
+                return (
+                  <filter key={hex} id={`kale-boya-${i}`} colorInterpolationFilters="sRGB">
+                    <feColorMatrix type="matrix" values={`${r} 0 0 0 0  0 ${g} 0 0 0  0 0 ${b} 0 0  0 0 0 1 0`} />
+                  </filter>
+                )
+              })}
               <clipPath id="kale-disk">
                 <circle cx="50" cy="50" r={R_DIS + 2} />
               </clipPath>
@@ -152,6 +133,7 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult }: { h: KaleHaritasi;
                 <circle key={i} cx="50" cy="50" r={R_DIS + 2 - i * kalinlik} fill={ZEMIN[i]} />
               ))}
               <rect width="100" height="100" filter="url(#kale-doku)" />
+              <image href={gorselAdresi('arka-kale-harita.webp')} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" />
             </g>
             {h.hucreler.map((c) => {
               const renk = c.takim === null ? null : RENKLER[(c.takim - 1) % RENKLER.length]
@@ -176,7 +158,7 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult }: { h: KaleHaritasi;
                 const p = merkez(c.halka, c.dilim)
                 const ilk = (c.sahip ?? '').trim().split(/\s+/)[0] ?? ''
                 const ad = kalabalik && c.halka === 2 ? '' : ilk.slice(0, 7)
-                return <KampCizimi key={`k-${c.halka}-${c.dilim}`} x={p.x} y={p.y} renk={RENKLER[((c.takim ?? 1) - 1) % RENKLER.length]} olcek={[1, 0.92, 0.78][c.halka] ?? 0.8} ad={ad} />
+                return <KampCizimi key={`k-${c.halka}-${c.dilim}`} x={p.x} y={p.y} renk={RENKLER[((c.takim ?? 1) - 1) % RENKLER.length]} olcek={[1, 0.92, 0.78][c.halka] ?? 0.8} ad={ad} takim={((c.takim ?? 1) - 1) % RENKLER.length} />
               })}
             <KaleCizimi bayrak={h.kusatan !== null ? RENKLER[(h.kusatan - 1) % RENKLER.length] : '#e5e7eb'} />
             {/* Bu sorudaki hamleler: asker evinden hücreye koşar, bayrak diker; ele geçirmede iki asker çarpışır */}
@@ -210,11 +192,16 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult }: { h: KaleHaritasi;
                 const x0 = 50 + (R_DIS + 1) * Math.cos(a)
                 const y0 = 50 + (R_DIS + 1) * Math.sin(a)
                 return (
+                  <g key={`mnc-${h.oynanan}-${i}`}>
+                    <image href={gorselAdresi('kale-mancinik.webp')} x={x0 - 4} y={y0 - 4} width="8" height="8" opacity="0">
+                      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.8;1" dur="2.6s" begin={`${0.1 + i * 0.35}s`} fill="freeze" />
+                    </image>
                   <text key={`tas-${h.oynanan}-${i}`} fontSize="3" textAnchor="middle" opacity="0">
                     🪨
                     <animateMotion path={`M ${x0} ${y0} Q 50 ${y0 - 30} 50 50`} dur="1.4s" begin={`${0.3 + i * 0.35}s`} fill="freeze" />
                     <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="1.4s" begin={`${0.3 + i * 0.35}s`} fill="freeze" />
                   </text>
+                  </g>
                 )
               })}
           </svg>

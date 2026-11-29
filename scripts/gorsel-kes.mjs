@@ -34,7 +34,12 @@ const TABLOLAR = [
   { desen: /^(hoca)-tablo\.png$/, sutun: 2, satir: 2, adlar: () => ['hoca-normal', 'hoca-mutlu', 'hoca-ziplar', 'hoca-uzgun'] },
 ]
 
-const acikBeyaz = (r, g, b) => r > 232 && g > 232 && b > 232
+let esik = 232
+const acikBeyaz = (r, g, b) => r > esik && g > esik && b > esik
+/** Zemin gölgesi olan tek nesneler için daha düşük beyaz eşiği (açık gri gölge de silinir) */
+const ESIKLER = { 'kale-asker': 196 }
+/** Arka planı beyaz olmayan, ayrılamayan görseller üretilmez; uygulama yedek poza düşer */
+const ATLA = new Set(['ogrenci-8-tirman'])
 const koyu = (r, g, b) => r < 60 && g < 60 && b < 60
 
 /** RGBA ham tamponu; kenarlardaki ince koyu ayırıcı şeritleri kırpar. */
@@ -214,6 +219,10 @@ for (const f of dosyalar) {
     continue
   }
   const ad = f.replace(/\.png$/i, '')
+  if (ATLA.has(ad)) {
+    uyari.push(`${ad}: atlandı (arka plan ayrılamıyor), yedek poz kullanılır`)
+    continue
+  }
   if (ad.startsWith('arka-')) {
     const dikey = ad === 'arka-kule-gok'
     await sharp(join(HAM, f)).resize(dikey ? 1080 : 1920, dikey ? 1920 : 1080, { fit: 'cover' }).webp({ quality: 82 }).toFile(join(CIKTI, `${ad}.webp`))
@@ -221,7 +230,9 @@ for (const f of dosyalar) {
     continue
   }
   try {
+    esik = ESIKLER[ad] ?? 232
     await yaz(beyaziSil(await oku(join(HAM, f))), ad, { kare: false })
+    esik = 232
     uretilen.push(ad)
   } catch (e) {
     uyari.push(e.message)

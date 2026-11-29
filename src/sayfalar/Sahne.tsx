@@ -21,7 +21,8 @@ import { dengeliSec, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/
 import PerdeNotu from '../bilesenler/PerdeNotu'
 import { oyunuAc, TAKIM_SECILEBILIR } from '../lib/oyunAc'
 import { zorlukBekleyenAl, zorlukBekleyenAyarla, zorlukYaz } from '../lib/zorluk'
-import { GIZLI_KOD_ONEKI } from '../lib/etkinlik'
+import { GIZLI_KOD_ONEKI, oturumEtkinlikMi } from '../lib/etkinlik'
+import GirisEkrani, { Katilanlar } from '../bilesenler/GirisEkrani'
 import YorumBandi, { yorumYayinla } from '../bilesenler/YorumBandi'
 import { sinifYorumlari } from '../lib/yorum'
 import OyunProvasi from '../bilesenler/OyunProvasi'
@@ -126,6 +127,7 @@ export default function Sahne() {
   const [aramaParametreleri, setAramaParametreleri] = useSearchParams()
   const etkinlikKimligi = aramaParametreleri.get('etkinlik')
   const etkinlikBasladi = useRef(false)
+  const [quizLobi, setQuizLobi] = useState<KumandaIstegi | null>(null)
   const [etkinlikHazirlaniyor, setEtkinlikHazirlaniyor] = useState(!!aramaParametreleri.get('etkinlik'))
   const [oturum, setOturum] = useState<(Oturum & { courses: Ders }) | null | undefined>(undefined)
   const [mevcut, setMevcut] = useState(0)
@@ -605,7 +607,7 @@ export default function Sahne() {
       const e = data as unknown as { paket: string; mod: string; adet: number; zorluk: string; courses: { kod: string | null } | null } | null
       if (e) {
         const quizMi = e.courses?.kod === `${GIZLI_KOD_ONEKI}quiz`
-        istekIsleyici.current({
+        const istek: KumandaIstegi = {
           tur: quizMi ? 'quiz' : 'kahoot',
           paket: e.paket,
           mod: e.mod === 'bireysel' ? '' : e.mod,
@@ -614,7 +616,10 @@ export default function Sahne() {
           zorluk: e.zorluk,
           lobi: !quizMi,
           t: Date.now(),
-        })
+        }
+        // Etkinlikte quiz de önce lobiyle (karekod, katılan, ▶ Başlat) açılır
+        if (quizMi) setQuizLobi(istek)
+        else istekIsleyici.current(istek)
       }
       setAramaParametreleri({}, { replace: true })
       setEtkinlikHazirlaniyor(false)
@@ -848,11 +853,12 @@ export default function Sahne() {
   )
 
   const kodSeridiGoster = kodGoster && !!kod && !yoklamaSahnesiMi
+  const etkinlikMi = oturumEtkinlikMi(oturum)
 
   return (
     <>
       <AracSeridi>{araclar}</AracSeridi>
-      {kodSeridiGoster && <KodSeridiKabugu oturumId={oturum.id} kod={kod} katilan={gelenler.length} acik={acik} qrGizli={!yoklamaKatmani} qrAc={setYoklamaKatmani} />}
+      {kodSeridiGoster && <KodSeridiKabugu oturumId={oturum.id} kod={kod} katilan={gelenler.length} acik={acik} qrGizli={!yoklamaKatmani || !!lobi} qrAc={setYoklamaKatmani} />}
       <div className="h-dvh box-border overflow-y-auto overflow-x-hidden" style={{ paddingTop: ARAC_YUKSEKLIK, paddingRight: 'var(--perde-sag, 0px)', paddingBottom: 'var(--perde-alt, 0px)' }}>
       {aktif?.tur === 'soru' ? (
         <SoruSahnesi
@@ -892,6 +898,8 @@ export default function Sahne() {
           gelenler={gelenler}
           mevcut={mevcut}
           mevcutGoster={mevcutGoster}
+          // Lobi açıkken alttaki giriş ekranı karekod göstermez: ekranda tek karekod olur
+          lobiAcik={!!lobi || !!quizLobi || etkinlikHazirlaniyor}
           kod={kodGoster ? kod : null}
         />
       )}
@@ -925,7 +933,28 @@ export default function Sahne() {
       <Cizim oturum={oturum.id} anahtar={oturum.aktif_adim ?? 'yok'} mod={cizimModu} kapat={() => setCizimModu('kapali')} bitti={!!oturum.bitti} ac={() => setCizimModu('lazer')} modDegistir={setCizimModu} kodDegistir={() => setKodGoster((g) => !g)} />
       {notAcik && <PerdeNotu key={oturum.id} dersId={oturum.course_id} baglam={`${new Date().toLocaleString('tr-TR')} · ${oturum.courses.ad}${oturum.baslik ? ` · ${oturum.baslik}` : ''}`} kapat={() => setNotAcik(false)} />}
       <TepkiKatmani oturum={oturum.id} etkin={tepkiAcik && !quizAcik && !lobi && !finalAcik} ayar={tepkiAyarla} />
-      {etkinlikHazirlaniyor && !lobi && <div className="perde-alan z-[52] bg-slate-950 flex items-center justify-center text-slate-300 text-xl">Etkinlik hazırlanıyor…</div>}
+      {quizLobi && !lobi && (
+        <Lobi
+          oturumId={oturum.id}
+          mod={null}
+          takimliAyar={false}
+          paketAdi={quizLobi.paket ?? 'Quiz'}
+          soruSayisi={quizLobi.adet ?? 0}
+          sureDk={quizLobi.sure || null}
+          cevrimici={cevrimici}
+          adlar={gelenler.map((g) => g.ad).filter(Boolean)}
+          kod={kod ? kodBicimle(kod) : null}
+          adres={kisaAdres()}
+          girisAdresi={kod ? girisAdresi(kod) : undefined}
+          basla={async () => {
+            const istek = quizLobi
+            setQuizLobi(null)
+            istekIsleyici.current({ ...istek, t: Date.now() })
+          }}
+          iptal={() => setQuizLobi(null)}
+        />
+      )}
+      {etkinlikHazirlaniyor && !lobi && !quizLobi && <div className="perde-alan z-[52] bg-slate-950 flex items-center justify-center text-slate-300 text-xl">Etkinlik hazırlanıyor…</div>}
       {lobi && (
         <Lobi
           oturumId={oturum.id}
@@ -936,9 +965,9 @@ export default function Sahne() {
           sureDk={lobi.sureDk}
           cevrimici={cevrimici}
           adlar={gelenler.map((g) => g.ad).filter(Boolean)}
-          kod={kod ? kodBicimle(kod) : null}
+          kod={etkinlikMi && kod ? kodBicimle(kod) : null}
           adres={kisaAdres()}
-          girisAdresi={kod ? girisAdresi(kod) : undefined}
+          girisAdresi={etkinlikMi && kod ? girisAdresi(kod) : undefined}
           basla={lobidenBasla}
           iptal={() => void dersedon().then(() => setLobi(null))}
         />
@@ -1154,6 +1183,7 @@ function YoklamaSahnesi({
   mevcut,
   mevcutGoster,
   kod,
+  lobiAcik = false,
 }: {
   dersegec: { ad: string; git: () => void } | null
   oturum: Oturum & { courses: Ders }
@@ -1162,8 +1192,10 @@ function YoklamaSahnesi({
   mevcut: number
   mevcutGoster: boolean
   kod: string | null
+  lobiAcik?: boolean
 }) {
   const oturumId = oturum.id
+  const etkinlik = oturumEtkinlikMi(oturum)
   const { qr, qrHata, kalanOran } = useDonenQr(oturumId, acik)
   // Yoklama kapalıyken kodu taşıyan giriş karekodu (yoklama yazmaz)
   const [girisQr, setGirisQr] = useState<string | null>(null)
@@ -1192,9 +1224,9 @@ function YoklamaSahnesi({
         </button>
       )}
 
-      <div className="flex-1 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-stretch">
-        <section className="cam-panel rounded-3xl p-5 lg:p-6 flex flex-col items-center justify-center gap-4">
-          {acik ? (
+      <GirisEkrani
+        sol={
+          acik ? (
             <>
               <p className="text-xl lg:text-2xl font-display font-extrabold text-center">📲 Kamerayı aç, QR'ı okut, numaranı gir</p>
               <div className="bg-white rounded-[2rem] p-3 w-full max-w-[min(42vh,600px)] aspect-square flex items-center justify-center shadow-[0_0_90px_rgba(124,92,255,0.6)] ring-8 ring-white/10">
@@ -1224,39 +1256,22 @@ function YoklamaSahnesi({
                   <p className="text-slate-300">öğrenci derse katıldı</p>
                 </>
               )}
-              {girisQr && !acik && <img src={girisQr} alt="Giriş karekodu" className="rounded-2xl bg-white p-2 [image-rendering:pixelated]" style={{ width: 'min(34vh, 380px)', height: 'min(34vh, 380px)' }} />}
+              {etkinlik && girisQr && !acik && !lobiAcik && <img src={girisQr} alt="Giriş karekodu" className="rounded-2xl bg-white p-2 [image-rendering:pixelated]" style={{ width: 'min(34vh, 380px)', height: 'min(34vh, 380px)' }} />}
               {kod && <KodSeridi kod={kod} buyuk />}
             </div>
-          )}
-        </section>
-
-        <section className="cam-panel rounded-3xl p-6 lg:p-8 flex flex-col gap-5 min-h-0">
-          <div>
-            <p className="text-sm font-mono uppercase tracking-widest text-emerald-300">Katılan</p>
-            <p className="text-7xl lg:text-9xl font-display font-extrabold leading-none mt-2 tabular-nums renkli-yazi pb-2">
-              {gelenler.length}
-              {mevcutGoster && <span className="text-3xl lg:text-4xl text-slate-500 font-bold"> / {mevcut}</span>}
-            </p>
+          )
+        }
+        sag={
+          <>
+            <Katilanlar sayi={gelenler.length} adlar={gelenler.map((g) => g.ad)} ek={mevcutGoster ? <span className="text-3xl lg:text-4xl text-slate-500 font-bold"> / {mevcut}</span> : undefined} />
             {mevcutGoster && mevcut > 0 && (
-              <div className="mt-4 h-3 rounded-full bg-white/10 overflow-hidden">
+              <div className="h-3 rounded-full bg-white/10 overflow-hidden">
                 <div className="h-full bg-linear-to-r from-emerald-400 to-cyan-400 transition-[width] duration-500" style={{ width: `${oran * 100}%` }} />
               </div>
             )}
-          </div>
-          <ul className="flex-1 min-h-0 overflow-hidden flex flex-wrap content-start gap-2">
-            {gelenler.slice(0, 60).map((g, i) => (
-              <li
-                key={g.student_id}
-                className={`pop rounded-full px-3.5 py-1 text-sm lg:text-base font-semibold ${
-                  i === 0 ? 'bg-emerald-400/25 text-emerald-200 ring-2 ring-emerald-300/50' : 'bg-white/10 text-slate-200'
-                }`}
-              >
-                {g.ad}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+          </>
+        }
+      />
       <footer className="cam-panel rounded-2xl px-5 py-3 text-center">
         <AdresSeridi buyuk />
       </footer>
@@ -1504,7 +1519,7 @@ function SoruSahnesi({
     return (
       <>
         {/* Katılımcı adı yokken (ders dışı etkinlik, yalnızca takma adla girenler) oyun örnek oyuncularla çizilir; gerçek veri gelince gerçek sahne üstüne açılır */}
-        <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar} demo={oyunKilitli.adlar.length === 0} />
+        <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar} demo={oyunKilitli.adlar.length === 0 && toplamCevap === 0 && !sonuc && (durum?.sira ?? 1) === 1} />
         <YorumBandi />
         {durum?.final_turu && !sonuc && <FinalTuruDuyurusu />}
         {!sonuc && kalan !== null && kalan > 0 && kalan <= 5000 && <div className="pointer-events-none fixed inset-0 z-[56] gerilim-nabiz" aria-hidden />}

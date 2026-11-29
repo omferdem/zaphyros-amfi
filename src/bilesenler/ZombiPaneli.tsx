@@ -38,7 +38,8 @@ function oku(oturum: string): boolean {
  */
 export default function ZombiPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
   const [acik, setAcik] = useState(() => oku(oturum))
-  const [buyuk, setBuyuk] = useState(false)
+  // Perdede büyük sahne varsayılan açıktır (sayfa yenilense de boş perde kalmaz)
+  const [buyuk, setBuyuk] = useState(() => mod === 'perde')
   const [veri, setVeri] = useState<{ sorular: ZombiSorusu[]; oyuncular: ZombiOyuncusu[] } | null>(null)
 
   const yenile = useCallback(async () => {

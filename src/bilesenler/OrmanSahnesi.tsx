@@ -3,7 +3,7 @@ import { ORMAN_KALBI, type OrmanOyuncusu, type OrmanSonucu } from '../lib/orman'
 import { gorunenAd, kalabalikAyari, tohumluRastgele } from '../lib/oyunMotoru'
 import { sesCal, useOyunSesi } from '../lib/ses'
 import { useAkiskanSayilar } from '../lib/akiskan'
-import Gorsel, { adIndeksi } from './Gorsel'
+import Gorsel, { adIndeksi, gorselAdresi } from './Gorsel'
 import { KarakterEnerjisi } from './KarakterEnerjisi'
 import Konfeti from './Konfeti'
 import { EvIsigi, HavaiFisek } from './FinalEfekti'
@@ -232,13 +232,19 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
             {/* Uzak tepeler */}
             <path d="M0 26 Q12 14 26 24 T52 22 T78 24 T100 18 V32 H0 Z" fill="#0c1d3d" opacity="0.9" />
             <rect y="22" width="100" height="38" fill="url(#orman-yer)" />
-            {AGACLAR.filter((a) => a.kat === 0).map((a, i) => (
-              <Agac key={`a0-${i}`} a={a} />
-            ))}
+            {/* Gemini'nin gece ormanı zemini; çizim ağaçları bunun üstünde kalır */}
+            <image href={gorselAdresi('arka-orman.webp')} x="0" y="0" width="100" height="60" preserveAspectRatio="xMidYMid slice" />
+            <g opacity="0.22">
+              {AGACLAR.filter((a) => a.kat === 0).map((a, i) => (
+                <Agac key={`a0-${i}`} a={a} />
+              ))}
+            </g>
             <rect x="-5" y="20" width="110" height="9" fill="url(#orman-sis)" style={{ animation: 'orman-sis 18s ease-in-out infinite' }} />
-            {AGACLAR.filter((a) => a.kat === 1).map((a, i) => (
-              <Agac key={`a1-${i}`} a={a} />
-            ))}
+            <g opacity="0.22">
+              {AGACLAR.filter((a) => a.kat === 1).map((a, i) => (
+                <Agac key={`a1-${i}`} a={a} />
+              ))}
+            </g>
             {/* Dere ve köprü */}
             <path d="M 36 42 Q 42 36 48 44 T 62 49" stroke="#0e7490" strokeWidth="2.2" fill="none" opacity="0.9" strokeLinecap="round" />
             <path d="M 36 42 Q 42 36 48 44 T 62 49" stroke="#67e8f9" strokeWidth="0.5" fill="none" opacity="0.6" strokeDasharray="1 2" />
@@ -251,26 +257,21 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
               <rect x="-3.6" y="-1.1" width="7.2" height="2.2" rx="0.3" fill="#7c4a1e" />
               <path d="M-3.6 -1.1 H3.6 M-3.6 0 H3.6 M-3.6 1.1 H3.6" stroke="#3b2410" strokeWidth="0.2" />
             </g>
-            {/* Ev: biri varınca pencereleri ve baca ateşi yanar */}
+            {/* Ev: biri varınca ışığı parlar */}
             <g transform="translate(91 8)">
-              <rect x="-5" y="-1" width="10" height="7" fill="#78350f" />
-              <polygon points="-6.2,-1 0,-6.2 6.2,-1" fill="#7f1d1d" />
-              <rect x="3" y="-5.5" width="1.4" height="3" fill="#44403c" />
-              <rect x="-1.1" y="2" width="2.2" height="4" fill="#451a03" />
-              <rect x="-4" y="0.8" width="2" height="2" fill={evde.length > 0 ? '#fde047' : '#422006'} style={evde.length > 0 ? { filter: 'drop-shadow(0 0 1.2px #fde047)' } : undefined} />
-              <rect x="2" y="0.8" width="2" height="2" fill={evde.length > 0 ? '#fde047' : '#422006'} style={evde.length > 0 ? { filter: 'drop-shadow(0 0 1.2px #fde047)' } : undefined} />
+              <image href={gorselAdresi('orman-ev.webp')} x="-8" y="-8" width="16" height="15" preserveAspectRatio="xMidYMax meet" style={evde.length > 0 ? { filter: 'drop-shadow(0 0 1.6px #fde047) brightness(1.15)' } : undefined} />
               {evde.length > 0 && <circle cx="3.7" cy="-6.4" r="0.9" fill="#fb923c" style={{ animation: 'orman-ates 1.2s ease-in-out infinite' }} />}
             </g>
             {/* Yakın ağaçlar sahnenin kenarlarını çerçeveler */}
-            {AGACLAR.filter((a) => a.kat === 2).map((a, i) => (
-              <Agac key={`a2-${i}`} a={a} />
-            ))}
+            <g opacity="0.22">
+              {AGACLAR.filter((a) => a.kat === 2).map((a, i) => (
+                <Agac key={`a2-${i}`} a={a} />
+              ))}
+            </g>
             {/* Kurt gözleri: kalbi 1'e düşen olunca çalıların arasında parlar */}
             {d.kurtGozu &&
               [[14, 40], [54, 33], [78, 26]].map(([x, y], i) => (
-                <text key={i} x={x} y={y} fontSize="3.2" className="animate-breathe">
-                  👀
-                </text>
+                <image key={i} href={gorselAdresi('orman-kurt-gozler.webp')} x={x - 1} y={y - 4} width="6" height="6" className="animate-breathe" />
               ))}
             <rect x="-5" y="38" width="110" height="12" fill="url(#orman-sis)" style={{ animation: 'orman-sis 24s ease-in-out infinite reverse' }} />
           </svg>
@@ -340,8 +341,8 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
                   >
                     <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} emoji="😰" poz="dus" className="w-full aspect-square grayscale" emojiClass="text-2xl" />
                   </div>
-                  <span className="absolute" style={{ fontSize: `${boy * 0.9}cqw`, animation: 'orman-atla 1.6s ease-out forwards', left: 0, top: 0 }}>
-                    🐺
+                  <span className="absolute block" style={{ width: `${boy * 1.6}cqw`, animation: 'orman-atla 1.6s ease-out forwards', left: 0, top: 0 }}>
+                    <Gorsel ad="orman-kurt.webp" emoji="🐺" className="w-full h-auto" emojiClass="text-4xl" />
                   </span>
                 </div>
               )

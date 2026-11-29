@@ -1,3 +1,4 @@
+import GirisEkrani, { Katilanlar } from './GirisEkrani'
 import QRCode from 'qrcode'
 import { TAKIMLAR } from '../lib/takim'
 import { useEffect, useRef, useState } from 'react'
@@ -59,6 +60,7 @@ export function Lobi({
       iptal = true
     }
   }, [girisAdresi])
+  const baslayabilirRef = useRef(false)
   const baslaRef = useRef(basla)
   baslaRef.current = basla
 
@@ -96,6 +98,7 @@ export function Lobi({
     const tus = (e: KeyboardEvent) => {
       if (e.code !== 'Space' || (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName))) return
       e.preventDefault()
+      if (!baslayabilirRef.current) return
       setSayim(3)
     }
     window.addEventListener('keydown', tus)
@@ -118,38 +121,13 @@ export function Lobi({
     adlar: takimlar.find((t) => t.takim === i + 1)?.adlar ?? [],
   }))
   const toplamUye = takimlar.reduce((a, t) => a + t.adlar.length, 0)
-
-  return (
-    <div className="perde-alan z-50 bg-slate-950/95 backdrop-blur flex flex-col items-center justify-center p-6 gap-6 overflow-y-auto">
-      {sayim !== null ? (
-        <div className="text-center space-y-6 max-w-2xl">
-          <p key={sayim} className="font-display font-extrabold text-[12rem] leading-none text-ze-yellow animate-pop">
-            {sayim > 0 ? sayim : '🚀'}
-          </p>
-          <ul className="space-y-2 text-2xl text-slate-200">
-            {kuralSatirlari.map((k) => (
-              <li key={k}>{k}</li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <>
-          <div className="text-center space-y-1">
-            <h2 className="font-display font-extrabold text-4xl">{mod ? `${OYUNLAR[mod].emoji} ${OYUNLAR[mod].ad}` : '🎮 Zapoot'}</h2>
-            <p className="text-slate-300">
-              {paketAdi} · {sureDk ? `${sureDk} dakika` : `${soruSayisi} soru`}
-            </p>
-            {kod && (
-              <p className="text-2xl lg:text-3xl font-bold flex flex-col items-center justify-center gap-3" data-denetim="lobi-kod">
-                {girisQr && <img src={girisQr} alt="Giriş karekodu" className="rounded-2xl bg-white p-2 [image-rendering:pixelated]" style={{ width: 'min(46vh, 420px)', height: 'min(46vh, 420px)' }} />}
-                <span className="text-slate-300">Katıl: </span>
-                <b className="font-mono text-sari tracking-widest text-4xl lg:text-5xl">{kod}</b>
-                {adres && <span className="text-cyan-200 font-mono text-xl"> · {adres}</span>}
-              </p>
-            )}
-            <p className="text-lg font-bold text-ze-lime">{takimli ? `${toplamUye} kişi takımını seçti` : `${Math.max(cevrimici, adlar.length)} öğrenci katıldı`}</p>
-          </div>
-          {takimli ? (
+  // Etkinlik lobisi (giriş adresi verilir): tek karekod ve katılanlar; ders lobisinde karekod yoktur, öğrenci zaten derstedir
+  const etkinlik = !!girisAdresi
+  const katilanSayisi = Math.max(cevrimici, adlar.length)
+  // Etkinlikte oyun, oyuncu gelmeden başlamaz
+  const baslayabilir = !etkinlik || katilanSayisi > 0
+  baslayabilirRef.current = baslayabilir
+  const takimKatilim = takimli ? (
             <div
               className="grid gap-3 w-full max-w-5xl"
               style={{
@@ -187,6 +165,47 @@ export function Lobi({
               ))}
               {cevrimici === 0 && adlar.length === 0 && <p className="text-slate-400">Öğrenciler telefonundan katıldıkça burada görünür.</p>}
             </div>
+          )
+
+  return (
+    <div className="perde-alan z-50 bg-slate-950/95 backdrop-blur flex flex-col items-center justify-center p-6 gap-6 overflow-y-auto">
+      {sayim !== null ? (
+        <div className="text-center space-y-6 max-w-2xl">
+          <p key={sayim} className="font-display font-extrabold text-[12rem] leading-none text-ze-yellow animate-pop">
+            {sayim > 0 ? sayim : '🚀'}
+          </p>
+          <ul className="space-y-2 text-2xl text-slate-200">
+            {kuralSatirlari.map((k) => (
+              <li key={k}>{k}</li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <>
+          <div className="text-center space-y-1">
+            <h2 className="font-display font-extrabold text-4xl">{mod ? `${OYUNLAR[mod].emoji} ${OYUNLAR[mod].ad}` : '🎮 Zapoot'}</h2>
+            <p className="text-slate-300">
+              {paketAdi} · {sureDk ? `${sureDk} dakika` : `${soruSayisi} soru`}
+            </p>
+            <p className="text-lg font-bold text-ze-lime">{takimli ? `${toplamUye} kişi takımını seçti` : `${Math.max(cevrimici, adlar.length)} öğrenci katıldı`}</p>
+          </div>
+          {etkinlik ? (
+            <GirisEkrani
+              className="max-w-6xl max-h-[62vh]"
+              sol={
+                <div className="flex flex-col items-center gap-3" data-denetim="lobi-kod">
+                  {girisQr && <img src={girisQr} alt="Giriş karekodu" className="rounded-2xl bg-white p-2 [image-rendering:pixelated]" style={{ width: 'min(40vh, 80vw, 420px)', height: 'min(40vh, 80vw, 420px)' }} />}
+                  <p className="text-xl font-bold text-center">
+                    <span className="text-slate-300">Katıl: </span>
+                    <b className="font-mono text-sari tracking-widest text-4xl">{kod}</b>
+                  </p>
+                  {adres && <p className="text-cyan-200 font-mono text-lg">{adres}</p>}
+                </div>
+              }
+              sag={takimli ? takimKatilim : <Katilanlar sayi={katilanSayisi} adlar={adlar.map(ilkAd)} />}
+            />
+          ) : (
+            takimKatilim
           )}
           <div className="flex flex-wrap justify-center gap-3">
             {takimli && (
@@ -199,8 +218,8 @@ export function Lobi({
                 </button>
               </>
             )}
-            <button className="parlak-buton rounded-2xl px-8 py-3 font-display font-extrabold text-xl" onClick={() => setSayim(3)}>
-              ▶ Başlat
+            <button className="parlak-buton rounded-2xl px-8 py-3 font-display font-extrabold text-xl disabled:opacity-50" disabled={!baslayabilir} onClick={() => setSayim(3)}>
+              {baslayabilir ? '▶ Başlat' : '⏳ İlk oyuncu bekleniyor'}
             </button>
             <button className="ikincil-buton" onClick={iptal}>
               Vazgeç

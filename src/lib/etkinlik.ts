@@ -14,6 +14,11 @@ export const BOLUMLER: Record<EtkinlikBolumu, { ad: string; emoji: string; acikl
 export const GIZLI_DONEM = '__etkinlik'
 export const GIZLI_KOD_ONEKI = '__etkinlik_'
 
+/** Oturum ders dışı bir etkinlik mi (gizli etkinlik dersine bağlı)? Lobi ve karekod kararlarının tek kaynağı. */
+export function oturumEtkinlikMi(oturum: { courses?: { kod?: string | null } | null } | null | undefined): boolean {
+  return !!oturum?.courses?.kod?.startsWith(GIZLI_KOD_ONEKI)
+}
+
 export interface EtkinlikSatiri {
   id: string
   course_id: string

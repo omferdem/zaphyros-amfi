@@ -6,6 +6,7 @@ import { takimBilgisi } from '../lib/takim'
 import { arkaPlan, adIndeksi, gorselAdresi } from './Gorsel'
 import HedefTahtasi from './HedefTahtasi'
 import Konfeti from './Konfeti'
+import { useSahne } from '../lib/katmanlar'
 
 /** Bireysel oyunda her öğrencinin kendi rengi (takım paletinin ilk sekizi) */
 function renk(a: { ad: string; takim: number | null }): string {
@@ -40,6 +41,7 @@ function Ok({ a, bicim, soluk, gorselYok, gorselHatasi }: { a: HedefAtisi; bicim
 }
 
 export default function HedefSahnesi({ d, soru, toplam, kucult }: { d: HedefDurumu; /** Oynanan soru sayısı */ soru?: number; toplam?: number; kucult: () => void }) {
+  const katman = useSahne('oyun')
   const dart = d.bicim === 'dart'
   useOyunSesi(soru ?? 0, false, true, d.bicim)
   // Yeni gelen atışlar için balon, ses ve tam orta kutlaması
@@ -76,7 +78,7 @@ export default function HedefSahnesi({ d, soru, toplam, kucult }: { d: HedefDuru
   const takimli = d.takimlar.length > 0
   const enYuksek = Math.max(1, ...d.takimlar.map((t) => t.puan))
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {kutlama && <Konfeti adet={50} />}
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold">{dart ? '🎯 Hedefi Vur: Dart' : '🏹 Hedefi Vur: Okçuluk'}</h2>

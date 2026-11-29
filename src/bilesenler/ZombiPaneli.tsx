@@ -13,6 +13,7 @@ import { sesCal } from '../lib/ses'
 import { yorumYayinla } from './YorumBandi'
 import { zorlukOku } from '../lib/zorluk'
 import { oyuncuYorumlari } from '../lib/yorum'
+import { useSahne } from '../lib/katmanlar'
 
 const ANAHTAR = (oturum: string) => `amfi_zombi_${oturum}`
 const KARAKTERLER = ['🧑‍🎓', '👩‍🎓', '🧙', '🦸', '🥷', '🧑‍🚀', '👨‍🔬', '👩‍🎨', '🧝', '🕵️', '👩‍🚀', '🧑‍🍳', '🦹', '🤠', '👩‍🏫', '🧑‍🎤']
@@ -171,6 +172,7 @@ function Ozet({ d, kapat }: { d: ZombiDurumu; kapat: () => void }) {
 
 /** Tam ekran sahne: piramit, karakterler ve zombi sürüsü. */
 export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }) {
+  const katman = useSahne('oyun')
   useOyunSesi(d.oynanan, d.bitti, d.kazandi, 'zombi')
   const oncekiYakalanan = useRef(d.yakalanan)
   useEffect(() => {
@@ -229,7 +231,7 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
   const gBoy = kalabalik > 90 ? 'w-6 h-6' : kalabalik > 50 ? 'w-9 h-9' : kalabalik > 24 ? 'w-12 h-12' : 'w-16 h-16'
 
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 backdrop-blur-sm flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 backdrop-blur-sm flex flex-col p-3 sm:p-5 gap-3">
       {d.bitti && d.kazandi && (
         <>
           <Konfeti />

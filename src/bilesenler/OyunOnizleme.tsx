@@ -19,6 +19,7 @@ import { HocaYarisSahnesi } from './HocaYarisSahnesi'
 import { EnerjiSaglayici } from './KarakterEnerjisi'
 import HedefSahnesi from './HedefSahnesi'
 import { hedefHalkasi, type HedefAtisi, type HedefBicimi, type HedefDurumu } from '../lib/hedef'
+import { KATMAN, SahneIcinde, useSahne, useUstKatman } from '../lib/katmanlar'
 
 export type SonucDizisi = (1 | 0 | -1 | null)[]
 export interface SahneOyuncusu {
@@ -211,12 +212,18 @@ export default function OyunOnizleme({ oyun, adlar, demo, takimSayisi }: { oyun:
     [oyun, oyuncular, k, cevapBekle, takimSayisi],
   )
   const enerji = useMemo(() => oyuncular.map((o) => ({ ad: o.ad, sonuc: o.sonuc.map((s, q) => (q < k ? s : null)) })), [oyuncular, k])
+  // Gerçek oyun sahnesi açılınca önizleme gizlenmekle kalmaz, hiç çizilmez: gizli kopyanın aynı adlı SVG maske ve
+  // kırpmaları gerçek sahnenin görsellerini de yok ediyordu
+  const yerineGelen = useUstKatman() >= KATMAN.oyun && !demo
+  const katman = useSahne('onizleme', !demo && !!sahne && oyuncular.length > 0 && !yerineGelen)
   // Önizleme, gerçek veriyle çizilen sahnelerin (z-30 ve z-40 sarmalayıcılar) altında kalsın: kendi katmanı z-20'dir
   // Katılımcı adı yokken (ör. yalnızca takma adla girenler) ve veri gelmeden hiçbir şey çizilmez; gerçek sahne veriyle kendisi açılır
-  if (!sahne || (!demo && oyuncular.length === 0)) return null
+  if (!sahne || yerineGelen || (!demo && oyuncular.length === 0)) return null
   return (
-    <div data-denetim="sahne" className="perde-alan z-[20]">
+    <div {...katman} data-denetim="sahne" className="perde-alan z-[20]">
+      <SahneIcinde.Provider value>
       <EnerjiSaglayici oyuncular={enerji as unknown as { ad: string; sonuc: (1 | 0 | -1 | null)[] }[]}>{sahne}</EnerjiSaglayici>
+      </SahneIcinde.Provider>
     </div>
   )
 }

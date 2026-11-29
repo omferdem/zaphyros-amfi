@@ -48,6 +48,7 @@ import DersSayaci from '../bilesenler/DersSayaci'
 import OyunSahnesi from '../bilesenler/OyunSahnesi'
 import OyunOnizleme from '../bilesenler/OyunOnizleme'
 import { AltSerit, AracSeridi, ARAC_YUKSEKLIK, KodSerit } from '../bilesenler/PerdeKabugu'
+import { KATMAN, KATMAN_SINIFI, SERIT_SINIFI, useSahne, useUstKatman } from '../lib/katmanlar'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -146,6 +147,8 @@ export default function Sahne() {
   const [kartOyunu, setKartOyunu] = useState<OyunAnahtari | null>(null)
   const [lobi, setLobi] = useState<{ ad: string; mod: OyunAnahtari | null; sayi: number; sureDk: number | null; ilk: string | null } | null>(null)
   const [finalAcik, setFinalAcik] = useState(false)
+  // Üstte açık olan tam ekran sahne (oyun, pencere, lobi, final): alttaki ders ekranı gizlenir ve ilerlemez
+  const ustKatman = useUstKatman()
   const [cizimModu, setCizimModu] = useState<CizimModu>('kapali')
   const [notAcik, setNotAcik] = useState(false)
   const [tepkiAcik, setTepkiDurum] = useState(() => {
@@ -808,7 +811,7 @@ export default function Sahne() {
         <summary className="ikincil-buton cursor-pointer list-none select-none" title="Yoklama, kod, tam ekran ve diğer ayarlar">
           ⋯
         </summary>
-        <div className="absolute right-0 top-full mt-1 z-[70] w-64 max-h-[calc(100dvh-56px)] overflow-y-auto cam-panel rounded-2xl p-2 grid gap-1 text-sm [&_button]:!whitespace-normal [&_button]:!leading-snug">
+        <div className={`absolute right-0 top-full mt-1 ${SERIT_SINIFI.aracMenusu} w-64 max-h-[calc(100dvh-56px)] overflow-y-auto cam-panel rounded-2xl p-2 grid gap-1 text-sm [&_button]:!whitespace-normal [&_button]:!leading-snug`}>
           <button className="ikincil-buton text-left" onClick={() => yoklamaDurumu(!acik)}>
             {acik ? '🔒 Yoklamayı kapat' : '🔓 Yoklamayı aç'}
           </button>
@@ -887,7 +890,12 @@ export default function Sahne() {
     <>
       <AracSeridi>{araclar}</AracSeridi>
       {kodSeridiGoster && <KodSeridiKabugu oturumId={oturum.id} kod={kod} katilan={gelenler.length} acik={acik} qrGizli={!yoklamaKatmani || !!lobi} qrAc={setYoklamaKatmani} />}
-      <div className="h-dvh box-border overflow-y-auto overflow-x-hidden" style={{ paddingTop: ARAC_YUKSEKLIK, paddingRight: 'var(--perde-sag, 0px)', paddingBottom: 'var(--perde-alt, 0px)' }}>
+      <div
+        data-taban
+        // Pencere, lobi ve finalde taban bütünüyle gizli ve dokunulmazdır; oyun sahnesi açıkken yalnız alt kontrol şeridi kalır
+        data-ortulu={ustKatman >= KATMAN.menu ? '' : ustKatman >= KATMAN.oyun && !oyunKilitli ? 'icerik' : undefined}
+        inert={ustKatman >= KATMAN.menu}
+        className="h-dvh box-border overflow-y-auto overflow-x-hidden" style={{ paddingTop: ARAC_YUKSEKLIK, paddingRight: 'var(--perde-sag, 0px)', paddingBottom: 'var(--perde-alt, 0px)' }}>
       {aktif?.tur === 'soru' ? (
         <SoruSahnesi
           // Her soruda baştan kurulur; önceki sorunun bitmiş sayacı yeni soruya taşınmasın.
@@ -897,7 +905,7 @@ export default function Sahne() {
           soruDurum={oturum.soru_durum}
           cevrimici={cevrimici}
           otoGec={otoGec}
-          otoIleri={otoIleri && !!kahootAkisi && !lobi && !finalAcik && (cevrimici > 0 || gelenler.length > 0) && aktifSira < adimlar.length - 1 ? ileri : undefined}
+          otoIleri={otoIleri && !!kahootAkisi && !lobi && !finalAcik && ustKatman < KATMAN.menu && (cevrimici > 0 || gelenler.length > 0) && aktifSira < adimlar.length - 1 ? ileri : undefined}
           oyunKilitli={oyunKilitli && zapootOyunu ? { ad: OYUNLAR[zapootOyunu].ad, emoji: OYUNLAR[zapootOyunu].emoji, oyun: zapootOyunu, adlar: gelenler.map((g) => g.ad).filter(Boolean), ileri: aktifSira < adimlar.length - 1 ? ileri : undefined, geri: aktifSira > 0 ? geri : undefined, final: () => setFinalAcik(true) } : undefined}
         />
       ) : aktif && (aktif.tur === 'fikir' || aktif.tur === 'oylama' || aktif.tur === 'video') ? (
@@ -982,7 +990,7 @@ export default function Sahne() {
           iptal={() => setQuizLobi(null)}
         />
       )}
-      {etkinlikHazirlaniyor && !lobi && !quizLobi && <div className="perde-alan z-[52] bg-slate-950 flex items-center justify-center text-slate-300 text-xl">Etkinlik hazırlanıyor…</div>}
+      {etkinlikHazirlaniyor && !lobi && !quizLobi && <Hazirlaniyor />}
       {lobi && (
         <Lobi
           oturumId={oturum.id}
@@ -1032,6 +1040,15 @@ export default function Sahne() {
       <HedefPaneli bicim="okculuk" oturum={oturum.id} anahtar={null} mod="perde" />
       <HedefPaneli bicim="dart" oturum={oturum.id} anahtar={null} mod="perde" />
     </>
+  )
+}
+
+function Hazirlaniyor() {
+  const katman = useSahne('hazirlik')
+  return (
+    <div {...katman} className={`perde-alan ${KATMAN_SINIFI.hazirlik} bg-slate-950 flex items-center justify-center text-slate-300 text-xl`}>
+      Etkinlik hazırlanıyor…
+    </div>
   )
 }
 
@@ -1326,6 +1343,7 @@ function YoklamaSahnesi({
 
 /** Hocanın telefonuyla okutacağı kumanda QR'ı. Öğrencilere gösterilmemeli. */
 function KumandaQr({ oturumId, kapat }: { oturumId: string; kapat: () => void }) {
+  const katman = useSahne('menu')
   const [qr, setQr] = useState<string | null>(null)
   const [hata, setHata] = useState(false)
 
@@ -1340,7 +1358,7 @@ function KumandaQr({ oturumId, kapat }: { oturumId: string; kapat: () => void })
   }, [oturumId])
 
   return (
-    <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50" onClick={kapat}>
+    <div {...katman} className={`fixed inset-0 bg-black/80 flex items-center justify-center p-4 ${KATMAN_SINIFI.menu}`} onClick={kapat}>
       <div className="cam-panel rounded-3xl p-6 max-w-sm w-full text-center space-y-4" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-bold">Telefonunu kumanda yap</h2>
         <p className="text-sm text-slate-300">
@@ -1588,7 +1606,7 @@ function SoruSahnesi({
         {(durum?.sira ?? 1) === 1 && !sonuc && <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar.length > 0 ? oyunKilitli.adlar : takmaAdlar} demo={false} />}
         <YorumBandi />
         {durum?.final_turu && !sonuc && !hedefBicimiMi(oyunKilitli.oyun) && <FinalTuruDuyurusu />}
-        {!sonuc && kalan !== null && kalan > 0 && kalan <= 5000 && <div className="pointer-events-none fixed inset-0 z-[56] gerilim-nabiz" aria-hidden />}
+        {!sonuc && kalan !== null && kalan > 0 && kalan <= 5000 && <div className={`pointer-events-none fixed inset-0 ${SERIT_SINIFI.gerilim} gerilim-nabiz`} aria-hidden />}
         <AltSerit>
         {soruGoster && (
           <div data-denetim="siklar" className="cam-panel rounded-2xl p-3 w-full max-w-[min(70rem,100%)] space-y-1.5">
@@ -1898,9 +1916,10 @@ function Podyum({ puanlar }: { puanlar: PuanSatiri[] }) {
 
 /** Bütün sınıfın puan tablosu (ilk 10). */
 function PuanTablosu({ oturumId, kapat }: { oturumId: string; kapat: () => void }) {
+  const katman = useSahne('menu')
   const puanlar = usePuanlar(oturumId, true, 10)
   return (
-    <div className="fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50" onClick={kapat}>
+    <div {...katman} className={`fixed inset-0 bg-black/85 flex items-center justify-center p-4 ${KATMAN_SINIFI.menu}`} onClick={kapat}>
       <div className="cam-panel rounded-3xl p-6 lg:p-8 max-w-2xl w-full space-y-4" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-3xl font-extrabold text-center">🏆 Puan tablosu</h2>
         {puanlar ? (
@@ -1922,7 +1941,7 @@ function PuanTablosu({ oturumId, kapat }: { oturumId: string; kapat: () => void 
 /** Final turunda (oyunun son 3 sorusu) soru açılırken perdede büyük duyuru: doğru cevap puanı iki katıdır. */
 function FinalTuruDuyurusu() {
   return (
-    <div className="pointer-events-none fixed left-1/2 top-28 -translate-x-1/2 z-[57] pop">
+    <div className={`pointer-events-none fixed left-1/2 top-28 -translate-x-1/2 ${SERIT_SINIFI.rozet} pop`}>
       <p className="rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 px-7 py-2 font-display font-extrabold text-2xl sm:text-3xl shadow-2xl animate-pulse">🔥 FİNAL TURU: puanlar ×2 🔥</p>
     </div>
   )

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { sikildiSayisi, sikildiUyarisi, type SinifDurumu, type SinifKomutu, type SinifOlayi } from '../lib/sinif'
+import { useSahne } from '../lib/katmanlar'
 
 /**
  * Sınıf etkileşiminin hoca tarafı durumu. Sahne giriş yapmış hoca olarak anahtarsız çağırır ve veritabanı
@@ -82,6 +83,9 @@ export default function SinifPaneli({
     if (!uyari) setSusturulan(false)
   }, [uyari])
 
+  const molaKatmani = useSahne('menu', mod === 'perde' && !!d?.mola)
+  const uyariKatmani = useSahne('menu', mod === 'perde' && uyari && !susturulan)
+  const soruKatmani = useSahne('menu', mod === 'perde' && !!d?.olaylar.some((o) => o.tur === 'soru' && o.id === acikSoru))
   if (!d) return null
   const eller = d.olaylar.filter((o) => o.tur === 'el')
   const sorular = d.olaylar.filter((o) => o.tur === 'soru')
@@ -91,7 +95,7 @@ export default function SinifPaneli({
   const perde = mod === 'perde'
 
   const molaPaneli = d.mola && (
-    <div className={perde ? 'fixed inset-0 z-50 bg-slate-950/90 backdrop-blur flex items-center justify-center p-6' : ''}>
+    <div {...molaKatmani} className={perde ? 'fixed inset-0 z-50 bg-slate-950/90 backdrop-blur flex items-center justify-center p-6' : ''}>
       <div className="cam-panel rounded-3xl p-6 sm:p-10 text-center space-y-4 max-w-2xl w-full girdi">
         <p className={`${perde ? 'text-8xl' : 'text-5xl'} suzul`} aria-hidden>
           {secilen ? '🎤' : '⏸️'}
@@ -124,7 +128,7 @@ export default function SinifPaneli({
   )
 
   const uyariPaneli = uyari && !susturulan && (
-    <div className={perde ? 'fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-6' : ''}>
+    <div {...uyariKatmani} className={perde ? 'fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-6' : ''}>
       <div className="cam-panel rounded-3xl p-6 sm:p-10 text-center space-y-4 max-w-xl w-full pop">
         <p className={`${perde ? 'text-9xl' : 'text-6xl'} nabiz`} aria-hidden>
           😵
@@ -196,7 +200,7 @@ export default function SinifPaneli({
   )
 
   const soruAyrinti = soru && (
-    <div className={perde ? 'fixed inset-0 z-50 bg-slate-950/85 backdrop-blur flex items-center justify-center p-6' : 'cam-panel rounded-2xl p-4'}>
+    <div {...soruKatmani} className={perde ? 'fixed inset-0 z-50 bg-slate-950/85 backdrop-blur flex items-center justify-center p-6' : 'cam-panel rounded-2xl p-4'}>
       <div className="cam-panel rounded-3xl p-6 sm:p-10 max-w-3xl w-full space-y-5 pop">
         <p className="text-sm text-sky-300 font-bold">✉️ {soru.ad} soruyor</p>
         <p className={`${perde ? 'text-3xl sm:text-4xl' : 'text-lg'} font-display font-extrabold leading-snug`}>{soru.metin}</p>

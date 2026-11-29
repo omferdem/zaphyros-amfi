@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useSahne } from '../lib/katmanlar'
 
 const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
   {
@@ -37,13 +38,14 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
 
 /** Ders günü için kısa rehber: ders öncesi, derste, sorun olursa ve kısayollar. */
 export default function Rehber({ kapat }: { kapat: () => void }) {
+  const katman = useSahne('yardim')
   useEffect(() => {
     const tus = (e: KeyboardEvent) => e.key === 'Escape' && kapat()
     window.addEventListener('keydown', tus)
     return () => window.removeEventListener('keydown', tus)
   }, [kapat])
   return (
-    <div className="fixed inset-0 z-[80] bg-slate-950/90 backdrop-blur flex items-center justify-center p-3" onClick={kapat}>
+    <div {...katman} className="fixed inset-0 z-[80] bg-slate-950/90 backdrop-blur flex items-center justify-center p-3" onClick={kapat}>
       <section className="cam-panel rounded-3xl p-5 w-full max-w-3xl max-h-[92vh] overflow-y-auto space-y-4" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Ders günü rehberi">
         <div className="flex items-center gap-3">
           <h2 className="text-xl font-display font-extrabold flex-1">❓ Ders günü rehberi</h2>

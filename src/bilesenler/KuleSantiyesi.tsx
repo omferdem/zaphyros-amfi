@@ -6,6 +6,7 @@ import Gorsel, { arkaPlan, gorselAdresi } from './Gorsel'
 import { TAKIMLAR, takimBilgisi } from '../lib/takim'
 import { sesCal, useOyunSesi } from '../lib/ses'
 import type { KuleDurumu } from '../lib/kule'
+import { useSahne } from '../lib/katmanlar'
 
 /** Birimler sahnenin yüksekliğine (cqh) göre: blok görseli en-boy oranı bozulmadan, sabit yükseklikte durur. */
 const BH = 7.5
@@ -16,6 +17,7 @@ const ZEMIN = 13
  * kamera yukarı kayar (bloklar küçülmez). Yeni bloklar gökten iner, toz kalkar; rüzgâr kuralı işleyince üst blok sallanıp düşer.
  */
 export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucult: () => void; /** Takım numarasına göre üye adları */ uyeler?: Record<number, string[]> }) {
+  const katman = useSahne('oyun')
   // Son güncellemede blok kazanan takımlar (işçileri birkaç saniye sevinir)
   const [sevinen, setSevinen] = useState<Set<number>>(new Set())
   const sevinZamani = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -150,7 +152,7 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
   const genislik = `${Math.min(24, 92 / Math.max(1, satirlar.length))}%`
 
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {d.bitti && (
         <>
           <Konfeti />

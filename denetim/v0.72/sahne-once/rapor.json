@@ -1,0 +1,155 @@
+{
+  "asama": "once",
+  "sonuclar": [
+    {
+      "gecis": "yoklama",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne"
+      ],
+      "zamanlayici": 8,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "yoklama → soru",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne sorusu 1?"
+      ],
+      "zamanlayici": 10,
+      "ses3sn": 43
+    },
+    {
+      "gecis": "soru → Zapoot sihirbazı",
+      "sahne": 2,
+      "sahneler": [
+        "🎮 Zapoot",
+        "Sahne sorusu 1?"
+      ],
+      "zamanlayici": 10,
+      "ses3sn": 59
+    },
+    {
+      "gecis": "soru → Zapoot lobisi",
+      "sahne": 2,
+      "sahneler": [
+        "🎮 Zapoot",
+        "Sahne"
+      ],
+      "zamanlayici": 8,
+      "ses3sn": 2
+    },
+    {
+      "gecis": "lobi → Zapoot sorusu",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne sorusu 3?"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 61
+    },
+    {
+      "gecis": "ders → oyun lobisi",
+      "sahne": 2,
+      "sahneler": [
+        "🌲 Orman'dan eve dönüş",
+        "Sahne"
+      ],
+      "zamanlayici": 9,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "lobi → oyun",
+      "sahne": 1,
+      "sahneler": [
+        "🌲 Orman'dan eve dönüş"
+      ],
+      "zamanlayici": 12,
+      "ses3sn": 60
+    },
+    {
+      "gecis": "oyun → oyun sonucu",
+      "sahne": 1,
+      "sahneler": [
+        "🌲 Orman'dan eve dönüş"
+      ],
+      "zamanlayici": 12,
+      "ses3sn": 46
+    },
+    {
+      "gecis": "oyun → final",
+      "sahne": 2,
+      "sahneler": [
+        "🏆 Final",
+        "🌲 Orman'dan eve dönüş"
+      ],
+      "zamanlayici": 12,
+      "ses3sn": 32
+    },
+    {
+      "gecis": "final → ders",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne sorusu 1?"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 61
+    },
+    {
+      "gecis": "lobi → halat",
+      "sahne": 2,
+      "sahneler": [
+        "sahne",
+        "sahne"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 70
+    },
+    {
+      "gecis": "halat sonucu",
+      "sahne": 1,
+      "sahneler": [
+        "sahne"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 73
+    },
+    {
+      "gecis": "halat → ders",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne"
+      ],
+      "zamanlayici": 9,
+      "ses3sn": 12
+    },
+    {
+      "gecis": "ders → merdiven",
+      "sahne": 2,
+      "sahneler": [
+        "sahne",
+        "perde-alan z-40 bg-slate-950/95 flex ite"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 27
+    },
+    {
+      "gecis": "ders → quiz",
+      "sahne": 2,
+      "sahneler": [
+        "📝 Sahne",
+        "Sahne"
+      ],
+      "zamanlayici": 10,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "ders → bitiş",
+      "sahne": 0,
+      "sahneler": [],
+      "zamanlayici": 2,
+      "ses3sn": 0
+    }
+  ],
+  "hatalar": []
+}

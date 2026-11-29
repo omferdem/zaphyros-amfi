@@ -625,3 +625,14 @@ body::after {
 .hedef-patlama { transform-box: fill-box; transform-origin: center; animation: hedef-patlama 1.4s ease-out forwards; }
 @keyframes hedef-patlama { 0% { scale: 0.2; opacity: 0; } 25% { scale: 1.2; opacity: 1; } 100% { scale: 1; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hedef-patlama { animation: none; opacity: 0.6; } }
+
+/* ------------------------------------------------------------------ tek ekran kuralı (src/lib/katmanlar.ts) */
+/* Üstte başka sahne varken: kısa bir sönüşle gizlenir */
+[data-ortulu] { visibility: hidden !important; opacity: 0; transition: opacity 120ms ease-in, visibility 0s linear 120ms; }
+/* Oyun sahnesi açıkken ders ekranının yalnız alt kontrol şeridi kalır */
+[data-ortulu='icerik'] { opacity: 1; transition: none; }
+[data-ortulu='icerik'] [data-denetim='alt'] { visibility: visible; }
+/* Yeni sahne, eskisi söndükten sonra belirir */
+[data-sahne]:not([data-ortulu]) { animation: sahne-giris 180ms ease-out 100ms backwards; }
+@keyframes sahne-giris { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { [data-sahne]:not([data-ortulu]) { animation: none; } [data-ortulu] { transition: none; } }

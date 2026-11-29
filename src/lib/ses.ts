@@ -2,6 +2,7 @@
 // Hoca "Diğer" menüsünden sesi ve müziği ayrı ayrı kapatabilir.
 import { useEffect, useRef, useState } from 'react'
 import type { OyunAnahtari } from './oyun'
+import { KATMAN, useUstKatman } from './katmanlar'
 
 export type Ses = 'tik' | 'dogru' | 'yanlis' | 'zafer' | 'yenilgi' | 'geri' | 'sure_bitti' | 'whoosh' | 'alkis' | 'baslat' | 'vurus' | 'kukreme' | 'kurt' | 'roket' | 'dusus'
 
@@ -472,16 +473,22 @@ export function useMuzikAyari(): [boolean, (a: boolean) => void] {
 
 /** Oyun sahnesinde: oyun sürerken müzik; yeni soru oynanınca tık, oyun bitince zafer ya da yenilgi sesi. */
 export function useOyunSesi(oynanan: number, bitti: boolean, kazandi: boolean, oyun?: OyunAnahtari): void {
-  useMuzik(!bitti, oyun)
+  // Üstte lobi, final ya da pencere varken alttaki oyun susar
+  const ortulu = useUstKatman() >= KATMAN.menu
+  useMuzik(!bitti && !ortulu, oyun)
   const onceki = useRef({ oynanan, bitti })
   useEffect(() => {
     const o = onceki.current
+    if (ortulu) {
+      onceki.current = { oynanan, bitti }
+      return
+    }
     if (bitti && !o.bitti) {
       sesCal(kazandi ? 'zafer' : 'yenilgi')
       if (kazandi) setTimeout(() => sesCal('alkis'), 700)
     } else if (oynanan > o.oynanan && !bitti) sesCal('whoosh')
     onceki.current = { oynanan, bitti }
-  }, [oynanan, bitti, kazandi])
+  }, [oynanan, bitti, kazandi, ortulu])
 }
 
 /**
@@ -489,10 +496,15 @@ export function useOyunSesi(oynanan: number, bitti: boolean, kazandi: boolean, o
  * sonuç açılınca "doğru" çanı. kalanSn null ise süre sesi çalmaz.
  */
 export function useSoruSesi(soruDurum: 'acik' | 'sonuc' | null, kalanSn: number | null): void {
-  useMuzik(soruDurum === 'acik')
+  const ortulu = useUstKatman() >= KATMAN.menu
+  useMuzik(soruDurum === 'acik' && !ortulu)
   const onceki = useRef<{ durum: typeof soruDurum; kalan: number | null }>({ durum: soruDurum, kalan: kalanSn })
   useEffect(() => {
     const o = onceki.current
+    if (ortulu) {
+      onceki.current = { durum: soruDurum, kalan: kalanSn }
+      return
+    }
     if (soruDurum === 'acik' && o.durum !== 'acik') sesCal('baslat')
     if (soruDurum === 'sonuc' && o.durum === 'acik') sesCal('dogru')
     if (soruDurum === 'acik' && kalanSn !== null && kalanSn !== o.kalan) {
@@ -500,7 +512,7 @@ export function useSoruSesi(soruDurum: 'acik' | 'sonuc' | null, kalanSn: number 
       else if (kalanSn <= 5) sesCal('geri')
     }
     onceki.current = { durum: soruDurum, kalan: kalanSn }
-  }, [soruDurum, kalanSn])
+  }, [soruDurum, kalanSn, ortulu])
 }
 
 /** İnternet bağlantısı var mı (tarayıcının çevrimiçi/çevrimdışı olayları). */

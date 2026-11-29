@@ -7,6 +7,7 @@ import { dengeliSec, elleSecilenler, havuzSirasinaDiz, sonSorulanlar, turuKaydet
 import SoruSecici from './SoruSecici'
 import { ZORLUKLAR, ZORLUK_ACIKLAMASI, ZORLUK_OYUNLARI, type Zorluk } from '../lib/zorluk'
 import type { Soru } from '../lib/tipler'
+import { useSahne } from '../lib/katmanlar'
 
 export interface TurIstegi {
   ad: string
@@ -119,6 +120,7 @@ export function OyunSihirbazi({
   kapat: () => void
   baslangicOyun?: OyunAnahtari
 }) {
+  const katman = useSahne('menu')
   const [sorular, setSorular] = useState<Soru[] | null>(null)
   const [hata, setHata] = useState(false)
   const [takimli, setTakimli] = useState(false)
@@ -196,7 +198,7 @@ export function OyunSihirbazi({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur flex items-center justify-center p-4">
+    <div {...katman} className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur flex items-center justify-center p-4">
       <section className="cam-panel rounded-3xl p-6 w-full max-w-3xl max-h-[92vh] overflow-y-auto space-y-4 girdi">
         <div className="flex items-center gap-3">
           <h2 className="text-2xl font-display font-extrabold flex-1">{tur === 'zapoot' ? '🎮 Zapoot' : '🕹️ Oyunlar'}</h2>

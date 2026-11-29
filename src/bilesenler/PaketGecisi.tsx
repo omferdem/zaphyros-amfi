@@ -20,11 +20,13 @@ import {
   type Quiz,
   type QuizDeneme,
 } from '../lib/quiz'
+import { useSahne } from '../lib/katmanlar'
 
 /** Perde üstünde açılan tam ekran kutu. */
 function Kutu({ baslik, kapat, children }: { baslik: string; kapat?: () => void; children: React.ReactNode }) {
+  const katman = useSahne('menu')
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur flex items-center justify-center p-4">
+    <div {...katman} className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur flex items-center justify-center p-4">
       <section className="cam-panel rounded-3xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto space-y-4 girdi">
         <div className="flex items-center gap-3">
           <h2 className="text-2xl font-display font-extrabold flex-1">{baslik}</h2>

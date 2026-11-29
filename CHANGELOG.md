@@ -1,5 +1,10 @@
 # Sürüm Geçmişi
 
+## v0.71.2 (29 Kasım 2026)
+Veritabanı değişikliği yok.
+- **Perdede tek ekran:** oyun, lobi, sihirbaz, quiz paneli, final ve rehber açıkken alttaki ekran artık görünmez ve dokunulmaz; sesi susar, kendiliğinden sonraki soruya geçmez. Katman sırası `src/lib/katmanlar.ts` dosyasında. Test (`scripts/sahne-testi.mjs`): üst üste iki ekran görülen geçiş 16'da 7 iken 0.
+- Orman haritası alt kontrol şeridinin altına taşmıyor.
+
 ## v0.71.1 (29 Kasım 2026)
 `0055_hedef_oyunu.sql` ve `0056_hedef_duzeltme.sql` PGlite testinden geçti ve apply_migration ile canlıya uygulandı (`hedef_atislari`, `oyun_turlari.teselli`, `hedef_baslat`, `hedef_at`, `hedef_goster`, `hedef_benim`; kumanda oyun listesi). 0056, 0055'teki zor soru çarpanı hatasını düzeltir.
 - **Yeni oyun "Hedefi Vur" (okçuluk ve dart):** doğru cevap bir atış hakkı verir; öğrenci telefonunda 8 saniye içinde salınan nişanı durdurur. Halka sunucuda hesaplanır (10, altın nokta 11, ıska 0), zor soru 1,5 katı, süre dolunca otomatik atış yarım puan. Lobide biçim ve teselli atışı (çeyrek puan, varsayılan kapalı) seçilir. Bireysel ve takım (takım puanı atışların toplamı). Perdede büyük hedef, takım renginde oklar (son 40), puan balonu, tam isabet kutlaması, skor tablosu; finalde "Nişancı" ödülü. Telefonda titreşim kapatılabilir.

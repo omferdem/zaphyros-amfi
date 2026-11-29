@@ -4,6 +4,7 @@ import ZirveSahnesi from './ZirveSahnesi'
 import { GUVENLI_ARALIK, merdivenHesapla, type MerdivenDurumu, type MerdivenSorusu } from '../lib/merdiven'
 import { OYUN_OLAYI } from '../lib/oyun'
 import { zorlukOku } from '../lib/zorluk'
+import { useSahne } from '../lib/katmanlar'
 
 const ANAHTAR = (oturum: string) => `amfi_merdiven_${oturum}`
 
@@ -83,6 +84,7 @@ export default function MerdivenPaneli({ oturum, anahtar, mod, dugme = true }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [oturum])
 
+  const katman = useSahne('oyun', mod === 'perde' && kayit.acik && sorular.length > 0)
   const perde = mod === 'perde'
   if (sorular.length === 0) return null
 
@@ -101,7 +103,7 @@ export default function MerdivenPaneli({ oturum, anahtar, mod, dugme = true }: {
   const sonSonuc = d.gecmis[d.gecmis.length - 1]
 
   return (
-    <div className={perde ? 'perde-alan z-40 bg-slate-950/95 flex items-stretch justify-center p-2 overflow-hidden' : ''}>
+    <div {...katman} className={perde ? 'perde-alan z-40 bg-slate-950/95 flex items-stretch justify-center p-2 overflow-hidden' : ''}>
       <Merdiven tamEkran={perde} oyuncular={oyuncular} d={d} jokerler={{ kullanilan: jokerDurumu.kullanilan, seyirci: jokerDurumu.seyirci, kullan: jokerKullan, hata: jokerHata }} sonSonuc={sonSonuc?.sonuc ?? null} kucuk={!perde} joker={() => d.jokerlenebilir && kaydet({ ...kayit, jokerler: [...kayit.jokerler, d.jokerlenebilir] })} kapat={() => kaydet({ ...kayit, acik: false })} />
     </div>
   )

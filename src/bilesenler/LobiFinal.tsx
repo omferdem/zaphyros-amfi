@@ -10,6 +10,7 @@ import { supabase } from '../lib/supabase'
 import type { PuanSatiri } from '../lib/tipler'
 import Konfeti from './Konfeti'
 import type { HedefDurumu } from '../lib/hedef'
+import { useSahne } from '../lib/katmanlar'
 
 const takimliMi = (mod: OyunAnahtari | null) => mod === 'halat' || (mod !== null && GRUPLU_OYUNLAR.includes(mod))
 const TAKIM_RENKLERI = TAKIMLAR.map((t) => t.yazi)
@@ -51,6 +52,7 @@ export function Lobi({
   /** Oyuna özgü lobi ayarları (düğmelerin üstünde) */
   ayarlar?: React.ReactNode
 }) {
+  const katman = useSahne('lobi')
   const takimli = takimliAyar ?? takimliMi(mod)
   const [takimlar, setTakimlar] = useState<{ takim: number; adlar: string[] }[]>([])
   const [takimSayisi, setTakimSayisi] = useState(0)
@@ -172,7 +174,7 @@ export function Lobi({
           )
 
   return (
-    <div className="perde-alan z-50 bg-slate-950/95 backdrop-blur flex flex-col items-center justify-center p-6 gap-6 overflow-y-auto">
+    <div {...katman} className="perde-alan z-50 bg-slate-950/95 backdrop-blur flex flex-col items-center justify-center p-6 gap-6 overflow-y-auto">
       {sayim !== null ? (
         <div className="text-center space-y-6 max-w-2xl">
           <p key={sayim} className="font-display font-extrabold text-[12rem] leading-none text-ze-yellow animate-pop">
@@ -245,6 +247,7 @@ interface TakimSatiri {
 
 /** Final töreni: 3. sonra 2. sonra 1. davul sesiyle ve konfetiyle; altta tüm sıralama. Takım modunda önce kazanan takım. */
 export function Final({ oturumId, takimli, hedef = false, kapat }: { oturumId: string; takimli: boolean; /** Hedefi Vur: sıralama nişan puanına göre, takım puanı üye atışlarının toplamı */ hedef?: boolean; kapat: () => void }) {
+  const finalKatmani = useSahne('final')
   const [puanlar, setPuanlar] = useState<PuanSatiri[] | null>(null)
   const [takimlar, setTakimlar] = useState<TakimSatiri[]>([])
   const [asama, setAsama] = useState(0)
@@ -311,7 +314,7 @@ export function Final({ oturumId, takimli, hedef = false, kapat }: { oturumId: s
   const kazananTakim = takimlar[0]
 
   return (
-    <div className="fixed inset-0 z-[62] bg-slate-950/95 backdrop-blur overflow-y-auto p-6 pt-20">
+    <div {...finalKatmani} className="fixed inset-0 z-[62] bg-slate-950/95 backdrop-blur overflow-y-auto p-6 pt-20">
       {asama >= 3 && <Konfeti adet={90} />}
       <div className="mx-auto max-w-4xl space-y-6 text-center">
         <h2 className="font-display font-extrabold text-5xl">🏆 Final</h2>

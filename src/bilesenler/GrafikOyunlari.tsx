@@ -29,6 +29,7 @@ import { yorumYayinla } from './YorumBandi'
 import { zorlukOku } from '../lib/zorluk'
 import gsap from 'gsap'
 import { oyuncuYorumlari } from '../lib/yorum'
+import { useSahne } from '../lib/katmanlar'
 
 type Veri = { sorular: ZombiSorusu[]; oyuncular: ZombiOyuncusu[] }
 
@@ -221,6 +222,7 @@ export function RoketPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
 }
 
 export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void }) {
+  const katman = useSahne('oyun')
   useOyunSesi(d.oynanan, d.bitti, true, 'roket')
   const n = d.oyuncular.length
   const seritSayisi = Math.max(4, Math.min(14, n))
@@ -259,7 +261,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raund])
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {d.bitti && <Konfeti />}
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold roket-baslik">🚀 Roket Yarışı</h2>
@@ -419,6 +421,7 @@ export function EjderhaPaneli({ oturum, anahtar, mod }: { oturum: string; anahta
 }
 
 export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => void }) {
+  const katman = useSahne('oyun')
   useOyunSesi(d.oynanan, d.bitti, d.kazandi, 'ejderha')
   const n = d.kahramanlar.length
   const boy = n > 80 ? 'text-2xl' : n > 40 ? 'text-4xl' : n > 20 ? 'text-5xl' : 'text-6xl'
@@ -527,7 +530,7 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
   }, [d.bitti, d.kazandi])
 
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {d.bitti && d.kazandi && (
         <>
           <Konfeti />
@@ -648,6 +651,7 @@ export function ArenaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
 }
 
 export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void }) {
+  const katman = useSahne('oyun')
   useOyunSesi(d.oynanan, d.bitti, true, 'arena')
   const oncekiAyakta = useRef(d.ayakta)
   useEffect(() => {
@@ -705,7 +709,7 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
   const dusenler = d.oyuncular.filter((o) => o.elendi !== null)
   const kazananlar = d.bitti ? d.kazananlar.slice(0, 3) : []
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {d.bitti && !d.kimseKalmadi && kazananlar.length > 0 && (
         <>
           <Konfeti />
@@ -900,6 +904,7 @@ function kaleKonumu(sira: number, toplam: number): { x: number; y: number } {
 }
 
 export function KaleSahnesi({ d, kucult }: { d: KaleDurumu; kucult: () => void }) {
+  const katman = useSahne('oyun')
   useOyunSesi(d.oynanan, d.bitti, true, 'kale')
   const { raund } = useRaund(d.oynanan, 5000)
   const kaleRef = useRef<Map<number, HTMLElement>>(new Map())
@@ -939,7 +944,7 @@ export function KaleSahnesi({ d, kucult }: { d: KaleDurumu; kucult: () => void }
   const konum = new Map(satirlar.map((s, i) => [s.takim, kaleKonumu(i, satirlar.length)]))
   const KALE_YARICAPI = 7
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {d.bitti && <Konfeti />}
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold kule-baslik">🏰 Kale Kuşatması</h2>

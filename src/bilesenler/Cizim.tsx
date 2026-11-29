@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { muzikAyarla, sesAyarla, sesDuzeyiAyarla } from '../lib/ses'
+import { useSahne } from '../lib/katmanlar'
 
 export type CizimModu = 'kapali' | 'lazer' | 'kalem' | 'tahta'
 
@@ -48,6 +49,7 @@ function yukle(oturum: string): Record<string, Vurus[]> {
  * Telefon kumandasındaki dokunmatik yüzey, lazer kanalından (Broadcast) aynı lazeri oynatır.
  */
 export default function Cizim({ oturum, anahtar, mod, kapat, bitti, ac, kodDegistir, modDegistir }: { oturum: string; anahtar: string; mod: CizimModu; kapat: () => void; bitti: boolean; ac: () => void; kodDegistir?: () => void; modDegistir?: (m: CizimModu) => void }) {
+  const katman = useSahne('tahta', mod === 'tahta')
   const modDegistirRef = useRef(modDegistir)
   modDegistirRef.current = modDegistir
   const kapRef = useRef<HTMLDivElement>(null)
@@ -238,7 +240,7 @@ export default function Cizim({ oturum, anahtar, mod, kapat, bitti, ac, kodDegis
   }
   return (
     <>
-      <div ref={kapRef} className={`perde-alan z-[70] ${mod === 'tahta' ? (kara ? 'bg-slate-900' : 'bg-white') : ''} ${mod === 'lazer' ? 'pointer-events-none' : ''}`} style={{ cursor: mod === 'lazer' ? 'none' : 'crosshair' }}>
+      <div {...katman} ref={kapRef} className={`perde-alan z-[70] ${mod === 'tahta' ? (kara ? 'bg-slate-900' : 'bg-white') : ''} ${mod === 'lazer' ? 'pointer-events-none' : ''}`} style={{ cursor: mod === 'lazer' ? 'none' : 'crosshair' }}>
         <canvas
           ref={canvas}
           className={`w-full h-full touch-none ${mod === 'lazer' ? 'pointer-events-none' : ''}`}

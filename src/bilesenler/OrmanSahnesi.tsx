@@ -7,6 +7,7 @@ import Gorsel, { adIndeksi, gorselAdresi } from './Gorsel'
 import { KarakterEnerjisi } from './KarakterEnerjisi'
 import Konfeti from './Konfeti'
 import { EvIsigi, HavaiFisek } from './FinalEfekti'
+import { useSahne } from '../lib/katmanlar'
 
 /** Patikanın dönemeçleri (100x60 birim); soldan altta başlar, sağ üstteki eve varır. */
 const PATIKA: [number, number][] = [
@@ -125,6 +126,7 @@ function Agac({ a }: { a: Agac }) {
 
 /** Orman'dan eve dönüş: katmanlı gece ormanı, patikada ilerleyen öğrenciler, kurt ve ev. */
 export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void }) {
+  const katman = useSahne('oyun')
   useOyunSesi(d.oynanan, d.bitti, d.oyuncular.some((o) => o.durum === 'evde'), 'orman')
   // Kurt uluması: ilk kalp 1'e düşünce ve her yeni yakalanışta
   const oncekiKurt = useRef({ gozu: d.kurtGozu, yakalanan: d.oyuncular.filter((o) => o.durum === 'kapildi').length })
@@ -172,7 +174,7 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
   const kapanisKurt = d.oyuncular.some((o) => o.durum === 'kapildi' && o.bittigiSoru === d.oynanan)
 
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950 flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950 flex flex-col p-3 sm:p-5 gap-3">
       <style>{STIL}</style>
       {d.bitti && evde.length > 0 && (
         <>
@@ -196,10 +198,11 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
           Küçült
         </button>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center">
+      {/* Harita, başlık ve alt kontrol şeridinden kalan yere sığar: genişliği o alanın yüksekliğine göre sınırlanır */}
+      <div className="flex-1 min-h-0 flex items-center justify-center" style={{ containerType: 'size' }}>
         <div
           className="relative overflow-hidden rounded-3xl border border-white/10"
-          style={{ aspectRatio: '100 / 60', width: 'min(100%, calc((100vh - 7rem) * 100 / 60))', containerType: 'inline-size' }}
+          style={{ aspectRatio: '100 / 60', width: 'min(100cqw, calc(100cqh * 100 / 60))', containerType: 'inline-size' }}
         >
           <svg viewBox="0 0 100 60" preserveAspectRatio="none" className="absolute inset-0 w-full h-full" role="img" aria-label="Orman patikası">
             <defs>

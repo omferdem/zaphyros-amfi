@@ -6,6 +6,7 @@ import { HALKA_SAYISI, HUCRE_SAYISI, evDilimi, kaleHaritasiHesapla, type KaleHar
 import { takimBilgisi } from '../lib/takim'
 import Konfeti from './Konfeti'
 import { BuyukVurgu, HavaiFisek } from './FinalEfekti'
+import { useSahne } from '../lib/katmanlar'
 
 export interface KaleHaritaGirdisi {
   takimSayisi: number
@@ -83,12 +84,13 @@ const KALE_STIL = `@keyframes kale-bayrak { 0%,100% { transform: skewY(0deg) sca
 
 /** Kale kuşatması hücre haritası: ortada hedef kale, takımların kampları halkalar hâlinde toprağı paylaşır. */
 export function KaleHaritaSahnesi({ h, takimSayisi, kucult }: { h: KaleHaritasi; takimSayisi: number; kucult: () => void }) {
+  const katman = useSahne('oyun')
   useOyunSesi(h.oynanan, h.bitti, true, 'kale')
   const sirali = [...h.takimlar].sort((a, b) => b.ic - a.ic || b.toplam - a.toplam)
   const kalabalik = h.hucreler.filter((c) => c.takim !== null).length > 24
   const kalinlik = (R_DIS - R_IC) / HALKA_SAYISI
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-4 gap-2">
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-4 gap-2">
       <style>{KALE_STIL}</style>
       {h.bitti && h.kazanan !== null && (
         <>

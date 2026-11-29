@@ -3,6 +3,7 @@ import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { sahteOyuncular } from '../lib/oyunMotoru'
 import { oyunSahnesiUret } from './OyunOnizleme'
 import { EnerjiSaglayici } from './KarakterEnerjisi'
+import { SahneIcinde, useSahne } from '../lib/katmanlar'
 
 const TOPLAM = 20
 const OYUNLAR_LISTESI: OyunAnahtari[] = ['orman', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart']
@@ -59,11 +60,14 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
     [oyun, oyuncular, k, kapat, basari, cevapBekle],
   )
 
+  const katman = useSahne('yardim')
   const enerjiVerisi = useMemo(() => oyuncular.map((o) => ({ ad: o.ad, sonuc: o.sonuc.map((s, q) => (q < k ? s : null)) })), [oyuncular, k])
 
   return (
-    <>
-      <EnerjiSaglayici oyuncular={enerjiVerisi}>{sahne}</EnerjiSaglayici>
+    <div {...katman} className="contents">
+      <SahneIcinde.Provider value>
+        <EnerjiSaglayici oyuncular={enerjiVerisi}>{sahne}</EnerjiSaglayici>
+      </SahneIcinde.Provider>
       <button
         data-denetim="prova-kapat"
         className="fixed right-2 z-[80] w-11 h-11 rounded-full bg-slate-900/90 border border-white/30 text-white text-xl font-bold shadow-xl hover:bg-rose-600"
@@ -141,6 +145,6 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
           Kapat
         </button>
       </div>
-    </>
+    </div>
   )
 }

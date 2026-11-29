@@ -6,6 +6,7 @@ import { takimBilgisi } from '../lib/takim'
 import Gorsel, { adIndeksi, arkaPlan } from './Gorsel'
 import Konfeti from './Konfeti'
 import { CamurSicrama, HavaiFisek } from './FinalEfekti'
+import { useSahne } from '../lib/katmanlar'
 
 export interface HalatSahneDurumu {
   /** -1 (1. takım kazandı) ile +1 (2. takım kazandı) */
@@ -54,6 +55,7 @@ function takimDizilimi(n: number): { sutun: number; satir: number } {
 
 /** Halat çekme tam ekran sahnesi: perdede yalnızca halat ve iki takım; her öğrenci adı ve enerji barıyla halatın üstünde durur. */
 export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSahneDurumu; oyuncular: KaleOyuncusu[]; zorlaniyor: boolean; kucult: () => void }) {
+  const katman = useSahne('oyun')
   useOyunSesi(h.oynanan, h.kazanan !== null, true, 'halat')
   const kisiler = useMemo(() => {
     const hepsi: Kisi[] = oyuncular
@@ -129,7 +131,7 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
   }
 
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 overflow-hidden flex flex-col" style={arkaPlan('arka-halat.webp', 'linear-gradient(#1e3a8a, #0f172a)')}>
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 overflow-hidden flex flex-col" style={arkaPlan('arka-halat.webp', 'linear-gradient(#1e3a8a, #0f172a)')}>
       <style>{STIL}</style>
       {h.kazanan !== null && (
         <>

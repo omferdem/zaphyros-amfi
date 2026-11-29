@@ -3,6 +3,7 @@ import { useOyunSesi } from '../lib/ses'
 import Gorsel, { adIndeksi, arkaPlan } from './Gorsel'
 import Konfeti from './Konfeti'
 import type { SeritOyuncusu } from './EnerjiSeridi'
+import { useSahne } from '../lib/katmanlar'
 
 const STIL = `
 @keyframes hy-vur-hoca { 0% { transform: translateX(-30vw) scale(.6) rotate(0); opacity: 0 } 40% { transform: translateX(0) scale(1.6) rotate(-12deg); opacity: 1 } 100% { transform: translateX(6vw) scale(1) ; opacity: 0 } }
@@ -43,6 +44,7 @@ export function HocaYarisSahnesi({
   bitti: boolean
   kapat: () => void
 }) {
+  const katman = useSahne('oyun')
   useOyunSesi(oynanan, bitti, sinif >= hoca)
   const katki = useMemo(() => enCokKatkiVerenler(oyuncular), [oyuncular])
   const sonuc = sinif > hoca ? 'sinif' : sinif < hoca ? 'hoca' : 'berabere'
@@ -51,7 +53,7 @@ export function HocaYarisSahnesi({
   const sagVurdu = sinifPuanladi
 
   return (
-    <div data-denetim="sahne" className="perde-alan z-40 flex flex-col" style={arkaPlan('arka-sahne.webp', 'linear-gradient(#1e1b4b, #0f172a)')}>
+    <div {...katman} data-denetim="sahne" className="perde-alan z-40 flex flex-col" style={arkaPlan('arka-sahne.webp', 'linear-gradient(#1e1b4b, #0f172a)')}>
       <style>{STIL}</style>
       {bitti && sonuc === 'sinif' && <Konfeti />}
       <div className="flex items-center gap-3 px-5 pt-4">

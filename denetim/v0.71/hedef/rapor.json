@@ -1,0 +1,112 @@
+[
+  {
+    "ad": "dart: lobide biçim değiştirilir",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: lobide teselli açılınca tura yazılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 1: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: nişan ekranı tam ekran, AT düğmesinin üstü açık",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 1: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 2 puanlık halka +30 nişan puanı Toplam nişan puanın: 30"
+  },
+  {
+    "ad": "dart soru 2: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: küçük telefonda AT düğmesi ekranda",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 2: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 Iska +0 nişan puanı Toplam nişan puanın: 30"
+  },
+  {
+    "ad": "dart soru 3: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 3: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 Iska +0 nişan puanı Toplam nişan puanın: 30"
+  },
+  {
+    "ad": "dart soru 4: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 4: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 3 puanlık halka +15 nişan puanı Süre doldu: atış kendiliğinden yapıldı, puanı yarım. Toplam nişan puanın: 45"
+  },
+  {
+    "ad": "dart soru 5: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 5: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 1 puanlık halka +10 nişan puanı Toplam nişan puanın: 55"
+  },
+  {
+    "ad": "dart: finalde Nişancı ödülü ve kazanan takım",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: telefon finalinde nişan puanı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: 65/65 atış tamamlandı, puanlar formüle uyuyor",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: zor soruda çarpan uygulandı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: süre dolunca otomatik atış",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: teselli atışı var",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: 3 takım, takım puanı üye atışlarının toplamı",
+    "gecti": true,
+    "ayrinti": "1539 / 1539"
+  },
+  {
+    "ad": "dart: sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  }
+]

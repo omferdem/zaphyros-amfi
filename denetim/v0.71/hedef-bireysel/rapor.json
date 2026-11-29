@@ -1,0 +1,97 @@
+[
+  {
+    "ad": "okculuk soru 1: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: nişan ekranı tam ekran, AT düğmesinin üstü açık",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 1: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 8 puanlık halka +120 nişan puanı Toplam nişan puanın: 120 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk soru 2: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: küçük telefonda AT düğmesi ekranda",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 2: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 1 puanlık halka +10 nişan puanı Toplam nişan puanın: 130 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk soru 3: nişan ekranı açılmaz (hak yok)",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 4: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 4: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 3 puanlık halka +15 nişan puanı Süre doldu: atış kendiliğinden yapıldı, puanı yarım. Toplam nişan puanın: 145 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk soru 5: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 5: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 5 puanlık halka +50 nişan puanı Toplam nişan puanın: 195 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk: finalde Nişancı ödülü",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: telefon finalinde nişan puanı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: 48/48 atış tamamlandı, puanlar formüle uyuyor",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: zor soruda çarpan uygulandı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: süre dolunca otomatik atış",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: teselli atışı yok",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: bireysel oyunda takım yok",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  }
+]

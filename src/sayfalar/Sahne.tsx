@@ -1,3 +1,4 @@
+import { hedefBicimiMi } from '../lib/hedef'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
@@ -31,7 +32,7 @@ import Rehber from '../bilesenler/Rehber'
 import BaglantiUyarisi from '../bilesenler/BaglantiUyarisi'
 import { useMuzikAyari, useSesAyari, useSesDuzeyi, useSoruSesi } from '../lib/ses'
 import { useVarlikSayisi } from '../lib/varlik'
-import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
+import { OYUNLAR, type OyunAnahtari, OYUN_OLAYI } from '../lib/oyun'
 import { dersEtiketi, kisaAd, oturumAdi } from '../lib/bicim'
 import { SlaytCizimi, usePdfBelgeleri } from '../bilesenler/Slayt'
 import { SIKLAR, bitisAni } from '../lib/yarisma'
@@ -42,7 +43,7 @@ import TakimPaneli from '../bilesenler/TakimPaneli'
 import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
 import MerdivenPaneli from '../bilesenler/MerdivenPaneli'
 import ZombiPaneli from '../bilesenler/ZombiPaneli'
-import { ArenaPaneli, EjderhaPaneli, KalePaneli, KulePaneli, OrmanPaneli, RoketPaneli } from '../bilesenler/GrafikOyunlari'
+import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KalePaneli, KulePaneli, OrmanPaneli, RoketPaneli } from '../bilesenler/GrafikOyunlari'
 import DersSayaci from '../bilesenler/DersSayaci'
 import OyunSahnesi from '../bilesenler/OyunSahnesi'
 import OyunOnizleme from '../bilesenler/OyunOnizleme'
@@ -235,7 +236,7 @@ export default function Sahne() {
   }
   const [kahootAkisi, setZapootAkisi] = useState<{ id: string; ad: string } | null>(null)
   // Zapoot'ta seçilen perde oyunu (zombi, roket...). Seçiliyken sahne o oyunda kilitli kalır; sorular telefonlarda, perdede oyun görünür.
-  const GRAFIK_OYUNLAR = ['zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'orman', 'halat', 'merdiven', 'hoca']
+  const GRAFIK_OYUNLAR = ['zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'orman', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart']
   const oyunKaydi = `amfi_zapoot_oyun_${oturumId}`
   const [zapootOyunu, setZapootOyunu] = useState<OyunAnahtari | null>(() => {
     try {
@@ -515,6 +516,31 @@ export default function Sahne() {
     setTurModu(mod)
     setTurTakimli(takimliMi(mod) || (mod !== null && TAKIM_SECILEBILIR.includes(mod) && grup !== null))
     if (lobiyle) setLobi({ ad: paketAdi, mod, sayi: sorular.length, sureDk: lobiyle.sureDk, ilk: idler[0] ?? null })
+  }
+
+  // Hedefi Vur lobisi: biçim (okçuluk / dart) ve teselli hakkı; ikisi de oyun turuna yazılır, sunucu oradan okur
+  const [teselli, setTeselli] = useState(false)
+  useEffect(() => setTeselli(false), [aktifTur])
+  async function hedefAyarla(degisiklik: { mod?: 'okculuk' | 'dart'; teselli?: boolean }) {
+    if (!aktifTur) return
+    // Kutu hemen işaretlenir; kaydedilemezse eski hâline döner
+    if (degisiklik.teselli !== undefined) setTeselli(degisiklik.teselli)
+    const { error } = await supabase.from('oyun_turlari').update(degisiklik).eq('id', aktifTur)
+    if (error) {
+      if (degisiklik.teselli !== undefined) setTeselli(!degisiklik.teselli)
+      return window.alert('Ayar kaydedilemedi. Bağlantını kontrol edip tekrar dene.')
+    }
+    const yeni = degisiklik.mod
+    if (!yeni) return
+    setLobi((l) => (l ? { ...l, mod: yeni } : l))
+    setZapootOyunu(yeni)
+    setTurModu(yeni)
+    try {
+      localStorage.setItem(oyunKaydi, yeni)
+    } catch {
+      /* önemsiz */
+    }
+    window.dispatchEvent(new CustomEvent(OYUN_OLAYI, { detail: { oyun: yeni } }))
   }
 
   async function lobidenBasla() {
@@ -972,9 +998,24 @@ export default function Sahne() {
           girisAdresi={etkinlikMi && kod ? girisAdresi(kod) : undefined}
           basla={lobidenBasla}
           iptal={() => void dersedon().then(() => setLobi(null))}
+          ayarlar={
+            hedefBicimiMi(lobi.mod) ? (
+              <div className="flex flex-wrap items-center justify-center gap-3" role="group" aria-label="Hedefi Vur ayarları">
+                {(['okculuk', 'dart'] as const).map((b) => (
+                  <button key={b} aria-pressed={lobi.mod === b} className={lobi.mod === b ? 'rounded-full border border-emerald-300 bg-emerald-500/25 font-bold px-4 py-2' : 'rounded-full border border-white/15 bg-white/5 px-4 py-2'} onClick={() => void hedefAyarla({ mod: b })}>
+                    {b === 'okculuk' ? '🏹 Okçuluk (rüzgârlı)' : '🎯 Dart (hızlı)'}
+                  </button>
+                ))}
+                <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 cursor-pointer">
+                  <input type="checkbox" checked={teselli} onChange={(e) => void hedefAyarla({ teselli: e.target.checked })} className="accent-emerald-400 w-4 h-4" />
+                  Teselli atışı (yanlış cevaba çeyrek puan)
+                </label>
+              </div>
+            ) : undefined
+          }
         />
       )}
-      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} kapat={() => setFinalAcik(false)} />}
+      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} hedef={hedefBicimiMi(zapootOyunu)} kapat={() => setFinalAcik(false)} />}
       {quizAcik && icerikId && <QuizPaneli dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
       <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="perde" />
@@ -988,6 +1029,8 @@ export default function Sahne() {
       <OrmanPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <KulePaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <KalePaneli oturum={oturum.id} anahtar={null} mod="perde" />
+      <HedefPaneli bicim="okculuk" oturum={oturum.id} anahtar={null} mod="perde" />
+      <HedefPaneli bicim="dart" oturum={oturum.id} anahtar={null} mod="perde" />
     </>
   )
 }
@@ -1384,7 +1427,8 @@ function SoruSahnesi({
   const araTablo = !!durum && durum.sira % 3 === 0 && durum.sira < durum.toplam
   const puanlar = usePuanlar(oturumId, sonuc && araTablo, 5)
   const [otoDurdu, setOtoDurdu] = useState(false)
-  const otoSure = oyunKilitli ? 10 : araTablo ? 10 : 6
+  // Beceri aşaması olan oyunlarda nişan (8 sn) ve otomatik atış bitmeden sonraki soruya geçilmez
+  const otoSure = hedefBicimiMi(oyunKilitli?.oyun) ? 14 : oyunKilitli ? 10 : araTablo ? 10 : 6
   const [otoKalan, setOtoKalan] = useState<number | null>(null)
 
   // Soru bilgisi (şıkların karışık sırası sunucudan gelir) ve sonuç. Adım değişikliği veritabanına
@@ -1543,7 +1587,7 @@ function SoruSahnesi({
             verili oyun sahnesi vardır; o, oyun boyunca birikir ve soru değişince başa dönmez. */}
         {(durum?.sira ?? 1) === 1 && !sonuc && <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar.length > 0 ? oyunKilitli.adlar : takmaAdlar} demo={false} />}
         <YorumBandi />
-        {durum?.final_turu && !sonuc && <FinalTuruDuyurusu />}
+        {durum?.final_turu && !sonuc && !hedefBicimiMi(oyunKilitli.oyun) && <FinalTuruDuyurusu />}
         {!sonuc && kalan !== null && kalan > 0 && kalan <= 5000 && <div className="pointer-events-none fixed inset-0 z-[56] gerilim-nabiz" aria-hidden />}
         <AltSerit>
         {soruGoster && (

@@ -131,9 +131,30 @@ async function soruyuOyna(adim, kalanMs) {
   log(`soru "${String(adim.soru ?? '').slice(0, 50)}": ${sonuc.cevap} cevap, ${sonuc.dogru} doğru, ${sonuc.hata} hata`)
 }
 
+/** Beceri aşaması olan oyunlarda (Hedefi Vur) her bot rastgele bir anda atış yapar; hakkı olmayan ya da oyun başka ise geçer. */
+async function beceriOyna() {
+  let atis = 0
+  let puan = 0
+  await Promise.all(
+    bot.map(async (b) => {
+      const { data: v } = await sb.rpc('hedef_baslat', { p_session: oturum, p_cihaz: b.cihaz })
+      if (!v || v.hata || v.atildi) return
+      const basla = Date.now() - (v.gecen_ms ?? 0)
+      await bekle(rastgele(600, 6500))
+      const { data: r } = await sb.rpc('hedef_at', { p_session: oturum, p_cihaz: b.cihaz, p_ms: Math.min(8000, Date.now() - basla) })
+      if (r?.durum) {
+        atis++
+        puan += r.puan
+      }
+    }),
+  )
+  if (atis) log(`nişan: ${atis} atış, ${puan} puan`)
+}
+
 let dongu_no = 0
 async function dongu() {
   let sonAdim = null
+  let sonAtisAdim = null
   let bos = 0
   while (true) {
     // Hoca oyunu değiştirince takım üyelikleri silinir; botlar her 6 saniyede takımlarını yeniden seçer (takim_sec yinelenebilir)
@@ -149,6 +170,10 @@ async function dongu() {
         return
       }
       const a = d.adim
+      if (a && a.tur === 'soru' && a.soru_durum === 'sonuc' && a.id !== sonAtisAdim) {
+        sonAtisAdim = a.id
+        void beceriOyna()
+      }
       if (a && a.tur === 'soru' && a.soru_durum === 'acik' && a.id !== sonAdim) {
         sonAdim = a.id
         void soruyuOyna(a, a.kalan_ms ?? 20000)

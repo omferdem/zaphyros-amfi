@@ -17,6 +17,8 @@ import { Merdiven } from './MerdivenPaneli'
 import { HalatSahnesi } from './HalatSahnesi'
 import { HocaYarisSahnesi } from './HocaYarisSahnesi'
 import { EnerjiSaglayici } from './KarakterEnerjisi'
+import HedefSahnesi from './HedefSahnesi'
+import { hedefHalkasi, type HedefAtisi, type HedefBicimi, type HedefDurumu } from '../lib/hedef'
 
 export type SonucDizisi = (1 | 0 | -1 | null)[]
 export interface SahneOyuncusu {
@@ -41,6 +43,33 @@ export function takimOzetiUret(oyuncular: SahneOyuncusu[], takimSayisi: number, 
       }
     }),
   }
+}
+
+/** Prova ve önizleme için "Hedefi Vur" atışları: her doğru cevap, oyuncuya ve soruya göre sabit bir yere saplanır. */
+function ornekHedef(bicim: HedefBicimi, oyuncular: SahneOyuncusu[], k: number, takimSayisi?: number): HedefDurumu {
+  const atislar: HedefAtisi[] = []
+  for (let q = 0; q < k; q++) {
+    oyuncular.forEach((o, i) => {
+      if (o.sonuc[q] !== 1) return
+      const r = tohumluRastgele(q * 101 + i + 1)
+      const uzaklik = r() * r() * 1.1
+      const aci = r() * 2 * Math.PI
+      const x = uzaklik * Math.cos(aci)
+      const y = uzaklik * Math.sin(aci)
+      const halka = hedefHalkasi(x, y)
+      atislar.push({ ad: o.ad, takim: takimSayisi ? (i % takimSayisi) + 1 : null, halka, puan: halka * 10, x, y, otomatik: false, adim: `p${q}` })
+    })
+  }
+  const topla = new Map<string, HedefDurumu['oyuncular'][number]>()
+  for (const a of atislar) {
+    const o = topla.get(a.ad) ?? { ad: a.ad, takim: a.takim, puan: 0, atis: 0, onluk: 0 }
+    topla.set(a.ad, { ...o, puan: o.puan + a.puan, atis: o.atis + 1, onluk: o.onluk + (a.halka >= 10 ? 1 : 0) })
+  }
+  const takimlar = Array.from({ length: takimSayisi ?? 0 }, (_, t) => {
+    const l = atislar.filter((a) => a.takim === t + 1)
+    return { takim: t + 1, puan: l.reduce((s, a) => s + a.puan, 0), atis: l.length }
+  }).sort((a, b) => b.puan - a.puan)
+  return { bicim, bekleyen: 0, atislar: atislar.slice(-40), oyuncular: [...topla.values()].sort((a, b) => b.puan - a.puan), takimlar }
 }
 
 /**
@@ -99,6 +128,9 @@ export function oyunSahnesiUret({
     const kale = oyuncular.map((x, i) => ({ ad: x.ad, takim: (i % ts) + 1, sonuc: x.sonuc.map((s, q) => (q < k ? s : null)) }))
     const d = kaleHaritasiHesapla(kale, ts, toplam)
     return d ? <KaleHaritaSahnesi h={d} takimSayisi={ts} kucult={kapat} /> : null
+  }
+  if (oyun === 'okculuk' || oyun === 'dart') {
+    return <HedefSahnesi d={ornekHedef(oyun, oyuncular, k, takimSayisi)} soru={k} toplam={toplam} kucult={kapat} />
   }
   if (oyun === 'halat') {
     const h = halatTurHesapla(takimOzetiUret(oyuncular, 2, toplam, k))

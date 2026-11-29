@@ -19,6 +19,8 @@ import { takimBilgisi } from '../lib/takim'
 import { EJDERHA_ORANI, KAHRAMAN_CANI, ejderhaHesapla, type EjderhaDurumu } from '../lib/ejderha'
 import type { ZombiOyuncusu, ZombiSorusu } from '../lib/zombi'
 import Konfeti from './Konfeti'
+import HedefSahnesi from './HedefSahnesi'
+import type { HedefBicimi, HedefDurumu } from '../lib/hedef'
 import { BuyukVurgu, HavaiFisek } from './FinalEfekti'
 import { type SeritOyuncusu } from './EnerjiSeridi'
 import { EnerjiSaglayici, KarakterEnerjisi } from './KarakterEnerjisi'
@@ -51,6 +53,7 @@ function OyunKabugu<D, V = Veri>({
   ozet,
   sahne,
   konum,
+  aralik = 6000,
 }: {
   oyun: OyunAnahtari
   baslik: string
@@ -64,6 +67,8 @@ function OyunKabugu<D, V = Veri>({
   sahne: (d: D, kucult: () => void) => React.ReactNode
   /** Kapalıyken düğmenin ve açıkken özet kutusunun perdedeki dikey yeri (Tailwind bottom sınıfı) */
   konum: string
+  /** Yedek yoklama aralığı (ms); veri oturum güncellemesi olmadan değişiyorsa kısaltılır */
+  aralik?: number
 }) {
   const kayit = `amfi_${oyun}_${oturum}`
   const [acik, setAcik] = useState(() => {
@@ -94,7 +99,7 @@ function OyunKabugu<D, V = Veri>({
     if (!acik) return
     yenile()
     // Yedek yoklama; asıl güncelleme aşağıdaki olaydan gelir
-    const t = setInterval(yenile, 6000)
+    const t = setInterval(yenile, aralik)
     // Olay odaklı: soru açılıp kapanınca ve adım değişince veri hemen çekilir (sahne 3,5 saniye beklemez)
     let gecikmeli: ReturnType<typeof setTimeout> | undefined
     const kanal = supabase
@@ -110,7 +115,7 @@ function OyunKabugu<D, V = Veri>({
       clearTimeout(gecikmeli)
       supabase.removeChannel(kanal)
     }
-  }, [yenile, acik, oyun, oturum])
+  }, [yenile, acik, oyun, oturum, aralik])
 
   function ac(a: boolean) {
     setAcik(a)
@@ -767,6 +772,40 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
         )}
       </div>
     </div>
+  )
+}
+
+// ---------------------------------------------------------------------------------------------- Hedefi Vur
+
+async function hedefVerisi(oturum: string, anahtar: string | null): Promise<HedefDurumu | null> {
+  const { data } = await supabase.rpc('hedef_goster', { p_session: oturum, p_anahtar: anahtar })
+  const v = data as (HedefDurumu & { hata?: string }) | null
+  return v && !v.hata && v.atislar ? v : null
+}
+
+const hedefHesapla = (v: HedefDurumu) => v
+
+/** Atışlar soru durumu değişmeden geldiği için veri 1,5 saniyede bir çekilir. */
+export function HedefPaneli({ bicim, oturum, anahtar, mod }: { bicim: HedefBicimi; oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
+  return (
+    <OyunKabugu<HedefDurumu, HedefDurumu>
+      oyun={bicim}
+      baslik={bicim === 'dart' ? '🎯 Dart' : '🏹 Okçuluk'}
+      oturum={oturum}
+      anahtar={anahtar}
+      mod={mod}
+      getir={hedefVerisi}
+      hesapla={hedefHesapla}
+      konum="bottom-28"
+      aralik={1500}
+      ozet={(d) => (
+        <p className="text-sm">
+          Atış {d.oyuncular.reduce((t, o) => t + o.atis, 0)} · önde <b>{d.takimlar[0] ? takimBilgisi(d.takimlar[0].takim).ad : (d.oyuncular[0]?.ad ?? '-')}</b>
+          {d.bekleyen > 0 ? ` · ${d.bekleyen} kişi nişanda` : ''}
+        </p>
+      )}
+      sahne={(d, kucult) => <HedefSahnesi d={d} kucult={kucult} />}
+    />
   )
 }
 

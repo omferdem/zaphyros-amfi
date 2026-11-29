@@ -4,6 +4,8 @@ import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu, PuanSatiri } from '../lib/tipler'
 import { ZE_SIKLAR, bitisAni } from '../lib/yarisma'
 import Konfeti from './Konfeti'
+import HedefAtisi from './HedefAtisi'
+import { titret } from '../lib/titresim'
 
 type SoruAdimi = NonNullable<DersDurumu['adim']>
 
@@ -75,11 +77,7 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false }
   // Telefon titreşimi: doğruda kısa çift, yanlışta tek uzun (cevap vermeyene titreşim yok); destek yoksa sessizce geçilir
   useEffect(() => {
     if (adim.soru_durum !== 'sonuc' || !sonucum?.cevapladi) return
-    try {
-      navigator.vibrate?.(sonucum.dogru ? [70, 50, 70] : 260)
-    } catch {
-      /* titreşim desteklenmiyor */
-    }
+    titret(sonucum.dogru ? [70, 50, 70] : 260)
   }, [adim.id, adim.soru_durum, sonucum?.cevapladi, sonucum?.dogru])
 
   async function cevapla(i: number) {
@@ -182,6 +180,8 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false }
       )}
       {sonucta && sonucum === null && <p className="text-slate-400 text-sm text-center">Sonuç geliyor…</p>}
       {sonucta && sonucum?.dogru && <Konfeti adet={36} />}
+      {/* Beceri aşaması olan oyunlarda nişan ekranı; öteki oyunlarda hiçbir şey çizmez */}
+      {sonucta && sonucum?.cevapladi && <HedefAtisi oturum={oturum} />}
 
       {/* Şıklar: açıkken dokunma kartları, sonuçta yüzdeli çubuklar */}
       {!sonucta ? (

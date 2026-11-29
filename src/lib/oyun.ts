@@ -1,6 +1,6 @@
 // Akıştaki "oyun" adımı için oyun listesi ve açıklamaları (perde kartı ve akış düzenleyici kullanır).
 
-export type OyunAnahtari = 'takim' | 'halat' | 'hoca' | 'merdiven' | 'zombi' | 'roket' | 'ejderha' | 'arena' | 'kule' | 'kale' | 'orman'
+export type OyunAnahtari = 'takim' | 'halat' | 'hoca' | 'merdiven' | 'zombi' | 'roket' | 'ejderha' | 'arena' | 'kule' | 'kale' | 'orman' | 'okculuk' | 'dart'
 
 export interface OyunBilgisi {
   ad: string
@@ -53,6 +53,18 @@ export const OYUNLAR: Record<OyunAnahtari, OyunBilgisi> = {
     emoji: '🌲',
     nasil: 'Öğrenciler ormanda kaybolmuştur; her doğru bir adım, her yanlış ya da cevapsız bir kalp götürür. 3 kalbi biten kurda yakalanır, üst üste 3 doğru fener bulup kalp kazandırır. Eve varanlar evin ışığını yakar.',
     baslat: 'Orman patikası sahnesini perdede açar.',
+  },
+  okculuk: {
+    ad: 'Hedefi Vur: Okçuluk',
+    emoji: '🏹',
+    nasil: 'Her doğru cevap bir ok hakkı verir. Öğrenci 8 saniye içinde telefonunda salınan nişanı durdurur; rüzgâr nişanı kaydırır. Halka ne kadar içteyse puan o kadar yüksektir.',
+    baslat: 'Okçuluk hedefini perdede açar.',
+  },
+  dart: {
+    ad: 'Hedefi Vur: Dart',
+    emoji: '🎯',
+    nasil: 'Her doğru cevap bir dart hakkı verir. Rüzgâr yoktur ama nişan daha hızlı salınır; 8 saniye içinde durdur. Süre dolarsa atış kendiliğinden yapılır ve puanı yarımdır.',
+    baslat: 'Dart hedefini perdede açar.',
   },
   roket: {
     ad: 'Roket yarışı',

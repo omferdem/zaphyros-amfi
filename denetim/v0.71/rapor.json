@@ -1,0 +1,53 @@
+{
+  "surum": "v0.71",
+  "sonuclar": [
+    {
+      "durum": "oyun-halat-soru",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-halat-soru__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-halat-soru",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-halat-soru__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-halat-soru",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-halat-soru__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-halat-soru",
+      "ekran": "telefon-390",
+      "dosya": "oyun-halat-soru__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-halat-sonuc",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-halat-sonuc__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-halat-sonuc",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-halat-sonuc__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-halat-sonuc",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-halat-sonuc__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-halat-sonuc",
+      "ekran": "telefon-390",
+      "dosya": "oyun-halat-sonuc__telefon-390.png",
+      "ihlaller": []
+    }
+  ]
+}

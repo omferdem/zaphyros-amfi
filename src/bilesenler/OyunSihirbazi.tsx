@@ -42,6 +42,16 @@ const OYUN_LISTESI: { anahtar: OyunAnahtari; etiket: Etiket; kural: string }[] =
     kural: 'Yanlış can götürür; son kalan kazanır.',
   },
   {
+    anahtar: 'okculuk',
+    etiket: 'ikisi',
+    kural: 'Bilen ok atar; rüzgâra karşı nişan al.',
+  },
+  {
+    anahtar: 'dart',
+    etiket: 'ikisi',
+    kural: 'Bilen dart atar; hızlı nişan.',
+  },
+  {
     anahtar: 'ejderha',
     etiket: 'ikisi',
     kural: 'Sınıf birlikte ejderhaya vurur.',

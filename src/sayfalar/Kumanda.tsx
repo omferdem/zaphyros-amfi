@@ -19,7 +19,7 @@ import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import ZombiPaneli from '../bilesenler/ZombiPaneli'
 import BaglantiUyarisi from '../bilesenler/BaglantiUyarisi'
 import { tepkiAyarGonder } from '../lib/tepki'
-import { ArenaPaneli, EjderhaPaneli, KulePaneli, OrmanPaneli, RoketPaneli, KalePaneli } from '../bilesenler/GrafikOyunlari'
+import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KulePaneli, OrmanPaneli, RoketPaneli, KalePaneli } from '../bilesenler/GrafikOyunlari'
 
 interface KumandaDurumu extends DersDurumu {
   katilan: number
@@ -235,6 +235,8 @@ export default function Kumanda() {
           {anahtar && <OrmanPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
           {anahtar && <KulePaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
           {anahtar && <KalePaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <HedefPaneli bicim="okculuk" oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <HedefPaneli bicim="dart" oturum={oturum} anahtar={anahtar} mod="kumanda" />}
         </>
       )}
 

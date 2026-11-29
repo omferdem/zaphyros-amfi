@@ -294,6 +294,8 @@ const OYUN_TARZLARI: Partial<Record<OyunAnahtari, MuzikTarzi>> = {
   roket: TARZ_YARIS,
   halat: TARZ_YARIS,
   orman: TARZ_ORMAN,
+  okculuk: TARZ_ORMAN,
+  dart: TARZ_YARIS,
   arena: TARZ_SAVAS,
   kale: TARZ_SAVAS,
   kule: TARZ_SAVAS,

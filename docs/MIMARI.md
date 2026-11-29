@@ -118,6 +118,10 @@ Supabase panelinde gereken ayar: Authentication > URL Configuration > Site URL `
 Oyun: 150 öğrenci x 2 mesaj/sn x 120 sn = 36.000 mesaj, sahneye yayın dahil yaklaşık 2 katı.
 Ders başına ~100.000 mesaj, ayda 12 ders yaklaşık 1,2 milyon. Free planın 2 milyon sınırının altında ama oyun sayısı arttıkça izlenmeli. Birden fazla hoca kullanmaya başladığında plan yeniden değerlendirilecek.
 
+### Beceri aşaması (Hedefi Vur)
+
+Atışlar Realtime ile yayımlanmaz; **ek Broadcast mesajı 0'dır**. Telefon sonuç açılınca `hedef_baslat`, dokununca `hedef_at` RPC'sini çağırır, perde `hedef_goster` ile 1,5 saniyede bir okur. 200 öğrenci ve 20 soruda en çok 4.000 `hedef_baslat` (her oyunda, sonuç açılınca, öğrenci başına 1; oyun başka ise hemen döner), 4.000 `hedef_at` ve 4.000 `hedef_benim`; perde okuması dakikada 40 istek. Puan ve isabet sunucuda hesaplanır: telefon yalnızca nişanın açılışından dokunuşa kadar geçen süreyi gönderir, süre sunucu saatiyle sınırlanır. Sınır: nişan yolu telefonda da bilindiği için özel hazırlanmış bir betik iyi anı seçebilir.
+
 ## Slaytlar
 
 PPTX'i tarayıcıda birebir çizmek güvenilir değil. Hoca sunumu **PDF olarak** yükler, pdf.js ile sayfa sayfa gösterilir, görüntü birebir korunur. PPTX/PPT yüklenirse Faz 2c'de GitHub Actions'taki LibreOffice ile PDF'e çevrilecek.

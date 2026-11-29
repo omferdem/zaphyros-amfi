@@ -9,6 +9,7 @@ import { sesCal } from '../lib/ses'
 import { supabase } from '../lib/supabase'
 import type { PuanSatiri } from '../lib/tipler'
 import Konfeti from './Konfeti'
+import type { HedefDurumu } from '../lib/hedef'
 
 const takimliMi = (mod: OyunAnahtari | null) => mod === 'halat' || (mod !== null && GRUPLU_OYUNLAR.includes(mod))
 const TAKIM_RENKLERI = TAKIMLAR.map((t) => t.yazi)
@@ -28,6 +29,7 @@ export function Lobi({
   girisAdresi,
   basla,
   iptal,
+  ayarlar,
 }: {
   oturumId: string
   mod: OyunAnahtari | null
@@ -46,6 +48,8 @@ export function Lobi({
   girisAdresi?: string
   basla: () => Promise<void>
   iptal: () => void
+  /** Oyuna özgü lobi ayarları (düğmelerin üstünde) */
+  ayarlar?: React.ReactNode
 }) {
   const takimli = takimliAyar ?? takimliMi(mod)
   const [takimlar, setTakimlar] = useState<{ takim: number; adlar: string[] }[]>([])
@@ -207,6 +211,7 @@ export function Lobi({
           ) : (
             takimKatilim
           )}
+          {ayarlar}
           <div className="flex flex-wrap justify-center gap-3">
             {takimli && (
               <>
@@ -239,13 +244,21 @@ interface TakimSatiri {
 }
 
 /** Final töreni: 3. sonra 2. sonra 1. davul sesiyle ve konfetiyle; altta tüm sıralama. Takım modunda önce kazanan takım. */
-export function Final({ oturumId, takimli, kapat }: { oturumId: string; takimli: boolean; kapat: () => void }) {
+export function Final({ oturumId, takimli, hedef = false, kapat }: { oturumId: string; takimli: boolean; /** Hedefi Vur: sıralama nişan puanına göre, takım puanı üye atışlarının toplamı */ hedef?: boolean; kapat: () => void }) {
   const [puanlar, setPuanlar] = useState<PuanSatiri[] | null>(null)
   const [takimlar, setTakimlar] = useState<TakimSatiri[]>([])
   const [asama, setAsama] = useState(0)
   const [hepsi, setHepsi] = useState(false)
 
   useEffect(() => {
+    if (hedef) {
+      void supabase.rpc('hedef_goster', { p_session: oturumId, p_anahtar: null }).then(({ data }) => {
+        const h = data as Partial<HedefDurumu> | null
+        setPuanlar((h?.oyuncular ?? []).map((o, i) => ({ sira: i + 1, ad: o.ad, puan: o.puan, dogru: o.atis })))
+        if (takimli) setTakimlar((h?.takimlar ?? []).map((t, i) => ({ takim: t.takim, puan: t.puan, ortalama: t.puan, sira: i + 1 })))
+      })
+      return
+    }
     void supabase.rpc('puan_tablosu', { p_session: oturumId, p_limit: 200 }).then(({ data }) => setPuanlar((data as PuanSatiri[] | null) ?? []))
     if (takimli) {
       void supabase.rpc('takim_goster', { p_session: oturumId, p_anahtar: null }).then(({ data }) => {
@@ -253,7 +266,7 @@ export function Final({ oturumId, takimli, kapat }: { oturumId: string; takimli:
         setTakimlar(t)
       })
     }
-  }, [oturumId, takimli])
+  }, [oturumId, takimli, hedef])
 
   useEffect(() => {
     if (!puanlar) return
@@ -302,9 +315,10 @@ export function Final({ oturumId, takimli, kapat }: { oturumId: string; takimli:
       {asama >= 3 && <Konfeti adet={90} />}
       <div className="mx-auto max-w-4xl space-y-6 text-center">
         <h2 className="font-display font-extrabold text-5xl">🏆 Final</h2>
+        {hedef && ilk3[0] && asama >= 3 && <p className="text-3xl font-display font-extrabold text-ze-cyan animate-pop">🎯 Nişancı ödülü: {ilk3[0].ad}</p>}
         {takimli && kazananTakim && (
           <p className="text-2xl font-bold text-ze-yellow animate-pop">
-            Kazanan takım: Takım {kazananTakim.takim} · üye başı {kazananTakim.ortalama} puan
+            Kazanan takım: Takım {kazananTakim.takim} · {hedef ? 'toplam' : 'üye başı'} {kazananTakim.ortalama} puan
           </p>
         )}
         {!puanlar && <p className="text-slate-400">Sonuçlar hazırlanıyor…</p>}
@@ -317,7 +331,7 @@ export function Final({ oturumId, takimli, kapat }: { oturumId: string; takimli:
                   <p className="text-5xl">{d.madalya}</p>
                   <p className="font-display font-extrabold text-2xl truncate px-1">{d.p.ad}</p>
                   <p className="font-mono text-slate-300 mb-2">
-                    {d.p.puan} puan · {d.p.dogru} doğru
+                    {d.p.puan} puan · {d.p.dogru} {hedef ? 'atış' : 'doğru'}
                   </p>
                   <div className={`${d.yukseklik} rounded-t-2xl bg-linear-to-b ${d.renk} shadow-lg`} />
                 </div>
@@ -334,7 +348,7 @@ export function Final({ oturumId, takimli, kapat }: { oturumId: string; takimli:
                 <span className="font-bold">
                   {t.sira}. Takım {t.takim}
                 </span>
-                <span className="font-mono">üye başı {t.ortalama}</span>
+                <span className="font-mono">{hedef ? 'toplam' : 'üye başı'} {t.ortalama}</span>
               </li>
             ))}
           </ul>

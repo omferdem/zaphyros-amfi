@@ -15,9 +15,14 @@ export const finalKanali = (oturum: string) => `final:${oturum}`
 /** Perdede final açılınca telefonda kendi sırasını, puanını, doğru sayısını ve en iyi serisini gösterir (kanal herkese açık, veri RPC'den gelir). */
 export default function TelefonFinali({ oturum }: { oturum: string }) {
   const [sonuc, setSonuc] = useState<Sonuc | null>(null)
+  // Hedefi Vur turunda sıralama nişan puanına göredir (perdedeki final ile aynı)
+  const [nisan, setNisan] = useState<{ puan: number; atis: number; onluk: number; sira: number | null; oyuncu: number } | null>(null)
   useEffect(() => {
     const kanal = supabase.channel(finalKanali(oturum), { config: { broadcast: { self: false } } })
     kanal.on('broadcast', { event: 'final' }, async () => {
+      const { data: h } = await supabase.rpc('hedef_benim', { p_session: oturum, p_cihaz: cihazKimligi() })
+      const n = h as { puan?: number; atis?: number; onluk?: number; sira?: number | null; oyuncu?: number } | null
+      setNisan(n && typeof n.puan === 'number' ? { puan: n.puan, atis: n.atis ?? 0, onluk: n.onluk ?? 0, sira: n.sira ?? null, oyuncu: n.oyuncu ?? 0 } : null)
       const { data } = await supabase.rpc('benim_sonucum', { p_session: oturum, p_cihaz: cihazKimligi() })
       const d = data as Partial<Sonuc> | null
       if (d && typeof d.toplam === 'number') setSonuc({ sira: d.sira ?? null, toplam: d.toplam, oyuncu: d.oyuncu ?? 0, dogru_say: d.dogru_say ?? 0, seri: d.seri ?? 0 })
@@ -29,17 +34,24 @@ export default function TelefonFinali({ oturum }: { oturum: string }) {
     }
   }, [oturum])
   if (!sonuc) return null
+  const sira = nisan ? nisan.sira : sonuc.sira
+  const oyuncu = nisan ? nisan.oyuncu : sonuc.oyuncu
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-6" role="dialog" aria-label="Yarışma sonucun">
       <div className="glass-panel rounded-3xl p-6 text-center space-y-3 max-w-sm w-full animate-pop">
-        <p className="text-5xl">{sonuc.sira === 1 ? '🥇' : sonuc.sira === 2 ? '🥈' : sonuc.sira === 3 ? '🥉' : '🏁'}</p>
+        <p className="text-5xl">{sira === 1 ? '🥇' : sira === 2 ? '🥈' : sira === 3 ? '🥉' : '🏁'}</p>
         <h2 className="font-display font-extrabold text-2xl">Yarışma bitti</h2>
-        {sonuc.sira ? (
+        {sira ? (
           <p className="text-lg">
-            {sonuc.oyuncu} kişi arasında <b className="text-ze-cyan">{sonuc.sira}. oldun</b>
+            {oyuncu} {nisan ? 'nişancı' : 'kişi'} arasında <b className="text-ze-cyan">{sira}. oldun</b>
           </p>
         ) : (
-          <p className="text-slate-300">Bu turda cevap vermedin.</p>
+          <p className="text-slate-300">{nisan ? 'Bu turda atış yapmadın.' : 'Bu turda cevap vermedin.'}</p>
+        )}
+        {nisan && (
+          <p className="font-display font-extrabold text-xl">
+            🎯 {nisan.puan} nişan puanı <span className="block text-xs font-normal text-slate-300">{nisan.atis} atış · {nisan.onluk} tam isabet</span>
+          </p>
         )}
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="rounded-xl bg-white/5 p-2">

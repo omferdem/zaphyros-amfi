@@ -5,7 +5,7 @@ import { oyunSahnesiUret } from './OyunOnizleme'
 import { EnerjiSaglayici } from './KarakterEnerjisi'
 
 const TOPLAM = 20
-const OYUNLAR_LISTESI: OyunAnahtari[] = ['orman', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'halat', 'merdiven', 'hoca']
+const OYUNLAR_LISTESI: OyunAnahtari[] = ['orman', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart']
 
 const OYUNCU_SAYILARI = [5, 30, 80]
 const BASARILAR = [0.3, 0.6, 0.9]

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { OYUN_OLAYI } from '../lib/oyun'
+import { oku, sakla } from '../lib/cihaz'
 import Gorsel, { arkaPlan } from './Gorsel'
 import { HalatSahnesi } from './HalatSahnesi'
 import { kaleHaritaVerisi, type KaleHaritaGirdisi } from './KaleHaritasi'
@@ -14,7 +15,10 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true }: { ot
   const [menu, setMenu] = useState(false)
   const [hata, setHata] = useState<string | null>(null)
   // Halat çekme (yalnızca 2 takımla): halat, soru açıkken kıpırdamasın diye son "kapalı" andaki değerlerle çizilir
-  const [halat, setHalat] = useState(false)
+  // Sayfa yenilense de halat sahnesi geri gelsin diye açık olduğu tarayıcıda saklanır
+  const halatKaydi = `amfi_halat_${oturum}`
+  const [halat, setHalat] = useState(() => oku(halatKaydi) === '1')
+  useEffect(() => sakla(halatKaydi, halat ? '1' : '0'), [halatKaydi, halat])
   const [snap, setSnap] = useState<HalatDurumu | null>(null)
   const [sahneOyuncu, setSahneOyuncu] = useState<KaleOyuncusu[]>([])
   const [oynanan, setOynanan] = useState(0)

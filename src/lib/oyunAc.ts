@@ -4,7 +4,7 @@ import { OYUN_OLAYI, type OyunAnahtari } from './oyun'
 /** Takımla oynanabilen oyunlar ve seçilebilir grup sayıları (halat çekme her zaman 2 takımdır). */
 export const GRUPLU_OYUNLAR: OyunAnahtari[] = ['takim', 'kule', 'kale']
 /** Hem bireysel hem takımla oynanabilen oyunlar: takım seçilirse (grup sayısı verilirse) öğrenciler takımlara ayrılır, oyunun sahnesi aynı kalır, sıralama ve final takım bazında da gösterilir. */
-export const TAKIM_SECILEBILIR: OyunAnahtari[] = ['ejderha', 'merdiven', 'hoca']
+export const TAKIM_SECILEBILIR: OyunAnahtari[] = ['ejderha', 'merdiven', 'hoca', 'okculuk', 'dart']
 export const GRUP_SAYILARI = [2, 3, 4, 5, 6, 7, 8, 9, 10] as const
 
 /**

@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.71.1 (29 Kasım 2026)
+`0055_hedef_oyunu.sql` ve `0056_hedef_duzeltme.sql` PGlite testinden geçti ve apply_migration ile canlıya uygulandı (`hedef_atislari`, `oyun_turlari.teselli`, `hedef_baslat`, `hedef_at`, `hedef_goster`, `hedef_benim`; kumanda oyun listesi). 0056, 0055'teki zor soru çarpanı hatasını düzeltir.
+- **Yeni oyun "Hedefi Vur" (okçuluk ve dart):** doğru cevap bir atış hakkı verir; öğrenci telefonunda 8 saniye içinde salınan nişanı durdurur. Halka sunucuda hesaplanır (10, altın nokta 11, ıska 0), zor soru 1,5 katı, süre dolunca otomatik atış yarım puan. Lobide biçim ve teselli atışı (çeyrek puan, varsayılan kapalı) seçilir. Bireysel ve takım (takım puanı atışların toplamı). Perdede büyük hedef, takım renginde oklar (son 40), puan balonu, tam isabet kutlaması, skor tablosu; finalde "Nişancı" ödülü. Telefonda titreşim kapatılabilir.
+- Halat çekme sahnesi perde yenilenince artık boş kalmıyor.
+- Botlar beceri aşamasını rastgele anda oynar. Yeni görseller kesildi. Test: `scripts/hedef-testi.mjs`.
+
 ## v0.71.0 (30 Kasım 2026)
 Veritabanı değişikliği yok.
 - **Kule yarışı:** öğrenciler kule yükselince ekrandan kaybolmuyor (işçiler kamerayla kaymayan katmanda); takımın altında üye adları; blok kazanan takımın işçileri sevinir.

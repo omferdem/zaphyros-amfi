@@ -1,0 +1,102 @@
+[
+  {
+    "ad": "okculuk soru 1: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: nişan ekranı tam ekran, AT düğmesinin üstü açık",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 1: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 6 puanlık halka +90 nişan puanı Toplam nişan puanın: 90 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk soru 2: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: küçük telefonda AT düğmesi ekranda",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 2: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 2 puanlık halka +20 nişan puanı Toplam nişan puanın: 110 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk soru 3: nişan ekranı açılmaz (hak yok)",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 4: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 4: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 9 puanlık halka +45 nişan puanı Toplam nişan puanın: 155 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk soru 5: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 5: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 2 puanlık halka +20 nişan puanı Toplam nişan puanın: 175 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk: finalde Nişancı ödülü ve kazanan takım",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: telefonda enerji satırı ve takım toplamı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: telefon finalinde nişan puanı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: 49/49 atış tamamlandı, puanlar formüle uyuyor",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: zor soruda çarpan uygulandı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: süre dolunca otomatik atış",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: teselli atışı yok",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: 3 takım, takım puanı üye atışlarının toplamı",
+    "gecti": true,
+    "ayrinti": "1930 / 1930"
+  },
+  {
+    "ad": "okculuk: sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  }
+]

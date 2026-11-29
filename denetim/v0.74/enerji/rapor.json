@@ -1,0 +1,48 @@
+[
+  {
+    "ad": "kale-3-21",
+    "gecti": true,
+    "takimlar": [
+      {
+        "toplam": 385,
+        "uyeToplami": 385,
+        "uye": 7
+      },
+      {
+        "toplam": 560,
+        "uyeToplami": 560,
+        "uye": 7
+      },
+      {
+        "toplam": 385,
+        "uyeToplami": 385,
+        "uye": 7
+      }
+    ],
+    "ortalama": null,
+    "hatalar": []
+  },
+  {
+    "ad": "merdiven-3-21",
+    "gecti": true,
+    "takimlar": [
+      {
+        "toplam": 560,
+        "uyeToplami": 560,
+        "uye": 7
+      },
+      {
+        "toplam": 420,
+        "uyeToplami": 420,
+        "uye": 7
+      },
+      {
+        "toplam": 560,
+        "uyeToplami": 560,
+        "uye": 7
+      }
+    ],
+    "ortalama": null,
+    "hatalar": []
+  }
+]

@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.71.0 (30 Kasım 2026)
+Veritabanı değişikliği yok.
+- **Kule yarışı:** öğrenciler kule yükselince ekrandan kaybolmuyor (işçiler kamerayla kaymayan katmanda); takımın altında üye adları; blok kazanan takımın işçileri sevinir.
+- Final ekranının düğmeleri alt kontrol şeridinin altında kalmıyor.
+- Görünür marka taraması: `denetim/v0.71/MARKA-TARAMASI.md` (yalnız `.amfi` dosya uzantısı eski adı taşıyor).
+
 ## v0.70.0 (29 Kasım 2026)
 `0054_buradayim.sql` PGlite testinden geçti ve apply_migration ile canlıya uygulandı (`sessions.burada_istek`, `attendance.ara_dogrulama`, `burada_ac`, `buradayim`).
 - **"Hâlâ buradayım" (isteğe bağlı):** hoca ⋯ menüsünden isteyince yoklaması olan öğrencilerin telefonunda 20 saniyelik pencere açılır; hoca doğrulayan sayısını görür. Basmayanın yoklaması değişmez. Oturum listesinde ve Excel'de (yalnızca istek yapılmışsa) "Ders ortası doğrulama" sütunu. Ders dışı etkinliklerde yoktur. Telefon o anda kapalıysa ya da bağlantısı yoksa pencere sonradan açılmaz. Uçtan uca test: `scripts/buradayim-testi.mjs`.

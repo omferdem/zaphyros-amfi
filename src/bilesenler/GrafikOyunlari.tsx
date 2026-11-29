@@ -797,13 +797,33 @@ export function KulePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
           </p>
         )
       }}
-      sahne={(d, kucult) => <KuleSahnesi d={d} kucult={kucult} />}
+      sahne={(d, kucult) => <KuleSahnesiAdli oturum={oturum} anahtar={anahtar} d={d} kucult={kucult} />}
     />
   )
 }
 
-export function KuleSahnesi({ d, kucult }: { d: KuleDurumu; kucult: () => void }) {
-  return <KuleSantiyesi d={d} kucult={kucult} />
+/** Kule sahnesi ve takım üyelerinin adları (5 sn'de bir tazelenir). */
+function KuleSahnesiAdli({ oturum, anahtar, d, kucult }: { oturum: string; anahtar: string | null; d: KuleDurumu; kucult: () => void }) {
+  const [uyeler, setUyeler] = useState<Record<number, string[]>>({})
+  useEffect(() => {
+    let iptal = false
+    async function cek() {
+      const { data } = await supabase.rpc('takim_listesi', { p_session: oturum, p_anahtar: anahtar })
+      const l = (data as { takimlar?: { takim: number; adlar: string[] }[] } | null)?.takimlar
+      if (!iptal && l) setUyeler(Object.fromEntries(l.map((t) => [t.takim, t.adlar])))
+    }
+    void cek()
+    const t = setInterval(() => void cek(), 5000)
+    return () => {
+      iptal = true
+      clearInterval(t)
+    }
+  }, [oturum, anahtar])
+  return <KuleSantiyesi d={d} kucult={kucult} uyeler={uyeler} />
+}
+
+export function KuleSahnesi({ d, kucult, uyeler }: { d: KuleDurumu; kucult: () => void; uyeler?: Record<number, string[]> }) {
+  return <KuleSantiyesi d={d} kucult={kucult} uyeler={uyeler} />
 }
 
 // -------------------------------------------------------------------------------------------------- Kale kuşatması

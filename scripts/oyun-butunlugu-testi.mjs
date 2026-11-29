@@ -59,7 +59,7 @@ async function main() {
     const sayfa = await baglam.newPage()
     await sayfa.goto(`${BASE}#/sahne/${o.id}`)
     await sayfa.waitForTimeout(3000)
-    const bot = spawn('node', ['scripts/bot.mjs', '--oturum', o.id, '--n', '10', '--takim', '3', '--basari', '0.75', '--gecikme', '1-3'], { cwd: KOK, stdio: 'ignore' })
+    const bot = spawn('node', ['scripts/bot.mjs', '--oturum', o.id, '--n', '10', '--takim', '3', '--basari', arg('basari', '0.75'), '--gecikme', '1-3'], { cwd: KOK, stdio: 'ignore' })
     await sayfa.waitForTimeout(2000)
     await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Butun', mod: oyun, adet: ADET, zorluk: 'orta', sure: 0, t: Date.now() } }).eq('id', o.id)
     await sayfa.waitForTimeout(8000)
@@ -84,6 +84,18 @@ async function main() {
     }
     await sayfa.waitForTimeout(11000)
     await sayfa.screenshot({ path: join(CIKTI, `${oyun}-son.png`) })
+    // Kule kabulü: final kapatılınca işçiler perdede ve telefon boyunda görünür kalmalı
+    if (oyun === 'kule') {
+      const tamam = sayfa.getByRole('button', { name: 'Tamam' })
+      if (await tamam.count()) await tamam.first().click().catch(() => {})
+      for (const [ad, w, h] of [['projeksiyon', 1920, 1080], ['telefon', 390, 844]]) {
+        await sayfa.setViewportSize({ width: w, height: h })
+        await sayfa.waitForTimeout(3000)
+        await sayfa.screenshot({ path: join(CIKTI, `kule-isciler-${ad}.png`) })
+        const gorunen = await sayfa.evaluate(() => [...document.querySelectorAll('[data-denetim="isciler"] img')].filter((i) => { const r = i.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 1 }).length)
+        console.log(`kule işçileri (${ad}): görünen ${gorunen}`)
+      }
+    }
     const sonMetin = (await sayfa.locator('body').innerText()).replace(/\s+/g, ' ')
     const sonuc = /kazand|yenildi|zirve|podyum|şampiyon|tümünü göster|eve varan|birinci/i.test(sonMetin)
     const birikti = adimlar.every((a, i) => i === 0 || a.birikenSonuc >= adimlar[i - 1].birikenSonuc) && adimlar.at(-1).birikenSonuc === ADET

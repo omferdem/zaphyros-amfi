@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import Konfeti from './Konfeti'
 import { HavaiFisek } from './FinalEfekti'
@@ -15,7 +15,10 @@ const ZEMIN = 13
  * Kule yarışı: her takımın kendi şantiyesi. Bloklar gerçek görselleriyle sabit boyutta üst üste biner; kule yükseldikçe
  * kamera yukarı kayar (bloklar küçülmez). Yeni bloklar gökten iner, toz kalkar; rüzgâr kuralı işleyince üst blok sallanıp düşer.
  */
-export function KuleSantiyesi({ d, kucult }: { d: KuleDurumu; kucult: () => void }) {
+export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucult: () => void; /** Takım numarasına göre üye adları */ uyeler?: Record<number, string[]> }) {
+  // Son güncellemede blok kazanan takımlar (işçileri birkaç saniye sevinir)
+  const [sevinen, setSevinen] = useState<Set<number>>(new Set())
+  const sevinZamani = useRef<ReturnType<typeof setTimeout> | null>(null)
   useOyunSesi(d.oynanan, d.bitti, true, 'kule')
   const satirlar = [...d.satirlar].sort((a, b) => a.takim - b.takim)
   const sahneRef = useRef<HTMLDivElement>(null)
@@ -54,6 +57,12 @@ export function KuleSantiyesi({ d, kucult }: { d: KuleDurumu; kucult: () => void
     const eski = onceki.current
     onceki.current = yeni
     if (!eski) return
+    const kazananlar = [...yeni].filter(([takim, kat]) => kat > (eski.get(takim) ?? 0)).map(([takim]) => takim)
+    if (kazananlar.length > 0) {
+      setSevinen(new Set(kazananlar))
+      if (sevinZamani.current) clearTimeout(sevinZamani.current)
+      sevinZamani.current = setTimeout(() => setSevinen(new Set()), 4500)
+    }
     const H = sahneRef.current?.clientHeight ?? 500
     const cqh = H / 100
     const tweens: gsap.core.Animation[] = []
@@ -172,7 +181,6 @@ export function KuleSantiyesi({ d, kucult }: { d: KuleDurumu; kucult: () => void
               const kat = Math.min(d.hedef, s.katlar)
               const lider = s.sira === 1 && s.blok > 0
               const kazandi = d.bitti && d.kazanan === s.takim
-              const alkis = d.bitti && !kazandi
               return (
                 <div
                   key={s.takim}
@@ -219,21 +227,38 @@ export function KuleSantiyesi({ d, kucult }: { d: KuleDurumu; kucult: () => void
                       <img src={gorselAdresi('kule-bayrak.webp')} alt="" className="absolute inset-0 w-full h-full object-contain" style={{ mixBlendMode: 'multiply' }} onError={(e) => (e.currentTarget.style.display = 'none')} />
                     </div>
                   )}
-                  {/* işçiler */}
-                  <div className="absolute flex items-end -space-x-[1cqh]" style={{ left: '8%', bottom: `${ZEMIN - 4}cqh` }}>
-                    {[0, 1, 2].map((i) => (
-                      <Gorsel key={i} ad={`ogrenci-${((s.takim * 3 + i) % 8) + 1}.webp`} poz={kazandi || alkis ? 'sevin' : 'kos'} emoji="👷" className="h-[11cqh] w-auto drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[5cqh]" />
-                    ))}
-                  </div>
-                  {alkis && (
-                    <span className="absolute text-[5cqh] animate-bounce" style={{ left: '12%', bottom: `${ZEMIN + 5}cqh` }} aria-hidden>
-                      👏
-                    </span>
-                  )}
                 </div>
               )
             })}
           </div>
+        </div>
+
+        {/* İşçiler kamerayla kaymayan sabit katmandadır: kule yükselse de ekranın altında, takımının hizasında görünür.
+            Blok kazanan takımın işçileri birkaç saniye sevinir; altlarında takım üyelerinin adları yazar. */}
+        <div className="absolute inset-x-[2%] bottom-[7cqh] flex justify-around items-end z-20 pointer-events-none" data-denetim="isciler">
+          {satirlar.map((s) => {
+            const sevinir = sevinen.has(s.takim) || d.bitti
+            const adlar = uyeler[s.takim] ?? []
+            return (
+              <div key={s.takim} className="flex flex-col items-center gap-0.5" style={{ width: genislik }}>
+                <div className="flex items-end -space-x-[1cqh]">
+                  {[0, 1, 2].map((i) => (
+                    <Gorsel key={i} ad={`ogrenci-${((s.takim * 3 + i) % 8) + 1}.webp`} poz={sevinir ? 'sevin' : 'kos'} emoji="👷" className="h-[11cqh] w-auto drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[5cqh]" />
+                  ))}
+                </div>
+                {adlar.length > 0 && (
+                  <ul className="flex flex-wrap justify-center gap-1 max-h-[6.4cqh] overflow-hidden max-w-full" aria-label={`${takimBilgisi(s.takim).ad} takım üyeleri`}>
+                    {adlar.slice(0, 8).map((ad, i) => (
+                      <li key={`${ad}-${i}`} className="rounded-full bg-slate-950/80 border px-1.5 text-[clamp(9px,1.7cqh,14px)] font-bold leading-snug whitespace-nowrap" style={{ borderColor: TAKIMLAR[(s.takim - 1) % TAKIMLAR.length].hex }}>
+                        {ad.split(' ')[0]}
+                      </li>
+                    ))}
+                    {adlar.length > 8 && <li className="text-[clamp(9px,1.7cqh,14px)] text-slate-200">+{adlar.length - 8}</li>}
+                  </ul>
+                )}
+              </div>
+            )
+          })}
         </div>
 
         {/* etiketler ve yükseklik çubukları: kamerayla kaymaz */}

@@ -72,9 +72,25 @@ export async function etkinlikGuncelle(id: string, alanlar: Partial<Omit<Etkinli
   if (error) throw error
 }
 
-export async function etkinlikSil(id: string): Promise<void> {
-  const { error } = await supabase.from('etkinlikler').delete().eq('id', id)
+/**
+ * Etkinliği siler. Başka etkinlik (arşivdekiler dahil) kullanmıyorsa içeriği de silinir: soru paketinin soruları ve
+ * bağlı ders akışı. Başka etkinliğin kullandığı içerik korunur.
+ */
+export async function etkinlikSil(e: EtkinlikSatiri, icerikId: string): Promise<void> {
+  const { error } = await supabase.from('etkinlikler').delete().eq('id', e.id)
   if (error) throw error
+  const kalan = [...(await etkinlikleriGetir(e.course_id, false)), ...(await etkinlikleriGetir(e.course_id, true))]
+  if (e.paket && !kalan.some((k) => k.paket === e.paket)) {
+    const idler = (await sorulariGetir(icerikId)).filter((q) => (q.ek?.paket ?? '') === e.paket).map((q) => q.id)
+    if (idler.length > 0) {
+      const sonuc = await supabase.from('questions').delete().in('id', idler)
+      if (sonuc.error) throw sonuc.error
+    }
+  }
+  if (e.akis_id && !kalan.some((k) => k.akis_id === e.akis_id)) {
+    const sonuc = await supabase.from('lessons').delete().eq('id', e.akis_id)
+    if (sonuc.error) throw sonuc.error
+  }
 }
 
 /** Etkinliği (ve paketinin sorularını) başka bir bölüme kopyalar. Ders akışı bağlı etkinlikler kopyalanamaz. */

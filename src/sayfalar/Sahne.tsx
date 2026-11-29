@@ -1508,6 +1508,25 @@ function SoruSahnesi({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sonuc, durum?.sira, durum?.toplam])
 
+  // Yoklamasız oturumda başlangıç sahnesi için kodla katılanların takma adları
+  const [takmaAdlar, setTakmaAdlar] = useState<string[]>([])
+  const baslangicta = !!oyunKilitli && (durum?.sira ?? 1) === 1
+  useEffect(() => {
+    if (!baslangicta) return
+    const cek = () =>
+      supabase
+        .from('session_players')
+        .select('takma_ad')
+        .eq('session_id', oturumId)
+        .then(({ data }) => {
+          const l = ((data ?? []) as { takma_ad: string }[]).map((r) => r.takma_ad)
+          setTakmaAdlar((e) => (e.join('|') === l.join('|') ? e : l))
+        })
+    void cek()
+    const t = setInterval(() => void cek(), 4000)
+    return () => clearInterval(t)
+  }, [baslangicta, oturumId])
+
   const secenekler = durum?.secenekler ?? []
   const toplamCevap = sonuc && durum?.dagilim ? durum.dagilim.reduce((a, b) => a + b, 0) : cevap
 
@@ -1518,8 +1537,9 @@ function SoruSahnesi({
   if (oyunKilitli) {
     return (
       <>
-        {/* Katılımcı adı yokken (ders dışı etkinlik, yalnızca takma adla girenler) oyun örnek oyuncularla çizilir; gerçek veri gelince gerçek sahne üstüne açılır */}
-        <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar} demo={oyunKilitli.adlar.length === 0 && toplamCevap === 0 && !sonuc && (durum?.sira ?? 1) === 1} />
+        {/* Başlangıç sahnesi yalnızca ilk sorunun sonucu açılana kadar durur ve kendi kendine oynamaz. Sonrasında yalnız gerçek
+            verili oyun sahnesi vardır; o, oyun boyunca birikir ve soru değişince başa dönmez. */}
+        {(durum?.sira ?? 1) === 1 && !sonuc && <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar.length > 0 ? oyunKilitli.adlar : takmaAdlar} demo={false} />}
         <YorumBandi />
         {durum?.final_turu && !sonuc && <FinalTuruDuyurusu />}
         {!sonuc && kalan !== null && kalan > 0 && kalan <= 5000 && <div className="pointer-events-none fixed inset-0 z-[56] gerilim-nabiz" aria-hidden />}

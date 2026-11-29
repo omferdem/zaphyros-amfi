@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.69.1 (29 Kasım 2026)
+Veritabanı değişikliği yok.
+- **Oyun başa dönmüyor:** perdede kendi kendine oynayan örnek sahne canlı oyunda artık yok. İlk sorunun sonucu açılana kadar yalnızca gerçek katılımcıların başlangıç dizilişi durur; sonrasında tek sahne gerçek verilidir. Botlarla 6 soruluk merdiven, orman ve ejderha oynandı: her soruda sonuçlar birikti ve sonda final/sonuç açıklandı (`scripts/oyun-butunlugu-testi.mjs`).
+- **Etkinlik silinince içeriği de silinir:** soru paketi ve slayt akışı, başka etkinlik (arşiv dahil) kullanmıyorsa silinir; ortak içerik korunur (`scripts/silme-testi.mjs`, geçti).
+- **Hocayla yarış sahnesi** artık tam perdeye yerleşiyor (küçük kutunun içine sıkışıp yukarı kayıyordu).
+- Derste sınıf düğmeleri (parmak, soru, sıkıldım) de takma ad yerine öğrenci numarası ister.
+
 ## v0.69.0 (29 Kasım 2026)
 Veritabanı değişikliği yok. Aynı gün canlı Supabase API'si (PostgREST) 28 Kasım'dan beri bağlantı alamıyordu (PGRST002/003); onayla proje yeniden başlatıldı.
 - **Giriş ekranı tek düzen:** solda tek karekod, sağda katılanlar (`GirisEkrani`); `oturumEtkinlikMi` lobi ve karekod kararlarının tek kaynağı. Ders içinden açılan oyun lobisinde karekod yok; etkinlik lobisinde oyuncu gelmeden Başlat kapalı; etkinlik quizinde de lobi. Kabul testi `scripts/giris-testi.mjs` (6/6 geçti).

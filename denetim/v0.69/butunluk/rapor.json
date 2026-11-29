@@ -1,0 +1,131 @@
+[
+  {
+    "oyun": "merdiven",
+    "birikti": true,
+    "sonuc": false,
+    "adimlar": [
+      {
+        "q": 1,
+        "sayac": "Soru 1 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 1
+      },
+      {
+        "q": 2,
+        "sayac": "Soru 2 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 2
+      },
+      {
+        "q": 3,
+        "sayac": "Soru 3 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 3
+      },
+      {
+        "q": 4,
+        "sayac": "Soru 4 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 4
+      },
+      {
+        "q": 5,
+        "sayac": "Soru 5 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 5
+      },
+      {
+        "q": 6,
+        "sayac": "Soru 6 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 6
+      }
+    ]
+  },
+  {
+    "oyun": "orman",
+    "birikti": true,
+    "sonuc": true,
+    "adimlar": [
+      {
+        "q": 1,
+        "sayac": "Soru 1 / 6 | Soru 1 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 1
+      },
+      {
+        "q": 2,
+        "sayac": "Soru 2 / 6 | Soru 2 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 2
+      },
+      {
+        "q": 3,
+        "sayac": "Soru 3 / 6 | Soru 3 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 3
+      },
+      {
+        "q": 4,
+        "sayac": "Soru 4 / 6 | Soru 4 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 4
+      },
+      {
+        "q": 5,
+        "sayac": "Soru 5 / 6 | Soru 5 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 5
+      },
+      {
+        "q": 6,
+        "sayac": "Soru 6 / 6 | Soru 6 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 6
+      }
+    ]
+  },
+  {
+    "oyun": "ejderha",
+    "birikti": true,
+    "sonuc": true,
+    "adimlar": [
+      {
+        "q": 1,
+        "sayac": "Soru 1 / 6 | Soru 1 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 1
+      },
+      {
+        "q": 2,
+        "sayac": "Soru 2 / 6 | Soru 2 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 2
+      },
+      {
+        "q": 3,
+        "sayac": "Soru 3 / 6 | Soru 3 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 3
+      },
+      {
+        "q": 4,
+        "sayac": "Soru 4 / 6 | Soru 4 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 4
+      },
+      {
+        "q": 5,
+        "sayac": "Soru 5 / 6 | Soru 5 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 5
+      },
+      {
+        "q": 6,
+        "sayac": "Soru 6 / 6 | Soru 6 / 6",
+        "oyuncu": 10,
+        "birikenSonuc": 6
+      }
+    ]
+  }
+]

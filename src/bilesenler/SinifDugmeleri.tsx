@@ -21,7 +21,7 @@ const HATALAR: Record<string, string> = {
 }
 
 /** Derse katılmış öğrencinin düğmeleri: parmak kaldır, soru sor, sıkıldım. Mola ve çekiliş durumu da burada görünür. */
-export default function SinifDugmeleri({ oturum }: { oturum: string }) {
+export default function SinifDugmeleri({ oturum, numarali = false }: { oturum: string; /** Ders oturumu: kimlik için öğrenci numarası istenir (yoklama yazmaz) */ numarali?: boolean }) {
   const [d, setD] = useState<Durumum | null>(null)
   const [takim, setTakim] = useState<{ sayi: number; takim: number | null }>({ sayi: 0, takim: null })
   const [soruAcik, setSoruAcik] = useState(false)
@@ -84,14 +84,16 @@ export default function SinifDugmeleri({ oturum }: { oturum: string }) {
     e.preventDefault()
     const ad = adGirdisi.trim()
     setMesgul(true)
-    const { data } = await supabase.rpc('takma_ad_al', { p_session: oturum, p_cihaz: cihazKimligi(), p_ad: ad })
+    const { data } = numarali
+      ? await supabase.rpc('numarayla_katil', { p_session: oturum, p_cihaz: cihazKimligi(), p_numara: ad })
+      : await supabase.rpc('takma_ad_al', { p_session: oturum, p_cihaz: cihazKimligi(), p_ad: ad })
     setMesgul(false)
     const hata = (data as { hata?: string } | null)?.hata
     if (hata) {
-      setMesaj({ tur: 'kotu', metin: hata === 'ad_kullaniliyor' ? 'Bu ad başkasında. Başka bir ad dene.' : hata === 'ad_kisa' ? 'Ad en az 2 harf olmalı.' : 'Ad alınamadı.' })
+      setMesaj({ tur: 'kotu', metin: hata === 'numara_gecersiz' ? 'Bu numara sınıf listesinde yok.' : hata === 'numara_kullanildi' ? 'Bu numarayla başka bir telefondan girilmiş.' : hata === 'ad_kullaniliyor' ? 'Bu ad başkasında. Başka bir ad dene.' : hata === 'ad_kisa' ? 'Ad en az 2 harf olmalı.' : 'Ad alınamadı.' })
       return
     }
-    sakla(`amfi_takma_${oturum}`, ad)
+    sakla(`amfi_takma_${oturum}`, (data as { ad?: string } | null)?.ad ?? ad)
     const b = bekleyen
     setBekleyen(null)
     setAdGirdisi('')
@@ -228,10 +230,10 @@ export default function SinifDugmeleri({ oturum }: { oturum: string }) {
 
       {bekleyen && (
         <form onSubmit={adAlVeDevamEt} className="cam-panel rounded-2xl p-3 space-y-2 girdi">
-          <p className="text-sm font-bold">Önce kendine bir takma ad seç</p>
-          <p className="text-xs text-slate-400">Perdede bu adla görünürsün. Yoklamaya girmediysen de düğmeleri kullanabilirsin.</p>
+          <p className="text-sm font-bold">{numarali ? 'Önce öğrenci numaranı yaz' : 'Önce kendine bir takma ad seç'}</p>
+          <p className="text-xs text-slate-400">{numarali ? 'Perdede adınla görünürsün. Bu yoklama yerine geçmez.' : 'Perdede bu adla görünürsün. Yoklamaya girmediysen de düğmeleri kullanabilirsin.'}</p>
           <div className="flex gap-2">
-            <input autoFocus required minLength={2} maxLength={24} className="giris-kutusu" placeholder="Takma ad" value={adGirdisi} onChange={(e) => setAdGirdisi(e.target.value)} />
+            <input autoFocus required minLength={numarali ? 1 : 2} maxLength={numarali ? 20 : 24} inputMode={numarali ? 'numeric' : undefined} className="giris-kutusu" placeholder={numarali ? 'Öğrenci numaran' : 'Takma ad'} value={adGirdisi} onChange={(e) => setAdGirdisi(e.target.value)} />
             <button disabled={mesgul} className="parlak-buton rounded-xl px-4 py-2 text-sm font-bold">Tamam</button>
           </div>
         </form>

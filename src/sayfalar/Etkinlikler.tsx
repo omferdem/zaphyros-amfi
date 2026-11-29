@@ -59,6 +59,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
   const [tumSorular, setTumSorular] = useState<Soru[]>([])
   const [yeniAkisAd, setYeniAkisAd] = useState('')
   const [bilgi, setBilgi] = useState<string | null>(null)
+  const [bankaSurum, setBankaSurum] = useState(0)
 
   const yukle = useCallback(async () => {
     try {
@@ -164,9 +165,11 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
   }
 
   async function sil(e: EtkinlikSatiri) {
-    if (!window.confirm(`"${e.ad}" etkinliği silinsin mi? (Soru paketi bankada kalır.)`)) return
+    if (!alan) return
+    if (!window.confirm(`"${e.ad}" etkinliği ve içeriği (soru paketi, slayt akışı) silinsin mi? Başka bir etkinliğin kullandığı içerik korunur. Saklamak istiyorsan arşive kaldır.`)) return
     try {
-      await etkinlikSil(e.id)
+      await etkinlikSil(e, alan.icerikId)
+      setBankaSurum((n) => n + 1)
       await yukle()
     } catch {
       setHata('Etkinlik silinemedi.')
@@ -349,7 +352,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
       <section className="space-y-3">
         <h2 className="text-xl font-bold">{b.ad} soru bankası</h2>
         <p className="text-sm text-slate-400">Bu bölümün soru paketleri. Etkinlik satırları buradaki paketlerden seçer.</p>
-        {alan && <SoruBankasi icerikId={alan.icerikId} yuklendi={paketYuklendi} />}
+        {alan && <SoruBankasi key={bankaSurum} icerikId={alan.icerikId} yuklendi={paketYuklendi} />}
       </section>
     </div>
   )

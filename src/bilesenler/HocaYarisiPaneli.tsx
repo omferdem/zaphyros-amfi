@@ -95,7 +95,8 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
   }
 
   return (
-    <div className={perde ? `fixed left-1/2 -translate-x-1/2 ${sahneAcik ? 'top-3' : 'bottom-14'} z-30 flex flex-col items-center gap-2 max-w-[22rem]` : 'cam-panel rounded-2xl p-4 space-y-3'}>
+    <>
+      {/* Büyük sahne konumlandırılmış (transform'lu) kutunun dışında durur; içinde olsaydı perde yerine o küçük kutuya göre yerleşirdi */}
       {sahneAcik && (
         <HocaYarisSahnesi
           hoca={y.hoca}
@@ -111,7 +112,8 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
           }}
         />
       )}
-      <div className="relative z-50 cam-panel rounded-2xl px-4 py-2 flex items-center gap-3">
+    <div className={perde ? `fixed left-1/2 -translate-x-1/2 bottom-14 ${sahneAcik ? 'z-[45]' : 'z-30'} flex flex-col items-center gap-2 max-w-[22rem]` : 'cam-panel rounded-2xl p-4 space-y-3'} style={perde ? { marginBottom: 'var(--perde-alt, 0px)' } : undefined}>
+      {!sahneAcik && <div className="relative z-50 cam-panel rounded-2xl px-4 py-2 flex items-center gap-3">
         <Gorsel ad="hoca-yaris.webp" emoji="🥊" className="w-12 h-12" emojiClass="text-xl" />
         <span className="font-display font-extrabold tabular-nums text-lg relative">
           Hoca <span key={`h${y.hoca}`} className="skor-don inline-block">{y.hoca}</span> <span className="text-slate-500">–</span> <span key={`s${y.sinif}`} className="skor-don inline-block">{y.sinif}</span> Sınıf
@@ -130,9 +132,9 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
         <button className="text-xs text-slate-500 hover:text-white" onClick={() => ayarla(false)} title="Hocayla yarışı kapat">
           ✕
         </button>
-      </div>
+      </div>}
 
-      {y.son && (
+      {!sahneAcik && y.son && (
         <div className="relative z-50 cam-panel rounded-2xl px-4 py-2 text-sm pop">
           Hoca: <b className={y.son.hoca_dogru ? 'text-emerald-300' : 'text-rose-300'}>{y.son.hoca_dogru ? '✔ doğru bildi' : '✘ yanıldı'}</b>
           {y.son.sinif_orani !== null && (
@@ -174,5 +176,6 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
         </div>
       )}
     </div>
+    </>
   )
 }

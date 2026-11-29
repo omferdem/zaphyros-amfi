@@ -98,7 +98,7 @@ export function HocaYarisSahnesi({
         </div>
       </div>
 
-      <div className="px-6 pb-6 text-center min-h-[5rem]">
+      <div className="px-6 pb-28 text-center min-h-[5rem]">
         {son && !bitti && (
           <p className="text-xl">
             Hoca: <b className={son.hoca_dogru ? 'text-emerald-300' : 'text-rose-300'}>{son.hoca_dogru ? '✔ doğru bildi' : '✘ yanıldı'}</b>

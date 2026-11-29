@@ -703,7 +703,7 @@ function DersTakibi({ oturum, ad, ders }: { oturum: string; ad: string | null; d
         )}
       </section>
 
-      {durum && !durum.bitti && <SinifDugmeleri oturum={oturum} />}
+      {durum && !durum.bitti && <SinifDugmeleri oturum={oturum} numarali={!!durum.ders && !durum.ders.startsWith('Etkinlik:')} />}
       <TelefonFinali oturum={oturum} />
       {durum && !durum.bitti && !(adim?.tur === 'soru' && adim.soru_durum === 'acik') && <TepkiSeridi oturum={oturum} />}
       {oturumKodu && !durum?.bitti && (

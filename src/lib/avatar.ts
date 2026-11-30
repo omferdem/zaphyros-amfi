@@ -24,3 +24,12 @@ export const SEKIL_KIRPMASI: Record<AvatarSekli, string> = {
   baklava: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)',
   altigen: 'polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%)',
 }
+
+const GORSELLER = ['aslan', 'kartal', 'yunus', 'kaplan', 'panda', 'tilki', 'baykus', 'kurt', 'penguen', 'ahtapot', 'kelebek', 'kaplumbaga', 'ay', 'gunes', 'yildirim', 'yaprak']
+
+/** Takma ada göre değişmeyen avatar görseli */
+export function avatarGorseli(ad: string): string {
+  let h = 0
+  for (let i = 0; i < ad.length; i++) h = (h * 31 + ad.charCodeAt(i)) >>> 0
+  return `ui-avatar-${GORSELLER[h % GORSELLER.length]}.webp`
+}

@@ -153,7 +153,7 @@ async function main() {
       await perde.screenshot({ path: join(CIKTI, `${q}-perde-dovus.png`) })
       await perde.waitForTimeout(5000)
       // Son sorunun canları final açılmadan okunur
-      if (q === ADET) canlar = await perde.locator('[data-dovuscu]').locator('visible=true').evaluateAll((l) => l.map((e) => [Number(e.getAttribute('data-dovuscu')), Number(e.getAttribute('data-can'))]))
+      if (q === ADET) canlar = await perde.locator('[data-dovuscu]').evaluateAll((l) => l.map((e) => [Number(e.getAttribute('data-dovuscu')), Number(e.getAttribute('data-can'))]))
       await perde.waitForTimeout(1500)
       await perde.screenshot({ path: join(CIKTI, `${q}-perde.png`) })
       if (q === 2) {
@@ -173,7 +173,7 @@ async function main() {
     const eb = [...canlar].sort((a, b) => b[1] - a[1])[0]
     const ad = { 1: 'Kırmızı', 2: 'Mavi', 3: 'Yeşil' }
     denetle('finalde kazanan takım ve kalan can', /Kazanan takım/.test(finalMetni) && /kalan can/.test(finalMetni), `canlar ${JSON.stringify(canlar)}`)
-    denetle('kazanan en çok canı kalan takım', canlar.filter((c) => c[1] === eb?.[1]).some((c) => new RegExp(`Kazanan takım: \\S+ ${ad[c[0]]}`).test(finalMetni)), finalMetni.match(/Kazanan takım:.{0,40}/)?.[0] ?? '')
+    denetle('kazanan en çok canı kalan takım', canlar.filter((c) => c[1] === eb?.[1]).some((c) => new RegExp(`Kazanan takım: (\\S+ )?${ad[c[0]]}`).test(finalMetni)), finalMetni.match(/Kazanan takım:.{0,40}/)?.[0] ?? '')
     denetle('oyunda can gerçekten azaldı', canlar.some((c) => c[1] < 100))
 
     const { data: h } = await hoca.from('kavga_hamleleri').select('cihaz_id, takim, hamle, hedef, otomatik, teselli, atildi').eq('session_id', o.id)

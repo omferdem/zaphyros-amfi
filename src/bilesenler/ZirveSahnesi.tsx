@@ -9,6 +9,7 @@ import { sesCal, useOyunSesi } from '../lib/ses'
 import type { SoruJokerleri } from './MerdivenPaneli'
 import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
 import { takimBilgisi } from '../lib/takim'
+import { OYUNLAR } from '../lib/oyun'
 
 /**
  * Zirveye Tırmanış: sınıf bir tırmanış ekibidir. Dağın eteğinden zirveye kıvrılan patikada kamplar sıralanır;
@@ -268,7 +269,7 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
       {giris && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/80 backdrop-blur-[2px] p-[3cqw]" onClick={() => setGiris(false)}>
           <div className="cam-panel rounded-3xl p-[2.5cqw] max-w-[70cqw] space-y-[1cqw] text-[1.9cqw]">
-            <p className="font-display font-extrabold text-[2.8cqw]">⛰ Zirveye Tırmanış: nasıl oynanır?</p>
+            <p className="font-display font-extrabold text-[2.8cqw]">⛰ {OYUNLAR.merdiven.ad}: nasıl oynanır?</p>
             <ul className="list-disc pl-[2.5cqw] space-y-[0.6cqw] text-slate-200">
               <li>Sınıf bir tırmanış ekibidir; zirveye {n} kamp var.</li>
               <li>Her soruda sınıfın en az %{d.esik}'i doğru bilirse ekip bir kamp yukarı çıkar.</li>

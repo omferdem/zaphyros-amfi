@@ -60,4 +60,29 @@ describe('kavga', () => {
     expect(d.dovusculer[1].yerde).toBe(true)
     expect(d.dovusculer[2].can).toBe(82)
   })
+
+  it('dokuz hamle ikilisinin her birinde iki tarafın aldığı hasar kurala uyar', () => {
+    // [1. takım, 2. takım, 1'in canı, 2'nin canı]; güçler: yumruk 10, tekme 14, salto 18
+    const tablo: [Hamle, Hamle, number, number][] = [
+      ['yumruk', 'yumruk', 90, 90],
+      ['yumruk', 'tekme', 100, 85],
+      ['yumruk', 'salto', 73, 100],
+      ['tekme', 'yumruk', 85, 100],
+      ['tekme', 'tekme', 86, 86],
+      ['tekme', 'salto', 100, 79],
+      ['salto', 'yumruk', 100, 73],
+      ['salto', 'tekme', 79, 100],
+      ['salto', 'salto', 82, 82],
+    ]
+    for (const [a, b, c1, c2] of tablo) expect([a, b, ...can(ozet([[h(1, a, 2), h(2, b, 1)]]))]).toEqual([a, b, c1, c2])
+  })
+
+  it('canlar ve verilen hasar eşitse sıralama takım numarasına göredir', () => {
+    const o = kavgaHesapla(ozet([[h(1, 'salto', 2), h(2, 'salto', 1)]]))
+    expect(o.siralama.map((d) => [d.takim, d.can, d.verilen])).toEqual([
+      [1, 82, 18],
+      [2, 82, 18],
+    ])
+  })
 })
+

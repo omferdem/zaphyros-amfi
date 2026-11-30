@@ -9,6 +9,7 @@ import Gorsel, { adIndeksi } from './Gorsel'
 import type { OyuncuSonucu } from '../lib/oyunMotoru'
 import { KATMAN, useUstKatman } from '../lib/katmanlar'
 import AvatarSimgesi from './Avatar'
+import UiGorsel, { TakimAmblemi } from './UiGorsel'
 
 /** Karakterlerinin üstünde zaten enerji barı olan sahneler: bireysel modda yalnız sınıf ortalaması gösterilir */
 const KENDI_BARI_OLAN = ['zombi', 'roket', 'ejderha', 'arena', 'orman']
@@ -117,7 +118,9 @@ export default function EnerjiPaneli({ oturum, oyun, etkinlik = false }: { oturu
       style={{ top: 'var(--perde-ust, 0px)', right: 'var(--perde-sag, 0px)', bottom: 'var(--perde-alt, 0px)', width: 'var(--enerji-sag, 0px)' }}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-bold text-slate-300">⚡ Enerji</p>
+        <p className="text-xs font-bold text-slate-300">
+        <UiGorsel ad="enerji-pil" boyut={18} /> Enerji
+      </p>
         <button
           className="text-[11px] underline text-slate-400 py-1"
           onClick={() => {
@@ -133,10 +136,10 @@ export default function EnerjiPaneli({ oturum, oyun, etkinlik = false }: { oturu
         takimlar.map((t) => {
           const b = takimBilgisi(t.takim)
           return (
-            <section key={t.takim} className="rounded-xl bg-white/[0.04] p-2 space-y-1" data-takim={t.takim} data-takim-enerji={t.toplam} style={{ borderLeft: `4px solid ${b.hex}` }}>
+            <section key={t.takim} className="rounded-xl bg-white/[0.04] p-2 space-y-1" data-takim={t.takim} data-enerji={t.toplam} data-takim-enerji={t.toplam} style={{ borderLeft: `4px solid ${b.hex}` }}>
               <p className="flex items-baseline gap-2">
                 <span className={`font-display font-extrabold text-sm ${b.yazi}`}>
-                  {b.emoji} {b.ad}
+                  <TakimAmblemi no={t.takim} boyut={22} /> {b.ad}
                 </span>
                 <span className="ml-auto font-display font-extrabold text-2xl tabular-nums">{t.toplam}</span>
               </p>
@@ -144,7 +147,7 @@ export default function EnerjiPaneli({ oturum, oyun, etkinlik = false }: { oturu
                 <div className="h-full transition-[width] duration-700" style={{ width: `${t.uyeler.length ? t.toplam / t.uyeler.length : 0}%`, background: b.hex }} />
               </div>
               <p className="text-[10px] text-slate-400">
-                {t.uyeler.length} kişi · kişi başı ortalama {t.ortalama}
+                {t.uyeler.length} kişi · toplam enerji {t.toplam} · ort. {t.ortalama}
               </p>
               <Uyeler liste={t.uyeler} sirala={sirala} etkinlik={etkinlik} />
             </section>
@@ -170,14 +173,17 @@ export function EnerjiOzeti({ oturum, anahtar }: { oturum: string; anahtar: stri
   const dusuk = [...oynayan].sort((a, b) => a.enerji - b.enerji).slice(0, 3)
   return (
     <section className="cam-panel rounded-2xl p-3 space-y-2" data-denetim="enerji-ozeti">
-      <p className="text-xs font-bold text-slate-300">⚡ Enerji</p>
+      <p className="text-xs font-bold text-slate-300">
+        <UiGorsel ad="enerji-pil" boyut={18} /> Enerji
+      </p>
       {takimlar.map((t) => (
-        <p key={t.takim} className="flex justify-between text-sm">
+        <p key={t.takim} className="flex justify-between gap-2 text-sm" data-takim={t.takim} data-enerji={t.toplam}>
           <span className={takimBilgisi(t.takim).yazi}>
-            {takimBilgisi(t.takim).emoji} {takimBilgisi(t.takim).ad}
+            <TakimAmblemi no={t.takim} /> {takimBilgisi(t.takim).ad}
           </span>
           <span className="font-mono">
-            {t.toplam} <span className="text-slate-500">(ort. {t.ortalama})</span>
+            <span className="text-slate-400 text-xs">{t.uyeler.length} kişi · toplam enerji </span>
+            {t.toplam} <span className="text-slate-500">· ort. {t.ortalama}</span>
           </span>
         </p>
       ))}

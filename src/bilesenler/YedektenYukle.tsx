@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Donem, Icerik } from '../lib/tipler'
 import { yedegiGeriYukle, yedegiOku, yedekOzeti, type SubeYedegi } from '../lib/subeYedegi'
+import { onayla } from '../lib/pencere'
 
 /** Panelde: bir şube yedeği dosyasını (.amfi-yedek) seçilen döneme yeni şubeler olarak geri yükler. Var olan veriye dokunmaz. */
 export default function YedektenYukle({ donemler, secili, icerikler, tamam }: { donemler: Donem[]; secili: string | null; icerikler: Icerik[]; tamam: () => void }) {
@@ -32,7 +33,7 @@ export default function YedektenYukle({ donemler, secili, icerikler, tamam }: { 
   async function yukle() {
     if (!yedek || !donemId) return
     const o = yedekOzeti(yedek)
-    if (!window.confirm(`${o.sube} şube, ${o.ogrenci} öğrenci, ${o.oturum} oturum ve ${o.yoklama} yoklama kaydı yeni şubeler olarak yüklenecek. Var olan hiçbir şey değişmez. Devam edilsin mi?`)) return
+    if (!(await onayla({ baslik: 'Yedek yüklensin mi?', metin: `${o.sube} şube, ${o.ogrenci} öğrenci, ${o.oturum} oturum ve ${o.yoklama} yoklama kaydı yeni şubeler olarak yüklenecek. Var olan hiçbir şey değişmez.`, onayEtiketi: 'Yükle' }))) return
     setMesgul(true)
     setHata(null)
     try {

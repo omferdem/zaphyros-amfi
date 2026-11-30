@@ -7,6 +7,7 @@ import { arkaPlan, adIndeksi, gorselAdresi } from './Gorsel'
 import HedefTahtasi from './HedefTahtasi'
 import Konfeti from './Konfeti'
 import { useSahne } from '../lib/katmanlar'
+import { TakimAmblemi } from './UiGorsel'
 
 /** Bireysel oyunda her öğrencinin kendi rengi (takım paletinin ilk sekizi) */
 function renk(a: { ad: string; takim: number | null }): string {
@@ -117,7 +118,7 @@ export default function HedefSahnesi({ d, soru, toplam, kucult }: { d: HedefDuru
               ⭐ {kutlama.ad}: {halkaAdi(kutlama.halka)}
             </p>
           )}
-          {n === 0 && <p className="absolute left-1/2 -translate-x-1/2 bottom-2 whitespace-nowrap rounded-full bg-slate-950/85 px-4 py-1.5 text-sm sm:text-lg font-bold">Doğru bilen telefonundan nişan alır</p>}
+          {n === 0 && <p className="absolute left-1/2 -translate-x-1/2 bottom-2 w-max max-w-[94%] text-center rounded-full bg-slate-950/85 px-4 py-1.5 text-sm sm:text-lg font-bold">Doğru bilen telefonundan nişan alır</p>}
         </div>
         <aside className="md:w-[min(24rem,32%)] max-h-[38%] md:max-h-none shrink-0 overflow-y-auto cam-panel rounded-2xl p-3 space-y-3" aria-label="Skor tablosu">
           {takimli && (
@@ -128,7 +129,7 @@ export default function HedefSahnesi({ d, soru, toplam, kucult }: { d: HedefDuru
                   <li key={t.takim}>
                     <p className="flex justify-between gap-2 font-display font-extrabold text-lg">
                       <span className={b.yazi}>
-                        {b.emoji} {b.ad}
+                        <TakimAmblemi no={t.takim} boyut={26} /> {b.ad}
                       </span>
                       <span className="font-mono tabular-nums">{t.puan}</span>
                     </p>

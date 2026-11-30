@@ -6,8 +6,16 @@ import KayipDenemeleri from '../bilesenler/KayipDenemeleri'
 import { DERSI_BITIR_SORUSU, ogrencileriGetir, ortakTelefonlar, oturumGetir, oturumlariGetir, oturumYoklamalari, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
 import { oturumuExceleAktar, yarismayiExceleAktar } from '../lib/rapor'
 import { dersEtiketi, oturumAdi, saat, tarihSaat } from '../lib/bicim'
+import { onayla } from '../lib/pencere'
 
 /** Bir oturumun yoklama listesi: kim var, kim yok; hoca elle düzeltebilir. */
+const BITIS_NEDENI: Record<string, string> = {
+  hoca: 'hoca bitirdi (düğme ya da kumanda)',
+  yeni_etkinlik: 'aynı şubede yeni bir oturum açıldı',
+  sure: 'süresi doldu',
+  hata: 'bir hata sonucu',
+}
+
 export default function OturumDetay() {
   const { oturumId = '' } = useParams()
   const [oturum, setOturum] = useState<(Oturum & { courses: Ders }) | null | undefined>(undefined)
@@ -15,6 +23,7 @@ export default function OturumDetay() {
   const [yoklamalar, setYoklamalar] = useState<Yoklama[]>([])
   const [filtre, setFiltre] = useState<'hepsi' | 'var' | 'yok' | 'kod'>('hepsi')
   const [hata, setHata] = useState<string | null>(null)
+  const [neden, setNeden] = useState<string | null>(null)
   const [puanlar, setPuanlar] = useState<PuanSatiri[]>([])
   const [ortak, setOrtak] = useState<Map<string, Set<string>>>(new Map())
 
@@ -23,6 +32,13 @@ export default function OturumDetay() {
       const o = await oturumGetir(oturumId)
       setOturum(o)
       if (!o) return
+      // Bitiş nedeni (0062): oturumun kendiliğinden kapandığı sanılan durumlarda nedeni gösterir
+      void supabase
+        .from('sessions')
+        .select('bitis_nedeni')
+        .eq('id', o.id)
+        .maybeSingle()
+        .then(({ data }) => setNeden((data as { bitis_nedeni?: string | null } | null)?.bitis_nedeni ?? null))
       const [og, y] = await Promise.all([ogrencileriGetir(o.course_id), oturumYoklamalari(o.id)])
       setOgrenciler(og)
       setYoklamalar(y)
@@ -63,7 +79,7 @@ export default function OturumDetay() {
   }
 
   async function dersiBitir() {
-    if (!window.confirm(DERSI_BITIR_SORUSU)) return
+    if (!(await onayla({ baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }))) return
     try {
       await oturumuBitir(oturumId)
     } catch {
@@ -113,6 +129,11 @@ export default function OturumDetay() {
           {acik ? 'Yoklama açık, öğrenciler QR ile katılabilir.' : 'Yoklama kapalı.'}
           {yoklamalar.some((y) => y.yontem === 'kod') && <span className="block text-amber-200">⌨ Kodla yazılan: {yoklamalar.filter((y) => y.yontem === 'kod').length}</span>}
         </p>
+        {oturum.bitti && neden && (
+          <p className="w-full text-xs text-slate-400" data-denetim="bitis-nedeni">
+            Kapanma nedeni: {BITIS_NEDENI[neden] ?? neden}
+          </p>
+        )}
         <Link to={`/sahne/${oturum.id}`} className="ikincil-buton">
           Sahneyi aç
         </Link>

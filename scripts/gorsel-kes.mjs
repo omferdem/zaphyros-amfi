@@ -223,7 +223,7 @@ const UI_TABLOLARI = [
 /** Tek görseller ve en uzun kenar (kırpılmış, kare olmayan) */
 const UI_TEKILLER = {
   'ui-zapoot': 256, 'ui-oyunlar': 256, 'ui-quiz': 256, 'ui-podyum': 384, 'ui-yoklama': 384, 'ui-bitti-ders': 384, 'ui-bitti-etkinlik': 384,
-  'kavga-yildiz': 256, 'nisan-balon-kirmizi': 256, 'nisan-balon-mavi': 256, 'nisan-balon-yesil': 256, 'nisan-balon-altin': 256,
+  'ok-yay': 384, 'kavga-yildiz': 256, 'nisan-balon-kirmizi': 256, 'nisan-balon-mavi': 256, 'nisan-balon-yesil': 256, 'nisan-balon-altin': 256,
   'nisan-ufo-drone': 256, 'nisan-teneke': 256, 'nisan-patlama': 320,
 }
 /** Arka planlar: şeffaflaştırılmaz, WebP 78 */
@@ -231,6 +231,7 @@ const UI_ARKALAR = ['arka-sokak', 'ui-arka-lobi', 'ui-arka-panel']
 
 /** Parçanın içinde kapalı kalan zemin boşlukları (kol arası, bacak arası, halkanın ortası): ham görseldeki başlangıç noktaları */
 const UI_DELIKLER = {
+  'ok-yay': [[442, 118]],
   'kavga-yildiz': [[688, 274], [811, 261], [504, 265], [210, 506], [468, 784]],
   'ui-maskot-tablo': [[652, 303], [225, 305], [1069, 305], [573, 661], [646, 726], [1083, 726]],
   'ui-bos-tablo': [[95, 443], [1098, 423], [1235, 429]],

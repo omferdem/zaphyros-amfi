@@ -8,6 +8,8 @@ import { KarakterEnerjisi } from './KarakterEnerjisi'
 import Konfeti from './Konfeti'
 import { EvIsigi, HavaiFisek } from './FinalEfekti'
 import { useSahne } from '../lib/katmanlar'
+import { OyunKapagi } from './UiGorsel'
+import { OYUNLAR } from '../lib/oyun'
 
 /** Patikanın dönemeçleri (100x60 birim); soldan altta başlar, sağ üstteki eve varır. */
 const PATIKA: [number, number][] = [
@@ -184,7 +186,10 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
         </>
       )}
       <div className="flex items-center gap-4 flex-wrap">
-        <h2 className="text-2xl font-display font-extrabold">🌲 Orman'dan eve dönüş</h2>
+        <h2 className="text-2xl font-display font-extrabold">
+          <OyunKapagi oyun="orman" boyut={40} className="mr-2" />
+          {OYUNLAR.orman.ad}
+        </h2>
         <span className="text-sm text-slate-300 tabular-nums">
           Biten soru {d.oynanan} / {d.toplamSoru}
         </span>

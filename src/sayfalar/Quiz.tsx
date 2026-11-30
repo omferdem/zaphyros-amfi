@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import { SIKLAR } from '../lib/yarisma'
 import Konfeti from '../bilesenler/Konfeti'
+import { onayla } from '../lib/pencere'
 
 interface QuizPaketi {
   attempt: string
@@ -155,7 +156,9 @@ export default function Quiz() {
       if (!paket || bitiriliyor.current) return
       if (!otomatik) {
         const bos = paket.sorular.filter((x) => cevaplar[x.id] === undefined).length
-        if (bos > 0 && !window.confirm(`${bos} soruyu boş bıraktın. Quiz bitirilsin mi?`)) return
+        if (bos > 0 && !(await onayla({ baslik: `${bos} soruyu boş bıraktın. Quiz bitirilsin mi?`, onayEtiketi: 'Bitir', vazgecEtiketi: 'Sorulara dön' }))) return
+        // Kutu açıkken süre dolup quiz kendiliğinden bitmiş olabilir
+        if (bitiriliyor.current) return
       }
       bitiriliyor.current = true
       setMesgul(true)

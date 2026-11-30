@@ -23,6 +23,7 @@ import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KavgaPaneli, KulePaneli, Nisan
 import { MOD_METINLERI, useYoklamaOzeti } from '../lib/oturumBaglami'
 import YedekYoklama from '../bilesenler/YedekYoklama'
 import { EnerjiOzeti } from '../bilesenler/EnerjiPaneli'
+import { onayla } from '../lib/pencere'
 
 interface KumandaDurumu extends DersDurumu {
   katilan: number
@@ -53,6 +54,13 @@ export default function Kumanda() {
   const [durum, setDurum] = useState<KumandaDurumu | null>(null)
   const [hata, setHata] = useState<string | null>(null)
   const [mesgul, setMesgul] = useState(false)
+  const [gonderildi, setGonderildi] = useState('')
+  const [emoji, setEmoji] = useState<boolean | null>(null)
+  useEffect(() => {
+    if (!gonderildi) return
+    const t = setTimeout(() => setGonderildi(''), 2500)
+    return () => clearTimeout(t)
+  }, [gonderildi])
   const [listeAcik, setListeAcik] = useState(false)
   const gorsel = useSlaytGorseli(durum?.adim?.tur === 'slayt' ? durum.adim.gorsel : null)
   const [ozet, kodAyarla] = useYoklamaOzeti(oturum, anahtar ?? null, !!oturum && !!anahtar)
@@ -139,6 +147,13 @@ export default function Kumanda() {
     })
     setMesgul(false)
     if (error || (data as { hata?: string })?.hata) setHata('Komut gönderilemedi. Tekrar dene.')
+    else {
+      setHata(null)
+      if (k === 'git') {
+        const n = adimlar.findIndex((a) => a.id === adim) + 1
+        setGonderildi(n > 0 ? `✓ Perdeye gönderildi: adım ${n} / ${adimlar.length}` : '✓ Perdeye gönderildi')
+      }
+    }
     await yenile()
   }
 
@@ -322,7 +337,11 @@ export default function Kumanda() {
                     </li>
                   ))}
                 </ul>
-                <p className="text-xs text-slate-400">{durum.adim.cevap_sayisi ?? 0} cevap</p>
+                <p className="text-xs text-slate-400" data-denetim="kumanda-soru">
+                  {durum.adim.cevap_sayisi ?? 0} cevap
+                  {durum.adim.soru_durum === 'acik' && durum.adim.kalan_ms != null && <KalanSure ms={durum.adim.kalan_ms} />}
+                  {durum.adim.soru_durum === 'sonuc' && ' · sonuç perdede'}
+                </p>
                 {durum.adim.soru_durum === 'acik' && (
                   <button className="parlak-buton rounded-xl px-4 py-2 text-sm font-bold w-full" disabled={mesgul} onClick={() => komut('sonuc_goster')}>
                     Cevabı göster
@@ -377,6 +396,11 @@ export default function Kumanda() {
       )}
 
       {adimlar.length > 0 && (
+        // Alta sabit: üstteki içerik uzayıp kısalsa da düğmeler yerinden oynamaz
+        <div className="sticky bottom-0 z-10 -mx-1 px-1 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-slate-950/90 backdrop-blur space-y-1" data-denetim="kumanda-gecis">
+        <p className="text-center text-xs font-bold text-emerald-300 h-4" role="status">
+          {mesgul ? 'Gönderiliyor…' : gonderildi}
+        </p>
         <div className="grid grid-cols-2 gap-3">
           <button
             disabled={!onceki || mesgul}
@@ -392,6 +416,7 @@ export default function Kumanda() {
           >
             Sonraki ▶
           </button>
+        </div>
         </div>
       )}
 
@@ -416,12 +441,19 @@ export default function Kumanda() {
       <section className="cam-panel rounded-2xl p-4 space-y-2">
         <h3 className="text-xs font-bold text-slate-300">😀 Emoji tepkileri (perde)</h3>
         <div className="grid grid-cols-2 gap-2">
-          <button className="ikincil-buton !py-2 text-sm" onClick={() => tepkiAyarGonder(oturum, false)}>
-            Kapat
-          </button>
-          <button className="ikincil-buton !py-2 text-sm" onClick={() => tepkiAyarGonder(oturum, true)}>
-            Aç
-          </button>
+          {[false, true].map((ac) => (
+            <button
+              key={String(ac)}
+              aria-pressed={emoji === ac}
+              className={emoji === ac ? 'parlak-buton rounded-xl !py-2 text-sm font-bold' : 'ikincil-buton !py-2 text-sm'}
+              onClick={() => {
+                tepkiAyarGonder(oturum, ac)
+                setEmoji(ac)
+              }}
+            >
+              {ac ? 'Açık' : 'Kapalı'}
+            </button>
+          ))}
         </div>
       </section>
       {etkinlik && (
@@ -444,15 +476,19 @@ export default function Kumanda() {
         </button>
       </section>
 
-      <section className="cam-panel rounded-2xl p-4 flex flex-wrap items-center gap-3">
-        <Link to="/panel" className="ikincil-buton flex-1 text-center">
+      {/* Bitirme düğmesi gezinmeden ayrı durur: yanlışlıkla basılmasın */}
+      <section className="cam-panel rounded-2xl p-4 flex flex-col gap-6">
+        <Link to="/panel" className="ikincil-buton text-center">
           🏠 Ana sayfa
         </Link>
         <button
-          className="tehlike-buton flex-1"
+          className="tehlike-buton"
           disabled={mesgul}
-          onClick={() => {
-            if (window.confirm(etkinlik ? 'Etkinlik bitirilsin mi? Katılanların ekranında "Etkinlik bitti" görünür.' : DERSI_BITIR_SORUSU)) komut('ders_bitir')
+          onClick={async () => {
+            const soru = etkinlik
+              ? { baslik: 'Etkinlik bitirilsin mi?', metin: 'Katılanların ekranında "Etkinlik bitti" görünür.', onayEtiketi: 'Etkinliği bitir', tehlike: true }
+              : { baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }
+            if (await onayla(soru)) komut('ders_bitir')
           }}
         >
           ⏹ {etkinlik ? 'Etkinliği bitir' : 'Dersi bitir'}
@@ -516,4 +552,16 @@ function Kabuk({ children }: { children: React.ReactNode }) {
       <section className="cam-panel rounded-3xl p-6 w-full max-w-sm space-y-3 text-center text-slate-300">{children}</section>
     </main>
   )
+}
+
+/** Sunucudan gelen kalan süreyi saniye saniye geri sayar. */
+function KalanSure({ ms }: { ms: number }) {
+  const [bitis, setBitis] = useState(() => Date.now() + ms)
+  const [simdi, setSimdi] = useState(() => Date.now())
+  useEffect(() => setBitis(Date.now() + ms), [ms])
+  useEffect(() => {
+    const t = setInterval(() => setSimdi(Date.now()), 500)
+    return () => clearInterval(t)
+  }, [])
+  return <b className="ml-1 text-white tabular-nums">· {Math.max(0, Math.ceil((bitis - simdi) / 1000))} sn kaldı</b>
 }

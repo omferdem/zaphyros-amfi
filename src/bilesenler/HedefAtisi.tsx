@@ -5,6 +5,7 @@ import { HEDEF_SURESI_MS, halkaAdi, hedefKonumu, ruzgar, type HedefBicimi } from
 import { supabase } from '../lib/supabase'
 import HedefTahtasi from './HedefTahtasi'
 import { titresimAcikMi, titresimAyarla, titret } from '../lib/titresim'
+import { gorselAdresi } from './Gorsel'
 
 interface Atis {
   halka: number
@@ -149,7 +150,10 @@ export default function HedefAtisi({ oturum }: { oturum: string }) {
   return createPortal(
     <div className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none touch-none" data-denetim="hedef-nisan" role="dialog" aria-label="Nişan al">
       <div className="flex items-center justify-between gap-2">
-        <p className="font-display font-extrabold text-lg">{d.bicim === 'dart' ? '🎯 Dartını at' : '🏹 Okunu at'}</p>
+        <p className="font-display font-extrabold text-lg flex items-center gap-2">
+          <img src={gorselAdresi(d.bicim === 'dart' ? 'ok-dart.webp' : 'ok-yay.webp')} alt="" width={40} height={40} className="w-10 h-10 object-contain" onError={(e) => (e.currentTarget.hidden = true)} />
+          {d.bicim === 'dart' ? 'Dartını at' : 'Okunu at'}
+        </p>
         <p className="font-mono font-extrabold text-xl tabular-nums" aria-live="off">
           {Math.ceil(kalan / 1000)}s
         </p>

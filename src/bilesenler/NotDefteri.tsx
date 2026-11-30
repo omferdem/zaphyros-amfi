@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { tarihSaat } from '../lib/bicim'
+import { onayla } from '../lib/pencere'
 
 interface Not {
   id: string
@@ -68,7 +69,7 @@ export default function NotDefteri({ dersId = null, baslik }: { dersId?: string 
   }
 
   async function sil(n: Not) {
-    if (n.metin.trim() && !window.confirm('Bu not silinsin mi?')) return
+    if (n.metin.trim() && !(await onayla({ baslik: 'Bu not silinsin mi?', onayEtiketi: 'Notu sil', tehlike: true }))) return
     const { error } = await supabase.from('notlar').delete().eq('id', n.id)
     if (error) return setHata('Not silinemedi.')
     setNotlar((l) => (l ?? []).filter((x) => x.id !== n.id))

@@ -9,6 +9,8 @@ import SoruSecici from './SoruSecici'
 import { ZORLUKLAR, ZORLUK_ACIKLAMASI, ZORLUK_OYUNLARI, type Zorluk } from '../lib/zorluk'
 import type { Soru } from '../lib/tipler'
 import { useSahne } from '../lib/katmanlar'
+import { OyunKapagi } from './UiGorsel'
+import { bildir } from '../lib/pencere'
 
 export interface TurIstegi {
   ad: string
@@ -203,7 +205,7 @@ export function OyunSihirbazi({
         zorluk: tur === 'oyun' && ZORLUK_OYUNLARI.includes(oyun) ? zorluk : 'orta',
       })
     } catch {
-      window.alert('Açılamadı. Bağlantını kontrol edip tekrar dene.')
+      void bildir('Açılamadı. Bağlantını kontrol edip tekrar dene.')
       setMesgul(false)
     }
   }
@@ -249,9 +251,8 @@ export function OyunSihirbazi({
                   onClick={() => setOyun(o.anahtar)}
                   className={`text-left rounded-2xl border p-3 ${oyun === o.anahtar ? 'border-indigo-300 bg-indigo-500/20' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
                 >
-                  <b className="text-sm">
-                    {OYUNLAR[o.anahtar].emoji} {OYUNLAR[o.anahtar].ad}
-                  </b>
+                  <OyunKapagi oyun={o.anahtar} boyut={56} className="float-left mr-3 mb-1" />
+                  <b className="text-sm">{OYUNLAR[o.anahtar].ad}</b>
                   <span className="ml-2 text-[11px] rounded-full bg-white/10 px-2 py-0.5 text-slate-300">{ETIKET_METNI[o.etiket]}</span>
                   <span className="block text-xs text-slate-400 mt-1">{o.kural}</span>
                 </button>

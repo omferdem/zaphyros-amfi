@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { HAMLELER, HAMLE_BILGISI, KAVGA_SURESI_MS, kavgaHesapla, type Dovuscu, type Hamle, type KavgaOzeti } from '../lib/kavga'
 import { takimBilgisi } from '../lib/takim'
 import { titret } from '../lib/titresim'
+import { TakimAmblemi } from './UiGorsel'
 
 interface Hak {
   hata?: string
@@ -121,7 +122,7 @@ export default function KavgaHamlesi({ oturum }: { oturum: string }) {
           <p className="text-sm">
             Hedef:{' '}
             <b className={b.yazi}>
-              {b.emoji} {b.ad}
+              <TakimAmblemi no={d.hedef} /> {b.ad}
             </b>
           </p>
         )}
@@ -138,7 +139,7 @@ export default function KavgaHamlesi({ oturum }: { oturum: string }) {
       <div className="flex items-center justify-between gap-2">
         <p className="font-display font-extrabold text-lg">
           <span className={benim.yazi}>
-            {benim.emoji} {benim.ad}
+            <TakimAmblemi no={d.takim} boyut={26} /> {benim.ad}
           </span>{' '}
           · {canOf(d.takim)} can
         </p>
@@ -162,7 +163,7 @@ export default function KavgaHamlesi({ oturum }: { oturum: string }) {
                 return (
                   <button key={t} aria-pressed={secili === t} className={`rounded-2xl border-2 py-2.5 font-bold ${secili === t ? 'bg-white/15 border-white' : 'bg-white/5 border-white/10'}`} onClick={() => setHedef(t)} disabled={yerdeMi(t)}>
                     <span className={b.yazi}>
-                      {b.emoji} {b.ad}
+                      <TakimAmblemi no={t} boyut={26} /> {b.ad}
                     </span>
                     <span className="block text-xs text-slate-300">{yerdeMi(t) ? 'yerde' : `${canOf(t)} can`}</span>
                   </button>

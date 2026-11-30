@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { TEPKILER, TEPKI_ARALIGI, tepkiGonder } from '../lib/tepki'
+import UiGorsel from './UiGorsel'
+import { TEPKI_GORSELI } from '../lib/uiGorsel'
 
 /** Öğrenci telefonunda küçük emoji şeridi: hoca perdede görür. 3 saniyede en çok 1 emoji. */
 export default function TepkiSeridi({ oturum }: { oturum: string }) {
@@ -24,9 +26,9 @@ export default function TepkiSeridi({ oturum }: { oturum: string }) {
                 setSon(e)
               }
             }}
-            className={`text-2xl w-11 h-11 rounded-full transition ${bekle ? 'opacity-40' : 'active:scale-90 hover:bg-white/10'} ${son === e && bekle ? 'bg-white/10' : ''}`}
+            className={`flex items-center justify-center w-11 h-11 rounded-full transition ${bekle ? 'opacity-40' : 'active:scale-90 hover:bg-white/10'} ${son === e && bekle ? 'bg-white/10' : ''}`}
           >
-            {e}
+            <UiGorsel ad={TEPKI_GORSELI[e]} boyut={32} />
           </button>
         ))}
       </div>

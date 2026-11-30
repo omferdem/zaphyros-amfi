@@ -226,7 +226,7 @@ export async function oturumBaslat(
 ): Promise<string> {
   await supabase
     .from('sessions')
-    .update({ yoklama_acik: false, bitti: new Date().toISOString() })
+    .update({ yoklama_acik: false, bitti: new Date().toISOString(), bitis_nedeni: 'yeni_etkinlik' })
     .eq('course_id', dersId)
     .is('bitti', null)
   let ilkAdim: string | null = null
@@ -280,7 +280,7 @@ export async function misafirKatilimlari(ogrenciler: Ogrenci[]): Promise<Misafir
 export async function haftaYoklamasiAc(dersId: string, haftaNo: number, birim: 'hafta' | 'ders' = 'hafta', telefonModu = false): Promise<string> {
   const { data: mevcut, error: e1 } = await supabase.from('sessions').select('id').eq('course_id', dersId).eq('hafta_no', haftaNo).maybeSingle()
   if (e1) throw e1
-  let kapat = supabase.from('sessions').update({ yoklama_acik: false, bitti: new Date().toISOString() }).eq('course_id', dersId).is('bitti', null)
+  let kapat = supabase.from('sessions').update({ yoklama_acik: false, bitti: new Date().toISOString(), bitis_nedeni: 'yeni_etkinlik' }).eq('course_id', dersId).is('bitti', null)
   if (mevcut) kapat = kapat.neq('id', mevcut.id as string)
   await kapat
   if (mevcut) {

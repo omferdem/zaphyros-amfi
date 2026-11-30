@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { cihazKimligi } from '../lib/cihaz'
 import { supabase } from '../lib/supabase'
+import UiGorsel from './UiGorsel'
 
 interface Sonuc {
   sira: number | null
@@ -41,7 +42,9 @@ export default function TelefonFinali({ oturum }: { oturum: string }) {
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-6" role="dialog" aria-label="Yarışma sonucun">
       <div className="glass-panel rounded-3xl p-6 text-center space-y-3 max-w-sm w-full animate-pop">
-        <p className="text-5xl">{sira === 1 ? '🥇' : sira === 2 ? '🥈' : sira === 3 ? '🥉' : '🏁'}</p>
+        <p className="flex justify-center">
+          <UiGorsel ad={sira === 1 ? 'madalya-altin' : sira === 2 ? 'madalya-gumus' : sira === 3 ? 'madalya-bronz' : 'podyum'} boyut={96} />
+        </p>
         <h2 className="font-display font-extrabold text-2xl">Yarışma bitti</h2>
         {sira ? (
           <p className="text-lg">

@@ -21,6 +21,7 @@ import {
   type QuizDeneme,
 } from '../lib/quiz'
 import { useSahne } from '../lib/katmanlar'
+import { bildir, onayla } from '../lib/pencere'
 
 /** Perde üstünde açılan tam ekran kutu. */
 function Kutu({ baslik, kapat, children }: { baslik: string; kapat?: () => void; children: React.ReactNode }) {
@@ -86,7 +87,7 @@ export function KahootSecici({
     try {
       await sec(ad, l, modu(l), GRUPLU_OYUNLAR.includes(modu(l) as OyunAnahtari) ? grup : null)
     } catch {
-      window.alert('Zapoot açılamadı. Bağlantını kontrol edip tekrar dene.')
+      void bildir('Zapoot açılamadı. Bağlantını kontrol edip tekrar dene.')
       setMesgul(null)
     }
   }
@@ -289,7 +290,7 @@ export function QuizPaneli({
 
   async function bitir(onay = true) {
     if (!quiz) return
-    if (onay && !window.confirm('Quiz bitirilsin mi? Çözmeyi bitirmeyenlerin cevapları da kapanır.')) return
+    if (onay && !(await onayla({ baslik: 'Quiz bitirilsin mi?', metin: 'Çözmeyi bitirmeyenlerin cevapları da kapanır.', onayEtiketi: 'Quizi bitir', tehlike: true }))) return
     setMesgul(true)
     try {
       await quizKapat(quiz.id)

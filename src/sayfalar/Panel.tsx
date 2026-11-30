@@ -18,6 +18,9 @@ import {
   subeleriAc,
   type DersSatiri,
 } from '../lib/plan'
+import UiGorsel from '../bilesenler/UiGorsel'
+import { onayla } from '../lib/pencere'
+import { gorselAdresi } from '../bilesenler/Gorsel'
 
 const SECILI_DONEM = 'amfi_secili_donem'
 
@@ -116,7 +119,7 @@ export default function Panel() {
   const kullanilmayan = icerikler.filter((i) => !kullanilanIcerikler.has(i.id))
 
   async function icerigiSil(i: Icerik) {
-    if (!window.confirm(`"${i.ad}" içeriği, bütün akışları ve sunumlarıyla silinecek. Emin misin?`)) return
+    if (!(await onayla({ baslik: `"${i.ad}" içeriği silinsin mi?`, metin: 'Bütün akışları ve sunumlarıyla birlikte silinir.', onayEtiketi: 'İçeriği sil', tehlike: true }))) return
     setHata(null)
     try {
       await icerikSil(i.id)
@@ -136,7 +139,7 @@ export default function Panel() {
             className="rounded-3xl border border-white/10 bg-gradient-to-br from-violet-600/40 to-pink-500/30 p-4 hover:from-violet-500/50 hover:to-pink-400/40 transition"
           >
             <div className="text-2xl font-extrabold">
-              {BOLUMLER[k].emoji} {BOLUMLER[k].ad}
+              <UiGorsel ad={k === 'oyun' ? 'oyunlar' : k} boyut={60} className="mr-2" /> {BOLUMLER[k].ad}
             </div>
             <p className="mt-1 text-xs text-slate-200">{BOLUMLER[k].aciklama}</p>
             <p className="mt-1 text-[11px] text-slate-300/80">Yoklamasız, kodla giriş</p>
@@ -144,7 +147,9 @@ export default function Panel() {
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-extrabold">📚 Derslerim</h1>
+        <h1 className="w-full text-center text-3xl font-extrabold rounded-2xl border border-white/10 px-6 py-6 [text-shadow:0_2px_10px_rgba(2,6,23,0.8)]" style={{ backgroundImage: `linear-gradient(rgba(2,6,23,0.15), rgba(2,6,23,0.15)), url("${gorselAdresi('ui-arka-panel.webp')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+          Derslerim
+        </h1>
         {donemler && donemler.length > 0 && (
           <select
             aria-label="Dönem"
@@ -175,7 +180,10 @@ export default function Panel() {
       {donemler === null || (secili && dersler === null) ? (
         <p className="text-sm text-slate-400">Yükleniyor…</p>
       ) : donemler.length === 0 ? (
-        <p className="text-sm text-slate-400">Henüz dönem yok. Aşağıdan ilk dönemini aç.</p>
+        <div className="flex items-center gap-3">
+          <UiGorsel ad="bos-liste" boyut={88} />
+          <p className="text-sm text-slate-400">Henüz dönem yok. Aşağıdan ilk dönemini aç.</p>
+        </div>
       ) : gruplar.length === 0 ? (
         <p className="text-sm text-slate-400">Bu dönemde henüz ders yok. Aşağıdan ekle ya da bir önceki dönemin yapısını kopyala.</p>
       ) : (
@@ -277,7 +285,7 @@ function DonemAraclari({
   }
 
   async function sil() {
-    if (!window.confirm(`"${donem.ad}" dönemi silinecek. Emin misin?`)) return
+    if (!(await onayla({ baslik: `"${donem.ad}" dönemi silinsin mi?`, onayEtiketi: 'Dönemi sil', tehlike: true }))) return
     hataVer(null)
     try {
       await bosDonemiSil(donem.id)

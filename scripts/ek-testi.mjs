@@ -83,8 +83,8 @@ async function main() {
     for (const [c, ad] of botlar) await anon.rpc('takma_ad_al', { p_session: o.id, p_cihaz: c, p_ad: ad })
     await P.waitForTimeout(8000)
     await P.screenshot({ path: join(CIKTI, 'lobi-simgeler.png') })
-    const simge = await P.locator('li:visible', { hasText: 'Kaşif' }).first().innerText().catch(() => '')
-    denetle('lobide takma adın yanında simge var', /\p{Extended_Pictographic}/u.test(simge), simge)
+    const simge = await P.locator('li:visible', { hasText: 'Kaşif' }).first().locator('[data-avatar]').count()
+    denetle('lobide takma adın yanında simge var', simge === 1, String(simge))
     await P.getByRole('button', { name: /▶ Başlat/ }).click()
     for (let q = 1; q <= 2; q++) {
       await P.waitForTimeout(6000)

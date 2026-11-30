@@ -7,6 +7,8 @@ import { useSahne } from '../lib/katmanlar'
 import { adIndeksi, arkaPlan, gorselAdresi } from './Gorsel'
 import Konfeti from './Konfeti'
 import NisanHedefiCizimi from './NisanHedefiCizimi'
+import { OyunKapagi, TakimAmblemi } from './UiGorsel'
+import { OYUNLAR } from '../lib/oyun'
 
 const renk = (a: { ad: string; takim: number | null }) => takimBilgisi(a.takim ?? adIndeksi(a.ad, 8)).hex
 const anahtari = (a: NisanAtisi) => `${a.adim}|${a.ad}|${a.x}|${a.y}`
@@ -66,7 +68,10 @@ export default function NisanSahnesi({ d, soru, toplam, kucult }: { d: NisanDuru
     <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {altin && <Konfeti adet={50} />}
       <div className="flex items-center gap-4 flex-wrap">
-        <h2 className="text-2xl sm:text-3xl font-display font-extrabold">🔭 Keskin Nişancı</h2>
+        <h2 className="text-2xl sm:text-3xl font-display font-extrabold">
+          <OyunKapagi oyun="nisan" boyut={40} className="mr-2" />
+          {OYUNLAR.nisan.ad}
+        </h2>
         {toplam !== undefined && (
           <span className="text-sm text-slate-300">
             Biten soru {soru} / {toplam}
@@ -88,12 +93,10 @@ export default function NisanSahnesi({ d, soru, toplam, kucult }: { d: NisanDuru
                 {a.hedef === null ? (
                   <circle r="1.6" fill={renk(a)} stroke="#0f172a" strokeWidth="0.5" />
                 ) : (
-                  <g className="animate-pop">
-                    {Array.from({ length: 10 }, (_, k) => (
-                      <rect key={k} x="-0.8" y={-7 - (k % 3)} width="1.6" height="3" rx="0.8" fill={['#fde047', '#f472b6', '#22e3d2', renk(a)][k % 4]} transform={`rotate(${k * 36})`} />
-                    ))}
-                    <circle r="3" fill="#ffffffc0" />
-                  </g>
+                  <>
+                    <image href={gorselAdresi('nisan-patlama.webp')} x="-11" y="-10.7" width="22" height="21.4" className="nisan-patlama" />
+                    <circle r="2" fill="none" stroke={renk(a)} strokeWidth="0.9" />
+                  </>
                 )}
               </g>
             ))}
@@ -112,7 +115,7 @@ export default function NisanSahnesi({ d, soru, toplam, kucult }: { d: NisanDuru
               ⭐ {altin.ad}: altın hedef!
             </p>
           )}
-          {d.atislar.length === 0 && <p className="absolute left-1/2 -translate-x-1/2 bottom-2 whitespace-nowrap rounded-full bg-slate-950/85 px-4 py-1.5 text-sm sm:text-lg font-bold">Doğru bilen mermi kazanır, telefonundan nişan alır</p>}
+          {d.atislar.length === 0 && <p className="absolute left-1/2 -translate-x-1/2 bottom-2 w-max max-w-[94%] text-center rounded-full bg-slate-950/85 px-4 py-1.5 text-sm sm:text-lg font-bold">Doğru bilen mermi kazanır, telefonundan nişan alır</p>}
         </div>
         <aside className="md:w-[min(22rem,28%)] max-h-[38%] md:max-h-none shrink-0 overflow-y-auto cam-panel rounded-2xl p-3 space-y-3" aria-label="Skor tablosu">
           {takimli && (
@@ -123,7 +126,7 @@ export default function NisanSahnesi({ d, soru, toplam, kucult }: { d: NisanDuru
                   <li key={t.takim}>
                     <p className="flex justify-between gap-2 font-display font-extrabold text-lg">
                       <span className={b.yazi}>
-                        {b.emoji} {b.ad}
+                        <TakimAmblemi no={t.takim} boyut={26} /> {b.ad}
                       </span>
                       <span className="font-mono tabular-nums">{t.puan}</span>
                     </p>

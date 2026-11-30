@@ -25,8 +25,8 @@ export const TAKIMLAR = [
   { ad: 'Turuncu', emoji: '🔶', renk: 'from-orange-500 to-amber-600', hex: '#f97316', yazi: 'text-orange-400' },
   { ad: 'Pembe', emoji: '🌸', renk: 'from-pink-400 to-pink-600', hex: '#f472b6', yazi: 'text-pink-400' },
   { ad: 'Turkuaz', emoji: '💠', renk: 'from-cyan-400 to-teal-600', hex: '#22d3ee', yazi: 'text-cyan-300' },
-  { ad: 'Kahverengi', emoji: '🤎', renk: 'from-amber-700 to-stone-700', hex: '#a16207', yazi: 'text-amber-600' },
   { ad: 'Gri', emoji: '⚪', renk: 'from-slate-400 to-slate-600', hex: '#94a3b8', yazi: 'text-slate-300' },
+  { ad: 'Lacivert', emoji: '🌙', renk: 'from-indigo-600 to-indigo-900', hex: '#6366f1', yazi: 'text-indigo-300' },
 ] as const
 
 /** 1'den başlayan takım numarasının adı ve simgesi */

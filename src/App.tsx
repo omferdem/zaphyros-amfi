@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import HataSiniri from './bilesenler/HataSiniri'
 import Marka from './bilesenler/Marka'
+import PencereKatmani from './bilesenler/PencereKatmani'
 import { supabase } from './lib/supabase'
 import Katil from './sayfalar/Katil'
 
@@ -42,6 +43,7 @@ export default function App() {
   return (
     <>
     <Marka />
+    <PencereKatmani />
     <HataSiniri sifirla={konum.pathname}>
     <Suspense fallback={bekle}>
       <Routes>

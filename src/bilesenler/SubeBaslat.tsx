@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { haftaYoklamasiAc } from '../lib/veri'
+import { onayla } from '../lib/pencere'
 
 interface Durum {
   acikOturum: string | null
@@ -45,7 +46,7 @@ export default function SubeBaslat({ dersId, sayi, birim }: { dersId: string; sa
     if (!durum) return
     if (durum.acikOturum) return gezin(`/sahne/${durum.acikOturum}`)
     if (durum.siradaki === null) return setHata('Bütün yoklama haftaları alınmış. Şube sayfasından sayıyı artırabilir ya da bir haftayı yeniden açabilirsin.')
-    if (!window.confirm(`${durum.siradaki}. ${birim} yoklaması açılsın mı?`)) return
+    if (!(await onayla({ baslik: `${durum.siradaki}. ${birim} yoklaması açılsın mı?`, onayEtiketi: 'Yoklamayı aç' }))) return
     setMesgul(true)
     setHata(null)
     try {

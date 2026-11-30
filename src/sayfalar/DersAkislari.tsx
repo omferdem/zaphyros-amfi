@@ -7,6 +7,8 @@ import { tarihSaat } from '../lib/bicim'
 import { icerigiDisaAktar, icerigiIceAktar, paketiOku } from '../lib/icerikAktar'
 import SoruBankasi from './SoruBankasi'
 import TopluAkis from '../bilesenler/TopluAkis'
+import UiGorsel from '../bilesenler/UiGorsel'
+import { onayla } from '../lib/pencere'
 
 /** Ders sayfasındaki "Ders akışları" sekmesi: akışlar ve dersin sunum kitaplığı. */
 export default function DersAkislari({ ders }: { ders: Ders }) {
@@ -55,7 +57,7 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
   }
 
   async function akisSil(a: Akis) {
-    if (!window.confirm(`"${a.ad}" akışı silinecek. Sunum dosyaları kitaplıkta kalır. Emin misin?`)) return
+    if (!(await onayla({ baslik: `"${a.ad}" akışı silinsin mi?`, metin: 'Sunum dosyaları kitaplıkta kalır.', onayEtiketi: 'Akışı sil', tehlike: true }))) return
     const { error } = await supabase.from('lessons').delete().eq('id', a.id)
     if (error) setHata('Akış silinemedi.')
     yukle()
@@ -80,7 +82,7 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
       setAktarmaDurumu('Paket okunuyor…')
       const { paket, dosyalar } = await paketiOku(dosya)
       const ozet = `${paket.akislar.length} akış, ${paket.sunumlar.length} sunum, ${paket.sorular.length} soru`
-      if (!window.confirm(`"${paket.ad}" paketi bu dersin içeriğine eklenecek: ${ozet}. Var olan içerik silinmez. Devam edilsin mi?`)) {
+      if (!(await onayla({ baslik: `"${paket.ad}" paketi eklensin mi?`, metin: `Bu dersin içeriğine eklenecek: ${ozet}. Var olan içerik silinmez.`, onayEtiketi: 'Ekle' }))) {
         setAktarmaDurumu(null)
         return
       }
@@ -109,7 +111,7 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
   }
 
   async function sunumuSil(s: Sunum) {
-    if (!window.confirm(`"${s.ad}" sunumu silinecek. Bu sunumun slaytları bütün akışlardan da çıkar. Emin misin?`)) return
+    if (!(await onayla({ baslik: `"${s.ad}" sunumu silinsin mi?`, metin: 'Bu sunumun slaytları bütün akışlardan da çıkar.', onayEtiketi: 'Sunumu sil', tehlike: true }))) return
     try {
       await sunumSil(s)
     } catch {
@@ -170,7 +172,10 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
       {akislar === null ? (
         <p className="text-sm text-slate-400">Yükleniyor…</p>
       ) : akislar.length === 0 ? (
-        <p className="text-sm text-slate-400">Bu derste henüz akış yok.</p>
+        <div className="flex items-center gap-3">
+          <UiGorsel ad="bos-akis" boyut={88} />
+          <p className="text-sm text-slate-400">Bu derste henüz akış yok.</p>
+        </div>
       ) : (
         <ul className="space-y-2">
           {akislar.map((a) => (

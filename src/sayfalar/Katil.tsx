@@ -18,6 +18,7 @@ import KimlikKarti, { takmaAnahtari } from '../bilesenler/KimlikKarti'
 import TelefonEnerjisi from '../bilesenler/TelefonEnerjisi'
 import { MOD_METINLERI, useOturumBilgisi } from '../lib/oturumBaglami'
 import AvatarSimgesi from '../bilesenler/Avatar'
+import UiGorsel from '../bilesenler/UiGorsel'
 
 interface Bilet {
   bilet: string
@@ -457,6 +458,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
   const [takma, setTakma] = useState(() => oku(takmaAnahtari(oturum)))
   // Hocanın "hâlâ buradayım" isteği: yayın geldiği an (her yeni istek pencereyi yeniden açar)
   const [buradaIstek, setBuradaIstek] = useState(0)
+  const [elAcik, setElAcik] = useState(false)
 
   useEffect(() => {
     let iptal = false
@@ -640,11 +642,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
               <circle cx="285" cy="26" r="5" fill="#ff4d9d" />
             </svg>
             <div className="space-y-2">
-              <div className="w-14 h-14 rounded-2xl bg-ze-gradient p-[1.5px] mx-auto shadow-lg">
-                <div className="w-full h-full bg-ze-bg rounded-[14px] flex items-center justify-center">
-                  <span className="font-display font-extrabold text-xl text-ze-gradient">ZE</span>
-                </div>
-              </div>
+              <UiGorsel ad={tur === 'etkinlik' ? 'bitti-etkinlik' : 'bitti-ders'} boyut={160} className="mx-auto !block" />
               <h1 className="font-display font-extrabold text-2xl">{MOD_METINLERI[tur ?? 'ders'].bitti}, teşekkürler</h1>
               <p className="text-xs text-slate-300">{tur === 'etkinlik' ? 'Takma adlar 24 saat sonra silinir.' : durum.ders}</p>
             </div>
@@ -757,18 +755,16 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
           <EtkinlikCevabi key={adim.id} oturum={oturum} adim={adim} telefonModu={!!durum?.telefon_modu} />
         ) : adim?.tur === 'yoklama' ? (
           <div className="m-auto text-center space-y-3 pop">
-            <div className="w-16 h-16 rounded-2xl bg-turkuaz/15 border border-turkuaz/40 text-turkuaz flex items-center justify-center mx-auto text-3xl" aria-hidden>
-              ▣
-            </div>
+            <UiGorsel ad="yoklama" boyut={160} className="mx-auto !block" />
             <p className="font-mono text-xs uppercase tracking-wider text-turkuaz font-bold">Canlı yoklama açık</p>
             <h1 className="font-display font-extrabold text-2xl">Perdeye bak, QR'ı okut</h1>
             <p className="text-xs text-slate-300">Kameranı perdedeki QR koda doğrult, numaranı gir.</p>
           </div>
         ) : (
           <div className="m-auto text-center space-y-5 pop">
-            <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full opacity-30 blur-md nefes" style={{ background: 'linear-gradient(135deg, #ff4d9d, #7c5cff 52%, #22e3d2)' }} />
-              <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="relative z-10 w-14 h-14" />
+            <div className="relative w-36 h-36 mx-auto flex items-center justify-center" data-maskot={elAcik ? 'el' : 'bekliyor'}>
+              <div className="absolute inset-4 rounded-full opacity-30 blur-md nefes" style={{ background: 'linear-gradient(135deg, #ff4d9d, #7c5cff 52%, #22e3d2)' }} />
+              <UiGorsel ad={elAcik ? 'maskot-el' : 'maskot-bekliyor'} boyut={144} className="relative z-10" />
             </div>
             <div className="space-y-2">
               <h1 className="font-display font-bold text-xl leading-snug">Perdeyi izle. Bir sonraki adım burada görünecek.</h1>
@@ -779,7 +775,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
       </section>
 
       {durum && !durum.bitti && ad !== null && buradaIstek > 0 && <BuradayimPenceresi oturum={oturum} istek={buradaIstek} />}
-      {durum && !durum.bitti && !kimliksiz && <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={adim?.tur === 'soru'} />}
+      {durum && !durum.bitti && !kimliksiz && <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={adim?.tur === 'soru'} elDurumu={setElAcik} />}
       <TelefonFinali oturum={oturum} />
       {durum && !durum.bitti && !(adim?.tur === 'soru' && adim.soru_durum === 'acik') && <TepkiSeridi oturum={oturum} />}
       {oturumKodu && !durum?.bitti && !bilgi?.bitti && (

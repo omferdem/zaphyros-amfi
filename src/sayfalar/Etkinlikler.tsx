@@ -20,6 +20,8 @@ import {
   type EtkinlikSatiri,
 } from '../lib/etkinlik'
 import SoruBankasi from './SoruBankasi'
+import UiGorsel from '../bilesenler/UiGorsel'
+import { onayla } from '../lib/pencere'
 
 const ZORLUKLAR = [
   { anahtar: 'kolay', ad: 'Kolay' },
@@ -167,7 +169,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
 
   async function sil(e: EtkinlikSatiri) {
     if (!alan) return
-    if (!window.confirm(`"${e.ad}" etkinliği ve içeriği (soru paketi, slayt akışı) silinsin mi? Başka bir etkinliğin kullandığı içerik korunur. Saklamak istiyorsan arşive kaldır.`)) return
+    if (!(await onayla({ baslik: `"${e.ad}" etkinliği silinsin mi?`, metin: 'İçeriği (soru paketi, slayt akışı) de silinir. Başka bir etkinliğin kullandığı içerik korunur. Saklamak istiyorsan arşive kaldır.', onayEtiketi: 'Etkinliği sil', tehlike: true }))) return
     try {
       await etkinlikSil(e, alan.icerikId)
       setBankaSurum((n) => n + 1)
@@ -188,14 +190,17 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
       const acik = await acikEtkinlik(alan.courseId)
       if (acik) {
         const ayni = acik.baslik === e.ad
-        if (window.confirm(`Şu anda açık bir etkinlik var: "${acik.baslik ?? 'Etkinlik'}".
-
-Tamam: açık etkinliğe dön${ayni ? '' : ' (yenisini başlatmaz)'}.
-İptal: seçenekleri gör.`)) {
+        const don = await onayla({
+          baslik: `Şu anda açık bir etkinlik var: "${acik.baslik ?? 'Etkinlik'}"`,
+          metin: ayni ? undefined : 'Açık etkinliğe dönersen yenisi başlatılmaz.',
+          onayEtiketi: 'Açık etkinliğe dön',
+          vazgecEtiketi: 'Seçenekleri gör',
+        })
+        if (don) {
           navigate(`/sahne/${acik.id}`)
           return
         }
-        if (!window.confirm(`"${acik.baslik ?? 'Etkinlik'}" bitirilip "${e.ad}" yeniden başlatılsın mı? Katılanların ekranında "Etkinlik bitti" görünür.`)) {
+        if (!(await onayla({ baslik: `"${acik.baslik ?? 'Etkinlik'}" bitirilip "${e.ad}" yeniden başlatılsın mı?`, metin: 'Katılanların ekranında "Etkinlik bitti" görünür.', onayEtiketi: 'Bitir ve başlat', tehlike: true }))) {
           setMesgul(null)
           return
         }
@@ -219,7 +224,7 @@ Tamam: açık etkinliğe dön${ayni ? '' : ' (yenisini başlatmaz)'}.
           ← Derslerim
         </Link>
         <h1 className="text-3xl font-extrabold">
-          {b.emoji} {b.ad}
+          <UiGorsel ad={bolum === 'oyun' ? 'oyunlar' : (bolum as 'zapoot' | 'quiz')} boyut={48} /> {b.ad}
         </h1>
       </div>
       <p className="text-sm text-slate-300">
@@ -239,7 +244,10 @@ Tamam: açık etkinliğe dön${ayni ? '' : ' (yenisini başlatmaz)'}.
         {satirlar === null ? (
           <p className="text-sm text-slate-400">Yükleniyor…</p>
         ) : satirlar.length === 0 ? (
-          <p className="text-sm text-slate-400">Henüz etkinlik yok. Aşağıdan ekle; önce soru bankasına bir paket yüklemen gerekir.</p>
+          <div className="flex items-center gap-3">
+            <UiGorsel ad="bos-liste" boyut={88} />
+            <p className="text-sm text-slate-400">Henüz etkinlik yok. Aşağıdan ekle; önce soru bankasına bir paket yüklemen gerekir.</p>
+          </div>
         ) : (
           <ul className="space-y-2">
             {satirlar.map((e) => (

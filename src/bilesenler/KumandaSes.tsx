@@ -10,6 +10,16 @@ export default function KumandaSes({ oturum }: { oturum: string }) {
   const kanal = useMemo(() => supabase.channel(lazerKanali(oturum), { config: { broadcast: { self: false } } }), [oturum])
   const [duzey, setDuzey] = useState(80)
   const son = useRef(0)
+  // Perdenin durumu telefondan okunamaz; bu telefondan son gönderilen seçim işaretli görünür
+  const [secili, setSecili] = useState<{ ses?: number; muzik?: number }>({})
+  const dugme = (k: 'ses' | 'muzik', r: number) => ({
+    'aria-pressed': secili[k] === r,
+    className: secili[k] === r ? 'parlak-buton rounded-xl !py-2 text-sm font-bold' : 'ikincil-buton !py-2 text-sm',
+    onClick: () => {
+      gonder(k, r)
+      setSecili((x) => ({ ...x, [k]: r }))
+    },
+  })
 
   function gonder(k: string, r?: number) {
     void kanal.httpSend('komut', { k, r }).catch(() => {})
@@ -45,16 +55,16 @@ export default function KumandaSes({ oturum }: { oturum: string }) {
         <span className="w-10 text-right text-sm tabular-nums">{duzey}</span>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <button className="ikincil-buton !py-2 text-sm" onClick={() => gonder('ses', 0)}>
+        <button {...dugme('ses', 0)}>
           🔇 Efektler kapalı
         </button>
-        <button className="ikincil-buton !py-2 text-sm" onClick={() => gonder('ses', 1)}>
+        <button {...dugme('ses', 1)}>
           🔊 Efektler açık
         </button>
-        <button className="ikincil-buton !py-2 text-sm" onClick={() => gonder('muzik', 0)}>
+        <button {...dugme('muzik', 0)}>
           🎵 Müzik kapalı
         </button>
-        <button className="ikincil-buton !py-2 text-sm" onClick={() => gonder('muzik', 1)}>
+        <button {...dugme('muzik', 1)}>
           🎵 Müzik açık
         </button>
       </div>

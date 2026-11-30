@@ -9,6 +9,8 @@ import { TAKIMLAR, takimBilgisi } from '../lib/takim'
 import { sesCal, useOyunSesi } from '../lib/ses'
 import type { KuleDurumu } from '../lib/kule'
 import { useSahne } from '../lib/katmanlar'
+import { OyunKapagi, TakimAmblemi } from './UiGorsel'
+import { OYUNLAR } from '../lib/oyun'
 
 /** Birimler sahnenin yüksekliğine (cqh) göre: blok görseli en-boy oranı bozulmadan, sabit yükseklikte durur. */
 const BH = 7.5
@@ -162,7 +164,10 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
         </>
       )}
       <div className="flex items-center gap-4 flex-wrap">
-        <h2 className="text-2xl sm:text-3xl font-display font-extrabold kule-baslik">🏗️ Kule Yarışı</h2>
+        <h2 className="text-2xl sm:text-3xl font-display font-extrabold kule-baslik">
+          <OyunKapagi oyun="kule" boyut={40} className="mr-2" />
+          {OYUNLAR.kule.ad}
+        </h2>
         <span className="text-sm text-slate-300">
           Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
@@ -286,7 +291,7 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
                   <div className="h-full rounded-full transition-[width] duration-[1500ms] ease-out" style={{ width: `${(kat / d.hedef) * 100}%`, background: 'linear-gradient(90deg,#fbbf24,#f97316)' }} />
                 </div>
                 <p className="rounded-full bg-slate-950/85 border border-white/15 px-3 py-0.5 text-xs sm:text-sm font-bold whitespace-nowrap">
-                  {b.emoji} {b.ad} <span className="text-slate-400 font-normal">({s.uye} kişi · {kat}/{d.hedef})</span>
+                  <TakimAmblemi no={s.takim} /> {b.ad} <span className="text-slate-400 font-normal">({s.uye} kişi · {kat}/{d.hedef})</span>
                 </p>
               </div>
             )
@@ -297,7 +302,7 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
           <div className="absolute inset-x-0 top-[6%] flex justify-center z-30 pointer-events-none">
             <div className="cam-panel rounded-3xl px-8 py-3 text-center girdi">
               <p className="text-3xl font-display font-extrabold">
-                🏆 {takimBilgisi(d.kazanan).emoji} {takimBilgisi(d.kazanan).ad} takım kazandı!
+                🏆 <TakimAmblemi no={d.kazanan} /> {takimBilgisi(d.kazanan).ad} takım kazandı!
               </p>
             </div>
           </div>

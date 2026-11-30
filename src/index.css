@@ -649,3 +649,15 @@ body::after {
 [data-sahne]:not([data-ortulu]) { animation: sahne-giris 180ms ease-out 100ms backwards; }
 @keyframes sahne-giris { from { opacity: 0 } to { opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { [data-sahne]:not([data-ortulu]) { animation: none; } [data-ortulu] { transition: none; } }
+
+/* Keskin Nişancı isabet patlaması: büyüyüp solar */
+.nisan-patlama {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nisan-patlama 400ms ease-out forwards;
+}
+@keyframes nisan-patlama {
+  from { transform: scale(0.35); opacity: 1; }
+  70% { opacity: 1; }
+  to { transform: scale(1.25); opacity: 0; }
+}

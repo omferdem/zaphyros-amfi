@@ -105,7 +105,7 @@ export function KodSerit({
         ▸
       </button>
       <div className="flex-1 min-h-0 w-full flex items-start justify-center overflow-hidden pt-1">
-        <p className="whitespace-nowrap text-center font-bold leading-tight text-[clamp(13px,2.6vh,22px)] [writing-mode:vertical-rl] rotate-180">
+        <p className="whitespace-nowrap text-center font-bold leading-tight text-[clamp(18px,2.8vh,22px)] [writing-mode:vertical-rl] rotate-180">
           <span className="text-slate-300">Kod </span>
           <span className="font-mono text-sari tracking-widest text-[1.4em]">{kod}</span>
           <span className="text-slate-400"> · {adres}</span>

@@ -75,7 +75,7 @@ export default function LazerYuzeyi({ oturum }: { oturum: string }) {
         <button className="ikincil-buton !py-1.5 !px-2.5 text-xs" onClick={() => komut('kod')}>
           🔳 Karekodu gizle / göster
         </button>
-        <button className="tehlike-buton !py-1.5 !px-2.5 text-xs" onClick={() => komut('kapat')}>
+        <button className="tehlike-buton !py-1.5 !px-2.5 text-xs ml-auto mt-3 basis-full sm:basis-auto sm:mt-0 sm:!ml-8" onClick={() => komut('kapat')}>
           Lazeri kapat
         </button>
       </div>

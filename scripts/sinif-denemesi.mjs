@@ -100,7 +100,7 @@ async function main() {
     const kb = await tarayici.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
     const K = await kb.newPage()
     izle(K, 'kumanda')
-    K.on('dialog', (d) => d.accept())
+    K.on('dialog', (d) => { bulgu('kritik', 'kumanda', 'tarayıcı penceresi açıldı'); void d.dismiss() })
     await K.goto(`${BASE}#/kumanda?s=${o.id}&k=${kAnahtar}`)
 
     // Telefonlar: biri karekodla (yoklamalı), biri kodla
@@ -256,6 +256,7 @@ async function main() {
     await K.getByRole('tab', { name: /Ayarlar/ }).click()
     const t3 = Date.now()
     await K.getByRole('button', { name: /Dersi bitir/ }).click()
+    await K.locator('[data-denetim="pencere"] button[type="submit"]').click()
     const kapandi = await T.getByText('Ders bitti').first().waitFor({ timeout: 12000 }).then(() => true, () => false)
     if (kapandi) gecikmeler.push({ olay: 'dersi bitir → telefon', ms: Date.now() - t3 })
     else bulgu('kritik', 'bitiş', 'telefon "Ders bitti" ekranına geçmedi')

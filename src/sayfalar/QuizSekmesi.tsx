@@ -22,14 +22,13 @@ import {
   type QuizDeneme,
   type QuizSoruBagi,
 } from '../lib/quiz'
+import { onayla } from '../lib/pencere'
+import { kisaAdres } from '../lib/adres'
 
 function kodBicimle(kod: string): string {
   return `${kod.slice(0, 3)} ${kod.slice(3)}`
 }
 
-function kisaAdres(): string {
-  return (window.location.host + window.location.pathname).replace(/\/$/, '')
-}
 
 function yuzde(o: number | null): string {
   return o === null ? '–' : `%${Math.round(o * 100)}`
@@ -83,7 +82,7 @@ export default function QuizSekmesi({ ders, ogrenciler }: { ders: Ders; ogrencil
   const soruHaritasi = useMemo(() => new Map(sorular.map((s) => [s.id, s])), [sorular])
 
   async function kapat(q: Quiz) {
-    if (!window.confirm('Quiz bitirilsin mi? Henüz bitirmemiş öğrencilerin denemeleri o ana kadarki cevaplarla kapanır.')) return
+    if (!(await onayla({ baslik: 'Quiz bitirilsin mi?', metin: 'Henüz bitirmemiş öğrencilerin denemeleri o ana kadarki cevaplarla kapanır.', onayEtiketi: 'Quizi bitir', tehlike: true }))) return
     try {
       await quizKapat(q.id)
       setPerde(null)
@@ -94,7 +93,7 @@ export default function QuizSekmesi({ ders, ogrenciler }: { ders: Ders; ogrencil
   }
 
   async function sil(q: Quiz) {
-    if (!window.confirm(`"${q.baslik}" quizi ve bütün öğrenci sonuçları silinecek. Emin misin?`)) return
+    if (!(await onayla({ baslik: `"${q.baslik}" quizi silinsin mi?`, metin: 'Bütün öğrenci sonuçları da silinir.', onayEtiketi: 'Quizi sil', tehlike: true }))) return
     try {
       await quizSil(q.id)
     } catch {
@@ -370,7 +369,7 @@ function QuizDetay({
   const sirali = useMemo(() => [...satirlar].sort((a, b) => Number(!!b.deneme) - Number(!!a.deneme) || (a.oran ?? 2) - (b.oran ?? 2)), [satirlar])
 
   async function hakVer(deneme: QuizDeneme) {
-    if (!window.confirm('Bu öğrencinin denemesi silinecek; quiz açıksa yeniden çözebilir. Emin misin?')) return
+    if (!(await onayla({ baslik: 'Bu öğrencinin denemesi silinsin mi?', metin: 'Quiz açıksa yeniden çözebilir.', onayEtiketi: 'Denemeyi sil', tehlike: true }))) return
     try {
       await denemeSil(deneme.id)
     } catch {

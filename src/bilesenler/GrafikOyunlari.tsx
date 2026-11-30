@@ -36,6 +36,8 @@ import { zorlukOku } from '../lib/zorluk'
 import gsap from 'gsap'
 import { oyuncuYorumlari } from '../lib/yorum'
 import { useSahne } from '../lib/katmanlar'
+import { OyunKapagi, TakimAmblemi } from './UiGorsel'
+import { OYUNLAR } from '../lib/oyun'
 
 type Veri = { sorular: ZombiSorusu[]; oyuncular: ZombiOyuncusu[] }
 
@@ -211,7 +213,7 @@ export function RoketPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
   return (
     <OyunKabugu<RoketDurumu>
       oyun="roket"
-      baslik="🚀 Roket yarışı"
+      baslik={`${OYUNLAR.roket.emoji} ${OYUNLAR.roket.ad}`}
       oturum={oturum}
       anahtar={anahtar}
       mod={mod}
@@ -270,7 +272,10 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
     <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {d.bitti && <Konfeti />}
       <div className="flex items-center gap-4 flex-wrap">
-        <h2 className="text-2xl sm:text-3xl font-display font-extrabold roket-baslik">🚀 Roket Yarışı</h2>
+        <h2 className="text-2xl sm:text-3xl font-display font-extrabold roket-baslik">
+          <OyunKapagi oyun="roket" boyut={40} className="mr-2" />
+          {OYUNLAR.roket.ad}
+        </h2>
         <span className="text-sm text-slate-300">
           Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
@@ -404,7 +409,7 @@ export function EjderhaPaneli({ oturum, anahtar, mod }: { oturum: string; anahta
   return (
     <OyunKabugu<EjderhaDurumu>
       oyun="ejderha"
-      baslik="🐉 Ejderha savaşı"
+      baslik={`${OYUNLAR.ejderha.emoji} ${OYUNLAR.ejderha.ad}`}
       oturum={oturum}
       anahtar={anahtar}
       mod={mod}
@@ -544,7 +549,10 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
         </>
       )}
       <div className="flex items-center gap-4 flex-wrap">
-        <h2 className="text-2xl sm:text-3xl font-display font-extrabold ejderha-baslik">🐉 Ejderha Savaşı</h2>
+        <h2 className="text-2xl sm:text-3xl font-display font-extrabold ejderha-baslik">
+          <OyunKapagi oyun="ejderha" boyut={40} className="mr-2" />
+          {OYUNLAR.ejderha.ad}
+        </h2>
         <span className="text-sm text-slate-300">
           Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
@@ -640,7 +648,7 @@ export function ArenaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
   return (
     <OyunKabugu<ArenaDurumu>
       oyun="arena"
-      baslik="⚔️ Son kalan arenası"
+      baslik={`${OYUNLAR.arena.emoji} ${OYUNLAR.arena.ad}`}
       oturum={oturum}
       anahtar={anahtar}
       mod={mod}
@@ -724,7 +732,10 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
         </>
       )}
       <div className="flex items-center gap-4 flex-wrap">
-        <h2 className="text-2xl sm:text-3xl font-display font-extrabold arena-baslik">⚔️ Son Kalan Arenası</h2>
+        <h2 className="text-2xl sm:text-3xl font-display font-extrabold arena-baslik">
+          <OyunKapagi oyun="arena" boyut={40} className="mr-2" />
+          {OYUNLAR.arena.ad}
+        </h2>
         <span className="text-sm text-slate-300">
           Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
@@ -866,7 +877,7 @@ export function KavgaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
   return (
     <OyunKabugu<ReturnType<typeof kavgaDurumu>, KavgaOzeti>
       oyun="kavga"
-      baslik="🥋 Mahalle Kapışması"
+      baslik={`${OYUNLAR.kavga.emoji} ${OYUNLAR.kavga.ad}`}
       oturum={oturum}
       anahtar={anahtar}
       mod={mod}
@@ -897,7 +908,7 @@ export function KulePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
   return (
     <OyunKabugu<KuleDurumu, TakimOzeti>
       oyun="kule"
-      baslik="🏗️ Kule yarışı"
+      baslik={`${OYUNLAR.kule.emoji} ${OYUNLAR.kule.ad}`}
       oturum={oturum}
       anahtar={anahtar}
       mod={mod}
@@ -908,7 +919,7 @@ export function KulePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
         const en = [...d.satirlar].sort((a, b) => a.sira - b.sira)[0]
         return (
           <p className="text-sm">
-            Biten soru {d.oynanan} / {d.toplamSoru} · önde {en ? `${takimBilgisi(en.takim).emoji} ${takimBilgisi(en.takim).ad}` : '-'}
+            Biten soru {d.oynanan} / {d.toplamSoru} · önde {en ? <><TakimAmblemi no={en.takim} /> {takimBilgisi(en.takim).ad}</> : '-'}
           </p>
         )
       }}
@@ -941,7 +952,7 @@ export function KalePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
   return (
     <OyunKabugu<KaleHaritasi, KaleHaritaGirdisi>
       oyun="kale"
-      baslik="🏰 Kale kuşatması"
+      baslik={`${OYUNLAR.kale.emoji} ${OYUNLAR.kale.ad}`}
       oturum={oturum}
       anahtar={anahtar}
       mod={mod}
@@ -952,7 +963,7 @@ export function KalePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
         const en = [...d.takimlar].sort((a, b) => b.ic - a.ic || b.toplam - a.toplam)[0]
         return (
           <p className="text-sm">
-            Biten soru {d.oynanan} · önde {en && en.toplam > 0 ? `${takimBilgisi(en.takim).emoji} ${takimBilgisi(en.takim).ad} (iç halka ${en.ic}/${HUCRE_SAYISI})` : '-'}
+            Biten soru {d.oynanan} · önde {en && en.toplam > 0 ? <><TakimAmblemi no={en.takim} /> {takimBilgisi(en.takim).ad} (iç halka {en.ic}/{HUCRE_SAYISI})</> : '-'}
           </p>
         )
       }}
@@ -1011,7 +1022,10 @@ export function KaleSahnesi({ d, kucult }: { d: KaleDurumu; kucult: () => void }
     <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {d.bitti && <Konfeti />}
       <div className="flex items-center gap-4 flex-wrap">
-        <h2 className="text-2xl sm:text-3xl font-display font-extrabold kule-baslik">🏰 Kale Kuşatması</h2>
+        <h2 className="text-2xl sm:text-3xl font-display font-extrabold kule-baslik">
+          <OyunKapagi oyun="kale" boyut={40} className="mr-2" />
+          {OYUNLAR.kale.ad}
+        </h2>
         <span className="text-sm text-slate-300">
           Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
@@ -1091,7 +1105,7 @@ export function KaleSahnesi({ d, kucult }: { d: KaleDurumu; kucult: () => void }
             >
               {lider && !d.bitti && <div className="text-2xl kule-tac -mb-1" aria-hidden>👑</div>}
               <div className={`relative ${dustu ? 'grayscale opacity-70' : ''}`}>
-                <Gorsel ad={`takim-kalkan-${s.takim}.webp`} emoji={b.emoji} className="w-16 h-16 sm:w-20 sm:h-20" alt={b.ad} />
+                <TakimAmblemi no={s.takim} boyut="clamp(4rem, 9vh, 5.5rem)" alt={b.ad} />
                 <span className="absolute -bottom-2 -right-3 text-4xl sm:text-5xl" aria-hidden>
                   {dustu ? '🔥' : '🏰'}
                 </span>
@@ -1112,7 +1126,7 @@ export function KaleSahnesi({ d, kucult }: { d: KaleDurumu; kucult: () => void }
             <div className="cam-panel rounded-[2rem] p-8 text-center space-y-2 girdi">
               <p className="text-7xl">🏆</p>
               <p className="text-4xl font-display font-extrabold">
-                {takimBilgisi(d.kazanan).emoji} {takimBilgisi(d.kazanan).ad} takım kazandı!
+                <TakimAmblemi no={d.kazanan} /> {takimBilgisi(d.kazanan).ad} takım kazandı!
               </p>
               {d.dusen.length > 0 && <p className="text-slate-300">{d.dusen.map((t) => takimBilgisi(t).ad).join(', ')} kalesi kuşatıldı.</p>}
             </div>

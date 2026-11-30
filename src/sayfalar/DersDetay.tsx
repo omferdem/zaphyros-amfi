@@ -16,6 +16,7 @@ import YoklamaHaftalari from './YoklamaHaftalari'
 import Gelisim from './Gelisim'
 import QuizSekmesi from './QuizSekmesi'
 import DonemOzeti from './DonemOzeti'
+import { metinSor, onayla } from '../lib/pencere'
 
 type Sekme = 'oturumlar' | 'akislar' | 'liste' | 'rapor' | 'quiz' | 'gelisim' | 'ozet' | 'notlar'
 
@@ -68,9 +69,12 @@ export default function DersDetay() {
   async function dersiSil() {
     if (!ders) return
     if (
-      !window.confirm(
-        `"${[ders.ad, ders.donem].filter(Boolean).join(', ')}" sınıf listesi ve bütün yoklama kayıtlarıyla birlikte silinecek. Ders içeriği (akışlar ve sunumlar) silinmez, başka dönemlerde kullanılmaya devam eder.\n\nSilmeden önce bir yedek dosyası (.amfi-yedek) indirilecek; Panel > "Şube yedeğini geri yükle" ile geri alabilirsin. Devam edilsin mi?`,
-      )
+      !(await onayla({
+        baslik: `"${[ders.ad, ders.donem].filter(Boolean).join(', ')}" silinsin mi?`,
+        metin: 'Sınıf listesi ve bütün yoklama kayıtları silinir. Ders içeriği (akışlar ve sunumlar) silinmez, başka dönemlerde kullanılmaya devam eder.\n\nSilmeden önce bir yedek dosyası (.amfi-yedek) indirilecek; Panel > "Şube yedeğini geri yükle" ile geri alabilirsin.',
+        onayEtiketi: 'Yedek al ve sil',
+        tehlike: true,
+      }))
     )
       return
     try {
@@ -89,9 +93,12 @@ export default function DersDetay() {
     if (!ders) return
     const { data: subeler } = await supabase.from('courses').select('id').eq('subject_id', ders.subject_id)
     const sayi = subeler?.length ?? 1
-    const yazilan = window.prompt(
-      `"${ders.ad}" dersi TAMAMEN silinecek: ${sayi} şube (bütün dönemler), bütün sınıf listeleri, yoklamalar, quizler ve ders içeriği (akışlar, sunumlar, soru bankası). Bu geri alınamaz.\n\nOnaylamak için dersin adını aynen yaz:`,
-    )
+    const yazilan = await metinSor({
+      baslik: `"${ders.ad}" dersi TAMAMEN silinecek`,
+      metin: `${sayi} şube (bütün dönemler), bütün sınıf listeleri, yoklamalar, quizler ve ders içeriği (akışlar, sunumlar, soru bankası) silinir. Bu geri alınamaz.\n\nOnaylamak için dersin adını aynen yaz.`,
+      onayEtiketi: 'Tamamen sil',
+      tehlike: true,
+    })
     if (yazilan === null) return
     if (yazilan.trim() !== ders.ad.trim()) {
       setHata('Yazdığın ad dersin adıyla aynı değil; hiçbir şey silinmedi.')
@@ -274,7 +281,7 @@ function Oturumlar(props: {
   }
 
   async function bitir(o: Oturum) {
-    if (!window.confirm(DERSI_BITIR_SORUSU)) return
+    if (!(await onayla({ baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }))) return
     try {
       await oturumuBitir(o.id)
     } catch {
@@ -284,7 +291,7 @@ function Oturumlar(props: {
   }
 
   async function sil(o: Oturum) {
-    if (!window.confirm(`"${oturumAdi(o)}" oturumu ve yoklama kayıtları silinecek. Emin misin?`)) return
+    if (!(await onayla({ baslik: `"${oturumAdi(o)}" oturumu silinsin mi?`, metin: 'Yoklama kayıtları da silinir.', onayEtiketi: 'Oturumu sil', tehlike: true }))) return
     const { error } = await supabase.from('sessions').delete().eq('id', o.id)
     if (error) setHata('Oturum silinemedi.')
     yenile()
@@ -473,7 +480,7 @@ function SinifListesi({ ders, ogrenciler, yenile }: { ders: Ders; ogrenciler: Og
 
   async function seciliSil(idler: string[], aciklama: string) {
     if (idler.length === 0) return
-    if (!window.confirm(`${aciklama}\n\n${idler.length} öğrenci listeden ve bu dersin yoklama kayıtlarından silinecek. Geri alınamaz.`)) return
+    if (!(await onayla({ baslik: aciklama, metin: `${idler.length} öğrenci listeden ve bu dersin yoklama kayıtlarından silinecek. Geri alınamaz.`, onayEtiketi: 'Öğrencileri sil', tehlike: true }))) return
     for (let i = 0; i < idler.length; i += 100) {
       const { error } = await supabase.from('students').delete().in('id', idler.slice(i, i + 100))
       if (error) {
@@ -538,7 +545,7 @@ function SinifListesi({ ders, ogrenciler, yenile }: { ders: Ders; ogrenciler: Og
   }
 
   async function sil(o: Ogrenci) {
-    if (!window.confirm(`${o.ad_soyad} (${o.ogrenci_no}) listeden ve bu dersin yoklama kayıtlarından silinecek.`)) return
+    if (!(await onayla({ baslik: `${o.ad_soyad} (${o.ogrenci_no}) silinsin mi?`, metin: 'Listeden ve bu dersin yoklama kayıtlarından silinir.', onayEtiketi: 'Öğrenciyi sil', tehlike: true }))) return
     const { error } = await supabase.from('students').delete().eq('id', o.id)
     if (error) setMesaj({ tur: 'kotu', metin: 'Öğrenci silinemedi.' })
     yenile()

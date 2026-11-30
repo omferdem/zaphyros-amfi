@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { cihazKimligi, sakla } from '../lib/cihaz'
 import { takimBilgisi } from '../lib/takim'
+import UiGorsel, { TakimAmblemi } from './UiGorsel'
 
 interface Durumum {
   el: boolean
@@ -21,7 +22,7 @@ const HATALAR: Record<string, string> = {
 }
 
 /** Derse katılmış öğrencinin düğmeleri: parmak kaldır, soru sor, sıkıldım. Mola ve çekiliş durumu da burada görünür. */
-export default function SinifDugmeleri({ oturum, numarali = false, oyunda = false }: { oturum: string; /** Ders oturumu: kimlik için öğrenci numarası istenir */ numarali?: boolean; /** Soru ekrandayken seçilmiş takım değiştirilemez */ oyunda?: boolean }) {
+export default function SinifDugmeleri({ oturum, numarali = false, oyunda = false, elDurumu }: { oturum: string; /** Ders oturumu: kimlik için öğrenci numarası istenir */ numarali?: boolean; /** Soru ekrandayken seçilmiş takım değiştirilemez */ oyunda?: boolean; /** Parmak kaldırma açılıp kapandıkça bildirilir (bekleme ekranındaki maskot) */ elDurumu?: (acik: boolean) => void }) {
   const [d, setD] = useState<Durumum | null>(null)
   const [takim, setTakim] = useState<{ sayi: number; takim: number | null }>({ sayi: 0, takim: null })
   const [soruAcik, setSoruAcik] = useState(false)
@@ -31,6 +32,10 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
   // Yoklaması ve takma adı olmayan öğrenci düğmeye basınca önce takma ad ister
   const [bekleyen, setBekleyen] = useState<{ tur: string; metin?: string } | null>(null)
   const [adGirdisi, setAdGirdisi] = useState('')
+
+  useEffect(() => {
+    elDurumu?.(!!d?.el)
+  }, [d?.el, elDurumu])
 
   const sor = useCallback(async () => {
     const cihaz = cihazKimligi()
@@ -161,7 +166,7 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
           <p className="text-sm font-bold">
             {takim.takim ? (
               <>
-                {takimBilgisi(takim.takim).emoji} {takimBilgisi(takim.takim).ad} takımdasın
+                <TakimAmblemi no={takim.takim} boyut={28} /> {takimBilgisi(takim.takim).ad} takımdasın
               </>
             ) : (
               'Takımını seç'
@@ -179,7 +184,7 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
                     takim.takim === no ? `bg-gradient-to-br ${b.renk} border-white/40 text-white` : 'bg-white/5 border-white/10 hover:bg-white/10 disabled:opacity-35'
                   }`}
                 >
-                  {b.emoji} {b.ad}
+                  <TakimAmblemi no={no} boyut={24} /> {b.ad}
                 </button>
               )
             })}
@@ -195,8 +200,8 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
             d?.el ? 'bg-amber-400/25 border-amber-300/60 text-amber-100 nabiz' : 'bg-white/5 border-white/10 hover:bg-white/10'
           }`}
         >
-          <span className="block text-2xl" aria-hidden>
-            ✋
+          <span className="flex justify-center h-10 items-center">
+            <UiGorsel ad="dugme-parmak" boyut={40} />
           </span>
           {d?.el ? 'Elini indir' : 'Parmak kaldır'}
         </button>
@@ -207,8 +212,8 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
             soruAcik ? 'bg-sky-400/25 border-sky-300/60' : 'bg-white/5 border-white/10 hover:bg-white/10'
           }`}
         >
-          <span className="block text-2xl" aria-hidden>
-            ❓
+          <span className="flex justify-center h-10 items-center">
+            <UiGorsel ad="dugme-soru" boyut={40} />
           </span>
           Soru sor
         </button>
@@ -219,8 +224,8 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
             d?.sikildim ? 'bg-fuchsia-400/25 border-fuchsia-300/60 text-fuchsia-100' : 'bg-white/5 border-white/10 hover:bg-white/10'
           }`}
         >
-          <span className="block text-2xl" aria-hidden>
-            😮‍💨
+          <span className="flex justify-center h-10 items-center">
+            <UiGorsel ad="dugme-sikildim" boyut={40} />
           </span>
           {d?.sikildim ? 'Vazgeçtim' : 'Sıkıldım'}
         </button>

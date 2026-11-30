@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { onayla } from '../lib/pencere'
+import { kokAdres } from '../lib/adres'
 
 interface HocaSatiri {
   eposta: string
@@ -21,7 +23,7 @@ const HATALAR: Record<string, string> = {
 
 /** Davet metni: sahibin hocaya e-posta ya da mesajla iletebileceği hazır açıklama. */
 function davetMetni(ad: string, adres: string): string {
-  const site = window.location.origin + window.location.pathname
+  const site = kokAdres()
   return [
     `Merhaba${ad ? ' ' + ad : ''},`,
     '',
@@ -80,7 +82,7 @@ export default function Hocalar() {
   }
 
   async function cikar(h: HocaSatiri) {
-    if (!window.confirm(`${h.eposta} hoca listesinden çıkarılsın mı? Dersleri silinmez; yeniden eklenirse geri gelir.`)) return
+    if (!(await onayla({ baslik: `${h.eposta} hoca listesinden çıkarılsın mı?`, metin: 'Dersleri silinmez; yeniden eklenirse geri gelir.', onayEtiketi: 'Listeden çıkar', tehlike: true }))) return
     setHata(null)
     setBilgi(null)
     const { data, error } = await supabase.rpc('hoca_cikar', { p_eposta: h.eposta })

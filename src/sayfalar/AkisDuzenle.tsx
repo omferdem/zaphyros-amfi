@@ -13,6 +13,7 @@ import SlaytOnizleme from '../bilesenler/SlaytOnizleme'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import AdimDuzenle, { type SoruDegisikligi } from '../bilesenler/AdimDuzenle'
 import { fotoYukle, gorselMi } from '../lib/foto'
+import { onayla } from '../lib/pencere'
 
 /** Dosya adından sunum adı: uzantı ve alt çizgiler atılır. */
 function dosyadanAd(ad: string): string {
@@ -372,7 +373,7 @@ export default function AkisDuzenle() {
   /** Seçili kartları toptan siler (onayla). Soru adımında soru bankasındaki soru silinmez; yalnızca akıştan çıkar. */
   async function secilileriSil() {
     if (secim.size === 0) return
-    if (!window.confirm(`${secim.size} kart bu akıştan silinecek. Slayt dosyaları ve soru bankası etkilenmez; yalnızca akıştan çıkarılır. Devam edilsin mi?`)) return
+    if (!(await onayla({ baslik: `${secim.size} kart bu akıştan silinsin mi?`, metin: 'Slayt dosyaları ve soru bankası etkilenmez; kartlar yalnızca akıştan çıkarılır.', onayEtiketi: 'Kartları sil', tehlike: true }))) return
     setHata(null)
     setBilgi(null)
     const idler = [...secim]

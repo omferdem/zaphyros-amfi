@@ -38,7 +38,7 @@ export function KarakterEnerjisi({ ad, className = 'absolute -top-2.5 left-1/2 -
   const renk = e.enerji >= 60 ? 'bg-emerald-400' : e.enerji >= 30 ? 'bg-amber-400' : 'bg-rose-500'
   const isaret = e.son === 'arti' ? '+1' : e.son === 'eksi' ? '−1' : null
   return (
-    <span className={`${className} pointer-events-none z-20`} title={`${ad}: enerji ${e.enerji}`}>
+    <span className={`${className} pointer-events-none z-20`} data-enerji={e.enerji} title={`${ad}: enerji ${e.enerji}`}>
       <style>{STIL}</style>
       {isaret && e.acilan > 0 && (
         <span

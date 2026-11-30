@@ -9,6 +9,8 @@ import { useOyunSesi, sesCal } from '../lib/ses'
 import { useSahne } from '../lib/katmanlar'
 import Gorsel, { arkaPlan, gorselAdresi } from './Gorsel'
 import Konfeti from './Konfeti'
+import UiGorsel, { OyunKapagi, TakimAmblemi } from './UiGorsel'
+import { OYUNLAR } from '../lib/oyun'
 
 type Poz = 'bekle' | 'yumruk' | 'tekme' | 'salto' | 'yere' | 'zafer'
 const POZ_EMOJI: Record<Poz, string> = { bekle: '🧍', yumruk: '🥊', tekme: '🦵', salto: '🤸', yere: '😵', zafer: '🙌' }
@@ -71,6 +73,8 @@ export default function KavgaSahnesi({ d, soru, toplam, bekleyen = 0, kucult }: 
       cizgi.to(a, { x: fark, y: v.hamle === 'salto' ? '-42%' : v.hamle === 'tekme' ? '-22%' : 0, rotation: v.hamle === 'salto' ? (fark > 0 ? 360 : -360) : 0, duration: 0.45, ease: 'power2.in' }, t)
       cizgi.call(() => sesCal('vurus'), [], t + 0.45)
       cizgi.to(b, { x: fark > 0 ? 28 : -28, duration: 0.08, yoyo: true, repeat: 3 }, t + 0.45)
+      const yildiz = bk.querySelector('[data-yildiz]')
+      if (yildiz && !v.bosa) cizgi.fromTo(yildiz, { opacity: 1, scale: 0.5 }, { opacity: 0, scale: 1.3, duration: 0.7, ease: 'power1.out', immediateRender: false }, t + 0.45)
       if (alan.current) cizgi.to(alan.current, { x: 10, duration: 0.05, yoyo: true, repeat: 5, clearProps: 'x' }, t + 0.45)
       cizgi.to(a, { x: 0, y: 0, rotation: 0, duration: 0.4, ease: 'power1.out' }, t + 0.75)
     })
@@ -85,7 +89,10 @@ export default function KavgaSahnesi({ d, soru, toplam, bekleyen = 0, kucult }: 
     <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {kazanan && <Konfeti adet={60} />}
       <div className="flex items-center gap-4 flex-wrap">
-        <h2 className="text-2xl sm:text-3xl font-display font-extrabold">🥋 Mahalle Kapışması</h2>
+        <h2 className="text-2xl sm:text-3xl font-display font-extrabold">
+          <OyunKapagi oyun="kavga" boyut={40} className="mr-2" />
+          {OYUNLAR.kavga.ad}
+        </h2>
         {toplam !== undefined && (
           <span className="text-sm text-slate-300">
             Biten soru {soru ?? d.oynanan} / {toplam}
@@ -101,11 +108,13 @@ export default function KavgaSahnesi({ d, soru, toplam, bekleyen = 0, kucult }: 
           const b = takimBilgisi(x.takim)
           return (
             <li key={x.takim} className="cam-panel rounded-2xl p-2 sm:p-3 space-y-1" data-dovuscu={x.takim} data-can={x.can}>
-              <p className="flex items-baseline justify-between gap-2 font-display font-extrabold text-base sm:text-2xl">
+              <p className="flex items-baseline justify-between gap-2 font-display font-extrabold text-xs sm:text-2xl">
                 <span className={`truncate ${b.yazi}`}>
-                  {b.emoji} {b.ad}
+                  <TakimAmblemi no={x.takim} boyut="1.25em" /> {b.ad}
                 </span>
-                <span className="font-mono tabular-nums">{x.can}</span>
+                <span className="font-mono tabular-nums whitespace-nowrap">
+                  <UiGorsel ad="enerji-kalp" boyut={22} className="max-sm:!hidden" /> {x.can}
+                </span>
               </p>
               <div className="h-3 rounded-full bg-white/10 overflow-hidden">
                 <div className="h-full transition-[width] duration-700" style={{ width: `${x.can}%`, background: b.hex }} />
@@ -129,10 +138,12 @@ export default function KavgaSahnesi({ d, soru, toplam, bekleyen = 0, kucult }: 
             return (
               <div key={x.takim} ref={(e) => void (e ? kutular.current.set(x.takim, e) : kutular.current.delete(x.takim))} className="relative h-full w-[26%] flex flex-col items-center justify-end">
                 {x.yerde && (
-                  <span className="absolute top-[38%] text-3xl sm:text-5xl animate-spin [animation-duration:2.4s]" aria-hidden>
-                    💫
+                  <span className="absolute top-[34%] z-10 w-[55%] animate-pulse" aria-hidden>
+                    <Gorsel ad="kavga-yildiz.webp" emoji="💫" className="w-full" emojiClass="block text-center text-3xl sm:text-5xl" />
                   </span>
                 )}
+                {/* İsabet anında hedefin üstünde kısa süre yıldız belirir */}
+                <img data-yildiz src={gorselAdresi('kavga-yildiz.webp')} alt="" className="absolute top-[30%] z-10 w-[70%] opacity-0 pointer-events-none" onError={(e) => (e.currentTarget.hidden = true)} />
                 <div data-hareket className="h-[72%] w-full">
                   <div className={`h-full w-full flex items-end justify-center ${ters ? '-scale-x-100' : ''} ${poz === 'bekle' ? 'karakter-canli' : ''}`} data-poz={poz}>
                     <Dovusucu takim={x.takim} poz={poz} />
@@ -140,13 +151,13 @@ export default function KavgaSahnesi({ d, soru, toplam, bekleyen = 0, kucult }: 
                 </div>
                 <span className="h-2 w-[70%] rounded-full blur-[2px]" style={{ background: b.hex }} aria-hidden />
                 <p className="mt-1 whitespace-nowrap rounded-full bg-slate-950/85 px-3 py-0.5 text-xs sm:text-base font-bold" data-denetim="etiket">
-                  {b.emoji} {x.yerde ? 'yerde' : x.hamle && !x.kalkti ? `${HAMLE_BILGISI[x.hamle].ad}${x.bosa ? ', boşa gitti' : ''}` : 'hazır'}
+                  <TakimAmblemi no={x.takim} /> {x.yerde ? 'yerde' : x.hamle && !x.kalkti ? `${HAMLE_BILGISI[x.hamle].ad}${x.bosa ? ', boşa gitti' : ''}` : 'hazır'}
                 </p>
               </div>
             )
           })}
         </div>
-        {d.oynanan === 0 && <p className="absolute left-1/2 -translate-x-1/2 top-3 whitespace-nowrap rounded-full bg-slate-950/85 px-4 py-1.5 text-sm sm:text-lg font-bold">Doğru bilen telefonundan hamlesini seçer</p>}
+        {d.oynanan === 0 && <p className="absolute left-1/2 -translate-x-1/2 top-3 w-max max-w-[94%] text-center rounded-full bg-slate-950/85 px-4 py-1.5 text-sm sm:text-lg font-bold">Doğru bilen telefonundan hamlesini seçer</p>}
       </div>
     </div>
   )

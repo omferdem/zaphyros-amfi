@@ -38,7 +38,6 @@ import { SlaytCizimi, usePdfBelgeleri } from '../bilesenler/Slayt'
 import { SIKLAR, bitisAni } from '../lib/yarisma'
 import { KelimeBulutu, OylamaSonucu, VideoOynatici, useKalanSaniye } from '../bilesenler/Etkinlik'
 import SinifPaneli, { useSinifDurumu } from '../bilesenler/SinifPaneli'
-import Gorsel from '../bilesenler/Gorsel'
 import TakimPaneli from '../bilesenler/TakimPaneli'
 import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
 import MerdivenPaneli from '../bilesenler/MerdivenPaneli'
@@ -54,6 +53,9 @@ import YedekYoklama from '../bilesenler/YedekYoklama'
 import { oku, sakla } from '../lib/cihaz'
 import EnerjiPaneli from '../bilesenler/EnerjiPaneli'
 import AkisSeridi from '../bilesenler/AkisSeridi'
+import { bildir, onayla } from '../lib/pencere'
+import UiGorsel from '../bilesenler/UiGorsel'
+import { kisaAdres, kokAdres } from '../lib/adres'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -74,16 +76,6 @@ interface Gelen {
   student_id: string
   zaman: string
   ad: string
-}
-
-/** Sitenin kök adresi (HashRouter olduğu için sayfa yolları # işaretinden sonra gelir). */
-function kokAdres(): string {
-  return window.location.origin + window.location.pathname
-}
-
-/** Öğrencinin perdede okuyup yazacağı kısa adres, ör. zapedu.app */
-function kisaAdres(): string {
-  return (window.location.host + window.location.pathname).replace(/\/$/, '')
 }
 
 /** Öğrencinin QR'dan açacağı adres. */
@@ -468,7 +460,7 @@ export default function Sahne() {
     const ilk = kalinan?.adimId ?? baslangic
     setDevam(kalinan ? { akis: deger, baslangic, metin: `${kalinan.sira} / ${kalinan.toplam}. adımdan devam ediliyor` } : null)
     const { error } = await supabase.from('sessions').update({ lesson_id: deger, aktif_adim: ilk }).eq('id', oturumId)
-    if (error) return window.alert('Akış açılamadı. Bağlantını kontrol edip tekrar dene.')
+    if (error) return void bildir('Akış açılamadı. Bağlantını kontrol edip tekrar dene.')
     setOturum((o) => (o ? { ...o, lesson_id: deger, aktif_adim: ilk } : o))
   }
 
@@ -562,7 +554,7 @@ export default function Sahne() {
     const { error } = await supabase.from('oyun_turlari').update(degisiklik).eq('id', aktifTur)
     if (error) {
       if (degisiklik.teselli !== undefined) setTeselli(!degisiklik.teselli)
-      return window.alert('Ayar kaydedilemedi. Bağlantını kontrol edip tekrar dene.')
+      return void bildir('Ayar kaydedilemedi. Bağlantını kontrol edip tekrar dene.')
     }
     const yeni = degisiklik.mod
     if (!yeni) return
@@ -624,7 +616,7 @@ export default function Sahne() {
     // Dönülecek akış yoksa (ders yoklama ekranından açılmıştı) Zapoot akışından çıkılır ve yoklama ekranı açılır
     const degisiklik = hedefAkis ? { lesson_id: hedefAkis, aktif_adim: hedefAdim, aktif_tur: null } : { lesson_id: null, aktif_adim: null, aktif_tur: null }
     const { error } = await supabase.from('sessions').update(degisiklik).eq('id', oturumId)
-    if (error) return window.alert('Derse dönülemedi. Bağlantını kontrol edip tekrar dene.')
+    if (error) return void bildir('Derse dönülemedi. Bağlantını kontrol edip tekrar dene.')
     setOturum((o) => (o ? { ...o, ...degisiklik } : o))
     // Zapoot bitti: oyun panelleri kapanır, perdede yalnızca ders akışı kalır
     await oyunuAc(oturumId, null)
@@ -716,12 +708,12 @@ export default function Sahne() {
   }
 
   async function dersiBitir() {
-    if (!window.confirm(DERSI_BITIR_SORUSU)) return
+    if (!(await onayla({ baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }))) return
     try {
       const o = await oturumuBitir(oturumId)
       setOturum((e) => (e ? { ...e, ...o } : e))
     } catch {
-      window.alert('Ders bitirilemedi. İnternet bağlantını kontrol edip tekrar dene.')
+      void bildir('Ders bitirilemedi. İnternet bağlantını kontrol edip tekrar dene.')
     }
   }
 
@@ -730,7 +722,7 @@ export default function Sahne() {
       const o = await oturumuYenidenAc(oturumId)
       setOturum((e) => (e ? { ...e, ...o } : e))
     } catch {
-      window.alert('Ders yeniden açılamadı. Tekrar dene.')
+      void bildir('Ders yeniden açılamadı. Tekrar dene.')
     }
   }
 
@@ -898,8 +890,8 @@ export default function Sahne() {
               {mevcutGoster ? '🙈 Mevcudu gizle' : '👁 Mevcudu göster'}
             </button>
           )}
-          <button className="ikincil-buton text-left" onClick={() => sesAyarla(!sesAcik)}>
-            {sesAcik ? '🔊 Ses efektlerini kapat' : '🔇 Ses efektlerini aç'}
+          <button className="ikincil-buton text-left" aria-pressed={sesAcik} onClick={() => sesAyarla(!sesAcik)}>
+            {sesAcik ? '🔊 Ses efektleri: açık' : '🔇 Ses efektleri: kapalı'}
           </button>
           <button className="ikincil-buton text-left" onClick={() => otoIleriAyarla(!otoIleri)} title="Zapoot ve oyunlarda sonuç birkaç saniye göründükten sonra sonraki soruya kendiliğinden geçer">
             {otoIleri ? '⏩ Sonraki soruya kendiliğinden geç: açık' : '⏩ Sonraki soruya kendiliğinden geç: kapalı'}
@@ -918,16 +910,16 @@ export default function Sahne() {
           >
             {oturum.ekran_goruntusu === false ? '📸 Ekran görüntüsü: kapalı' : '📸 Ekran görüntüsü: açık'}
           </button>
-          <button className="ikincil-buton text-left" onClick={() => tepkiAyarla(!tepkiAcik)} title="Öğrencilerin emoji tepkileri perdede uçar; quiz sırasında kendiliğinden kapalıdır">
-            {tepkiAcik ? '😀 Emoji tepkilerini kapat' : '😶 Emoji tepkilerini aç'}
+          <button className="ikincil-buton text-left" aria-pressed={tepkiAcik} onClick={() => tepkiAyarla(!tepkiAcik)} title="Öğrencilerin emoji tepkileri perdede uçar; quiz sırasında kendiliğinden kapalıdır">
+            {tepkiAcik ? '😀 Emoji tepkileri: açık' : '😶 Emoji tepkileri: kapalı'}
           </button>
           <label className="flex items-center gap-2 text-sm px-1" title="Efektlerin ve müziğin ses düzeyi (kumandadan da ayarlanır)">
             <span aria-hidden>🔈</span>
             <input type="range" min={0} max={100} step={5} value={sesDuzeyi} onChange={(e) => sesDuzeyiAyarla(Number(e.target.value))} className="flex-1 accent-fuchsia-500" aria-label="Ses düzeyi" />
             <span className="w-9 text-right tabular-nums">{sesDuzeyi}</span>
           </label>
-          <button className="ikincil-buton text-left" onClick={() => muzikAyarla(!muzikAcik)}>
-            {muzikAcik ? '🎵 Yarışma müziğini kapat' : '🎵 Yarışma müziğini aç'}
+          <button className="ikincil-buton text-left" aria-pressed={muzikAcik} onClick={() => muzikAyarla(!muzikAcik)}>
+            {muzikAcik ? '🎵 Yarışma müziği: açık' : '🎵 Yarışma müziği: kapalı'}
           </button>
           <button className="ikincil-buton text-left" onClick={() => tekAc('prova')}>
             🧪 Oyun provası
@@ -980,7 +972,7 @@ export default function Sahne() {
   return (
     <>
       <AracSeridi>{araclar}</AracSeridi>
-      {kodSeridiGoster && <KodSeridiKabugu oturumId={oturum.id} kod={kod} katilan={gelenler.length} acik={acik} qrGizli={!yoklamaKatmani || !!lobi} qrAc={setYoklamaKatmani} />}
+      {kodSeridiGoster && !kumandaAcik && <KodSeridiKabugu oturumId={oturum.id} kod={kod} katilan={gelenler.length} acik={acik} qrGizli={!yoklamaKatmani || !!lobi} qrAc={setYoklamaKatmani} />}
       <div
         data-taban
         // Pencere, lobi ve finalde taban bütünüyle gizli ve dokunulmazdır; oyun sahnesi açıkken yalnız alt kontrol şeridi kalır
@@ -1018,8 +1010,9 @@ export default function Sahne() {
           geri={aktifSira > 0 ? geri : undefined}
           sira={`${aktifSira + 1} / ${adimlar.length}`}
         />
-      ) : (
-        <YoklamaSahnesi
+      ) : etkinlikMi && (lobi || quizLobi || etkinlikHazirlaniyor) ? null : (
+        // Etkinlikte lobi açıkken altta yoklama bileşeni hiç kurulmaz
+        <YoklamaSahnesi akisYok={akislar.length === 0}
           dersegec={dersegecHedefi ? { ad: dersegecHedefi.ad, git: () => akisSec(dersegecHedefi.id) } : null}
           oturum={oturum}
           acik={acik}
@@ -1129,7 +1122,7 @@ export default function Sahne() {
       {quizAcik && icerikId && <QuizPaneli dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
       <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="perde" />
-      <TakimPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} kaydir={!!kahootAkisi && zapootOyunu === null} />
+      <TakimPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} oyun={zapootOyunu} kaydir={!!kahootAkisi && zapootOyunu === null} />
       <HocaYarisiPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />
       <MerdivenPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />
       <ZombiPaneli oturum={oturum.id} anahtar={null} mod="perde" />
@@ -1324,9 +1317,17 @@ function useDonenQr(oturumId: string, acik: boolean) {
       zamanlayici = setTimeout(yenile, Math.max(500, kalan_ms + 150))
     }
     yenile()
+    // Arka plandaki sekmede zamanlayıcılar yavaşlar: öne gelince bayat karekod beklemeden değiştirilir
+    function gorunur() {
+      if (document.visibilityState !== 'visible') return
+      clearTimeout(zamanlayici)
+      void yenile()
+    }
+    document.addEventListener('visibilitychange', gorunur)
     return () => {
       iptal = true
       clearTimeout(zamanlayici)
+      document.removeEventListener('visibilitychange', gorunur)
     }
   }, [acik, oturumId])
 
@@ -1354,7 +1355,9 @@ function YoklamaSahnesi({
   mevcutGoster,
   kod,
   lobiAcik = false,
+  akisYok = false,
 }: {
+  akisYok?: boolean
   dersegec: { ad: string; git: () => void } | null
   oturum: Oturum & { courses: Ders }
   acik: boolean
@@ -1389,6 +1392,14 @@ function YoklamaSahnesi({
         </div>
       </header>
 
+      {!dersegec && !etkinlik && akisYok && (
+        <div className="flex items-center justify-center gap-3 text-slate-300" data-denetim="akis-yok">
+          <UiGorsel ad="bos-akis" boyut={64} />
+          <p className="text-sm lg:text-base max-w-xl">
+            Bu derste slayt akışı yok. Yoklamayı burada alabilirsin; slayt göstermek için <b>Dersler</b> sayfasında ders içeriğine sunum yükleyip bir akış oluştur.
+          </p>
+        </div>
+      )}
       {dersegec && (
         <button className="parlak-buton rounded-2xl px-6 py-3 text-lg font-extrabold self-center" onClick={dersegec.git} title="Yoklama ekranından çıkıp ders akışına geç; yoklama açık kalır, ⋯ menüsünden kapatırsın">
           ▶ {etkinlik ? 'Etkinliğe geç' : 'Derse geç'}: {dersegec.ad.length > 40 ? `${dersegec.ad.slice(0, 39)}…` : dersegec.ad}
@@ -1727,9 +1738,10 @@ function SoruSahnesi({
   if (oyunKilitli) {
     return (
       <>
-        {/* Başlangıç sahnesi yalnızca ilk sorunun sonucu açılana kadar durur ve kendi kendine oynamaz. Sonrasında yalnız gerçek
-            verili oyun sahnesi vardır; o, oyun boyunca birikir ve soru değişince başa dönmez. */}
-        {(durum?.sira ?? 1) === 1 && !sonuc && <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar.length > 0 ? oyunKilitli.adlar : takmaAdlar} demo={false} />}
+        {/* Başlangıç sahnesi ilk sorunun sonucu açılana kadar durur ve kendi kendine oynamaz. Sonrasında gerçek verili oyun
+            sahnesi vardır; o, oyun boyunca birikir ve soru değişince başa dönmez. Sonuç açıldığında hiç cevap yoksa oyunun
+            gösterecek verisi olmaz: perde boş kalmasın diye başlangıç sahnesi (oyun sahnesinin altında) durur. */}
+        {(sonuc ? toplamCevap === 0 : (durum?.sira ?? 1) === 1) && <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar.length > 0 ? oyunKilitli.adlar : takmaAdlar} demo={false} />}
         <YorumBandi />
         {durum?.final_turu && !sonuc && !beceriOyunuMu(oyunKilitli.oyun) && <FinalTuruDuyurusu />}
         {!sonuc && kalan !== null && kalan > 0 && kalan <= 5000 && <div className={`pointer-events-none fixed inset-0 ${SERIT_SINIFI.gerilim} gerilim-nabiz`} aria-hidden />}
@@ -2029,15 +2041,17 @@ function EtkinlikSahnesi({
 /** İlk üç: ortada birinci, solda ikinci, sağda üçüncü. */
 function Podyum({ puanlar }: { puanlar: PuanSatiri[] }) {
   const duzen = [
-    { p: puanlar[1], madalya: '🥈', yukseklik: 'h-24', renk: 'from-slate-300 to-slate-500' },
-    { p: puanlar[0], madalya: '🥇', yukseklik: 'h-36', renk: 'from-amber-300 to-orange-500' },
-    { p: puanlar[2], madalya: '🥉', yukseklik: 'h-16', renk: 'from-orange-400 to-amber-700' },
+    { p: puanlar[1], madalya: 'madalya-gumus' as const, yukseklik: 'h-24', renk: 'from-slate-300 to-slate-500' },
+    { p: puanlar[0], madalya: 'madalya-altin' as const, yukseklik: 'h-36', renk: 'from-amber-300 to-orange-500' },
+    { p: puanlar[2], madalya: 'madalya-bronz' as const, yukseklik: 'h-16', renk: 'from-orange-400 to-amber-700' },
   ]
   return (
     <div className="grid grid-cols-3 items-end gap-3 pt-4">
       {duzen.map((d, i) => (
         <div key={i} className="text-center pop" style={{ animationDelay: `${(i === 1 ? 0 : i === 0 ? 1 : 2) * 150}ms` }}>
-          {d.madalya === '🥇' ? <Gorsel ad="kupa.webp" emoji="🥇" className="w-20 h-20 mx-auto" emojiClass="text-4xl" /> : <p className="text-4xl">{d.madalya}</p>}
+          <p className="flex justify-center">
+            <UiGorsel ad={d.madalya} boyut={d.madalya === 'madalya-altin' ? 80 : 56} />
+          </p>
           <p className="font-display font-extrabold text-xl truncate px-1">{d.p.ad}</p>
           <p className="font-mono text-slate-300 mb-2">{d.p.puan}</p>
           <div className={`${d.yukseklik} rounded-t-2xl bg-linear-to-b ${d.renk} shadow-lg`} />

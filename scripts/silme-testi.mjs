@@ -37,7 +37,9 @@ const tarayici = await chromium.launch()
 const baglam = await tarayici.newContext({ viewport: { width: 1280, height: 900 } })
 await baglam.addInitScript(([k, v]) => localStorage.setItem(k, v), [`sb-${new URL(AYAR.supabaseUrl).hostname.split('.')[0]}-auth-token`, JSON.stringify(giris.session)])
 const s = await baglam.newPage()
-s.on('dialog', (x) => x.accept())
+// Tarayıcı penceresi açılırsa test kırmızıdır: onaylar uygulama içi kutudan verilir
+let yerel = 0
+s.on('dialog', (x) => { yerel++; void x.dismiss() })
 await s.goto(`${BASE}#/panel/etkinlik/zapoot`)
 await s.waitForTimeout(5000)
 const say = async (p) => (await sb.from('questions').select('id', { count: 'exact', head: true }).eq('subject_id', d.subject_id).eq('ek->>paket', p)).count
@@ -47,6 +49,7 @@ for (const ad of ['A tek', 'B ortak']) {
   for (let i = 0; i < n; i++) {
     if ((await satir.nth(i).locator('input[aria-label="Etkinlik adı"]').inputValue()) === ad) {
       await satir.nth(i).getByRole('button', { name: 'Sil', exact: true }).click()
+      await s.locator('[data-denetim="pencere"] button[type="submit"]').click()
       break
     }
   }
@@ -59,4 +62,5 @@ console.log(ortak === 1 ? 'GEÇTİ' : 'KALDI', 'ortak paket korundu, soru', orta
 await tarayici.close()
 await temizle()
 try { execSync(`taskkill /pid ${sunucu.pid} /T /F`, { stdio: 'ignore' }) } catch { /* kapandı */ }
-process.exit(tek === 0 && ortak === 1 ? 0 : 1)
+console.log(yerel === 0 ? 'GEÇTİ' : 'KALDI', 'tarayıcı penceresi sayısı', yerel)
+process.exit(tek === 0 && ortak === 1 && yerel === 0 ? 0 : 1)

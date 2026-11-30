@@ -8,9 +8,10 @@ import { kaleHaritaVerisi, type KaleHaritaGirdisi } from './KaleHaritasi'
 import type { KaleOyuncusu } from '../lib/kaleHarita'
 import { TAKIM_SAYILARI, takimBilgisi, type HalatDurumu, type TakimDurumu } from '../lib/takim'
 import { halatTurHesapla, type TakimOzeti } from '../lib/takimOyunlari'
+import { TakimAmblemi } from './UiGorsel'
 
 /** Takım yarışması: hoca takım sayısını seçer, takımların üye başına ortalama puanı canlı görünür. */
-export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir = false }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda'; dugme?: boolean; /** Perdede enerji paneli açıkken düğme panelin soluna alınır */ kaydir?: boolean }) {
+export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir = false, oyun = null }: { /** Süren oyun: takım sayısı seçenekleri ona göre daralır */ oyun?: string | null; oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda'; dugme?: boolean; /** Perdede enerji paneli açıkken düğme panelin soluna alınır */ kaydir?: boolean }) {
   const [d, setD] = useState<TakimDurumu | null>(null)
   const [menu, setMenu] = useState(false)
   const [hata, setHata] = useState<string | null>(null)
@@ -84,7 +85,7 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
     <div className="cam-panel rounded-2xl p-3 space-y-2 pop">
       <p className="text-xs text-slate-300">Kaç takım olsun? Öğrenciler telefonlarından takımını seçer.</p>
       <div className="flex flex-wrap gap-2">
-        {TAKIM_SAYILARI.map((n) => (
+        {(oyun === 'kavga' ? [2, 3] : oyun === 'halat' ? [2] : TAKIM_SAYILARI).map((n) => (
           <button key={n} className={n === d.sayi ? 'parlak-buton rounded-xl px-3 py-1.5 text-sm font-bold' : 'ikincil-buton !py-1.5'} onClick={() => ayarla(n)}>
             {n === 0 ? 'Kapat' : n}
           </button>
@@ -106,7 +107,7 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
         return (
           <li key={t.takim} className="flex items-center gap-2 text-sm">
             <span className="font-mono text-xs text-slate-400 w-4">{t.sira}</span>
-            <span aria-hidden>{b.emoji}</span>
+            <TakimAmblemi no={t.takim} boyut={22} />
             <span className="font-bold flex-1">{b.ad}</span>
             <span className="tabular-nums font-extrabold">{t.ortalama}</span>
             <span className="text-[11px] text-slate-400 tabular-nums" title="Toplam puan · üye sayısı">
@@ -150,11 +151,11 @@ export function Halat({ h, kucuk }: { h: HalatDurumu; kucuk: boolean }) {
     <div className={`cam-panel rounded-3xl p-4 space-y-2 ${kucuk ? 'w-full' : 'w-[min(52rem,92vw)] mb-2'}`} style={arkaPlan('arka-halat.webp', 'transparent')}>
       <div className="flex items-center justify-between text-sm font-bold">
         <span>
-          {a.emoji} {a.ad}
+          <TakimAmblemi no={1} /> {a.ad}
         </span>
         <span className="text-xs text-slate-400">🪢 Halat çekme</span>
         <span>
-          {b.ad} {b.emoji}
+          {b.ad} <TakimAmblemi no={2} />
         </span>
       </div>
       <div className={`relative ${kucuk ? 'h-14' : 'h-24'}`}>
@@ -173,7 +174,7 @@ export function Halat({ h, kucuk }: { h: HalatDurumu; kucuk: boolean }) {
       </div>
       {h.kazanan && (
         <p className="text-center text-xl font-display font-extrabold pop pb-1">
-          <span aria-hidden>{takimBilgisi(h.kazanan).emoji}</span> <span className="renkli-yazi">{takimBilgisi(h.kazanan).ad} takım halatı çekti!</span>
+          <TakimAmblemi no={h.kazanan} /> <span className="renkli-yazi">{takimBilgisi(h.kazanan).ad} takım halatı çekti!</span>
         </p>
       )}
     </div>

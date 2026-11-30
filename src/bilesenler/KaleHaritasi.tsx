@@ -9,6 +9,8 @@ import { BuyukVurgu, HavaiFisek } from './FinalEfekti'
 import { useSahne } from '../lib/katmanlar'
 import SahneKisisi from './SahneKisisi'
 import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
+import { OyunKapagi, TakimAmblemi } from './UiGorsel'
+import { OYUNLAR } from '../lib/oyun'
 
 export interface KaleHaritaGirdisi {
   takimSayisi: number
@@ -102,7 +104,10 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult, askerler = [] }: { h
         </>
       )}
       <div className="flex items-center gap-3 flex-wrap">
-        <h2 className="text-2xl font-display font-extrabold">🏰 Kale kuşatması</h2>
+        <h2 className="text-2xl font-display font-extrabold">
+          <OyunKapagi oyun="kale" boyut={40} className="mr-2" />
+          {OYUNLAR.kale.ad}
+        </h2>
         <span className="text-sm text-slate-300 tabular-nums">Biten soru {h.oynanan}</span>
         <span className="text-xs text-slate-400 hidden xl:inline">2 doğruda 1 hücre; boş toprak bitince rakibin komşu hücresi alınır. İç halkayı tutan takım kaleyi kuşatır.</span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
@@ -244,7 +249,7 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult, askerler = [] }: { h
               <div className="cam-panel rounded-[2rem] p-8 text-center space-y-2 girdi">
                 <p className="text-7xl">{h.kazanan !== null ? '🏆' : '🏰'}</p>
                 <p className="text-4xl font-display font-extrabold">
-                  {h.kazanan !== null ? `${takimBilgisi(h.kazanan).emoji} ${takimBilgisi(h.kazanan).ad} takım ${h.kusatan === h.kazanan ? 'kaleyi kuşattı!' : 'kazandı!'}` : 'Kale kimseye düşmedi'}
+                  {h.kazanan !== null ? <><TakimAmblemi no={h.kazanan} /> {takimBilgisi(h.kazanan).ad} takım {h.kusatan === h.kazanan ? 'kaleyi kuşattı!' : 'kazandı!'}</> : 'Kale kimseye düşmedi'}
                 </p>
               </div>
             </div>
@@ -257,7 +262,7 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult, askerler = [] }: { h
             return (
               <div key={t.takim} className="rounded-lg border border-white/10 px-2 py-1" style={{ borderLeft: `4px solid ${RENKLER[(t.takim - 1) % RENKLER.length]}` }}>
                 <p className="font-bold leading-tight">
-                  {i + 1}. {b.emoji} {b.ad}
+                  {i + 1}. <TakimAmblemi no={t.takim} boyut={18} /> {b.ad}
                 </p>
                 <p className="text-[11px] text-slate-300 tabular-nums leading-tight">
                   İç {t.ic}/{HUCRE_SAYISI} · toplam {t.toplam}

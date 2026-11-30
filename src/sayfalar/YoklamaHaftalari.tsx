@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Ders, Ogrenci, Oturum, Yoklama } from '../lib/tipler'
 import { haftaYoklamasiAc } from '../lib/veri'
+import { onayla } from '../lib/pencere'
 
 /**
  * Şubenin yoklama haftaları: hoca kaç yoklama (hafta ya da ders) alacağını belirler; derse girdiği haftanın yoklamasını açar,
@@ -45,7 +46,7 @@ export default function YoklamaHaftalari({
   }, [sayi, haftaOturumu])
 
   async function ac(n: number) {
-    if (ogrenciler.length === 0 && !window.confirm('Sınıf listesi boş; listede olmayan numaralar yoklamaya giremez. Yine de açılsın mı?')) return
+    if (ogrenciler.length === 0 && !(await onayla({ baslik: 'Sınıf listesi boş. Yine de açılsın mı?', metin: 'Listede olmayan numaralar yoklamaya giremez.', onayEtiketi: 'Yine de aç' }))) return
     setMesgul(n)
     setHata(null)
     try {
@@ -60,7 +61,7 @@ export default function YoklamaHaftalari({
   /** Haftanın yoklamasını tamamen iptal eder: oturum ve bütün katılım kayıtları silinir, hafta yeniden başlatılabilir. */
   async function iptal(n: number, o: Oturum) {
     const k = katilan.get(o.id) ?? 0
-    if (!window.confirm(`${n}. ${birim} yoklaması TAMAMEN iptal edilecek: oturum ve ${k} katılım kaydı silinir. Sonra bu ${birim}in yoklamasını sıfırdan başlatabilirsin. Emin misin?`)) return
+    if (!(await onayla({ baslik: `${n}. ${birim} yoklaması tamamen iptal edilsin mi?`, metin: `Oturum ve ${k} katılım kaydı silinir. Sonra bu ${birim}in yoklamasını sıfırdan başlatabilirsin.`, onayEtiketi: 'Yoklamayı iptal et', tehlike: true }))) return
     setHata(null)
     const { error } = await supabase.from('sessions').delete().eq('id', o.id)
     if (error) setHata('Yoklama iptal edilemedi.')

@@ -6,6 +6,7 @@ import { adimlarEkle, akisOlustur, paketiSil, paketiYenidenAdlandir, soruPaketin
 import { otomatikSure, paketleriGrupla, type PaketGrubu } from '../lib/paket'
 import SoruFormu, { type SoruDegisikligi } from '../bilesenler/SoruFormu'
 import { BICIMLER, metniIndir, soruMetniOku, soruMetniYaz, type SoruBicimi } from '../lib/soruBicimi'
+import { metinSor, onayla } from '../lib/pencere'
 
 const SURELER = [10, 15, 20, 30, 45, 60, 90, 120]
 
@@ -132,14 +133,14 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
   }
 
   async function sil(s: Soru) {
-    if (!window.confirm('Bu soru bankadan ve onu kullanan bütün akışlardan silinecek. Emin misin?')) return
+    if (!(await onayla({ baslik: 'Soru silinsin mi?', metin: 'Bankadan ve onu kullanan bütün akışlardan silinir.', onayEtiketi: 'Soruyu sil', tehlike: true }))) return
     const { error } = await supabase.from('questions').delete().eq('id', s.id)
     if (error) setHata('Soru silinemedi.')
     yukle()
   }
 
   async function yenidenAdlandir(g: PaketGrubu) {
-    const yeni = window.prompt('Paketin yeni adı:', g.ad)
+    const yeni = await metinSor({ baslik: 'Paketin yeni adı', deger: g.ad, onayEtiketi: 'Adı değiştir' })
     if (yeni === null || yeni.trim() === g.ad) return
     setMesgul(true)
     try {
@@ -152,7 +153,7 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
   }
 
   async function paketiKaldir(g: PaketGrubu) {
-    if (!window.confirm(`"${g.ad || 'Paketsiz'}" içindeki ${g.sorular.length} soru bankadan ve onları kullanan akışlardan silinecek. Emin misin?`)) return
+    if (!(await onayla({ baslik: `"${g.ad || 'Paketsiz'}" paketi silinsin mi?`, metin: `İçindeki ${g.sorular.length} soru bankadan ve onları kullanan akışlardan silinir.`, onayEtiketi: 'Paketi sil', tehlike: true }))) return
     try {
       await paketiSil(g.sorular)
     } catch {

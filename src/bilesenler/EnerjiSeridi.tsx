@@ -84,7 +84,7 @@ export function EnerjiSeridi({ oyuncular, enAz = 1 }: { oyuncular: SeritOyuncusu
                   </span>
                 )}
               </span>
-              <span className="block w-full h-1.5 rounded-full bg-white/10 mt-1 overflow-hidden" role="meter" aria-valuenow={o.d.enerji} aria-valuemin={0} aria-valuemax={100}>
+              <span className="block w-full h-1.5 rounded-full bg-white/10 mt-1 overflow-hidden" role="meter" data-enerji={o.d.enerji} aria-valuenow={o.d.enerji} aria-valuemin={0} aria-valuemax={100}>
                 <span className={`block h-full ${dusuk ? 'bg-rose-500' : 'bg-ze-lime'}`} style={{ width: `${o.d.enerji}%` }} />
               </span>
               {isim && <span className="text-[10px] truncate w-full text-center text-slate-200">{isim}</span>}

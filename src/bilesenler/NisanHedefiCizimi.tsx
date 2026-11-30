@@ -1,11 +1,35 @@
 // Keskin Nişancı hedeflerinin çizimi (dünya birimiyle, SVG içinde). Oyuncak balon, teneke ve drone; gerçek silah ya da
 // insan hedef yoktur.
+import { useState } from 'react'
 import type { NisanHedefi } from '../lib/nisan'
+import { gorselAdresi } from './Gorsel'
+
+/** Görselin yerleşimi: en (yarıçapın katı), boy/en oranı, hedef merkezinin üstten yeri (boyun oranı) ve puanın yüksekliği */
+const GORSELI = {
+  kirmizi: { dosya: 'nisan-balon-kirmizi.webp', en: 1.8, oran: 256 / 129, orta: 0.29, yazi: 0.25 },
+  mavi: { dosya: 'nisan-balon-mavi.webp', en: 1.8, oran: 256 / 160, orta: 0.34, yazi: 0.25 },
+  yesil: { dosya: 'nisan-balon-yesil.webp', en: 1.8, oran: 256 / 139, orta: 0.3, yazi: 0.25 },
+  altin: { dosya: 'nisan-balon-altin.webp', en: 1.8, oran: 256 / 132, orta: 0.28, yazi: 0.25 },
+  teneke: { dosya: 'nisan-teneke.webp', en: 1.34, oran: 256 / 172, orta: 0.5, yazi: 0.2 },
+  drone: { dosya: 'nisan-ufo-drone.webp', en: 2.4, oran: 249 / 256, orta: 0.54, yazi: 1.05 },
+} as const
 
 const BALON = { kirmizi: '#f43f5e', mavi: '#38bdf8', yesil: '#34d399', altin: '#fbbf24' } as const
 
 export default function NisanHedefiCizimi({ h }: { h: NisanHedefi }) {
   const r = h.r
+  const [yok, setYok] = useState(false)
+  const g = GORSELI[h.tur]
+  if (!yok)
+    return (
+      <g transform={`translate(${h.x} ${h.y})`} data-hedef={h.no}>
+        <image href={gorselAdresi(g.dosya)} x={(-g.en * r) / 2} y={-g.en * r * g.oran * g.orta} width={g.en * r} height={g.en * r * g.oran} onError={() => setYok(true)} />
+        <text y={r * g.yazi} textAnchor="middle" fontSize={r * 0.6} fontWeight="800" fill="#fff" stroke="#0f172a" strokeWidth={r * 0.14} paintOrder="stroke">
+          {h.puan}
+        </text>
+      </g>
+    )
+  // Görsel yüklenemezse çizim
   return (
     <g transform={`translate(${h.x} ${h.y})`} data-hedef={h.no}>
       {h.tur === 'teneke' ? (

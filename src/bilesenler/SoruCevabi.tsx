@@ -6,6 +6,7 @@ import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu, PuanSatiri } from '../lib/tipler'
 import { ZE_SIKLAR, bitisAni } from '../lib/yarisma'
 import Konfeti from './Konfeti'
+import UiGorsel from './UiGorsel'
 import HedefAtisi from './HedefAtisi'
 import { titret } from '../lib/titresim'
 
@@ -82,6 +83,18 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false }
     titret(sonucum.dogru ? [70, 50, 70] : 260)
   }, [adim.id, adim.soru_durum, sonucum?.cevapladi, sonucum?.dogru])
 
+  // Ders dışı etkinlikte sonuç açılınca maskot 1,5 saniye görünür; derste maskot yalnız bekleme ve boş ekranlardadır
+  const [maskot, setMaskot] = useState<'maskot-kutluyor' | 'maskot-uzgun' | null>(null)
+  useEffect(() => {
+    if (numarali || adim.soru_durum !== 'sonuc' || !sonucum?.cevapladi) return
+    setMaskot(sonucum.dogru ? 'maskot-kutluyor' : 'maskot-uzgun')
+    const t = setTimeout(() => setMaskot(null), 1500)
+    return () => {
+      clearTimeout(t)
+      setMaskot(null)
+    }
+  }, [numarali, adim.id, adim.soru_durum, sonucum?.cevapladi, sonucum?.dogru])
+
   async function cevapla(i: number) {
     setHata(null)
     setSecim(i)
@@ -135,6 +148,11 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false }
 
   return (
     <div className="space-y-3.5 animate-pop">
+      {maskot && (
+        <div className="fixed inset-x-0 top-1/4 z-[70] flex justify-center pointer-events-none animate-pop" data-maskot={maskot}>
+          <UiGorsel ad={maskot} boyut={160} />
+        </div>
+      )}
       {/* Soru başlığı + geri sayım halkası */}
       <div className="glass-panel p-4 flex items-center gap-3.5">
         {acik && kalan !== null && (

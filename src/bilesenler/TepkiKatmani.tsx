@@ -1,6 +1,8 @@
 import Gorsel from './Gorsel'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { EN_COK_UCAN, useTepkiDinle, type Tepki } from '../lib/tepki'
+import UiGorsel from './UiGorsel'
+import { TEPKI_GORSELI } from '../lib/uiGorsel'
 
 interface Ucan {
   id: number
@@ -70,7 +72,7 @@ export default function TepkiKatmani({ oturum, etkin, ayar }: { oturum: string; 
           className={u.kalp ? 'tepki-kalp' : 'tepki-yol'}
           style={{ left: `${u.x}%`, animationDuration: `${u.sure}s`, ['--s1' as string]: `${u.s1}vw`, ['--s2' as string]: `${u.s2}vw`, ['--x0' as string]: `${u.x}vw` }}
         >
-          {u.emoji}
+          <UiGorsel ad={TEPKI_GORSELI[u.emoji]} boyut="1.35em" />
           {u.adet > 1 && <b className="text-sm align-top text-white bg-black/50 rounded-full px-1.5 ml-0.5">×{u.adet}</b>}
         </span>
       ))}

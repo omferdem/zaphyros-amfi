@@ -1,5 +1,13 @@
 # Sürüm Geçmişi
 
+## v0.77.5 (30 Kasım 2026)
+`0062_bitis_nedeni.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`sessions.bitis_nedeni`). Birleşik v0.77 promptundaki v0.77.2 ile v0.77.5 arasındaki işler aynı dosyalara dokunduğu için tek sürümde yayınlandı.
+- **Görseller ekrana bağlandı:** panel kartları ve başlık şeridi, öğrenci düğmeleri, tepkiler, maskot (bekleme, el kaldırma; etkinlikte doğru ve yanlış), takım amblemleri (9. takım artık Gri, 10. takım Lacivert), enerji ve can simgeleri, kupa ve madalyalar, takım podyumu, oyun kapakları, lobi arka planı, bitiş ve yoklama çizimleri, boş ve bağlantı koptu durumları, etkinlikte takma ad avatarı. Görsel yüklenemezse emoji görünür.
+- **Oyun görselleri:** Keskin Nişancı hedefleri, isabet patlaması ve dürbün; Mahalle Kapışması'nda sersemleme yıldızı ve "Mahalle Kahramanı"; ok ve yay.
+- **Tarayıcı pencereleri kalktı:** bütün onay, uyarı ve metin soruları uygulama içi kutuda (telefonda alttan açılır, Esc kapatır, silme ve bitirme kırmızı, odak "Vazgeç"te). Kumandada "Dersi bitir" ayrı satırda.
+- **Perde ve kumanda:** kumandada Önceki/Sonraki alta sabit ve gönderildi bildirimi, soruda kalan süre; ses, müzik ve emoji düğmelerinde açık/kapalı durumu; kumanda karekodu açıkken ikinci karekod gizlenir; sekme öne gelince yoklama karekodu tazelenir; akış yokken yönlendirme; takım sayısı seçenekleri süren oyuna göre daralır; oyun adları tek kaynaktan.
+- **Düzeltmeler:** sonuç açıldığında hiç cevap yoksa perde boş kalıyordu (önceki sürümlerde de vardı), artık başlangıç sahnesi durur; puan alan yoksa kazanan yazılmaz, eşitlikte "Berabere"; `/index.html` ile açılan sitede katılım adresi temiz; etkinlikte lobi açıkken yoklama bileşeni kurulmaz; oturumun kapanma nedeni oturum sayfasında görünür.
+
 ## v0.77.1 (30 Kasım 2026)
 Yeni veritabanı değişikliği yok.
 - Yeni görseller işlendi: arayüz seti (`ui-*`: simgeler, maskot, tepkiler, takım amblemleri, kupa ve madalyalar, oyun kapakları, rozet, avatar, çerçeve, arka planlar), Keskin Nişancı hedefleri, Mahalle Kapışması pozları ve sokak zemini. Henüz ekrana bağlanmayanlar sonraki sürümlerde bağlanacak; zemin ve pozlar dosya adı beklendiği için Mahalle Kapışması sahnesinde şimdiden görünür.

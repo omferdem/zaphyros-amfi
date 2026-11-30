@@ -194,7 +194,7 @@ async function main() {
       const finalMetni = (await perde.locator('body').innerText()).replace(/\s+/g, ' ')
       denetle(`${mod}: finalde Nişancı ödülü${BIREYSEL ? '' : ' ve kazanan takım'}`, /Nişancı ödülü/.test(finalMetni) && /Kazanan takım/.test(finalMetni) !== BIREYSEL)
       const telMetni = (await tel.locator('body').innerText()).replace(/\s+/g, ' ')
-      denetle(`${mod}: telefonda enerji satırı ve takım toplamı`, (await tel.locator('[data-denetim="telefon-enerji"]').count()) === 1 && (BIREYSEL || /Kırmızı:\s*\d+/.test(await tel.locator('[data-denetim="telefon-enerji"]').innerText())))
+      denetle(`${mod}: telefonda enerji satırı ve takım toplamı`, (await tel.locator('[data-denetim="telefon-enerji"]').count()) === 1 && (BIREYSEL || /Kırmızı[^:]*:\s*\d+/.test(await tel.locator('[data-denetim="telefon-enerji"]').innerText())))
       denetle(`${mod}: telefon finalinde nişan puanı`, /nişan puanı/.test(telMetni) && /nişancı arasında/.test(telMetni))
 
       const { data: atis } = await hoca.from('hedef_atislari').select('cihaz_id, step_id, halka, puan, otomatik, zor, teselli, atildi').eq('session_id', o.id)

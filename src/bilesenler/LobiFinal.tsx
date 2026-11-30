@@ -17,6 +17,8 @@ import { oyunOzeti, type OyunOzetiSonucu } from '../lib/oyunOzeti'
 import { useMuzik } from '../lib/ses'
 import { skorKartiOlustur } from '../lib/skorKarti'
 import { kartiKaydet } from '../lib/slaytKarti'
+import UiGorsel, { OyunKapagi, TakimAmblemi } from './UiGorsel'
+import { gorselAdresi } from './Gorsel'
 
 const takimliMi = (mod: OyunAnahtari | null) => mod === 'halat' || (mod !== null && GRUPLU_OYUNLAR.includes(mod))
 const TAKIM_RENKLERI = TAKIMLAR.map((t) => t.yazi)
@@ -156,7 +158,7 @@ export function Lobi({
               {takimSutunlari.map((t) => (
                 <div key={t.takim} className="glass-panel p-3 min-h-40">
                   <p className={`font-display font-extrabold text-lg ${TAKIM_RENKLERI[(t.takim - 1) % TAKIM_RENKLERI.length]}`}>
-                    {takimBilgisi(t.takim).emoji} {takimBilgisi(t.takim).ad} <span className="text-slate-400 text-sm">({t.adlar.length})</span>
+                    <TakimAmblemi no={t.takim} boyut={32} /> {takimBilgisi(t.takim).ad} <span className="text-slate-400 text-sm">({t.adlar.length})</span>
                   </p>
                   <ul className="mt-2 space-y-1 text-sm max-h-48 overflow-hidden">
                     {t.adlar.slice(0, 12).map((a, i) => (
@@ -187,7 +189,11 @@ export function Lobi({
           )
 
   return (
-    <div {...katman} className="perde-alan z-50 bg-slate-950/95 backdrop-blur flex flex-col items-center justify-center p-6 gap-6 overflow-y-auto">
+    <div
+      {...katman}
+      className="perde-alan z-50 bg-slate-950 flex flex-col items-center justify-center p-6 gap-6 overflow-y-auto"
+      style={{ backgroundImage: `linear-gradient(rgba(2,6,23,0.78), rgba(2,6,23,0.88)), url("${gorselAdresi('ui-arka-lobi.webp')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+    >
       {sayim !== null ? (
         <div className="text-center space-y-6 max-w-2xl">
           <p key={sayim} className="font-display font-extrabold text-[12rem] leading-none text-ze-yellow animate-pop">
@@ -198,7 +204,10 @@ export function Lobi({
       ) : (
         <>
           <div className="text-center space-y-1">
-            <h2 className="font-display font-extrabold text-4xl">{mod ? `${OYUNLAR[mod].emoji} ${OYUNLAR[mod].ad}` : '🎮 Zapoot'}</h2>
+            <h2 className="font-display font-extrabold text-4xl flex items-center justify-center gap-3">
+              {mod ? <OyunKapagi oyun={mod} boyut={56} /> : <UiGorsel ad="oyunlar" boyut={56} />}
+              {mod ? OYUNLAR[mod].ad : 'Zapoot'}
+            </h2>
             <p className="text-slate-300">
               {paketAdi} · {sureDk ? `${sureDk} dakika` : `${soruSayisi} soru`}
             </p>
@@ -354,7 +363,7 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
       ac: asama >= 1,
       yukseklik: 'h-20',
       renk: 'from-orange-400 to-amber-700',
-      madalya: '🥉',
+      madalya: 'madalya-bronz' as const,
     },
     {
       p: ilk3[1],
@@ -362,7 +371,7 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
       ac: asama >= 2,
       yukseklik: 'h-32',
       renk: 'from-slate-300 to-slate-500',
-      madalya: '🥈',
+      madalya: 'madalya-gumus' as const,
     },
     {
       p: ilk3[0],
@@ -370,31 +379,62 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
       ac: asama >= 3,
       yukseklik: 'h-44',
       renk: 'from-amber-300 to-orange-500',
-      madalya: '🥇',
+      madalya: 'madalya-altin' as const,
     },
   ]
   const sirali = [duzen[1], duzen[2], duzen[0]]
   const kazananTakim = takimlar[0]
+  // Eşit sırada birden çok takım varsa tek bir kazanan yazılmaz
+  const berabere = takimlar.filter((t) => t.sira === 1)
+  // Puan alan yoksa (cevap gelmediyse ya da hepsi yanlışsa) kazanan yazılmaz
+  const puanVar = !!puanlar?.some((p) => p.puan > 0)
 
   return (
     <div {...finalKatmani} className="fixed inset-0 z-[62] bg-slate-950/95 backdrop-blur overflow-y-auto p-6 pt-20">
       {asama >= 3 && <Konfeti adet={90} />}
       <div className="mx-auto max-w-4xl space-y-6 text-center">
-        <h2 className="font-display font-extrabold text-5xl">🏆 Final</h2>
+        <h2 className="font-display font-extrabold text-5xl flex items-center justify-center gap-3">
+          <UiGorsel ad="kupa" boyut={72} /> Final
+        </h2>
         {beceri && ilk3[0] && asama >= 3 && <p className="text-3xl font-display font-extrabold text-ze-cyan animate-pop">🎯 Nişancı ödülü: {ilk3[0].ad}</p>}
-        {takimli && kazananTakim && (
+        {puanlar && puanlar.length > 0 && !puanVar && <p className="text-xl font-bold text-slate-300">Bu turda doğru cevap gelmedi.</p>}
+        {kavga && puanVar && ilk3[0] && asama >= 3 && <p className="text-3xl font-display font-extrabold text-ze-cyan animate-pop">🥋 Mahalle Kahramanı: {ilk3[0].ad}</p>}
+        {takimli && puanVar && berabere.length > 1 && (
           <p className="text-2xl font-bold text-ze-yellow animate-pop">
-            Kazanan takım: {takimBilgisi(kazananTakim.takim).emoji} {takimBilgisi(kazananTakim.takim).ad} · {kavga ? 'kalan can' : beceri ? 'toplam' : 'üye başı'} {kazananTakim.ortalama}{kavga ? '' : ' puan'}
+            Berabere: {berabere.map((t) => takimBilgisi(t.takim).ad).join(' ve ')} · üye başı {berabere[0].ortalama} puan
           </p>
         )}
+        {takimli && kazananTakim && puanVar && berabere.length <= 1 && (
+          <p className="text-2xl font-bold text-ze-yellow animate-pop">
+            Kazanan takım: <TakimAmblemi no={kazananTakim.takim} boyut={40} /> {takimBilgisi(kazananTakim.takim).ad} · {kavga ? 'kalan can' : beceri ? 'toplam' : 'üye başı'} {kazananTakim.ortalama}{kavga ? '' : ' puan'}
+          </p>
+        )}
+        {takimli && puanVar && takimlar.length > 1 && asama >= 3 && (
+          <div className="relative mx-auto w-56 h-56" data-denetim="takim-podyumu">
+            <UiGorsel ad="podyum" boyut={224} />
+            {/* Görseldeki basamakların üstü: ortada birinci, solda ikinci, sağda üçüncü */}
+            {takimlar.slice(0, 3).map((t, i) => (
+              <span key={t.takim} className="absolute -translate-x-1/2" style={{ left: ['50%', '19%', '81%'][i], top: ['30%', '42%', '47%'][i] }}>
+                <TakimAmblemi no={t.takim} boyut={[56, 46, 40][i]} alt={`${i + 1}. ${takimBilgisi(t.takim).ad}`} />
+              </span>
+            ))}
+          </div>
+        )}
         {!puanlar && <p className="text-slate-400">Sonuçlar hazırlanıyor…</p>}
-        {puanlar && puanlar.length === 0 && <p className="text-slate-400">Henüz cevap yok.</p>}
+        {puanlar && puanlar.length === 0 && (
+          <div className="space-y-2">
+            <UiGorsel ad="maskot-dusunuyor" boyut={128} className="mx-auto !block" />
+            <p className="text-slate-300">Bu turda cevap gelmedi.</p>
+          </div>
+        )}
         {puanlar && puanlar.length > 0 && (
           <div className="grid grid-cols-3 items-end gap-3 pt-4">
             {sirali.map((d) =>
               d.p ? (
                 <div key={d.yer} className={`text-center transition-all duration-700 ${d.ac ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-                  <p className="text-5xl">{d.madalya}</p>
+                  <p className="flex justify-center">
+                    <UiGorsel ad={d.madalya} boyut={72} />
+                  </p>
                   <p className="font-display font-extrabold text-2xl truncate px-1">{d.p.ad}</p>
                   <p className="font-mono text-slate-300 mb-2">
                     {d.p.puan} puan · {d.p.dogru} {beceri ? 'atış' : 'doğru'}
@@ -412,7 +452,7 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
             {takimlar.map((t) => (
               <li key={t.takim} className="glass-panel px-4 py-2 flex justify-between">
                 <span className="font-bold">
-                  {t.sira}. {takimBilgisi(t.takim).emoji} {takimBilgisi(t.takim).ad}
+                  {t.sira}. <TakimAmblemi no={t.takim} boyut={26} /> {takimBilgisi(t.takim).ad}
                 </span>
                 <span className="font-mono">{kavga ? 'can' : beceri ? 'toplam' : 'üye başı'} {t.ortalama}</span>
               </li>

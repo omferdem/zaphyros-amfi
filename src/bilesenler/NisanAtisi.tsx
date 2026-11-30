@@ -54,6 +54,7 @@ export default function NisanAtisi({ oturum }: { oturum: string }) {
   const [atilan, setAtilan] = useState<(Atis & { hedef: number | null })[]>([])
   const [gonderiliyor, setGonderiliyor] = useState(false)
   const [hata, setHata] = useState(false)
+  const [durbunYok, setDurbunYok] = useState(false)
   const [titresim, setTitresim] = useState(titresimAcikMi)
   const tutus = useRef<{ an: number; px: number; py: number; id: number } | null>(null)
   const atislar = useRef<(Atis & { hedef: number | null })[]>([])
@@ -262,9 +263,16 @@ export default function NisanAtisi({ oturum }: { oturum: string }) {
               <circle key={i} cx={a.x} cy={a.y} r="1.4" fill={a.hedef === null ? '#0f172a' : '#fde047'} />
             ))}
           </g>
-          <circle cx={mx} cy={my} r={GORUS / 2 - 0.5} fill="none" stroke="#020617" strokeWidth="1.6" />
-          <circle cx={mx} cy={my} r={GORUS / 2 - 1.6} fill="none" stroke="#22e3d2" strokeWidth="0.35" />
-          <path d={`M${mx - GORUS / 2} ${my}h${GORUS / 2 - 3}M${mx + 3} ${my}h${GORUS / 2 - 3}M${mx} ${my - GORUS / 2}v${GORUS / 2 - 3}M${mx} ${my + 3}v${GORUS / 2 - 3}`} stroke="#020617" strokeWidth="0.45" />
+          {durbunYok ? (
+            <>
+              <circle cx={mx} cy={my} r={GORUS / 2 - 0.5} fill="none" stroke="#020617" strokeWidth="1.6" />
+              <circle cx={mx} cy={my} r={GORUS / 2 - 1.6} fill="none" stroke="#22e3d2" strokeWidth="0.35" />
+              <path d={`M${mx - GORUS / 2} ${my}h${GORUS / 2 - 3}M${mx + 3} ${my}h${GORUS / 2 - 3}M${mx} ${my - GORUS / 2}v${GORUS / 2 - 3}M${mx} ${my + 3}v${GORUS / 2 - 3}`} stroke="#020617" strokeWidth="0.45" />
+            </>
+          ) : (
+            // Dürbün görselinde saydam daire kenarın %77'sidir; daire görüş alanına denk gelecek şekilde büyütülür
+            <image href={gorselAdresi('nisan-durbun.webp')} x={mx - GORUS / 1.548} y={my - GORUS / 1.548} width={GORUS / 0.774} height={GORUS / 0.774} onError={() => setDurbunYok(true)} />
+          )}
           <circle cx={mx} cy={my} r="0.6" fill="#ef4444" />
         </svg>
       </div>

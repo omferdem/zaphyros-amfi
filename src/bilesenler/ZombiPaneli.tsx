@@ -15,6 +15,8 @@ import { yorumYayinla } from './YorumBandi'
 import { zorlukOku } from '../lib/zorluk'
 import { oyuncuYorumlari } from '../lib/yorum'
 import { useSahne } from '../lib/katmanlar'
+import { OyunKapagi } from './UiGorsel'
+import { OYUNLAR } from '../lib/oyun'
 
 const ANAHTAR = (oturum: string) => `amfi_zombi_${oturum}`
 const KARAKTERLER = ['🧑‍🎓', '👩‍🎓', '🧙', '🦸', '🥷', '🧑‍🚀', '👨‍🔬', '👩‍🎨', '🧝', '🕵️', '👩‍🚀', '🧑‍🍳', '🦹', '🤠', '👩‍🏫', '🧑‍🎤']
@@ -241,7 +243,10 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
         </>
       )}
       <div className="flex items-center gap-4 flex-wrap">
-        <h2 className="text-2xl sm:text-3xl font-display font-extrabold zombi-baslik">🧟 Zombi Kaçışı</h2>
+        <h2 className="text-2xl sm:text-3xl font-display font-extrabold zombi-baslik">
+          <OyunKapagi oyun="zombi" boyut={40} className="mr-2" />
+          {OYUNLAR.zombi.ad}
+        </h2>
         <span className="text-slate-300 text-sm">
           Biten soru {d.oynanan} / {d.toplamSoru}
         </span>

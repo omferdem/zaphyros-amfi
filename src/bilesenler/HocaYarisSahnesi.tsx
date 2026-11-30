@@ -4,6 +4,8 @@ import Gorsel, { adIndeksi, arkaPlan } from './Gorsel'
 import Konfeti from './Konfeti'
 import type { SeritOyuncusu } from './EnerjiSeridi'
 import { useSahne } from '../lib/katmanlar'
+import { OyunKapagi } from './UiGorsel'
+import { OYUNLAR } from '../lib/oyun'
 
 const STIL = `
 @keyframes hy-vur-hoca { 0% { transform: translateX(-30vw) scale(.6) rotate(0); opacity: 0 } 40% { transform: translateX(0) scale(1.6) rotate(-12deg); opacity: 1 } 100% { transform: translateX(6vw) scale(1) ; opacity: 0 } }
@@ -57,7 +59,10 @@ export function HocaYarisSahnesi({
       <style>{STIL}</style>
       {bitti && sonuc === 'sinif' && <Konfeti />}
       <div className="flex items-center gap-3 px-5 pt-4">
-        <h2 className="text-2xl font-display font-extrabold">🥊 Hocayla yarış</h2>
+        <h2 className="text-2xl font-display font-extrabold">
+          <OyunKapagi oyun="hoca" boyut={40} className="mr-2" />
+          {OYUNLAR.hoca.ad}
+        </h2>
         <span className="text-sm text-slate-300 tabular-nums">
           Biten soru {oynanan} / {toplam}
         </span>

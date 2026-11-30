@@ -7,6 +7,7 @@ import Gorsel, { adIndeksi, arkaPlan } from './Gorsel'
 import Konfeti from './Konfeti'
 import { CamurSicrama, HavaiFisek } from './FinalEfekti'
 import { useSahne } from '../lib/katmanlar'
+import { TakimAmblemi } from './UiGorsel'
 
 export interface HalatSahneDurumu {
   /** -1 (1. takım kazandı) ile +1 (2. takım kazandı) */
@@ -146,11 +147,11 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
       )}
       <div className="relative z-20 flex items-center gap-3 px-4 pt-3">
         <span className={`inline-block rounded-full px-4 py-1 font-display font-extrabold text-xl text-white bg-gradient-to-r ${a.renk}`}>
-          {a.emoji} {a.ad}
+          <TakimAmblemi no={1} boyut={28} /> {a.ad}
         </span>
         <span className="mx-auto text-sm font-bold text-white/80 tabular-nums">🪢 Halat çekme · Biten soru {h.oynanan}</span>
         <span className={`inline-block rounded-full px-4 py-1 font-display font-extrabold text-xl text-white bg-gradient-to-r ${b.renk}`}>
-          {b.ad} {b.emoji}
+          {b.ad} <TakimAmblemi no={2} boyut={28} />
         </span>
         <button className="ikincil-buton !py-1.5 text-sm kucult-dugmesi" onClick={kucult}>
           Küçült
@@ -206,7 +207,7 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
         <div className="absolute inset-x-0 bottom-[6%] z-20 flex justify-center pointer-events-none">
           <div className="cam-panel rounded-[2rem] px-8 py-4 text-center girdi">
             <p className="text-4xl font-display font-extrabold">
-              <span aria-hidden>{takimBilgisi(h.kazanan).emoji}</span> <span className="renkli-yazi">{takimBilgisi(h.kazanan).ad} takım halatı çekti!</span>
+              <TakimAmblemi no={h.kazanan} /> <span className="renkli-yazi">{takimBilgisi(h.kazanan).ad} takım halatı çekti!</span>
             </p>
             <p className="text-slate-300 text-sm">{takimBilgisi(kaybeden ?? 1).ad} takım çamura düştü 🤿</p>
           </div>

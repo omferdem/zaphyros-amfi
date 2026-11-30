@@ -97,5 +97,5 @@ export function useSahne(katman: KatmanAdi, istenen = true) {
   const ustKimlik = useSyncExternalStore(abone, () => ust.kimlik, () => null)
   if (!etkin) return {}
   const ortulu = ustKimlik !== null && ustKimlik !== kimlik
-  return { 'data-sahne': katman, 'data-ortulu': ortulu ? '' : undefined, inert: ortulu, 'aria-hidden': ortulu || undefined }
+  return { 'data-sahne': katman, 'data-katman': katman === 'menu' || katman === 'yardim' ? 'modal' : katman === 'tahta' ? 'cizim' : 'perde', 'data-ortulu': ortulu ? '' : undefined, inert: ortulu, 'aria-hidden': ortulu || undefined }
 }

@@ -34,6 +34,14 @@ async function temizle() {
 
 /** Sayfaya konan sayaçlar: etkin setInterval'lar ve başlatılan ses kaynakları */
 function olcum() {
+  // Tarayıcının confirm / alert / prompt pencereleri hiç çağrılmamalı
+  window.__yerel = 0
+  for (const ad of ['confirm', 'alert', 'prompt']) {
+    window[ad] = () => {
+      window.__yerel++
+      return null
+    }
+  }
   const zaman = new Set()
   const asil = window.setInterval.bind(window)
   const asilSil = window.clearInterval.bind(window)
@@ -192,9 +200,21 @@ async function main() {
     await s.waitForTimeout(3000)
     await istek({ tur: 'quiz', paket: 'Sahne', mod: '', adet: 5, zorluk: 'orta', sure: 5 })
     await olc('ders → quiz', 6000)
-    await tikla('button', /Kapat/)
-    s.on('dialog', (d) => d.accept())
-    await tikla('button', /Bitir/)
+    await tikla('button', /Gizle|Kapat/)
+    // Dersi bitir düğmesi (oyunu ya da quizi bitiren düğmelerle karışmasın)
+    await s.locator('button[title="Dersi bitir"]').click({ timeout: 4000 })
+    // Bitirme onayı uygulama içi kutudan: Vazgeç odakta, Esc kapatır, kırmızı düğme onaylar
+    const kutu = s.locator('[data-denetim="pencere"]')
+    await kutu.waitFor({ timeout: 3000 })
+    const odak = await s.evaluate(() => document.activeElement?.textContent?.trim())
+    await s.keyboard.press('Escape')
+    const escKapatti = (await kutu.count()) === 0
+    // Dersi bitir düğmesi (oyunu ya da quizi bitiren düğmelerle karışmasın)
+    await s.locator('button[title="Dersi bitir"]').click({ timeout: 4000 })
+    await kutu.locator('button[type="submit"]').click()
+    const yerel = await s.evaluate(() => window.__yerel)
+    console.log(`onay kutusu: odak "${odak}", Esc ${escKapatti ? 'kapattı' : 'KAPATMADI'}, tarayıcı penceresi çağrısı ${yerel}`)
+    if (odak !== 'Vazgeç' || !escKapatti || yerel !== 0) hatalar.push(`onay kutusu: odak ${odak}, esc ${escKapatti}, yerel ${yerel}`)
     await olc('ders → bitiş', 4000)
     writeFileSync(join(CIKTI, 'rapor.json'), JSON.stringify({ asama: ASAMA, sonuclar, hatalar }, null, 2))
     const kirmizi = sonuclar.filter((r) => r.sahne > 1).length

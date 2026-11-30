@@ -121,14 +121,17 @@ async function soruyuOyna(adim, kalanMs) {
       secim = adaylar[Math.floor(Math.random() * adaylar.length)] ?? 0
     }
     const { data: r, error } = await sb.rpc('cevap_ver', { p_session: oturum, p_cihaz: b.cihaz, p_secim: secim })
-    if (error || r?.hata) sonuc.hata++
+    if (error || r?.hata) {
+      sonuc.hata++
+      sonuc.neden = error?.message ?? r?.hata
+    }
     else {
       sonuc.cevap++
       if (secim === dogru) sonuc.dogru++
     }
   })
   await Promise.all(isler)
-  log(`soru "${String(adim.soru ?? '').slice(0, 50)}": ${sonuc.cevap} cevap, ${sonuc.dogru} doğru, ${sonuc.hata} hata`)
+  log(`soru "${String(adim.soru ?? '').slice(0, 50)}": ${sonuc.cevap} cevap, ${sonuc.dogru} doğru, ${sonuc.hata} hata${sonuc.neden ? ` (${sonuc.neden})` : ''}`)
 }
 
 /** Beceri aşaması olan oyunlarda (Hedefi Vur) her bot rastgele bir anda atış yapar; hakkı olmayan ya da oyun başka ise geçer. */

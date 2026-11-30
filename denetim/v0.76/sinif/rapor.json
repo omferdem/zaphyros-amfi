@@ -1,0 +1,132 @@
+{
+  "ozet": {
+    "olcum": 29,
+    "p50": 405,
+    "p95": 7006
+  },
+  "gecikmeler": [
+    {
+      "olay": "kumanda ileri → telefon",
+      "ms": 342
+    },
+    {
+      "olay": "kumanda ileri2 → telefon",
+      "ms": 306
+    },
+    {
+      "olay": "kumanda geri → telefon",
+      "ms": 359
+    },
+    {
+      "olay": "zapoot cevabı göster → telefon",
+      "ms": 420
+    },
+    {
+      "olay": "zapoot sonraki soru → telefon",
+      "ms": 305
+    },
+    {
+      "olay": "zapoot cevabı göster → telefon",
+      "ms": 433
+    },
+    {
+      "olay": "zapoot derse dön (komut + 3,5 sn bekleme)",
+      "ms": 7061
+    },
+    {
+      "olay": "takim cevabı göster → telefon",
+      "ms": 405
+    },
+    {
+      "olay": "takim sonraki soru → telefon",
+      "ms": 318
+    },
+    {
+      "olay": "takim cevabı göster → telefon",
+      "ms": 427
+    },
+    {
+      "olay": "takim derse dön (komut + 3,5 sn bekleme)",
+      "ms": 6956
+    },
+    {
+      "olay": "kale cevabı göster → telefon",
+      "ms": 432
+    },
+    {
+      "olay": "kale sonraki soru → telefon",
+      "ms": 227
+    },
+    {
+      "olay": "kale cevabı göster → telefon",
+      "ms": 339
+    },
+    {
+      "olay": "kale derse dön (komut + 3,5 sn bekleme)",
+      "ms": 7006
+    },
+    {
+      "olay": "kule cevabı göster → telefon",
+      "ms": 392
+    },
+    {
+      "olay": "kule sonraki soru → telefon",
+      "ms": 319
+    },
+    {
+      "olay": "kule cevabı göster → telefon",
+      "ms": 435
+    },
+    {
+      "olay": "kule derse dön (komut + 3,5 sn bekleme)",
+      "ms": 6946
+    },
+    {
+      "olay": "merdiven cevabı göster → telefon",
+      "ms": 364
+    },
+    {
+      "olay": "merdiven sonraki soru → telefon",
+      "ms": 478
+    },
+    {
+      "olay": "merdiven cevabı göster → telefon",
+      "ms": 390
+    },
+    {
+      "olay": "merdiven derse dön (komut + 3,5 sn bekleme)",
+      "ms": 6949
+    },
+    {
+      "olay": "halat cevabı göster → telefon",
+      "ms": 406
+    },
+    {
+      "olay": "halat sonraki soru → telefon",
+      "ms": 196
+    },
+    {
+      "olay": "halat cevabı göster → telefon",
+      "ms": 404
+    },
+    {
+      "olay": "halat derse dön (komut + 3,5 sn bekleme)",
+      "ms": 6988
+    },
+    {
+      "olay": "dersi bitir → telefon",
+      "ms": 382
+    },
+    {
+      "olay": "takma ad → perde",
+      "ms": 3057
+    }
+  ],
+  "bulgular": [
+    {
+      "duzey": "orta",
+      "adim": "yoklama",
+      "metin": "yoklama sayısı uyuşmuyor: perde 1/2, kumanda 0 / 2 Yoklama açık ·"
+    }
+  ]
+}

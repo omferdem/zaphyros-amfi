@@ -14,7 +14,8 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
   {
     baslik: '🎓 Derste',
     maddeler: [
-      'Yoklamayı aç, perdedeki karekodu öğrencilere okut. Geç gelen kodu yazarak girer (kod 6 saniyede bir değişir).',
+      'Yoklamayı aç, perdedeki karekodu öğrencilere okut (karekod 6 saniyede bir değişir). Geç gelen ders koduyla derse girer ama yoklamaya yazılmaz; istersen yoklamayı yeniden aç.',
+      'Karekod gösteremiyorsan (projeksiyon yoksa) “⋯ Kodla yoklama (yedek)” ile süreli aç; bu kayıtlar listede “⌨ kodla” görünür.',
       'Akışı yukarıdaki listeden seç. Önceki derste yarım kaldıysa “↺ Kaldığın yerden devam” çıkar.',
       'Konu bitince “🎮 Zapoot’a git” (seri sorular, oyunlar) ya da “📝 Quize git” (ciddi quiz, sonuç perdede). Bitince “↩ Derse dön” kaldığın slayta götürür.',
       'Telefondan yönetmek için “📱 Kumanda” karekodunu okut; projeksiyon yoksa yoklamayı “telefondan yönet” seçeneğiyle aç.',
@@ -27,7 +28,15 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
       'Sayfayı yanlışlıkla kapattın ya da internet gitti: ders açık kalır. Derslerim sayfasında “▶ Devam” ile sahneye dönersin.',
       'Dersi yanlışlıkla bitirdin: oturum sayfasından “Dersi yeniden aç”.',
       'Yoklama yanlış alındı: Yoklama haftası kartındaki “İptal et” haftayı sıfırlar, yeniden başlatabilirsin.',
-      'Perdede sesi kapatmak için “⋯ Diğer” menüsündeki ses düğmesini kullan.',
+      'Bütün sesleri tek dokunuşla kapatmak için araç şeridindeki 🔊 düğmesini kullan; ses düzeyi ⋯ menüsündedir.',
+      'Yanlış oyunu başlattıysan 5 saniye içinde çıkan “↶ Geri al” düğmesine bas.',
+    ],
+  },
+  {
+    baslik: '🔒 Kişisel veri',
+    maddeler: [
+      'Derste öğrenci numarası yalnızca yoklama ve ders içi kimlik için kullanılır; konum, fotoğraf ya da cihaz bilgisi alınmaz.',
+      'Ders dışı etkinlikte ad ve numara istenmez; takma adlar ve cevaplar etkinlik bittikten 24 saat sonra silinir.',
     ],
   },
   {

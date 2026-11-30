@@ -1,3 +1,4 @@
+import { zombiGoster } from '../lib/zombiGoster'
 import GirisEkrani, { Katilanlar } from './GirisEkrani'
 import QRCode from 'qrcode'
 import { TAKIMLAR, takimBilgisi } from '../lib/takim'
@@ -11,6 +12,10 @@ import type { PuanSatiri } from '../lib/tipler'
 import Konfeti from './Konfeti'
 import type { HedefDurumu } from '../lib/hedef'
 import { useSahne } from '../lib/katmanlar'
+import { oyunOzeti, type OyunOzetiSonucu } from '../lib/oyunOzeti'
+import { useMuzik } from '../lib/ses'
+import { skorKartiOlustur } from '../lib/skorKarti'
+import { kartiKaydet } from '../lib/slaytKarti'
 
 const takimliMi = (mod: OyunAnahtari | null) => mod === 'halat' || (mod !== null && GRUPLU_OYUNLAR.includes(mod))
 const TAKIM_RENKLERI = TAKIMLAR.map((t) => t.yazi)
@@ -67,6 +72,8 @@ export function Lobi({
     }
   }, [girisAdresi])
   const baslayabilirRef = useRef(false)
+  // Etkinlikte Başlat'a basılana kadar ısınma müziği çalar (⋯ menüsündeki müzik ayarı ya da 🔊 ile kapatılır)
+  useMuzik(!!girisAdresi && sayim === null)
   const baslaRef = useRef(basla)
   baslaRef.current = basla
 
@@ -105,7 +112,7 @@ export function Lobi({
       if (e.code !== 'Space' || (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName))) return
       e.preventDefault()
       if (!baslayabilirRef.current) return
-      setSayim(3)
+      setSayim(5)
     }
     window.addEventListener('keydown', tus)
     return () => window.removeEventListener('keydown', tus)
@@ -121,7 +128,8 @@ export function Lobi({
   }
 
   const kural = mod ? OYUNLAR[mod].nasil : 'Sorular tek tek perdeye gelir. Telefonundan cevap ver; ne kadar hızlı ve doğru bilirsen o kadar çok puan alırsın.'
-  const kuralSatirlari = kural.split(/(?<=[.!?])\s+/).slice(0, 3)
+  // Geri sayımda tek cümlelik kural: öğrenci ne yapacağını bilsin
+  const kuralCumlesi = kural.split(/(?<=[.!?])\s+/).slice(1, 2)[0] ?? kural.split(/(?<=[.!?])\s+/)[0]
   const takimSutunlari = Array.from({ length: takimSayisi }, (_, i) => ({
     takim: i + 1,
     adlar: takimlar.find((t) => t.takim === i + 1)?.adlar ?? [],
@@ -184,11 +192,7 @@ export function Lobi({
           <p key={sayim} className="font-display font-extrabold text-[12rem] leading-none text-ze-yellow animate-pop">
             {sayim > 0 ? sayim : '🚀'}
           </p>
-          <ul className="space-y-2 text-2xl text-slate-200">
-            {kuralSatirlari.map((k) => (
-              <li key={k}>{k}</li>
-            ))}
-          </ul>
+          <p className="text-3xl text-slate-100 font-bold" data-denetim="kural">{kuralCumlesi}</p>
         </div>
       ) : (
         <>
@@ -231,7 +235,7 @@ export function Lobi({
                     )}
                   </>
                 ) : (
-                  <Katilanlar baslik="Katılanlar" sayi={katilanSayisi} adlar={adlar} />
+                  <Katilanlar baslik="Katılanlar" simgeli sayi={katilanSayisi} adlar={adlar} />
                 )
               }
             />
@@ -250,7 +254,7 @@ export function Lobi({
                 </button>
               </>
             )}
-            <button className="parlak-buton rounded-2xl px-8 py-3 font-display font-extrabold text-xl disabled:opacity-50" disabled={!baslayabilir} onClick={() => setSayim(3)}>
+            <button className="parlak-buton rounded-2xl px-8 py-3 font-display font-extrabold text-xl disabled:opacity-50" disabled={!baslayabilir} onClick={() => setSayim(5)}>
               {baslayabilir ? '▶ Başlat' : '⏳ İlk oyuncu bekleniyor'}
             </button>
             <button className="ikincil-buton" onClick={iptal}>
@@ -270,8 +274,36 @@ interface TakimSatiri {
   sira: number
 }
 
+/** Oyun sonu özeti (yalnız hoca perdesinde): doğru oranı, ortalama enerji ve en çok gelişen. Cevaplar gelişim raporunda zaten saklanır. */
+function OyunOzetKarti({ oturumId }: { oturumId: string }) {
+  const [o, setO] = useState<OyunOzetiSonucu | null>(null)
+  useEffect(() => {
+    void zombiGoster(oturumId, null).then(({ data }) => {
+      const l = (data as { oyuncular?: Parameters<typeof oyunOzeti>[0] } | null)?.oyuncular
+      if (l) setO(oyunOzeti(l))
+    })
+  }, [oturumId])
+  if (!o) return null
+  return (
+    <div className="glass-panel max-w-2xl mx-auto p-4 grid grid-cols-3 gap-3 text-center" data-denetim="ozet">
+      <p>
+        <b className="block text-3xl font-display">%{o.dogruOrani}</b>
+        <span className="text-xs text-slate-300">sınıfın doğru oranı</span>
+      </p>
+      <p>
+        <b className="block text-3xl font-display">⚡ {o.ortalamaEnerji}</b>
+        <span className="text-xs text-slate-300">ortalama enerji ({o.oyuncu} kişi)</span>
+      </p>
+      <p>
+        <b className="block text-2xl font-display truncate">{o.gelisen ? o.gelisen.ad : '-'}</b>
+        <span className="text-xs text-slate-300">{o.gelisen ? `en çok gelişen: %${o.gelisen.once} → %${o.gelisen.sonra}` : 'en çok gelişen için en az 4 soru gerekir'}</span>
+      </p>
+    </div>
+  )
+}
+
 /** Final töreni: 3. sonra 2. sonra 1. davul sesiyle ve konfetiyle; altta tüm sıralama. Takım modunda önce kazanan takım. */
-export function Final({ oturumId, takimli, hedef = false, kapat }: { oturumId: string; takimli: boolean; /** Hedefi Vur: sıralama nişan puanına göre, takım puanı üye atışlarının toplamı */ hedef?: boolean; kapat: () => void }) {
+export function Final({ oturumId, takimli, hedef = false, paylasim, kapat }: { oturumId: string; takimli: boolean; /** Hedefi Vur: sıralama nişan puanına göre, takım puanı üye atışlarının toplamı */ hedef?: boolean; /** Ders dışı etkinlikte paylaşılabilir skor görselinin başlığı */ paylasim?: string; kapat: () => void }) {
   const finalKatmani = useSahne('final')
   const [puanlar, setPuanlar] = useState<PuanSatiri[] | null>(null)
   const [takimlar, setTakimlar] = useState<TakimSatiri[]>([])
@@ -402,6 +434,18 @@ export function Final({ oturumId, takimli, hedef = false, kapat }: { oturumId: s
               </ol>
             )}
           </div>
+        )}
+        {asama >= 4 && <OyunOzetKarti oturumId={oturumId} />}
+        {paylasim && asama >= 4 && puanlar && puanlar.length > 0 && (
+          <button
+            className="ikincil-buton"
+            onClick={async () => {
+              const blob = await skorKartiOlustur(paylasim, puanlar.map((p, i) => ({ sira: p.sira ?? i + 1, ad: p.ad, puan: p.puan })))
+              if (blob) await kartiKaydet(blob, 'zapedu-skor.png')
+            }}
+          >
+            🖼️ Skor tablosunu görsel olarak kaydet
+          </button>
         )}
         <button className="parlak-buton rounded-2xl px-8 py-3 font-display font-extrabold" onClick={kapat}>
           Tamam

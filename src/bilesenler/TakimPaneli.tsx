@@ -10,7 +10,7 @@ import { TAKIM_SAYILARI, takimBilgisi, type HalatDurumu, type TakimDurumu } from
 import { halatTurHesapla, type TakimOzeti } from '../lib/takimOyunlari'
 
 /** Takım yarışması: hoca takım sayısını seçer, takımların üye başına ortalama puanı canlı görünür. */
-export default function TakimPaneli({ oturum, anahtar, mod, dugme = true }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda'; dugme?: boolean }) {
+export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir = false }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda'; dugme?: boolean; /** Perdede enerji paneli açıkken düğme panelin soluna alınır */ kaydir?: boolean }) {
   const [d, setD] = useState<TakimDurumu | null>(null)
   const [menu, setMenu] = useState(false)
   const [hata, setHata] = useState<string | null>(null)
@@ -120,7 +120,7 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true }: { ot
   )
 
   return (
-    <div className={perde ? 'fixed bottom-24 z-30 flex flex-col items-end gap-2' : 'space-y-2'} style={perde ? { right: 'calc(var(--perde-sag, 0px) + 16px)', marginBottom: 'var(--perde-alt, 0px)' } : undefined}>
+    <div className={perde ? 'fixed bottom-24 z-30 flex flex-col items-end gap-2' : 'space-y-2'} style={perde ? { right: `calc(var(--perde-sag, 0px) + ${kaydir ? 'var(--enerji-sag, 0px) + ' : ''}16px)`, marginBottom: 'var(--perde-alt, 0px)' } : undefined}>
       {halatSahnesi}
       {halatGorunumu}
       {/* Sıralama kartı yalnızca "takım" düğmesiyle açılır; sahnedeki karakterlerin üstüne kendiliğinden binmez */}

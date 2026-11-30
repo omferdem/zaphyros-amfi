@@ -17,6 +17,7 @@ import { BuradayimPenceresi } from '../bilesenler/Buradayim'
 import KimlikKarti, { takmaAnahtari } from '../bilesenler/KimlikKarti'
 import TelefonEnerjisi from '../bilesenler/TelefonEnerjisi'
 import { MOD_METINLERI, useOturumBilgisi } from '../lib/oturumBaglami'
+import AvatarSimgesi from '../bilesenler/Avatar'
 
 interface Bilet {
   bilet: string
@@ -573,8 +574,11 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
 
       {!kimliksiz && ad === null && takma && !durum?.bitti && (
         <p className="text-sm text-slate-300 flex items-center justify-between gap-2" data-denetim="girdin">
-          <span>
-            <b className="text-white">{takma}</b> olarak girdin
+          <span className="flex items-center gap-1.5">
+            {!dersMi && <AvatarSimgesi ad={takma} />}
+            <span>
+              <b className="text-white">{takma}</b> olarak girdin
+            </span>
           </span>
           <button
             className="underline text-slate-400 py-2"
@@ -590,11 +594,12 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
 
       {dersMi && !kimliksiz && ad === null && !durum?.bitti && bilgi?.kod_yoklama && <KimlikKarti oturum={oturum} tur="ders" kodYoklama tamam={kimlikTamam} />}
 
-      {dersMi && !kimliksiz && ad === null && !durum?.bitti && !bilgi?.kod_yoklama && !bilgi?.yoklama_acik && (
+      {/* Soru ekrandayken yoklama açıklamaları yer kaplamaz */}
+      {dersMi && !kimliksiz && ad === null && !durum?.bitti && adim?.tur !== 'soru' && !bilgi?.kod_yoklama && !bilgi?.yoklama_acik && (
         <p className="rounded-2xl bg-white/5 border border-white/10 p-3 text-sm text-slate-300">Yoklama şu an kapalı. Derse katılabilirsin; yoklama için hocan karekodu ya da kodla yoklamayı açabilir.</p>
       )}
 
-      {dersMi && !kimliksiz && ad === null && durum?.yoklama_acik && !durum.bitti && !bilgi?.kod_yoklama && (
+      {dersMi && !kimliksiz && ad === null && adim?.tur !== 'soru' && durum?.yoklama_acik && !durum.bitti && !bilgi?.kod_yoklama && (
         <div className="rounded-2xl bg-sari/10 border border-sari/35 p-3 flex gap-3 items-start">
           <span className="w-9 h-9 shrink-0 rounded-xl bg-sari/20 text-sari flex items-center justify-center text-lg" aria-hidden>
             📲

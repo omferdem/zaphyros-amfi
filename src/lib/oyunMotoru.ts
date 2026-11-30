@@ -30,7 +30,9 @@ const sinirla = (n: number) => Math.max(0, Math.min(100, n))
  * Oyuncunun enerjisi: başlangıç 50; doğru +15, yanlış −15, cevapsız −10, her 3'lü doğru seride ek +10.
  * Açılmamış sorular (null) sayılmaz.
  */
-export function enerjiHesapla(sonuclar: OyuncuSonucu[], hizli: (1 | 0)[] = []): EnerjiDurumu {
+export function enerjiHesapla(girdi: OyuncuSonucu[] | null, hizli: (1 | 0)[] | null = []): EnerjiDurumu {
+  // Henüz soru yokken sunucu null döndürebilir
+  const sonuclar = girdi ?? []
   let enerji = ENERJI_BASLANGIC
   let seri = 0
   let enSeri = 0
@@ -42,7 +44,7 @@ export function enerjiHesapla(sonuclar: OyuncuSonucu[], hizli: (1 | 0)[] = []): 
     if (s === null || (s === -1 && i < ilkCevap)) continue
     let d = 0
     if (s === 1) {
-      d = ENERJI_DOGRU + (hizli[i] === 1 ? ENERJI_HIZLI : 0)
+      d = ENERJI_DOGRU + (hizli?.[i] === 1 ? ENERJI_HIZLI : 0)
       seri += 1
       if (seri % SERI_UZUNLUGU === 0) d += ENERJI_SERI
       son = 'arti'

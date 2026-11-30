@@ -1,0 +1,32 @@
+[
+  {
+    "ad": "geri al düğmesi ve tek cümlelik kural görünür",
+    "gecti": true,
+    "not": "Cevap verenlerin en az yarısı doğru bilirse bir basamak çıkılır; yanlışta son güvenli basamağa inilir."
+  },
+  {
+    "ad": "geri alınca tur silinir ve oturum boşa döner",
+    "gecti": true,
+    "not": "{\"tur\":0,\"aktif_tur\":null,\"aktif_adim\":null}"
+  },
+  {
+    "ad": "lobide takma adın yanında simge var",
+    "gecti": true,
+    "not": "🦔\nKaşif"
+  },
+  {
+    "ad": "finalde oyun özeti kartı görünür",
+    "gecti": true,
+    "not": "%33 sınıfın doğru oranı ⚡ 43 ortalama enerji (3 kişi) - en çok gelişen için en az 4 soru gerekir"
+  },
+  {
+    "ad": "skor görseli indirilir",
+    "gecti": true,
+    "not": "zapedu-skor.png"
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "not": ""
+  }
+]

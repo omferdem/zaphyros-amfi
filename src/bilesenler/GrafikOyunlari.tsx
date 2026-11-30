@@ -1,3 +1,4 @@
+import { zombiGoster } from '../lib/zombiGoster'
 import { TAKIMLAR } from '../lib/takim'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -90,7 +91,7 @@ function OyunKabugu<D, V = Veri>({
       if (v) setVeri(v)
       return
     }
-    const { data } = await supabase.rpc('zombi_goster', { p_session: oturum, p_anahtar: anahtar })
+    const { data } = await zombiGoster(oturum, anahtar)
     const v = data as { sorular?: ZombiSorusu[]; oyuncular?: ZombiOyuncusu[] } | null
     if (v?.sorular && v.oyuncular) setVeri({ sorular: v.sorular, oyuncular: v.oyuncular } as unknown as V)
     // eslint-disable-next-line react-hooks/exhaustive-deps

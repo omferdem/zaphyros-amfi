@@ -58,3 +58,9 @@ describe('sahte oyuncular', () => {
     }
   })
 })
+
+describe('henüz soru yokken', () => {
+  it('sonuç listesi null gelirse taban enerji döner', () => {
+    expect(enerjiHesapla(null, null).enerji).toBe(50)
+  })
+})

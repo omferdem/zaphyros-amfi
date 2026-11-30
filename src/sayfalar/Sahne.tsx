@@ -53,6 +53,7 @@ import { MOD_METINLERI, kalanYazisi, useYoklamaOzeti } from '../lib/oturumBaglam
 import YedekYoklama from '../bilesenler/YedekYoklama'
 import { oku, sakla } from '../lib/cihaz'
 import EnerjiPaneli from '../bilesenler/EnerjiPaneli'
+import AkisSeridi from '../bilesenler/AkisSeridi'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -548,6 +549,7 @@ export default function Sahne() {
     setTurModu(mod)
     setTurTakimli(takimliMi(mod) || (mod !== null && TAKIM_SECILEBILIR.includes(mod) && grup !== null))
     if (lobiyle) setLobi({ ad: paketAdi, mod, sayi: sorular.length, sureDk: lobiyle.sureDk, ilk: idler[0] ?? null })
+    setGeriAl({ tur: turId, ad: mod ? OYUNLAR[mod].ad : 'Zapoot', kural: !lobiyle && mod ? (OYUNLAR[mod].nasil.split(/(?<=[.!?])\s+/)[1] ?? OYUNLAR[mod].nasil) : null, kalan: 5 })
   }
 
   // Hedefi Vur lobisi: biçim (okçuluk / dart) ve teselli hakkı; ikisi de oyun turuna yazılır, sunucu oradan okur
@@ -584,6 +586,23 @@ export default function Sahne() {
       setOturum((o) => (o ? { ...o, aktif_adim: ilk } : o))
     }
     setTurBitis(sureDk ? Date.now() + sureDk * 60000 : null)
+  }
+
+  // Yanlış başlatılan oyun 5 saniye içinde geri alınır (tur ve cevapları silinir); lobisiz başlangıçta kural bandı da görünür
+  const [geriAl, setGeriAl] = useState<{ tur: string; ad: string; kural: string | null; kalan: number } | null>(null)
+  useEffect(() => {
+    if (!geriAl) return
+    const t = setTimeout(() => setGeriAl((g) => (g && g.kalan > 1 ? { ...g, kalan: g.kalan - 1 } : null)), 1000)
+    return () => clearTimeout(t)
+  }, [geriAl])
+  async function geriAlUygula() {
+    if (!geriAl) return
+    const tur = geriAl.tur
+    setGeriAl(null)
+    setLobi(null)
+    setTurBitis(null)
+    await dersedon()
+    await supabase.from('oyun_turlari').delete().eq('id', tur)
   }
 
   /** Zapoot bitince: kaldığın akışa ve slayta döner. */
@@ -930,6 +949,19 @@ export default function Sahne() {
         </div>
       </details>
       <span className="flex-1" />
+      {!kahootAkisi && <AkisSeridi adimlar={adimlar} sira={aktifSira} git={(a) => void git(a)} />}
+      <button
+        className="ikincil-buton hidden @[900px]:block"
+        onClick={() => {
+          const yeni = !(sesAcik || muzikAcik)
+          sesAyarla(yeni)
+          muzikAyarla(yeni)
+        }}
+        title={sesAcik || muzikAcik ? 'Sessiz: bütün oyun seslerini ve müziği kapat' : 'Sesleri ve müziği aç'}
+        aria-label={sesAcik || muzikAcik ? 'Bütün sesleri kapat' : 'Bütün sesleri aç'}
+      >
+        {sesAcik || muzikAcik ? '🔊' : '🔇'}
+      </button>
       {yoklamaOzeti?.kod_acik && (
         <button className="rounded-xl bg-amber-400 text-slate-950 font-bold text-sm px-3" onClick={() => void kodYoklamaAyarla(0)} title="Kodla yoklama açık. Kapatmak için dokun">
           ⌨ {yoklamaOzeti.kod_kalan_sn === null ? '' : `${kalanYazisi(yoklamaOzeti.kod_kalan_sn)} · `}
@@ -954,7 +986,7 @@ export default function Sahne() {
         // Pencere, lobi ve finalde taban bütünüyle gizli ve dokunulmazdır; oyun sahnesi açıkken yalnız alt kontrol şeridi kalır
         data-ortulu={ustKatman >= KATMAN.menu ? '' : ustKatman >= KATMAN.oyun && !oyunKilitli ? 'icerik' : undefined}
         inert={ustKatman >= KATMAN.menu}
-        className="h-dvh box-border overflow-y-auto overflow-x-hidden" style={{ paddingTop: ARAC_YUKSEKLIK, paddingRight: 'var(--perde-sag, 0px)', paddingBottom: 'var(--perde-alt, 0px)' }}>
+        className="h-dvh box-border overflow-y-auto overflow-x-hidden" style={{ paddingTop: ARAC_YUKSEKLIK, paddingRight: 'calc(var(--perde-sag, 0px) + var(--enerji-sag, 0px))', paddingBottom: 'var(--perde-alt, 0px)' }}>
       {aktif?.tur === 'soru' ? (
         <SoruSahnesi
           // Her soruda baştan kurulur; önceki sorunun bitmiş sayacı yeni soruya taşınmasın.
@@ -964,6 +996,7 @@ export default function Sahne() {
           soruDurum={oturum.soru_durum}
           cevrimici={cevrimici}
           otoGec={otoGec}
+          ileri={aktifSira < adimlar.length - 1 ? ileri : undefined}
           otoIleri={otoIleri && !!kahootAkisi && !lobi && !finalAcik && ustKatman < KATMAN.menu && (cevrimici > 0 || gelenler.length > 0) && aktifSira < adimlar.length - 1 ? ileri : undefined}
           oyunKilitli={oyunKilitli && zapootOyunu ? { ad: OYUNLAR[zapootOyunu].ad, emoji: OYUNLAR[zapootOyunu].emoji, oyun: zapootOyunu, adlar: gelenler.map((g) => g.ad).filter(Boolean), ileri: aktifSira < adimlar.length - 1 ? ileri : undefined, geri: aktifSira > 0 ? geri : undefined, final: () => setFinalAcik(true) } : undefined}
         />
@@ -1018,7 +1051,9 @@ export default function Sahne() {
           }}
         />
       )}
-      {kahootAkisi && zapootOyunu === null && !lobi && !finalAcik && seritSonuclari.length > 0 && (
+      {/* Sahnesi olmayan takım yarışmasında takım toplamları ve üyeler sağdaki panelde görünür */}
+      {kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun="takim" etkinlik={etkinlikMi} />}
+      {kahootAkisi && zapootOyunu === null && !turTakimli && !lobi && !finalAcik && seritSonuclari.length > 0 && (
         <AltSerit>
           <div data-denetim="etiket" className="w-full max-w-5xl max-h-[20vh] overflow-hidden">
             <EnerjiSeridi oyuncular={seritSonuclari} />
@@ -1082,11 +1117,19 @@ export default function Sahne() {
           }
         />
       )}
-      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} hedef={hedefBicimiMi(zapootOyunu)} kapat={() => setFinalAcik(false)} />}
+      {geriAl && (
+        <div className={`fixed left-1/2 -translate-x-1/2 top-14 ${KATMAN_SINIFI.yardim} flex flex-col items-center gap-2 max-w-[92vw]`} role="status" data-denetim="geri-al">
+          <button className="rounded-full bg-slate-950/95 border border-amber-300/60 text-amber-100 font-bold text-sm px-4 py-2 shadow-xl whitespace-nowrap" onClick={() => void geriAlUygula()}>
+            ↶ Geri al: {geriAl.ad} ({geriAl.kalan})
+          </button>
+          {geriAl.kural && <p className="rounded-2xl bg-slate-950/90 border border-white/15 px-4 py-2 text-center font-bold text-lg" data-denetim="kural">{geriAl.kural}</p>}
+        </div>
+      )}
+      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} hedef={hedefBicimiMi(zapootOyunu)} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={() => setFinalAcik(false)} />}
       {quizAcik && icerikId && <QuizPaneli dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
       <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="perde" />
-      <TakimPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />
+      <TakimPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} kaydir={!!kahootAkisi && zapootOyunu === null} />
       <HocaYarisiPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />
       <MerdivenPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />
       <ZombiPaneli oturum={oturum.id} anahtar={null} mod="perde" />
@@ -1098,7 +1141,7 @@ export default function Sahne() {
       <KalePaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <HedefPaneli bicim="okculuk" oturum={oturum.id} anahtar={null} mod="perde" />
       <HedefPaneli bicim="dart" oturum={oturum.id} anahtar={null} mod="perde" />
-      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun={zapootOyunu} />}
+      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun={zapootOyunu} etkinlik={etkinlikMi} />}
     </>
   )
 }
@@ -1389,7 +1432,7 @@ function YoklamaSahnesi({
         }
         sag={
           <>
-            <Katilanlar baslik={metin.katilan} sayi={gelenler.length} adlar={gelenler.map((g) => g.ad)} ek={mevcutGoster && !etkinlik ? <span className="text-3xl lg:text-4xl text-slate-500 font-bold"> / {mevcut}</span> : undefined} />
+            <Katilanlar simgeli={etkinlik} baslik={metin.katilan} sayi={gelenler.length} adlar={gelenler.map((g) => g.ad)} ek={mevcutGoster && !etkinlik ? <span className="text-3xl lg:text-4xl text-slate-500 font-bold"> / {mevcut}</span> : undefined} />
             {mevcutGoster && !etkinlik && mevcut > 0 && (
               <div className="h-3 rounded-full bg-white/10 overflow-hidden">
                 <div className="h-full bg-linear-to-r from-emerald-400 to-cyan-400 transition-[width] duration-500" style={{ width: `${oran * 100}%` }} />
@@ -1489,7 +1532,10 @@ function SoruSahnesi({
   cevrimici = 0,
   otoGec = false,
   otoIleri,
+  ileri,
 }: {
+  /** Perde oyunu yokken sonuçtan sonra görünen "Sonraki" düğmesi */
+  ileri?: () => void
   oturumId: string
   adimId: string
   soruDurum: 'acik' | 'sonuc' | null
@@ -1795,7 +1841,7 @@ function SoruSahnesi({
         })}
       </div>
 
-      <footer className="flex flex-none flex-wrap items-center gap-4">
+      <footer className="flex flex-none flex-wrap items-center gap-4 sm:pl-24">
         <p className="text-lg text-slate-300">
           <b className="text-white text-2xl tabular-nums">{toplamCevap}</b> cevap
         </p>
@@ -1812,6 +1858,11 @@ function SoruSahnesi({
         {otoKalan !== null && (
           <button className="ikincil-buton" onClick={() => setOtoDurdu(true)} title="Kendiliğinden geçişi bu soruda durdur">
             ⏩ Sonraki soru {otoKalan} sn · ⏸ Durdur
+          </button>
+        )}
+        {sonuc && ileri && (
+          <button className="parlak-buton rounded-xl px-5 py-2.5 font-bold" onClick={ileri}>
+            {durum && durum.sira < durum.toplam ? 'Sonraki soru ▶' : 'Sonraki adım ▶'}
           </button>
         )}
       </footer>

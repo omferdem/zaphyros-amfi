@@ -260,12 +260,12 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
                       key={`${o.ad}-${i}`}
                       o={o}
                       raund={d.oynanan}
-                      genislik={gorunen.length > 4 ? '23%' : '30%'}
+                      genislik={gorunen.length > 3 ? '23%' : '30%'}
                       dogruSinifi="kisi-tasi"
                       yanlisSinifi="kisi-bos"
                       dogruSimgesi={<img src={gorselAdresi('kule-tugla.webp')} alt="" className="absolute -top-[1.2cqh] left-1/2 -translate-x-1/2 h-[3cqh] w-auto z-10" />}
                       yanlisSimgesi={<span className="absolute -top-[1.6cqh] right-0 text-[2.4cqh] leading-none z-10" aria-label="blok taşımadı">🤷</span>}
-                      gorsel={<Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz={d.bitti ? 'sevin' : o.son === 'arti' ? 'kos' : undefined} emoji="👷" className={`${gorunen.length > 4 ? 'h-[7.5cqh]' : 'h-[10cqh]'} w-auto drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]`} emojiClass="text-[5cqh]" />}
+                      gorsel={<Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz={d.bitti ? 'sevin' : o.son === 'arti' ? 'kos' : undefined} emoji="👷" className={`${gorunen.length > 4 ? 'h-[7.5cqh]' : 'h-[9.5cqh]'} w-auto drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]`} emojiClass="text-[5cqh]" />}
                     />
                   ))}
                 </ul>

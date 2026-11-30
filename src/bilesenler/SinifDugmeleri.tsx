@@ -58,7 +58,12 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
   // Oyun başladıktan sonra gelen öğrenci en az kişili takıma kendiliğinden yerleşir; oyun akışı beklemez
   const atandi = useRef(false)
   useEffect(() => {
-    if (!oyunda || takim.sayi === 0 || takim.takim !== null || atandi.current) return
+    // Takımı olan öğrenci için işaret sıfırlanır: oyun değişip takımı silinirse yeniden yerleştirilir
+    if (takim.takim !== null || takim.sayi === 0) {
+      atandi.current = false
+      return
+    }
+    if (!oyunda || atandi.current) return
     atandi.current = true
     // En az kişili takımı sunucu seçer (aynı anda gelenler sırayla yerleşir)
     void supabase.rpc('takim_otomatik', { p_session: oturum, p_cihaz: cihazKimligi() }).then(async ({ data }) => {

@@ -1,3 +1,4 @@
+import { zombiGoster } from '../lib/zombiGoster'
 import { EnerjiSaglayici, KarakterEnerjisi } from './KarakterEnerjisi'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -44,7 +45,7 @@ export default function ZombiPaneli({ oturum, anahtar, mod }: { oturum: string; 
   const [veri, setVeri] = useState<{ sorular: ZombiSorusu[]; oyuncular: ZombiOyuncusu[] } | null>(null)
 
   const yenile = useCallback(async () => {
-    const { data } = await supabase.rpc('zombi_goster', { p_session: oturum, p_anahtar: anahtar })
+    const { data } = await zombiGoster(oturum, anahtar)
     const v = data as { sorular?: ZombiSorusu[]; oyuncular?: ZombiOyuncusu[]; hata?: string } | null
     if (v?.sorular && v.oyuncular) setVeri({ sorular: v.sorular, oyuncular: v.oyuncular })
   }, [oturum, anahtar])

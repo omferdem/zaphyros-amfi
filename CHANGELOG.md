@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.76.0 (30 Kasım 2026)
+`0060_keskin_nisanci.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`nisan_haklari`, `nisan_atislari`, `nisan_baslat/gonder/goster/benim`). Keskin Nişancı'nın ekranları sonraki sürümde; bu sürümde oyun menüde görünmez.
+- **Akış şeridi:** perdede dersin adımları küçük şeritte; tıklayınca o adıma geçilir.
+- **Geri al:** yanlış başlatılan oyun 5 saniye içinde geri alınır; lobisiz başlayan oyunda tek cümlelik kural görünür. Lobiden başlarken 5 saniyelik geri sayım ve kural.
+- **Sessiz mod:** araç şeridinde 🔊 düğmesi. **Oyun sonu özeti:** finalde sınıfın doğru oranı, ortalama enerji ve en çok gelişen.
+- **Etkinlik:** takma adın yanında simge, lobide ısınma müziği, finalde skor tablosunu görsel olarak kaydetme. Rehbere kişisel veri ve yedek yoklama notları.
+- Sade Zapoot ve akış sorusunda sonuçtan sonra "Sonraki soru" düğmesi. Takım yarışmasında perdede takım enerjisi paneli.
+- **Düzeltme:** oyunlar arasında geçerken perdenin hata ekranına düşmesi; oyun değişince takımı silinen telefonun yeniden yerleşmemesi; soru sırasında telefondaki yoklama bandı; dar ekranda Kule yazıları.
+- Üç rollü sınıf denemesi (`scripts/sinif-denemesi.mjs`, rapor `denetim/v0.72/SINIF-DENEMESI.md`).
+
 ## v0.75.0 (30 Kasım 2026)
 `0059_gec_gelen_ve_kayip.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`takim_otomatik`, `giris_denemeleri`, `giris_denemesi_yaz`).
 - **Sahnede her öğrenci:** Kule'de her üye ayrı işçi (doğru bilen blok taşır, bilemeyen elini boş çevirir) ve enerji barı; Kale'de öğrenci başına takım renginde asker (doğru bilen ilerler, bilemeyen duraksar); Zirve'de herkes kendi doğru sayısındaki noktada tırmanır; Halat'ta en enerjik üye öne çıkar.

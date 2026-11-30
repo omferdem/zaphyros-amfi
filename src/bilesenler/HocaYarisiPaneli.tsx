@@ -1,3 +1,4 @@
+import { zombiGoster } from '../lib/zombiGoster'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import Gorsel from './Gorsel'
@@ -45,7 +46,7 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
       const yeni = data as Yaris
       setY(yeni)
       if (mod === 'perde' && yeni.acik) {
-        const { data: z } = await supabase.rpc('zombi_goster', { p_session: oturum, p_anahtar: null })
+        const { data: z } = await zombiGoster(oturum, null)
         const v = z as { sorular?: unknown[]; oyuncular?: SeritOyuncusu[] } | null
         if (v?.sorular && v.oyuncular) setSinifVerisi({ toplam: v.sorular.length, oyuncular: v.oyuncular })
       }

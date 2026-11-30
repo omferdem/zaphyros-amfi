@@ -1,5 +1,5 @@
+import { zombiGoster } from '../lib/zombiGoster'
 import { useEffect, useMemo, useState } from 'react'
-import { supabase } from '../lib/supabase'
 import { oku, sakla } from '../lib/cihaz'
 import { takimEnerjileri, type EnerjiliOyuncu, type TakimEnerjisi } from '../lib/takimEnerjisi'
 import { takimBilgisi } from '../lib/takim'
@@ -8,6 +8,7 @@ import { usePerdeDegiskeni } from './PerdeKabugu'
 import Gorsel, { adIndeksi } from './Gorsel'
 import type { OyuncuSonucu } from '../lib/oyunMotoru'
 import { KATMAN, useUstKatman } from '../lib/katmanlar'
+import AvatarSimgesi from './Avatar'
 
 /** Karakterlerinin üstünde zaten enerji barı olan sahneler: bireysel modda yalnız sınıf ortalaması gösterilir */
 const KENDI_BARI_OLAN = ['zombi', 'roket', 'ejderha', 'arena', 'orman']
@@ -19,7 +20,7 @@ export function useEnerjiler(oturum: string, anahtar: string | null): { oyuncula
   useEffect(() => {
     let iptal = false
     async function cek() {
-      const [takim, { data }] = await Promise.all([kaleHaritaVerisi(oturum, anahtar), supabase.rpc('zombi_goster', { p_session: oturum, p_anahtar: anahtar })])
+      const [takim, { data }] = await Promise.all([kaleHaritaVerisi(oturum, anahtar), zombiGoster(oturum, anahtar)])
       const sonuclar = (data as { oyuncular?: { ad: string; sonuc: OyuncuSonucu[]; hizli?: (1 | 0)[] }[] } | null)?.oyuncular
       if (iptal || !sonuclar) return
       setVeri({ sayi: takim?.takimSayisi ?? 0, uyeler: takim?.oyuncular ?? [], sonuclar })
@@ -36,10 +37,14 @@ export function useEnerjiler(oturum: string, anahtar: string | null): { oyuncula
 
 const renk = (e: number) => (e >= 60 ? 'bg-emerald-400' : e >= 30 ? 'bg-amber-400' : 'bg-rose-500')
 
-function Uye({ o, ince }: { o: EnerjiliOyuncu; ince: boolean }) {
+function Uye({ o, ince, etkinlik }: { o: EnerjiliOyuncu; ince: boolean; etkinlik: boolean }) {
   return (
     <li className="flex items-center gap-1.5 min-w-0" data-enerji={o.enerji}>
-      <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} emoji="🧑" className={ince ? 'w-4 h-4 shrink-0' : 'w-6 h-6 shrink-0'} />
+      {etkinlik ? (
+        <AvatarSimgesi ad={o.ad} className={ince ? 'w-4 h-4 text-[9px]' : 'w-6 h-6 text-sm'} />
+      ) : (
+        <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} emoji="🧑" className={ince ? 'w-4 h-4 shrink-0' : 'w-6 h-6 shrink-0'} />
+      )}
       <span className="truncate flex-1 text-xs font-semibold">{o.ad}</span>
       <span className={`w-14 shrink-0 rounded-full bg-black/60 overflow-hidden ${ince ? 'h-1' : 'h-1.5'}`}>
         <span className={`block h-full ${renk(o.enerji)} transition-[width] duration-700`} style={{ width: `${o.enerji}%` }} />
@@ -49,7 +54,7 @@ function Uye({ o, ince }: { o: EnerjiliOyuncu; ince: boolean }) {
   )
 }
 
-function Uyeler({ liste, sirala }: { liste: EnerjiliOyuncu[]; sirala: 'enerji' | 'ad' }) {
+function Uyeler({ liste, sirala, etkinlik }: { liste: EnerjiliOyuncu[]; sirala: 'enerji' | 'ad'; etkinlik: boolean }) {
   const [hepsi, setHepsi] = useState(false)
   const kalabalik = liste.length > 11
   const enerjiye = [...liste].sort((a, b) => b.enerji - a.enerji || a.ad.localeCompare(b.ad, 'tr'))
@@ -61,7 +66,7 @@ function Uyeler({ liste, sirala }: { liste: EnerjiliOyuncu[]; sirala: 'enerji' |
     <>
       <ul className={ince ? 'space-y-0.5' : 'space-y-1'}>
         {sirali.map((o, i) => (
-          <Uye key={`${o.ad}-${i}`} o={o} ince={ince} />
+          <Uye key={`${o.ad}-${i}`} o={o} ince={ince} etkinlik={etkinlik} />
         ))}
       </ul>
       {kalabalik && (
@@ -77,7 +82,7 @@ function Uyeler({ liste, sirala }: { liste: EnerjiliOyuncu[]; sirala: 'enerji' |
  * Oyun sahnesinin sağındaki enerji paneli. Takım modunda takım enerjisi üyelerin enerjilerinin toplamıdır (kapasite: üye × 100),
  * yanında üye başına ortalama yazar. Enerji yalnız göstergedir; kazanan hesabını değiştirmez.
  */
-export default function EnerjiPaneli({ oturum, oyun }: { oturum: string; oyun: string }) {
+export default function EnerjiPaneli({ oturum, oyun, etkinlik = false }: { oturum: string; oyun: string; etkinlik?: boolean }) {
   const { oyuncular, takimlar } = useEnerjiler(oturum, null)
   const [sirala, setSirala] = useState<'enerji' | 'ad'>(() => (oku('amfi_enerji_sira') === 'ad' ? 'ad' : 'enerji'))
   const [genis, setGenis] = useState(() => window.innerWidth >= 900)
@@ -141,7 +146,7 @@ export default function EnerjiPaneli({ oturum, oyun }: { oturum: string; oyun: s
               <p className="text-[10px] text-slate-400">
                 {t.uyeler.length} kişi · kişi başı ortalama {t.ortalama}
               </p>
-              <Uyeler liste={t.uyeler} sirala={sirala} />
+              <Uyeler liste={t.uyeler} sirala={sirala} etkinlik={etkinlik} />
             </section>
           )
         })
@@ -150,7 +155,7 @@ export default function EnerjiPaneli({ oturum, oyun }: { oturum: string; oyun: s
           <p className="text-xs text-slate-300" data-sinif-ortalamasi={ortalama}>
             Sınıf ortalaması <b className="text-white">{ortalama}</b>
           </p>
-          <Uyeler liste={oyuncular} sirala={sirala} />
+          <Uyeler liste={oyuncular} sirala={sirala} etkinlik={etkinlik} />
         </section>
       )}
     </aside>

@@ -1,3 +1,4 @@
+import { zombiGoster } from '../lib/zombiGoster'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import ZirveSahnesi from './ZirveSahnesi'
@@ -42,7 +43,7 @@ export default function MerdivenPaneli({ oturum, anahtar, mod, dugme = true }: {
     const [{ data }, { data: j }, { data: z }] = await Promise.all([
       supabase.rpc('merdiven_goster', { p_session: oturum, p_anahtar: anahtar }),
       supabase.rpc('joker_durumu', { p_session: oturum, p_anahtar: anahtar }),
-      supabase.rpc('zombi_goster', { p_session: oturum, p_anahtar: anahtar }),
+      zombiGoster(oturum, anahtar),
     ])
     const oy = (z as { oyuncular?: { ad: string; sonuc: (1 | 0 | -1 | null)[] }[] } | null)?.oyuncular
     if (oy) setOyuncular(oy)

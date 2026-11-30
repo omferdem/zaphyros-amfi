@@ -1,3 +1,4 @@
+import AvatarSimgesi from './Avatar'
 /**
  * Giriş ekranının tek düzeni (ders yoklaması, etkinlik lobisi, oyun lobisi): solda tek karekod ve kod, sağda katılanlar ve sayaç.
  * Karekod yalnızca solda ve yalnızca bir tanedir; sağ kod şeridi bu ekran açıkken karekod göstermez.
@@ -12,7 +13,7 @@ export default function GirisEkrani({ sol, sag, className = '' }: { sol: React.R
 }
 
 /** Sağ sütunda ortak sayaç ve ad balonları. */
-export function Katilanlar({ sayi, adlar, ek, baslik = 'Katılan' }: { sayi: number; adlar: string[]; ek?: React.ReactNode; baslik?: string }) {
+export function Katilanlar({ sayi, adlar, ek, baslik = 'Katılan', simgeli = false }: { sayi: number; adlar: string[]; ek?: React.ReactNode; baslik?: string; /** Etkinlik: her takma adın yanında simgesi */ simgeli?: boolean }) {
   return (
     <>
       <div>
@@ -24,7 +25,8 @@ export function Katilanlar({ sayi, adlar, ek, baslik = 'Katılan' }: { sayi: num
       </div>
       <ul className="flex-1 min-h-0 overflow-hidden flex flex-wrap content-start gap-2">
         {adlar.slice(0, 60).map((ad, i) => (
-          <li key={`${ad}-${i}`} className="pop rounded-full px-3.5 py-1 text-sm lg:text-base font-semibold bg-white/10 text-slate-200">
+          <li key={`${ad}-${i}`} className="pop rounded-full px-3.5 py-1 text-sm lg:text-base font-semibold bg-white/10 text-slate-200 flex items-center gap-1.5">
+            {simgeli && <AvatarSimgesi ad={ad} />}
             {ad}
           </li>
         ))}

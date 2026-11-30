@@ -1,6 +1,6 @@
+import { zombiGoster } from '../lib/zombiGoster'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { enerjiHesapla, gorunenAd, kalabalikAyari, type OyuncuSonucu } from '../lib/oyunMotoru'
-import { supabase } from '../lib/supabase'
 
 export interface SeritOyuncusu {
   ad: string
@@ -16,7 +16,7 @@ export function useOyuncuSonuclari(oturum: string, etkin: boolean): SeritOyuncus
     if (!etkin) return
     let iptal = false
     const yenile = async () => {
-      const { data } = await supabase.rpc('zombi_goster', { p_session: oturum, p_anahtar: null })
+      const { data } = await zombiGoster(oturum, null)
       const v = data as { oyuncular?: SeritOyuncusu[] } | null
       if (!iptal && v?.oyuncular) setOyuncular(v.oyuncular)
     }

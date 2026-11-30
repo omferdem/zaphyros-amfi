@@ -8,7 +8,12 @@
 //   diğer tekil nesneler (dag-*, kule-*)                              -> arka planı şeffaf, kırpılmış .webp
 // Her çalıştırmada klasör baştan taranır. Çıktı: public/gorseller. Kontrol sayfası: denetim/<etiket>/gorsel-kontrol.html
 //
-// Kullanım: node scripts/gorsel-kes.mjs [--etiket v0.67] [--ham gorsel-ham]
+//
+// v0.77 seti (UI_TABLOLARI, UI_TEKILLER): düz beyaz zeminli arayüz ve oyun tabloları. Tablo bütün olarak temizlenir,
+// her parça ağırlık merkezinin düştüğü hücreye verilir (ızgarayı taşan kol, konfeti, yıldız kesilmez).
+//
+// Kullanım: node scripts/gorsel-kes.mjs [--etiket v0.67] [--ham gorsel-ham] [--yalniz "^(ui-|kavga)"]
+// --yalniz verilirse yalnız adı desene uyan ham dosyalar işlenir; var olan çıktılara dokunulmaz.
 
 import sharp from 'sharp'
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
@@ -194,9 +199,176 @@ async function yaz(rgba, ad, { kare = true } = {}) {
 
 const uretilen = []
 const uyari = []
-const dosyalar = readdirSync(HAM).filter((f) => f.toLowerCase().endsWith('.png'))
+const YALNIZ = arg('yalniz', '')
+const dosyalar = readdirSync(HAM).filter((f) => f.toLowerCase().endsWith('.png') && (!YALNIZ || new RegExp(YALNIZ).test(f)))
+
+const sira = (on, ...son) => son.map((x) => `${on}-${x}`)
+const KAVGA_POZLARI = ['bekle', 'yumruk', 'tekme', 'salto', 'yere', 'zafer']
+/** tuval: kare çıktının kenarı; ortak: bütün parçalar aynı ölçekle küçülür (poz setleri) ve alta hizalanır; delik: orta beyazı da sil */
+const UI_TABLOLARI = [
+  { desen: /^kavga-(\d)-tablo\.png$/, sutun: 3, satir: 2, tuval: 480, ortak: true, adlar: (n) => sira(`kavga-${n}`, ...KAVGA_POZLARI) },
+  { desen: /^ui-maskot-tablo\.png$/, sutun: 3, satir: 2, tuval: 320, ortak: true, adlar: () => sira('ui-maskot', 'bekliyor', 'el', 'dusunuyor', 'kutluyor', 'uzgun', 'goz') },
+  { desen: /^ui-tepki-tablo\.png$/, sutun: 3, satir: 2, tuval: 128, adlar: () => sira('ui-tepki', 'begen', 'guluyor', 'saskin', 'dusunuyor', 'alkis', 'kalp') },
+  { desen: /^ui-dugme-tablo\.png$/, sutun: 3, satir: 1, tuval: 160, adlar: () => sira('ui-dugme', 'parmak', 'soru', 'sikildim') },
+  { desen: /^ui-enerji-tablo\.png$/, sutun: 4, satir: 1, tuval: 128, adlar: () => sira('ui-enerji', 'pil', 'kalp', 'yildiz', 'bos') },
+  { desen: /^ui-kupa-madalya-tablo\.png$/, sutun: 4, satir: 1, tuval: 256, adlar: () => ['ui-kupa', 'ui-madalya-altin', 'ui-madalya-gumus', 'ui-madalya-bronz'] },
+  { desen: /^ui-takim-tablo\.png$/, sutun: 5, satir: 2, tuval: 192, adlar: () => sira('ui-takim', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10) },
+  { desen: /^ui-bos-tablo\.png$/, sutun: 3, satir: 1, tuval: 320, adlar: () => sira('ui-bos', 'akis', 'liste', 'baglanti') },
+  { desen: /^ui-kapak-1-tablo\.png$/, sutun: 4, satir: 2, tuval: 320, adlar: () => sira('ui-kapak', 'takim', 'halat', 'hoca', 'sonkalan', 'roket', 'zombi', 'merdiven', 'ejderha') },
+  { desen: /^ui-kapak-2-tablo\.png$/, sutun: 4, satir: 2, tuval: 320, adlar: () => sira('ui-kapak', 'kule', 'kale', 'orman', 'okculuk', 'dart', 'nisan', 'kavga', 'zirve') },
+  { desen: /^ui-rozet-tablo\.png$/, sutun: 4, satir: 2, tuval: 192, adlar: () => sira('ui-rozet', 'ilk-dogru', 'seri', 'hizli', 'lider', 'donus', 'sessiz', 'soru', 'yoklama') },
+  { desen: /^ui-avatar-tablo\.png$/, sutun: 4, satir: 4, tuval: 128, adlar: () => sira('ui-avatar', 'aslan', 'kartal', 'yunus', 'kaplan', 'panda', 'tilki', 'baykus', 'kurt', 'penguen', 'ahtapot', 'kelebek', 'kaplumbaga', 'ay', 'gunes', 'yildirim', 'yaprak') },
+  { desen: /^ui-cerceve-tablo\.png$/, sutun: 4, satir: 1, tuval: 256, delik: true, adlar: () => sira('ui-cerceve', 'bronz', 'gumus', 'altin', 'elmas') },
+]
+/** Tek görseller ve en uzun kenar (kırpılmış, kare olmayan) */
+const UI_TEKILLER = {
+  'ui-zapoot': 256, 'ui-oyunlar': 256, 'ui-quiz': 256, 'ui-podyum': 384, 'ui-yoklama': 384, 'ui-bitti-ders': 384, 'ui-bitti-etkinlik': 384,
+  'kavga-yildiz': 256, 'nisan-balon-kirmizi': 256, 'nisan-balon-mavi': 256, 'nisan-balon-yesil': 256, 'nisan-balon-altin': 256,
+  'nisan-ufo-drone': 256, 'nisan-teneke': 256, 'nisan-patlama': 320,
+}
+/** Arka planlar: şeffaflaştırılmaz, WebP 78 */
+const UI_ARKALAR = ['arka-sokak', 'ui-arka-lobi', 'ui-arka-panel']
+
+/** Parçanın içinde kapalı kalan zemin boşlukları (kol arası, bacak arası, halkanın ortası): ham görseldeki başlangıç noktaları */
+const UI_DELIKLER = {
+  'kavga-yildiz': [[688, 274], [811, 261], [504, 265], [210, 506], [468, 784]],
+  'ui-maskot-tablo': [[652, 303], [225, 305], [1069, 305], [573, 661], [646, 726], [1083, 726]],
+  'ui-bos-tablo': [[95, 443], [1098, 423], [1235, 429]],
+}
+function delikleriAc(g, noktalar = []) {
+  for (const [x0, y0] of noktalar) {
+    const yigin = [y0 * g.w + x0]
+    while (yigin.length) {
+      const p = yigin.pop()
+      const i = p * 4
+      if (g.data[i + 3] === 0 || !(g.data[i] > 238 && g.data[i + 1] > 238 && g.data[i + 2] > 238)) continue
+      g.data[i + 3] = 0
+      const x = p % g.w
+      if (x > 0) yigin.push(p - 1)
+      if (x < g.w - 1) yigin.push(p + 1)
+      if (p >= g.w) yigin.push(p - g.w)
+      if (p < g.w * (g.h - 1)) yigin.push(p + g.w)
+    }
+  }
+  return g
+}
+
+/** Bağlı parçaları etiketler (alfa > 40) */
+function parcalar({ data, w, h }) {
+  const etiket = new Int32Array(w * h)
+  const liste = []
+  for (let p0 = 0; p0 < w * h; p0++) {
+    if (etiket[p0] || data[p0 * 4 + 3] <= 40) continue
+    const no = liste.length + 1
+    const b = { no, alan: 0, tx: 0, ty: 0 }
+    const yigin = [p0]
+    etiket[p0] = no
+    while (yigin.length) {
+      const p = yigin.pop()
+      const x = p % w
+      const y = (p - x) / w
+      b.alan++
+      b.tx += x
+      b.ty += y
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx
+          const ny = y + dy
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+          const q = ny * w + nx
+          if (!etiket[q] && data[q * 4 + 3] > 40) {
+            etiket[q] = no
+            yigin.push(q)
+          }
+        }
+      }
+    }
+    liste.push(b)
+  }
+  return { etiket, liste }
+}
+
+/** Görselin ortasındaki kapalı beyaz alanı (çerçeve deliği) şeffaf yapar */
+function delikAc({ data, w, h }) {
+  const gorulen = new Uint8Array(w * h)
+  const yigin = [Math.floor(h / 2) * w + Math.floor(w / 2)]
+  while (yigin.length) {
+    const p = yigin.pop()
+    if (gorulen[p]) continue
+    const i = p * 4
+    if (data[i + 3] > 0 && !(data[i] > 225 && data[i + 1] > 225 && data[i + 2] > 225)) continue
+    gorulen[p] = 1
+    data[i + 3] = 0
+    const x = p % w
+    if (x > 0) yigin.push(p - 1)
+    if (x < w - 1) yigin.push(p + 1)
+    if (p >= w) yigin.push(p - w)
+    if (p < w * (h - 1)) yigin.push(p + w)
+  }
+}
+
+const kesitAl = ({ data, w, h }, k) =>
+  sharp(data, { raw: { width: w, height: h, channels: 4 } }).extract({ left: k.x0, top: k.y0, width: k.x1 - k.x0 + 1, height: k.y1 - k.y0 + 1 })
+
+async function uiTablo(f, t, n) {
+  const g = delikleriAc(beyaziSil(await oku(join(HAM, f))), UI_DELIKLER[f.replace(/\.png$/i, '')])
+  const { etiket, liste } = parcalar(g)
+  const hucreler = Array.from({ length: t.sutun * t.satir }, () => new Set())
+  for (const b of liste) {
+    if (b.alan < 12) continue
+    const c = Math.min(t.sutun - 1, Math.floor((b.tx / b.alan / g.w) * t.sutun))
+    const r = Math.min(t.satir - 1, Math.floor((b.ty / b.alan / g.h) * t.satir))
+    hucreler[r * t.sutun + c].add(b.no)
+  }
+  const parca = []
+  for (const [i, kume] of hucreler.entries()) {
+    if (!kume.size) throw new Error(`${f}: ${i + 1}. hücre boş`)
+    const data = Buffer.from(g.data)
+    for (let p = 0; p < g.w * g.h; p++) if (!etiket[p] || !kume.has(etiket[p])) data[p * 4 + 3] = 0
+    const k = sinirKutusu({ data, w: g.w, h: g.h })
+    const en = k.x1 - k.x0 + 1
+    const boy = k.y1 - k.y0 + 1
+    const kes = await oku(await kesitAl({ data, w: g.w, h: g.h }, k).png().toBuffer())
+    if (t.delik) delikAc(kes)
+    parca.push({ kes, en, boy })
+  }
+  const enBuyuk = Math.max(...parca.map((x) => Math.max(x.en, x.boy)))
+  const adlar = t.adlar(n)
+  for (const [i, x] of parca.entries()) {
+    const ic = Math.round(t.tuval * 0.94)
+    const olcek = ic / (t.ortak ? enBuyuk : Math.max(x.en, x.boy))
+    const buf = await sharp(x.kes.data, { raw: { width: x.en, height: x.boy, channels: 4 } })
+      .resize({ width: Math.max(1, Math.round(x.en * olcek)), height: Math.max(1, Math.round(x.boy * olcek)) })
+      .png()
+      .toBuffer()
+    const m = await sharp(buf).metadata()
+    const pay = Math.round((t.tuval - ic) / 2)
+    await sharp({ create: { width: t.tuval, height: t.tuval, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: buf, left: Math.round((t.tuval - m.width) / 2), top: t.ortak ? t.tuval - pay - m.height : Math.round((t.tuval - m.height) / 2) }])
+      .webp({ quality: 82, alphaQuality: 90 })
+      .toFile(join(CIKTI, `${adlar[i]}.webp`))
+    uretilen.push(adlar[i])
+  }
+}
 
 for (const f of dosyalar) {
+  const ui = UI_TABLOLARI.map((t) => ({ t, m: f.match(t.desen) })).find((x) => x.m)
+  if (ui) {
+    await uiTablo(f, ui.t, ui.m[1])
+    continue
+  }
+  const kisa = f.replace(/\.png$/i, '')
+  if (UI_ARKALAR.includes(kisa)) {
+    await sharp(join(HAM, f)).resize({ width: 1920, withoutEnlargement: true }).webp({ quality: 78 }).toFile(join(CIKTI, `${kisa}.webp`))
+    uretilen.push(kisa)
+    continue
+  }
+  if (UI_TEKILLER[kisa]) {
+    const g = delikleriAc(beyaziSil(await oku(join(HAM, f))), UI_DELIKLER[kisa])
+    await kesitAl(g, sinirKutusu(g)).resize({ width: UI_TEKILLER[kisa], height: UI_TEKILLER[kisa], fit: 'inside' }).webp({ quality: 82, alphaQuality: 90 }).toFile(join(CIKTI, `${kisa}.webp`))
+    uretilen.push(kisa)
+    continue
+  }
   const tablo = TABLOLAR.map((t) => ({ t, m: f.match(t.desen) })).find((x) => x.m)
   if (tablo) {
     const { t, m } = tablo

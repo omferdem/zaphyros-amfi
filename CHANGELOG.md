@@ -1,5 +1,10 @@
 # Sürüm Geçmişi
 
+## v0.77.1 (30 Kasım 2026)
+Yeni veritabanı değişikliği yok.
+- Yeni görseller işlendi: arayüz seti (`ui-*`: simgeler, maskot, tepkiler, takım amblemleri, kupa ve madalyalar, oyun kapakları, rozet, avatar, çerçeve, arka planlar), Keskin Nişancı hedefleri, Mahalle Kapışması pozları ve sokak zemini. Henüz ekrana bağlanmayanlar sonraki sürümlerde bağlanacak; zemin ve pozlar dosya adı beklendiği için Mahalle Kapışması sahnesinde şimdiden görünür.
+- `scripts/gorsel-kes.mjs`: parça bazlı tablo kesimi, iç boşluk temizliği ve `--yalniz` (var olan görsellere dokunmadan çalışır). Kontrol sayfası `denetim/v0.77/gorsel-kontrol.html`.
+
 ## v0.76.2 (30 Kasım 2026)
 `0061_mahalle_kapismasi.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`kavga_hamleleri`, `kavga_baslat`, `kavga_hamle`, `kavga_goster`).
 - **Yeni oyun: 🥋 Mahalle Kapışması.** 2 ya da 3 takım, takım başına bir dövüşçü ve can çubuğu. Doğru bilen telefonundan 8 saniyede yumruk, uçan tekme ya da salto ve hedef takım seçer; salto yumruğu boşa çıkarır, yumruk tekmeyi keser, tekme saltoyu yakalar. Takımın art arda iyi bilmesi kombo verir. Kimse elenmez: yerdeki takım doğru bilen üyesiyle yarım canla kalkar. Finalde kalan cana göre kazanan.

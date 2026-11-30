@@ -21,8 +21,8 @@ Oyun kuralları değişmedi: Hedefi Vur, Keskin Nişancı ve Mahalle Kapışmas�
 |---|---|
 | `npm run sql-test` (`0064_beceri_gunlugu_test.sql`) | geçti |
 | `scripts/beceri-gunlugu-testi.mjs` yerel (botlar ve bir telefon ekranı, üç oyun, anket, özet sayfası) | 13/13 (`faz0/`) |
-| Aynı test canlı | yayın sonrası aşağıda |
-| Görsel denetim (`denetim/v0.78.0/`) | yayın öncesi aşağıda |
+| Aynı test canlı (https://zapedu.app/, v0.78.0) | 13/13 (`faz0-canli/`) |
+| Görsel denetim (`denetim/v0.78.0/`, 140 görüntü) | ölçüm ihlali yok, görüntüler gözle bakıldı |
 
 ## Ömer Hoca için deneme adımları
 
@@ -46,3 +46,5 @@ Gerçek telefon (Android, iPhone), gerçek sınıf, projeksiyon, dürbünde sür
 ## Sırada
 
 Faz 1 (beceri motoru, Kule ve Roket) bu denemenin sonucundan ve "Faz 1 başlasın" onayından sonra kodlanacak.
+
+Geçici test hocası hesabı bu rapordan sonra silindi (doğrulandı: hesap 0, hoca kaydı 0, test verisi 0).

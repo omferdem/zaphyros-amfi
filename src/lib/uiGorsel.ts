@@ -36,6 +36,14 @@ export const UI_GORSEL = {
   'bos-akis': '🗂️',
   'bos-liste': '📋',
   'bos-baglanti': '📡',
+  'rozet-ilk-dogru': '🥇',
+  'rozet-seri': '🔥',
+  'rozet-hizli': '⚡',
+  'rozet-lider': '🛡️',
+  'rozet-donus': '🔄',
+  'rozet-sessiz': '🦸',
+  'rozet-soru': '🔎',
+  'rozet-yoklama': '🗓️',
 } as const
 
 export type UiAdi = keyof typeof UI_GORSEL

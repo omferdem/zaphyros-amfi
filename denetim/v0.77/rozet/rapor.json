@@ -1,0 +1,132 @@
+[
+  {
+    "tamam": true,
+    "ad": "etkinlik: ilk-dogru rozeti",
+    "not": "beklenen [0] bulunan [0]"
+  },
+  {
+    "tamam": false,
+    "ad": "etkinlik: seri rozeti",
+    "not": "beklenen [0,4] bulunan [0,4,8]"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: hizli rozeti",
+    "not": "beklenen [0,4,5] bulunan [0,4,5]"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: donus rozeti",
+    "not": "beklenen [1] bulunan [1]"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: lider rozeti",
+    "not": "beklenen [0,4,5,8] bulunan [0,4,5,8]"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: sessiz rozeti",
+    "not": "beklenen [8] bulunan [8]"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: soru rozeti",
+    "not": "beklenen [2] bulunan [2]"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: yoklama rozeti",
+    "not": "beklenen [] bulunan []"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: hoca şeridi",
+    "not": "Bugünün rozetleri İlk doğru Aslan 5'li seri Aslan, Ender, Ilgaz Hızlı parmak Aslan, Ender, Figen Takım lideri Aslan, End"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: yoklama rozeti görünmez",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: telefonda yalnız kendi rozetleri",
+    "not": "Kazandığın rozetler Hızlı parmak En az 3 soruyu sürenin ilk beşte birinde doğru bildin İlk doğru İlk doğru cevabı sen ve"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: birikmiş rozet ızgarası yok",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: sayfa hatası yok",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "ders: ilk-dogru rozeti",
+    "not": "beklenen [0] bulunan [0]"
+  },
+  {
+    "tamam": false,
+    "ad": "ders: seri rozeti",
+    "not": "beklenen [0,4] bulunan [0,4,8]"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: hizli rozeti",
+    "not": "beklenen [0,4,5] bulunan [0,4,5]"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: donus rozeti",
+    "not": "beklenen [1] bulunan [1]"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: lider rozeti",
+    "not": "beklenen [0,4,5,8] bulunan [0,4,5,8]"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: sessiz rozeti",
+    "not": "beklenen [8] bulunan [8]"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: soru rozeti",
+    "not": "beklenen [2] bulunan [2]"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: yoklama rozeti",
+    "not": "beklenen [0,1] bulunan [0,1]"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: hoca şeridi",
+    "not": "Bugünün rozetleri İlk doğru Aslan D. 5'li seri Aslan D., Ender D., Ilgaz D. Hızlı parmak Aslan D., Ender D., Figen D. Ta"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: yoklama rozeti görünür",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "ders: telefonda yalnız kendi rozetleri",
+    "not": "Kazandığın rozetler Hızlı parmak En az 3 soruyu sürenin ilk beşte birinde doğru bildin İlk doğru İlk doğru cevabı sen ve"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: birikmiş rozet ızgarası var",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "ders: sayfa hatası yok",
+    "not": ""
+  }
+]

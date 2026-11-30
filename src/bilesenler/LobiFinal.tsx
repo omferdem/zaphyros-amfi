@@ -17,6 +17,7 @@ import { oyunOzeti, type OyunOzetiSonucu } from '../lib/oyunOzeti'
 import { useMuzik } from '../lib/ses'
 import { skorKartiOlustur } from '../lib/skorKarti'
 import { kartiKaydet } from '../lib/slaytKarti'
+import { RozetSeridi } from './Rozetler'
 import UiGorsel, { OyunKapagi, TakimAmblemi } from './UiGorsel'
 import { gorselAdresi } from './Gorsel'
 
@@ -482,6 +483,7 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
           </div>
         )}
         {asama >= 4 && <OyunOzetKarti oturumId={oturumId} />}
+        {asama >= 4 && <RozetSeridi oturum={oturumId} hesapla />}
         {paylasim && asama >= 4 && puanlar && puanlar.length > 0 && (
           <button
             className="ikincil-buton"

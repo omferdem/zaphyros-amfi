@@ -1,0 +1,107 @@
+[
+  {
+    "ad": "kumanda kapışmayı isteyebilir",
+    "gecti": true,
+    "ayrinti": "{\"durum\":\"tamam\"}"
+  },
+  {
+    "ad": "lobide tur kapışma, teselli kapalı",
+    "gecti": true,
+    "ayrinti": "{\"mod\":\"kavga\",\"teselli\":false}"
+  },
+  {
+    "ad": "perdede 3 dövüşçü ve tam can",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "soru 1: hamle ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "küçük telefonda bütün düğmeler ekranda",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "soru 1: telefonda hamle özeti",
+    "gecti": true,
+    "ayrinti": "🤸 Salto Hedef: Mavi Sonucu perdede izle."
+  },
+  {
+    "ad": "soru 2: hamle ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "soru 2: telefonda hamle özeti",
+    "gecti": true,
+    "ayrinti": "🦵 Uçan tekme Hedef: Yeşil Sonucu perdede izle."
+  },
+  {
+    "ad": "soru 3: hamle ekranı açılmaz (hak yok)",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "soru 4: hamle ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "soru 4: telefonda hamle özeti",
+    "gecti": true,
+    "ayrinti": "🤸 Salto Hedef: Mavi Süre doldu: hamle kendiliğinden seçildi, gücü yarım. Sonucu perdede izle."
+  },
+  {
+    "ad": "soru 5: hamle ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "soru 5: telefonda hamle özeti",
+    "gecti": true,
+    "ayrinti": "👊 Yumruk Hedef: Mavi Sonucu perdede izle."
+  },
+  {
+    "ad": "finalde kazanan takım ve kalan can",
+    "gecti": true,
+    "ayrinti": "canlar [[1,37],[2,48],[3,47]]"
+  },
+  {
+    "ad": "kazanan en çok canı kalan takım",
+    "gecti": true,
+    "ayrinti": "Kazanan takım: Mavi · kalan can 48 Emine 5198 puan · 5"
+  },
+  {
+    "ad": "oyunda can gerçekten azaldı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "53 hamle yazıldı, hiçbiri kendi takımına değil",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "süre dolunca otomatik hamle",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "teselli kapalıyken teselli hamlesi yok",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "telefonun seçtiği salto yazıldı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  }
+]

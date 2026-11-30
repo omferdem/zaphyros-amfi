@@ -163,3 +163,7 @@ PPTX'i tarayıcıda birebir çizmek güvenilir değil. Hoca sunumu **PDF olarak*
 **Hocayla yarış** (v0.16.0, `0016_hocayla_yaris.sql`): `hoca_yaris` (açık mı) ve `hoca_cevaplari` (oturum, soru adımı, hocanın cevabı metin olarak). `hoca_cevapla` yalnızca perdedeki ve sonucu açılmamış soru için çalışır; `hoca_yaris_goster` skoru yalnızca sonucu açılmış ya da geçilmiş sorulardan hesaplar (cevap sızmaz). Şık metinleri perdeye ve kumandaya mevcut `ders_durumu` üzerinden gelir.
 
 **Bilgi merdiveni** (v0.18.0, `0017_bilgi_merdiveni.sql`): `merdiven_goster` oturumdaki akışın soru adımlarını sırayla, cevap sayısı ve doğru yüzdesiyle verir (çözülmekte olan soru `acildi=false`). Basamak, güvenli basamak ve joker kuralları tarayıcıda (`src/lib/merdiven.ts`); joker kullanımı ve panelin açık olması `localStorage`'da tutulur.
+
+### Rozetler (0063)
+
+Rozetler yalnız sunucuda hesaplanır (`ozel.rozet_hesapla`): oturum bitince tetikleyiciyle, oyun finalinde perdenin `rozetleri_hesapla` çağrısıyla. Telefon bitiş ekranında ve (derste) bekleme ekranında bir kez `rozetlerim` çağırır; perde finalde bir hesap ve bir okuma yapar. 200 öğrenci için ders başına yaklaşık 400 ek istek. Tabloda ad tutulmaz; etkinlik rozetleri `etkinlik_temizle` ile silinir. "Tam yoklama" için `attendance.turlar` katılınan yoklama turlarını tutar.

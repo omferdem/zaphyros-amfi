@@ -19,6 +19,7 @@ import TelefonEnerjisi from '../bilesenler/TelefonEnerjisi'
 import { MOD_METINLERI, useOturumBilgisi } from '../lib/oturumBaglami'
 import AvatarSimgesi from '../bilesenler/Avatar'
 import UiGorsel from '../bilesenler/UiGorsel'
+import { Rozetlerim } from '../bilesenler/Rozetler'
 
 interface Bilet {
   bilet: string
@@ -671,6 +672,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
                 <span className="font-mono font-extrabold text-lg text-ze-yellow">{seri.seri}x</span>
               </div>
             )}
+            <Rozetlerim oturum={oturum} bitti />
             <p className="text-xs text-slate-400">Bu sayfayı kapatabilirsin.</p>
           </div>
         ) : adim?.tur === 'slayt' ? (
@@ -770,6 +772,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
               <h1 className="font-display font-bold text-xl leading-snug">Perdeyi izle. Bir sonraki adım burada görünecek.</h1>
               <p className="text-xs text-slate-400">Bağlantın canlı. Yeni soru başlayınca ekranın kendiliğinden açılır.</p>
             </div>
+            {dersMi && !kimliksiz && <Rozetlerim oturum={oturum} bitti={false} />}
           </div>
         )}
       </section>

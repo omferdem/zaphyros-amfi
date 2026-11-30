@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.77.7 (30 Kasım 2026)
+`0063_rozetler.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`rozetler`, `attendance.turlar`, `rozetlerim`, `rozetler_goster`, `rozetleri_hesapla`; `check_in` sonraki turdaki okutmayı yazar).
+- **Rozetler:** İlk doğru, 5'li seri, Hızlı parmak, Takım lideri, Geri dönüş, Sessiz kahraman, Soru avcısı, Tam yoklama (yalnız ders). Sunucu hesaplar; takım ve soru rozetleri en az 3 katılımcı ve 5 soru ister; eşitlikte hepsi alır.
+- Telefonda bitiş ekranında kazanılan rozetler ve nedeni; derste biriken rozetler ızgarası. Hoca finalinde ve kapanışta "Bugünün rozetleri". "Rozetler not değildir" yazısı.
+- "Tam yoklama" bu sürümden sonraki derslerde işler (önceki derslerde tur kaydı yoktur).
+- Test: `scripts/rozet-testi.mjs`.
+
 ## v0.77.6 (30 Kasım 2026)
 Yeni veritabanı değişikliği yok.
 - Etkinlikte bitirme onayı artık etkinlikten söz eder ("Etkinlik bitirilsin mi?"); ders ve yoklama sözü geçmez. Derste metin aynı.

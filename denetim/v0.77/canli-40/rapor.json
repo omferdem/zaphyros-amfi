@@ -1,0 +1,37 @@
+[
+  {
+    "tamam": true,
+    "ad": "kule soru 1: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kule soru 1: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 770=770 (14)\",\"2: 630=630 (13)\",\"3: 735=735 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kule soru 2: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kule soru 2: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 875=875 (14)\",\"2: 820=820 (13)\",\"3: 785=785 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kule soru 3: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kule soru 3: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 950=950 (14)\",\"2: 835=835 (13)\",\"3: 865=865 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kule: sayfa hatası yok",
+    "not": ""
+  }
+]

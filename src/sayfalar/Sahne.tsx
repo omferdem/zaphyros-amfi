@@ -55,6 +55,7 @@ import EnerjiPaneli from '../bilesenler/EnerjiPaneli'
 import AkisSeridi from '../bilesenler/AkisSeridi'
 import { bildir, onayla } from '../lib/pencere'
 import UiGorsel from '../bilesenler/UiGorsel'
+import { RozetSeridi } from '../bilesenler/Rozetler'
 import { kisaAdres, kokAdres } from '../lib/adres'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
@@ -1171,6 +1172,7 @@ function DersBitti({ oturum, katilan, yenidenAc }: { oturum: Oturum & { courses:
           <b className="text-6xl font-display font-extrabold tabular-nums">{katilan}</b>
           <span className="block text-slate-400 mt-1">{etkinlik ? 'katılımcı · takma adlar 24 saat sonra silinir' : 'öğrenci yoklamaya katıldı'}</span>
         </p>
+        <RozetSeridi oturum={oturum.id} />
         {yildizlar && yildizlar.length >= 3 && (
           <div className="space-y-1">
             <p className="text-sm font-bold text-amber-200">⭐ {etkinlik ? 'Skor tablosu' : 'Bugünün yıldızları'}</p>

@@ -1,0 +1,97 @@
+[
+  {
+    "ad": "ders: mod rozeti \"DERS\"",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "ders: yedek kapalıyken kodla giren yoklamaya yazılmaz; ad \"Elif K.\"",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "ders: telefonda \"Yoklama şu an kapalı\" açıklaması",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "ders: perdede geri sayım ve kapatma düğmesi",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "ders: içerideki öğrenci yedek modda \"kod\" olarak yazılır",
+    "gecti": true,
+    "not": "[{\"yontem\":\"kod\",\"students\":{\"ogrenci_no\":\"731\"}}]"
+  },
+  {
+    "ad": "ders: yeni gelen öğrenci kodla yazılır",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "ders: yedek mod kapanır",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "ders: yoklama karekodu 8 saniye içinde değişir",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "ders: kumandada \"2. tur\" görünür",
+    "gecti": true,
+    "not": "2 / 2 Yoklama açık · 2. tur Yoklamayı kapat Karekod gösteremiyorum"
+  },
+  {
+    "ad": "ders: ikinci okutma tek satırda birleşir ve karekod önceliklidir",
+    "gecti": true,
+    "not": "[\"kod\",\"qr\"]"
+  },
+  {
+    "ad": "ders: listede \"kodla\" rozeti ve sayısı",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "etkinlik: oturum türü etkinlik, yoklama kapalı doğar",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "etkinlik: karekod 60 saniye boyunca değişmez",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "etkinlik: 30 katılımcı görünür, aynı ada sayı eklenir",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "etkinlik: yoklama tablosunda satır yok",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "etkinlik: perde ve menüde \"yoklama\" ya da \"Ders kodu\" sözü yok",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "etkinlik: sayfa yenilenince aynı takma adla dönülür",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "etkinlik: kumandada yoklama yok, rozet \"ETKİNLİK\"",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "not": ""
+  }
+]

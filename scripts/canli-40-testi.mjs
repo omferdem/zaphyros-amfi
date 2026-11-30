@@ -45,7 +45,7 @@ try {
   await sb.from('questions').insert(Array.from({ length: 3 }, (_, i) => ({ subject_id: ders.subject_id, soru: `Kalabalık sorusu ${i + 1}?`, dogru: 'Doğru', yanlislar: ['A', 'B', 'C'], sure_sn: 90, ek: { paket: 'Kalabalik' } })))
   const { data: akis } = await sb.from('lessons').insert({ subject_id: ders.subject_id, ad: 'Kalabalık Akışı', sira: 0 }).select('id').single()
   tarayici = await chromium.launch()
-  for (const oyun of ['kule', 'kale', 'kavga']) {
+  for (const oyun of arg('oyun', 'kule,kale,kavga').split(',')) {
     await sb.from('sessions').delete().eq('course_id', ders.id)
     const { data: o } = await sb.from('sessions').insert({ course_id: ders.id, lesson_id: akis.id, baslik: oyun }).select('id').single()
     const b = await tarayici.newContext({ viewport: { width: 1920, height: 1080 } })

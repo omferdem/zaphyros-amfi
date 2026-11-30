@@ -1,3 +1,5 @@
+import { nisanHedefleri, type NisanDurumu } from '../lib/nisan'
+import NisanSahnesi from './NisanSahnesi'
 import { useEffect, useMemo, useState } from 'react'
 import { zombiHesapla, type ZombiSorusu } from '../lib/zombi'
 import { roketHesapla } from '../lib/roket'
@@ -73,6 +75,31 @@ function ornekHedef(bicim: HedefBicimi, oyuncular: SahneOyuncusu[], k: number, t
   return { bicim, bekleyen: 0, atislar: atislar.slice(-40), oyuncular: [...topla.values()].sort((a, b) => b.puan - a.puan), takimlar }
 }
 
+/** Keskin Nişancı önizlemesi: her doğru cevap bir atış; atışlar hedeflerin üstüne ya da yanına düşer */
+function ornekNisan(oyuncular: SahneOyuncusu[], k: number, takimSayisi?: number): NisanDurumu {
+  const atislar: NisanDurumu['atislar'] = []
+  for (let q = 0; q < k; q++) {
+    oyuncular.forEach((o, i) => {
+      if (o.sonuc[q] !== 1) return
+      const r = tohumluRastgele(q * 211 + i + 1)
+      const hedefler = nisanHedefleri(40, 0).filter((h) => h.x > 8 && h.x < 152)
+      const h = hedefler[Math.floor(r() * hedefler.length)]
+      const isabet = !!h && r() > 0.35
+      atislar.push({ ad: o.ad, takim: takimSayisi ? (i % takimSayisi) + 1 : null, puan: isabet ? h.puan : 0, x: isabet ? h.x : 10 + r() * 140, y: isabet ? h.y : 10 + r() * 70, hedef: isabet ? h.no : null, ilk: isabet, otomatik: false, adim: `p${q}` })
+    })
+  }
+  const topla = new Map<string, NisanDurumu['oyuncular'][number]>()
+  for (const a of atislar) {
+    const o = topla.get(a.ad) ?? { ad: a.ad, takim: a.takim, puan: 0, atis: 0, isabet: 0 }
+    topla.set(a.ad, { ...o, puan: o.puan + a.puan, atis: o.atis + 1, isabet: o.isabet + (a.hedef === null ? 0 : 1) })
+  }
+  const takimlar = Array.from({ length: takimSayisi ?? 0 }, (_, t) => {
+    const l = atislar.filter((a) => a.takim === t + 1)
+    return { takim: t + 1, puan: l.reduce((s, a) => s + a.puan, 0), atis: l.length }
+  }).sort((a, b) => b.puan - a.puan)
+  return { adim: 'p', tohum: 40, bekleyen: 0, atislar: atislar.slice(-40), oyuncular: [...topla.values()].sort((a, b) => b.puan - a.puan), takimlar }
+}
+
 /**
  * Bir oyunun perde sahnesini verilen oyuncu ve sonuçlarla çizer. Prova, kart önizlemesi ve oyun başlamadan önceki sahne
  * aynı çizimi kullanır; fark yalnızca verinin nereden geldiğidir.
@@ -132,6 +159,9 @@ export function oyunSahnesiUret({
   }
   if (oyun === 'okculuk' || oyun === 'dart') {
     return <HedefSahnesi d={ornekHedef(oyun, oyuncular, k, takimSayisi)} soru={k} toplam={toplam} kucult={kapat} />
+  }
+  if (oyun === 'nisan') {
+    return <NisanSahnesi d={ornekNisan(oyuncular, k, takimSayisi)} soru={k} toplam={toplam} kucult={kapat} />
   }
   if (oyun === 'halat') {
     const h = halatTurHesapla(takimOzetiUret(oyuncular, 2, toplam, k))

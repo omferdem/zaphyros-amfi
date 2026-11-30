@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nisanHedefleri, nisanIsabeti, nisanSallantisi } from './nisan'
+import { etiketYerleri, nisanHedefleri, nisanIsabeti, nisanSallantisi } from './nisan'
 
 describe('nisan', () => {
   // Beklenen değerler veritabanındaki ozel.nisan_hedefleri (0060) çıktısıdır
@@ -26,6 +26,12 @@ describe('nisan', () => {
     expect(nisanIsabeti(12345, 1000, h.x, h.y)?.no).toBe(0)
     expect(nisanIsabeti(12345, 1000, h.x, h.y, [0])?.no).not.toBe(0)
     expect(nisanIsabeti(12345, 1000, h.x, h.y + 40, [1, 2, 3, 4, 5])).toBeNull()
+  })
+
+  it('aynı yere düşen atışların etiketleri üst üste binmez', () => {
+    const y = etiketYerleri([{ x: 50, y: 50 }, { x: 52, y: 50 }, { x: 51, y: 49 }, { x: 3, y: 5 }])
+    for (let i = 0; i < y.length; i++) for (let j = i + 1; j < y.length; j++) expect(Math.abs(y[i].x - y[j].x) >= 28.5 || Math.abs(y[i].y - y[j].y) >= 5.5).toBe(true)
+    expect(y[3]).toEqual({ x: 14, y: 16 })
   })
 
   it('nefes tutmak sallantıyı azaltır, uzun tutmak yorar', () => {

@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.76.1 (30 Kasım 2026)
+Yeni veritabanı değişikliği yok (0060 v0.76.0 ile uygulanmıştı).
+- **Yeni oyun: 🔭 Keskin Nişancı.** Her doğru cevap bir mantar mermi (en çok 3 birikir). Telefonda dürbün: parmağını sürükle, basılı tutup nefesini tut, kaldırınca atış gider. Perdede panayır alanında yürüyen balon, teneke, drone ve nadir altın hedef; vuruşlar patlama ve adla görünür. Aynı hedefi ilk vuran tam, sonrakiler yarım puan. Bireysel ve takım; teselli mermisi seçeneği; finalde Nişancı ödülü ve takım toplamı.
+- Telefon kumandası, oyun sihirbazı, prova, kart önizlemesi, test botu ve görsel denetim yeni oyunu tanır.
+- Uçtan uca test: `scripts/nisan-testi.mjs` (takımlı ve bireysel).
+
 ## v0.76.0 (30 Kasım 2026)
 `0060_keskin_nisanci.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`nisan_haklari`, `nisan_atislari`, `nisan_baslat/gonder/goster/benim`). Keskin Nişancı'nın ekranları sonraki sürümde; bu sürümde oyun menüde görünmez.
 - **Akış şeridi:** perdede dersin adımları küçük şeritte; tıklayınca o adıma geçilir.

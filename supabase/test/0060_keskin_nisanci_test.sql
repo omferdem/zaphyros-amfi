@@ -12,8 +12,9 @@ with q as (insert into questions (subject_id, soru, dogru, yanlislar) values (cu
 with a as (insert into lessons (subject_id, ad) values (current_setting('t60.icerik')::uuid, 'Akis') returning id) select set_config('t60.akis', id::text, false) from a;
 with s as (insert into sessions (course_id, lesson_id) values (current_setting('t60.ders')::uuid, current_setting('t60.akis')::uuid) returning id) select set_config('t60.sid', id::text, false) from s;
 with t as (insert into oyun_turlari (session_id, lesson_id, mod) values (current_setting('t60.sid')::uuid, current_setting('t60.akis')::uuid, 'nisan') returning id) select set_config('t60.tur', id::text, false) from t;
-insert into lesson_steps (lesson_id, sira, tur, question_id, tur_id)
-select current_setting('t60.akis')::uuid, n, 'soru', current_setting('t60.soru')::uuid, current_setting('t60.tur')::uuid from generate_series(0, 4) n;
+-- Adım kimlikleri sabittir: sahne tohumu (ve test edilen hedef) her koşuda aynı olur
+insert into lesson_steps (id, lesson_id, sira, tur, question_id, tur_id)
+select ('60606060-0000-4000-8000-00000000000' || n)::uuid, current_setting('t60.akis')::uuid, n, 'soru', current_setting('t60.soru')::uuid, current_setting('t60.tur')::uuid from generate_series(0, 4) n;
 update sessions set aktif_tur = current_setting('t60.tur')::uuid,
   aktif_adim = (select id from lesson_steps where tur_id = current_setting('t60.tur')::uuid and sira = 0)
 where id = current_setting('t60.sid')::uuid;

@@ -1,6 +1,6 @@
 // Akıştaki "oyun" adımı için oyun listesi ve açıklamaları (perde kartı ve akış düzenleyici kullanır).
 
-export type OyunAnahtari = 'takim' | 'halat' | 'hoca' | 'merdiven' | 'zombi' | 'roket' | 'ejderha' | 'arena' | 'kule' | 'kale' | 'orman' | 'okculuk' | 'dart'
+export type OyunAnahtari = 'takim' | 'halat' | 'hoca' | 'merdiven' | 'zombi' | 'roket' | 'ejderha' | 'arena' | 'kule' | 'kale' | 'orman' | 'okculuk' | 'dart' | 'nisan'
 
 export interface OyunBilgisi {
   ad: string
@@ -53,6 +53,12 @@ export const OYUNLAR: Record<OyunAnahtari, OyunBilgisi> = {
     emoji: '🌲',
     nasil: 'Öğrenciler ormanda kaybolmuştur; her doğru bir adım, her yanlış ya da cevapsız bir kalp götürür. 3 kalbi biten kurda yakalanır, üst üste 3 doğru fener bulup kalp kazandırır. Eve varanlar evin ışığını yakar.',
     baslat: 'Orman patikası sahnesini perdede açar.',
+  },
+  nisan: {
+    ad: 'Keskin Nişancı',
+    emoji: '🔭',
+    nasil: 'Her doğru cevap bir mantar mermi verir, en çok 3 birikir. Öğrenci 8 saniye içinde telefonundaki dürbünle yürüyen balon, teneke ve dronları vurur; küçük ve hızlı hedef daha çok puan getirir. Aynı hedefi ilk vuran tam, sonrakiler yarım puan alır.',
+    baslat: 'Nişan alanını perdede açar.',
   },
   okculuk: {
     ad: 'Hedefi Vur: Okçuluk',

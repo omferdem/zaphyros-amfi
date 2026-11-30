@@ -6,7 +6,7 @@ import { EnerjiSaglayici } from './KarakterEnerjisi'
 import { SahneIcinde, useSahne } from '../lib/katmanlar'
 
 const TOPLAM = 20
-const OYUNLAR_LISTESI: OyunAnahtari[] = ['orman', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart']
+const OYUNLAR_LISTESI: OyunAnahtari[] = ['orman', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan']
 
 const OYUNCU_SAYILARI = [5, 30, 80]
 const BASARILAR = [0.3, 0.6, 0.9]

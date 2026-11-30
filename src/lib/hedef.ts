@@ -5,6 +5,11 @@ export type HedefBicimi = 'okculuk' | 'dart'
 
 export const HEDEF_SURESI_MS = 8000
 
+/** İki aşamalı beceri oyunları: sonuçtan sonra telefonda atış yapılır */
+export function beceriOyunuMu(mod: string | null | undefined): boolean {
+  return mod === 'okculuk' || mod === 'dart' || mod === 'nisan'
+}
+
 export function hedefBicimiMi(mod: string | null | undefined): mod is HedefBicimi {
   return mod === 'okculuk' || mod === 'dart'
 }

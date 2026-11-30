@@ -15,14 +15,16 @@ export const finalKanali = (oturum: string) => `final:${oturum}`
 /** Perdede final açılınca telefonda kendi sırasını, puanını, doğru sayısını ve en iyi serisini gösterir (kanal herkese açık, veri RPC'den gelir). */
 export default function TelefonFinali({ oturum }: { oturum: string }) {
   const [sonuc, setSonuc] = useState<Sonuc | null>(null)
-  // Hedefi Vur turunda sıralama nişan puanına göredir (perdedeki final ile aynı)
-  const [nisan, setNisan] = useState<{ puan: number; atis: number; onluk: number; sira: number | null; oyuncu: number } | null>(null)
+  // Atışlı oyunlarda sıralama nişan puanına göredir (perdedeki final ile aynı)
+  const [nisan, setNisan] = useState<{ puan: number; atis: number; isabet: string; sira: number | null; oyuncu: number } | null>(null)
   useEffect(() => {
     const kanal = supabase.channel(finalKanali(oturum), { config: { broadcast: { self: false } } })
     kanal.on('broadcast', { event: 'final' }, async () => {
-      const { data: h } = await supabase.rpc('hedef_benim', { p_session: oturum, p_cihaz: cihazKimligi() })
-      const n = h as { puan?: number; atis?: number; onluk?: number; sira?: number | null; oyuncu?: number } | null
-      setNisan(n && typeof n.puan === 'number' ? { puan: n.puan, atis: n.atis ?? 0, onluk: n.onluk ?? 0, sira: n.sira ?? null, oyuncu: n.oyuncu ?? 0 } : null)
+      type Benim = { puan?: number; atis?: number; onluk?: number; isabet?: number; sira?: number | null; oyuncu?: number } | null
+      const sor = async (ad: 'hedef_benim' | 'nisan_benim') => (await supabase.rpc(ad, { p_session: oturum, p_cihaz: cihazKimligi() })).data as Benim
+      let n = await sor('hedef_benim')
+      if (typeof n?.puan !== 'number') n = await sor('nisan_benim')
+      setNisan(n && typeof n.puan === 'number' ? { puan: n.puan, atis: n.atis ?? 0, isabet: n.isabet === undefined ? `${n.onluk ?? 0} tam isabet` : `${n.isabet} isabet`, sira: n.sira ?? null, oyuncu: n.oyuncu ?? 0 } : null)
       const { data } = await supabase.rpc('benim_sonucum', { p_session: oturum, p_cihaz: cihazKimligi() })
       const d = data as Partial<Sonuc> | null
       if (d && typeof d.toplam === 'number') setSonuc({ sira: d.sira ?? null, toplam: d.toplam, oyuncu: d.oyuncu ?? 0, dogru_say: d.dogru_say ?? 0, seri: d.seri ?? 0 })
@@ -50,7 +52,7 @@ export default function TelefonFinali({ oturum }: { oturum: string }) {
         )}
         {nisan && (
           <p className="font-display font-extrabold text-xl">
-            🎯 {nisan.puan} nişan puanı <span className="block text-xs font-normal text-slate-300">{nisan.atis} atış · {nisan.onluk} tam isabet</span>
+            🎯 {nisan.puan} nişan puanı <span className="block text-xs font-normal text-slate-300">{nisan.atis} atış · {nisan.isabet}</span>
           </p>
         )}
         <div className="grid grid-cols-3 gap-2 text-center">

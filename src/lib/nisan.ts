@@ -59,6 +59,22 @@ export function nisanSallantisi(ms: number, tutus: number): { x: number; y: numb
   return { x: siddet * Math.sin(ms / 230), y: siddet * Math.sin(ms / 170 + 1.3) }
 }
 
+/**
+ * Perdede ad etiketlerinin yeri: etiket isabet noktasının üstüne (tepedeyse altına) konur, başka etikete değiyorsa bir
+ * sıra kaydırılır. Kutu 28 x 5 dünya birimidir.
+ */
+export function etiketYerleri(noktalar: { x: number; y: number }[]): { x: number; y: number }[] {
+  const yerler: { x: number; y: number }[] = []
+  for (const n of noktalar) {
+    const x = Math.max(14, Math.min(NISAN_EN - 14, n.x))
+    const yon = n.y < 20 ? 1 : -1
+    let y = n.y + yon * 11
+    while (yerler.some((e) => Math.abs(e.x - x) < 28.5 && Math.abs(e.y - y) < 5.5)) y += yon * 5.6
+    yerler.push({ x, y })
+  }
+  return yerler
+}
+
 export interface NisanAtisi {
   ad: string
   takim: number | null

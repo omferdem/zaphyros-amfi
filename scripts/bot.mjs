@@ -151,6 +151,39 @@ async function beceriOyna() {
   if (atis) log(`nişan: ${atis} atış, ${puan} puan`)
 }
 
+/** Keskin Nişancı: mermisi olan bot rastgele noktalara atar (kimi isabet eder, kimi ıska). */
+async function durbunOyna() {
+  let atis = 0
+  let puan = 0
+  await Promise.all(
+    bot.map(async (b) => {
+      const { data: v } = await sb.rpc('nisan_baslat', { p_session: oturum, p_cihaz: b.cihaz })
+      if (!v || v.hata || v.bitti) return
+      const basla = Date.now() - (v.gecen_ms ?? 0)
+      const liste = []
+      for (let i = 0; i < v.mermi; i++) {
+        await bekle(rastgele(600, 2200))
+        const ms = Math.min(8000, Date.now() - basla)
+        const h = nisanHedefi(v.tohum, ms)
+        liste.push({ ms, x: sinirla(h.x + rastgele(-12, 12), 160), y: sinirla(h.y + rastgele(-12, 12), 90) })
+      }
+      const { data: r } = await sb.rpc('nisan_gonder', { p_session: oturum, p_cihaz: b.cihaz, p_atislar: liste })
+      for (const a of r?.atislar ?? []) {
+        atis++
+        puan += a.puan
+      }
+    }),
+  )
+  if (atis) log(`dürbün: ${atis} atış, ${puan} puan`)
+}
+const sinirla = (n, en) => Math.max(0, Math.min(en, n))
+/** Rastgele bir kırmızı ya da mavi balonun o andaki yeri (src/lib/nisan.ts formülü) */
+function nisanHedefi(tohum, ms) {
+  const no = Math.random() < 0.5 ? 0 : 1
+  const ham = (((tohum * (no + 3) * 37) % 1000) / 1000) * 180 + ((no % 2 === 1 ? -1 : 1) * 14 * ms) / 1000
+  return { x: ham - 180 * Math.floor(ham / 180) - 10, y: [18, 34][no] + 6 * Math.sin((2 * Math.PI * ms) / (1500 + no * 170) + (2 * Math.PI * (tohum % (97 + no))) / (97 + no)) }
+}
+
 let dongu_no = 0
 async function dongu() {
   let sonAdim = null
@@ -173,6 +206,7 @@ async function dongu() {
       if (a && a.tur === 'soru' && a.soru_durum === 'sonuc' && a.id !== sonAtisAdim) {
         sonAtisAdim = a.id
         void beceriOyna()
+        void durbunOyna()
       }
       if (a && a.tur === 'soru' && a.soru_durum === 'acik' && a.id !== sonAdim) {
         sonAdim = a.id

@@ -122,6 +122,10 @@ Ders başına ~100.000 mesaj, ayda 12 ders yaklaşık 1,2 milyon. Free planın 2
 
 Atışlar Realtime ile yayımlanmaz; **ek Broadcast mesajı 0'dır**. Telefon sonuç açılınca `hedef_baslat`, dokununca `hedef_at` RPC'sini çağırır, perde `hedef_goster` ile 1,5 saniyede bir okur. 200 öğrenci ve 20 soruda en çok 4.000 `hedef_baslat` (her oyunda, sonuç açılınca, öğrenci başına 1; oyun başka ise hemen döner), 4.000 `hedef_at` ve 4.000 `hedef_benim`; perde okuması dakikada 40 istek. Puan ve isabet sunucuda hesaplanır: telefon yalnızca nişanın açılışından dokunuşa kadar geçen süreyi gönderir, süre sunucu saatiyle sınırlanır. Sınır: nişan yolu telefonda da bilindiği için özel hazırlanmış bir betik iyi anı seçebilir.
 
+### Beceri aşaması (Keskin Nişancı)
+
+Burada da **ek Broadcast mesajı 0'dır**. Telefon sonuç açılınca `nisan_baslat` (mermi ve sahne tohumu), atışlar bitince tek `nisan_gonder` (en çok 3 atış) çağırır; perde `nisan_goster` ile 1,5 saniyede bir okur. `hedef_baslat` ile `nisan_baslat` her oyunda sonuç açılınca birer kez çağrılır ve oyun başka ise hemen döner: 200 öğrenci ve 20 soruda en çok 4.000 `nisan_baslat`, 4.000 `nisan_gonder`, 4.000 `nisan_benim`. Hedeflerin yeri tohum ve süreden sunucuda yeniden hesaplanır; aynı hedefi vuranlar sunucu saatine göre sıralanır. Sınır: nişan noktası parmaktan geldiği için istemciden alınır; hazırlanmış bir betik kusursuz nişan alabilir.
+
 ## Slaytlar
 
 PPTX'i tarayıcıda birebir çizmek güvenilir değil. Hoca sunumu **PDF olarak** yükler, pdf.js ile sayfa sayfa gösterilir, görüntü birebir korunur. PPTX/PPT yüklenirse Faz 2c'de GitHub Actions'taki LibreOffice ile PDF'e çevrilecek.

@@ -19,7 +19,7 @@ import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import ZombiPaneli from '../bilesenler/ZombiPaneli'
 import BaglantiUyarisi from '../bilesenler/BaglantiUyarisi'
 import { tepkiAyarGonder } from '../lib/tepki'
-import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KulePaneli, OrmanPaneli, RoketPaneli, KalePaneli } from '../bilesenler/GrafikOyunlari'
+import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KulePaneli, NisanPaneli, OrmanPaneli, RoketPaneli, KalePaneli } from '../bilesenler/GrafikOyunlari'
 import { MOD_METINLERI, useYoklamaOzeti } from '../lib/oturumBaglami'
 import YedekYoklama from '../bilesenler/YedekYoklama'
 import { EnerjiOzeti } from '../bilesenler/EnerjiPaneli'
@@ -273,6 +273,7 @@ export default function Kumanda() {
           {anahtar && <KalePaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
           {anahtar && <HedefPaneli bicim="okculuk" oturum={oturum} anahtar={anahtar} mod="kumanda" />}
           {anahtar && <HedefPaneli bicim="dart" oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <NisanPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
         </>
       )}
 

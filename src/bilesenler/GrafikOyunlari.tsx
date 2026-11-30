@@ -1,3 +1,5 @@
+import type { NisanDurumu } from '../lib/nisan'
+import NisanSahnesi from './NisanSahnesi'
 import { zombiGoster } from '../lib/zombiGoster'
 import { TAKIMLAR } from '../lib/takim'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -811,6 +813,39 @@ export function HedefPaneli({ bicim, oturum, anahtar, mod }: { bicim: HedefBicim
         </p>
       )}
       sahne={(d, kucult) => <HedefSahnesi d={d} kucult={kucult} />}
+    />
+  )
+}
+
+// ---------------------------------------------------------------------------------------------- Keskin Nişancı
+
+async function nisanVerisi(oturum: string, anahtar: string | null): Promise<NisanDurumu | null> {
+  const { data } = await supabase.rpc('nisan_goster', { p_session: oturum, p_anahtar: anahtar })
+  const v = data as (NisanDurumu & { hata?: string }) | null
+  return v && !v.hata && v.atislar ? v : null
+}
+
+const nisanHesapla = (v: NisanDurumu) => v
+
+export function NisanPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
+  return (
+    <OyunKabugu<NisanDurumu, NisanDurumu>
+      oyun="nisan"
+      baslik="🔭 Keskin Nişancı"
+      oturum={oturum}
+      anahtar={anahtar}
+      mod={mod}
+      getir={nisanVerisi}
+      hesapla={nisanHesapla}
+      konum="bottom-28"
+      aralik={1500}
+      ozet={(d) => (
+        <p className="text-sm">
+          Atış {d.oyuncular.reduce((t, o) => t + o.atis, 0)} · önde <b>{d.takimlar[0] ? takimBilgisi(d.takimlar[0].takim).ad : (d.oyuncular[0]?.ad ?? '-')}</b>
+          {d.bekleyen > 0 ? ` · ${d.bekleyen} kişi nişanda` : ''}
+        </p>
+      )}
+      sahne={(d, kucult) => <NisanSahnesi d={d} kucult={kucult} />}
     />
   )
 }

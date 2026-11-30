@@ -1,3 +1,4 @@
+import NisanAtisi from './NisanAtisi'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
@@ -182,6 +183,8 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false }
       {sonucta && sonucum?.dogru && <Konfeti adet={36} />}
       {/* Beceri aşaması olan oyunlarda nişan ekranı; öteki oyunlarda hiçbir şey çizmez */}
       {sonucta && sonucum?.cevapladi && <HedefAtisi oturum={oturum} />}
+      {/* Mermi biriktiği için bu soruyu cevaplamayan öğrenci de atabilir */}
+      {sonucta && <NisanAtisi oturum={oturum} />}
 
       {/* Şıklar: açıkken dokunma kartları, sonuçta yüzdeli çubuklar */}
       {!sonucta ? (

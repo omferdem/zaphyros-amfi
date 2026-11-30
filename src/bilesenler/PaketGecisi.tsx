@@ -104,7 +104,7 @@ export function KahootSecici({
           >
             ✨ Önerilen
           </button>
-          {([null, 'takim', 'halat', 'hoca', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'merdiven', 'okculuk', 'dart'] as (OyunAnahtari | null)[]).map((k) => (
+          {([null, 'takim', 'halat', 'hoca', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'merdiven', 'okculuk', 'dart', 'nisan'] as (OyunAnahtari | null)[]).map((k) => (
             <button
               key={k ?? 'bireysel'}
               onClick={() => setMod(k)}

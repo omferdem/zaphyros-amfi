@@ -1,4 +1,4 @@
-import { hedefBicimiMi } from '../lib/hedef'
+import { beceriOyunuMu, hedefBicimiMi } from '../lib/hedef'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
@@ -43,7 +43,7 @@ import TakimPaneli from '../bilesenler/TakimPaneli'
 import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
 import MerdivenPaneli from '../bilesenler/MerdivenPaneli'
 import ZombiPaneli from '../bilesenler/ZombiPaneli'
-import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KalePaneli, KulePaneli, OrmanPaneli, RoketPaneli } from '../bilesenler/GrafikOyunlari'
+import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KalePaneli, KulePaneli, NisanPaneli, OrmanPaneli, RoketPaneli } from '../bilesenler/GrafikOyunlari'
 import DersSayaci from '../bilesenler/DersSayaci'
 import OyunSahnesi from '../bilesenler/OyunSahnesi'
 import OyunOnizleme from '../bilesenler/OyunOnizleme'
@@ -244,7 +244,7 @@ export default function Sahne() {
   }
   const [kahootAkisi, setZapootAkisi] = useState<{ id: string; ad: string } | null>(null)
   // Zapoot'ta seçilen perde oyunu (zombi, roket...). Seçiliyken sahne o oyunda kilitli kalır; sorular telefonlarda, perdede oyun görünür.
-  const GRAFIK_OYUNLAR = ['zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'orman', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart']
+  const GRAFIK_OYUNLAR = ['zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'orman', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan']
   const oyunKaydi = `amfi_zapoot_oyun_${oturumId}`
   const [zapootOyunu, setZapootOyunu] = useState<OyunAnahtari | null>(() => {
     try {
@@ -1101,9 +1101,9 @@ export default function Sahne() {
           basla={lobidenBasla}
           iptal={() => void dersedon().then(() => setLobi(null))}
           ayarlar={
-            hedefBicimiMi(lobi.mod) ? (
-              <div className="flex flex-wrap items-center justify-center gap-3" role="group" aria-label="Hedefi Vur ayarları">
-                {(['okculuk', 'dart'] as const).map((b) => (
+            beceriOyunuMu(lobi.mod) ? (
+              <div className="flex flex-wrap items-center justify-center gap-3" role="group" aria-label="Atış ayarları">
+                {hedefBicimiMi(lobi.mod) && (['okculuk', 'dart'] as const).map((b) => (
                   <button key={b} aria-pressed={lobi.mod === b} className={lobi.mod === b ? 'rounded-full border border-emerald-300 bg-emerald-500/25 font-bold px-4 py-2' : 'rounded-full border border-white/15 bg-white/5 px-4 py-2'} onClick={() => void hedefAyarla({ mod: b })}>
                     {b === 'okculuk' ? '🏹 Okçuluk (rüzgârlı)' : '🎯 Dart (hızlı)'}
                   </button>
@@ -1125,7 +1125,7 @@ export default function Sahne() {
           {geriAl.kural && <p className="rounded-2xl bg-slate-950/90 border border-white/15 px-4 py-2 text-center font-bold text-lg" data-denetim="kural">{geriAl.kural}</p>}
         </div>
       )}
-      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} hedef={hedefBicimiMi(zapootOyunu)} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={() => setFinalAcik(false)} />}
+      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} beceri={zapootOyunu === 'nisan' ? 'nisan' : hedefBicimiMi(zapootOyunu) ? 'hedef' : null} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={() => setFinalAcik(false)} />}
       {quizAcik && icerikId && <QuizPaneli dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
       <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="perde" />
@@ -1141,6 +1141,7 @@ export default function Sahne() {
       <KalePaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <HedefPaneli bicim="okculuk" oturum={oturum.id} anahtar={null} mod="perde" />
       <HedefPaneli bicim="dart" oturum={oturum.id} anahtar={null} mod="perde" />
+      <NisanPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun={zapootOyunu} etkinlik={etkinlikMi} />}
     </>
   )
@@ -1570,7 +1571,7 @@ function SoruSahnesi({
   const puanlar = usePuanlar(oturumId, sonuc && araTablo, 5)
   const [otoDurdu, setOtoDurdu] = useState(false)
   // Beceri aşaması olan oyunlarda nişan (8 sn) ve otomatik atış bitmeden sonraki soruya geçilmez
-  const otoSure = hedefBicimiMi(oyunKilitli?.oyun) ? 14 : oyunKilitli ? 10 : araTablo ? 10 : 6
+  const otoSure = beceriOyunuMu(oyunKilitli?.oyun) ? 14 : oyunKilitli ? 10 : araTablo ? 10 : 6
   const [otoKalan, setOtoKalan] = useState<number | null>(null)
 
   // Soru bilgisi (şıkların karışık sırası sunucudan gelir) ve sonuç. Adım değişikliği veritabanına
@@ -1729,7 +1730,7 @@ function SoruSahnesi({
             verili oyun sahnesi vardır; o, oyun boyunca birikir ve soru değişince başa dönmez. */}
         {(durum?.sira ?? 1) === 1 && !sonuc && <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar.length > 0 ? oyunKilitli.adlar : takmaAdlar} demo={false} />}
         <YorumBandi />
-        {durum?.final_turu && !sonuc && !hedefBicimiMi(oyunKilitli.oyun) && <FinalTuruDuyurusu />}
+        {durum?.final_turu && !sonuc && !beceriOyunuMu(oyunKilitli.oyun) && <FinalTuruDuyurusu />}
         {!sonuc && kalan !== null && kalan > 0 && kalan <= 5000 && <div className={`pointer-events-none fixed inset-0 ${SERIT_SINIFI.gerilim} gerilim-nabiz`} aria-hidden />}
         <AltSerit>
         {soruGoster && (

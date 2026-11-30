@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Ders, Ogrenci, Oturum, PuanSatiri, Yoklama } from '../lib/tipler'
 import KayipDenemeleri from '../bilesenler/KayipDenemeleri'
-import { DERSI_BITIR_SORUSU, ogrencileriGetir, ortakTelefonlar, oturumGetir, oturumlariGetir, oturumYoklamalari, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
+import { bitirOnayi, ogrencileriGetir, ortakTelefonlar, oturumGetir, oturumlariGetir, oturumYoklamalari, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
 import { oturumuExceleAktar, yarismayiExceleAktar } from '../lib/rapor'
 import { dersEtiketi, oturumAdi, saat, tarihSaat } from '../lib/bicim'
 import { onayla } from '../lib/pencere'
@@ -79,7 +79,7 @@ export default function OturumDetay() {
   }
 
   async function dersiBitir() {
-    if (!(await onayla({ baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }))) return
+    if (!(await onayla(bitirOnayi(oturum?.tur === 'etkinlik')))) return
     try {
       await oturumuBitir(oturumId)
     } catch {

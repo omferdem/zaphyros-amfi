@@ -3,7 +3,8 @@ import KumandaSes from '../bilesenler/KumandaSes'
 import KumandaNotu from '../bilesenler/KumandaNotu'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { DERSI_BITIR_SORUSU } from '../lib/veri'
+import { bitirOnayi } from '../lib/veri'
+import UiGorsel from '../bilesenler/UiGorsel'
 import { supabase } from '../lib/supabase'
 import type { AdimTuru, DersDurumu, PuanSatiri } from '../lib/tipler'
 import { KelimeBulutu, OylamaSonucu, VideoOynatici } from '../bilesenler/Etkinlik'
@@ -172,9 +173,7 @@ export default function Kumanda() {
   if (durum.bitti)
     return (
       <Kabuk>
-        <p className="text-6xl" aria-hidden>
-          🎉
-        </p>
+        <UiGorsel ad={etkinlik ? 'bitti-etkinlik' : 'bitti-ders'} boyut={160} />
         <h1 className="text-2xl font-extrabold renkli-yazi pb-1">{metin.bitti}</h1>
         <p className="text-sm text-slate-400">{durum.ders}</p>
         {hata && <p className="text-sm text-rose-200 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
@@ -485,10 +484,7 @@ export default function Kumanda() {
           className="tehlike-buton"
           disabled={mesgul}
           onClick={async () => {
-            const soru = etkinlik
-              ? { baslik: 'Etkinlik bitirilsin mi?', metin: 'Katılanların ekranında "Etkinlik bitti" görünür.', onayEtiketi: 'Etkinliği bitir', tehlike: true }
-              : { baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }
-            if (await onayla(soru)) komut('ders_bitir')
+            if (await onayla(bitirOnayi(etkinlik))) komut('ders_bitir')
           }}
         >
           ⏹ {etkinlik ? 'Etkinliği bitir' : 'Dersi bitir'}

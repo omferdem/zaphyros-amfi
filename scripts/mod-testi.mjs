@@ -16,10 +16,11 @@ const arg = (a, v) => {
   const i = process.argv.indexOf(`--${a}`)
   return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : v
 }
-const CIKTI = join(KOK, 'denetim', arg('etiket', 'v0.73.1'), 'mod')
+const ADRES = arg('adres', '')
+const CIKTI = join(KOK, 'denetim', arg('etiket', 'v0.73.1'), ADRES ? 'mod-canli' : 'mod')
 mkdirSync(CIKTI, { recursive: true })
 const SIFRE = readFileSync(join(KOK, 'denetim', '.gizli-sifre'), 'utf8').trim()
-const BASE = 'http://localhost:4191/'
+const BASE = ADRES || 'http://localhost:4191/'
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms))
 const hoca = createClient(AYAR.supabaseUrl, AYAR.supabaseKey, { auth: { persistSession: false } })
 const anon = createClient(AYAR.supabaseUrl, AYAR.supabaseKey, { auth: { persistSession: false } })
@@ -40,15 +41,18 @@ async function temizle() {
 }
 
 async function main() {
-  execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
-  const sunucu = spawn('npx', ['vite', 'preview', '--port', '4191', '--strictPort'], { cwd: KOK, shell: true, stdio: 'ignore' })
-  for (let i = 0; i < 40; i++) {
-    try {
-      if ((await fetch(BASE)).ok) break
-    } catch {
-      /* bekle */
+  let sunucu
+  if (!ADRES) {
+    execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
+    sunucu = spawn('npx', ['vite', 'preview', '--port', '4191', '--strictPort'], { cwd: KOK, shell: true, stdio: 'ignore' })
+    for (let i = 0; i < 40; i++) {
+      try {
+        if ((await fetch(BASE)).ok) break
+      } catch {
+        /* bekle */
+      }
+      await bekle(500)
     }
-    await bekle(500)
   }
   let tarayici
   try {
@@ -197,7 +201,7 @@ async function main() {
     await tarayici?.close()
     await temizle().catch(() => {})
     try {
-      execSync(`taskkill /pid ${sunucu.pid} /T /F`, { stdio: 'ignore' })
+      execSync(`taskkill /pid ${sunucu?.pid} /T /F`, { stdio: 'ignore' })
     } catch {
       /* kapandı */
     }

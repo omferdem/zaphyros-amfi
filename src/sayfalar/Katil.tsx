@@ -545,7 +545,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
             ✓ {ad ? `${ad}, ` : ''}yoklama alındı
           </span>
         )}
-        {seri && seri.seri >= 2 && (
+        {tur !== 'etkinlik' && seri && seri.seri >= 2 && (
           <span className="shrink-0 text-[11px] font-mono font-bold text-sari bg-sari/15 border border-sari/35 rounded-lg px-2 py-1 whitespace-nowrap" title={`${seri.toplam} dersin ${seri.katilan}'ine katıldın`}>
             <Gorsel ad={`rozet-seri-${seri.seri >= 10 ? 3 : seri.seri >= 5 ? 2 : 1}.webp`} emoji={seri.seri >= 5 ? '⭐' : '🔥'} className="inline-block w-5 h-5 align-text-bottom mr-0.5" emojiClass="" /> {seri.seri} ders üst üste
           </span>
@@ -650,14 +650,14 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
               <div className="glass-panel p-5 space-y-3 text-left border-ze-cyan/40">
                 <div className="flex items-center gap-2 text-ze-yellow font-display font-bold text-sm">
                   <span aria-hidden>🏆</span>
-                  <span>Bugünkü ders karnen</span>
+                  <span>{tur === 'etkinlik' ? 'Karnen' : 'Bugünkü ders karnen'}</span>
                 </div>
                 <p className="font-display font-bold text-base leading-snug">
                   Bugünkü yarışmada {karne.oyuncu} kişi arasında <span className="text-ze-cyan">{karne.sira}. oldun</span>, <span className="font-mono text-ze-lime">{karne.toplam} puan</span>
                 </p>
               </div>
             )}
-            {seri && seri.seri >= 2 && (
+            {tur !== 'etkinlik' && seri && seri.seri >= 2 && (
               <div className="glass-panel p-4 flex items-center justify-between bg-ze-yellow/10 border-ze-yellow/35">
                 <div className="flex items-center gap-2.5 text-left">
                   <span className="w-10 h-10 rounded-xl bg-ze-yellow/20 text-ze-yellow flex items-center justify-center text-lg" aria-hidden>

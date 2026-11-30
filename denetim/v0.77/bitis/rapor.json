@@ -1,0 +1,62 @@
+[
+  {
+    "tamam": true,
+    "ad": "etkinlik: oturum türü",
+    "not": "etkinlik"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: onay kutusu etkinlikten söz eder",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: hoca bitiş görseli",
+    "not": "./gorseller/ui-bitti-etkinlik.webp"
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: hoca bitiş ekranında ders ve yoklama sözü yok",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: telefonda \"Karnen\", ders ve yoklama sözü yok",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik: sayfa hatası yok",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "ders: oturum türü",
+    "not": "ders"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: onay kutusu metni korunur",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "ders: hoca bitiş görseli",
+    "not": "./gorseller/ui-bitti-ders.webp"
+  },
+  {
+    "tamam": true,
+    "ad": "ders: hoca bitiş ekranı",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "ders: telefonda ders karnesi",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "ders: sayfa hatası yok",
+    "not": ""
+  }
+]

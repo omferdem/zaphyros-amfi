@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { supabase } from '../lib/supabase'
 import type { Adim, Ders, DersDurumu, Oturum, PuanSatiri, Sunum } from '../lib/tipler'
-import { DERSI_BITIR_SORUSU, oturumGetir, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
+import { bitirOnayi, oturumGetir, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
 import Konfeti from '../bilesenler/Konfeti'
 import Halka from '../bilesenler/Halka'
 import { adimlariGetir, adimlarEkle, akisGetir, akislariGetir, sorulariGetir, sunumlariGetirIdIle } from '../lib/akis'
@@ -616,7 +616,7 @@ export default function Sahne() {
     // Dönülecek akış yoksa (ders yoklama ekranından açılmıştı) Zapoot akışından çıkılır ve yoklama ekranı açılır
     const degisiklik = hedefAkis ? { lesson_id: hedefAkis, aktif_adim: hedefAdim, aktif_tur: null } : { lesson_id: null, aktif_adim: null, aktif_tur: null }
     const { error } = await supabase.from('sessions').update(degisiklik).eq('id', oturumId)
-    if (error) return void bildir('Derse dönülemedi. Bağlantını kontrol edip tekrar dene.')
+    if (error) return void bildir(`${etkinlikMi ? 'Akışa' : 'Derse'} dönülemedi. Bağlantını kontrol edip tekrar dene.`)
     setOturum((o) => (o ? { ...o, ...degisiklik } : o))
     // Zapoot bitti: oyun panelleri kapanır, perdede yalnızca ders akışı kalır
     await oyunuAc(oturumId, null)
@@ -708,12 +708,12 @@ export default function Sahne() {
   }
 
   async function dersiBitir() {
-    if (!(await onayla({ baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }))) return
+    if (!(await onayla(bitirOnayi(etkinlikMi)))) return
     try {
       const o = await oturumuBitir(oturumId)
       setOturum((e) => (e ? { ...e, ...o } : e))
     } catch {
-      void bildir('Ders bitirilemedi. İnternet bağlantını kontrol edip tekrar dene.')
+      void bildir(`${etkinlikMi ? 'Etkinlik' : 'Ders'} bitirilemedi. İnternet bağlantını kontrol edip tekrar dene.`)
     }
   }
 
@@ -722,7 +722,7 @@ export default function Sahne() {
       const o = await oturumuYenidenAc(oturumId)
       setOturum((e) => (e ? { ...e, ...o } : e))
     } catch {
-      void bildir('Ders yeniden açılamadı. Tekrar dene.')
+      void bildir(`${etkinlikMi ? 'Etkinlik' : 'Ders'} yeniden açılamadı. Tekrar dene.`)
     }
   }
 
@@ -1159,8 +1159,8 @@ function DersBitti({ oturum, katilan, yenidenAc }: { oturum: Oturum & { courses:
     <main className="min-h-screen flex items-center justify-center p-6">
       <Konfeti />
       <section className="cam-panel rounded-[2rem] p-8 sm:p-12 text-center space-y-6 max-w-xl w-full girdi">
-        <p className="text-7xl suzul" aria-hidden>
-          🎉
+        <p className="suzul flex justify-center" data-denetim="bitis-gorseli">
+          <UiGorsel ad={etkinlik ? 'bitti-etkinlik' : 'bitti-ders'} boyut="min(28vh, 14rem)" />
         </p>
         <div className="space-y-1">
           <h1 className="text-4xl sm:text-5xl font-extrabold renkli-yazi pb-1">{MOD_METINLERI[etkinlik ? 'etkinlik' : 'ders'].bitti}</h1>

@@ -167,8 +167,13 @@ export async function oturumuYenidenAc(id: string): Promise<Oturum> {
   return data as Oturum
 }
 
-export const DERSI_BITIR_SORUSU =
+const DERSI_BITIR_SORUSU =
   'Ders bitirilsin mi? Yoklama kapanır ve öğrencilerin telefonunda "Ders bitti" görünür. İstersen sonra yeniden açabilirsin.'
+const ETKINLIGI_BITIR_SORUSU = 'Etkinlik bitirilsin mi? Öğrencilerin telefonunda "Etkinlik bitti" görünür. İstersen sonra yeniden açabilirsin.'
+
+/** Bitirme onayının metni moda göredir: etkinlikte ders ve yoklama sözü geçmez. */
+export const bitirOnayi = (etkinlik: boolean) =>
+  etkinlik ? { baslik: ETKINLIGI_BITIR_SORUSU, onayEtiketi: 'Etkinliği bitir', tehlike: true } : { baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }
 
 /**
  * Yeni oturum açar; aynı dersin hâlâ açık kalmış eski oturumlarını kapatır.

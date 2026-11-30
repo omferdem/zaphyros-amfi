@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Akis, Ders, Ogrenci, Oturum, Yoklama } from '../lib/tipler'
-import { DERSI_BITIR_SORUSU, dersGetir, dersYoklamalari, misafirKatilimlari, ogrencileriGetir, oturumBaslat, oturumlariGetir, oturumuBitir } from '../lib/veri'
+import { bitirOnayi, dersGetir, dersYoklamalari, misafirKatilimlari, ogrencileriGetir, oturumBaslat, oturumlariGetir, oturumuBitir } from '../lib/veri'
 import { dosyadanAyristir, metindenAyristir, type AyristirmaSonucu } from '../lib/sinifListesi'
 import { misafirYoklamalari, raporHesapla, raporuExceleAktar } from '../lib/rapor'
 import { oturumAdi, tarihSaat } from '../lib/bicim'
@@ -281,7 +281,7 @@ function Oturumlar(props: {
   }
 
   async function bitir(o: Oturum) {
-    if (!(await onayla({ baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }))) return
+    if (!(await onayla(bitirOnayi(false)))) return
     try {
       await oturumuBitir(o.id)
     } catch {

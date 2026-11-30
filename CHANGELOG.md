@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.77.6 (30 Kasım 2026)
+Yeni veritabanı değişikliği yok.
+- Etkinlikte bitirme onayı artık etkinlikten söz eder ("Etkinlik bitirilsin mi?"); ders ve yoklama sözü geçmez. Derste metin aynı.
+- Etkinlikte telefonda "Karnen" yazar; ders katılım serisi yalnız derste görünür.
+- Hoca bitiş ekranında ve kumandada emoji yerine bitiş çizimi.
+- Test: `scripts/bitis-metni-testi.mjs`, `scripts/canli-40-testi.mjs`; yoklama testi canlı siteye de çalışır.
+
 ## v0.77.5 (30 Kasım 2026)
 `0062_bitis_nedeni.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`sessions.bitis_nedeni`). Birleşik v0.77 promptundaki v0.77.2 ile v0.77.5 arasındaki işler aynı dosyalara dokunduğu için tek sürümde yayınlandı.
 - **Görseller ekrana bağlandı:** panel kartları ve başlık şeridi, öğrenci düğmeleri, tepkiler, maskot (bekleme, el kaldırma; etkinlikte doğru ve yanlış), takım amblemleri (9. takım artık Gri, 10. takım Lacivert), enerji ve can simgeleri, kupa ve madalyalar, takım podyumu, oyun kapakları, lobi arka planı, bitiş ve yoklama çizimleri, boş ve bağlantı koptu durumları, etkinlikte takma ad avatarı. Görsel yüklenemezse emoji görünür.

@@ -389,6 +389,8 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
   const berabere = takimlar.filter((t) => t.sira === 1)
   // Puan alan yoksa (cevap gelmediyse ya da hepsi yanlışsa) kazanan yazılmaz
   const puanVar = !!puanlar?.some((p) => p.puan > 0)
+  // Takımların hiçbiri puan almadıysa (ör. oyuncular takımsız kaldıysa) kazanan ya da beraberlik yazılmaz
+  const takimPuaniVar = puanVar && (kavga || (kazananTakim?.ortalama ?? 0) > 0)
 
   return (
     <div {...finalKatmani} className="fixed inset-0 z-[62] bg-slate-950/95 backdrop-blur overflow-y-auto p-6 pt-20">
@@ -400,17 +402,17 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
         {beceri && ilk3[0] && asama >= 3 && <p className="text-3xl font-display font-extrabold text-ze-cyan animate-pop">🎯 Nişancı ödülü: {ilk3[0].ad}</p>}
         {puanlar && puanlar.length > 0 && !puanVar && <p className="text-xl font-bold text-slate-300">Bu turda doğru cevap gelmedi.</p>}
         {kavga && puanVar && ilk3[0] && asama >= 3 && <p className="text-3xl font-display font-extrabold text-ze-cyan animate-pop">🥋 Mahalle Kahramanı: {ilk3[0].ad}</p>}
-        {takimli && puanVar && berabere.length > 1 && (
+        {takimli && takimPuaniVar && berabere.length > 1 && (
           <p className="text-2xl font-bold text-ze-yellow animate-pop">
-            Berabere: {berabere.map((t) => takimBilgisi(t.takim).ad).join(' ve ')} · üye başı {berabere[0].ortalama} puan
+            Berabere: {berabere.map((t) => takimBilgisi(t.takim).ad).join(', ')} · üye başı {berabere[0].ortalama} puan
           </p>
         )}
-        {takimli && kazananTakim && puanVar && berabere.length <= 1 && (
+        {takimli && kazananTakim && takimPuaniVar && berabere.length <= 1 && (
           <p className="text-2xl font-bold text-ze-yellow animate-pop">
             Kazanan takım: <TakimAmblemi no={kazananTakim.takim} boyut={40} /> {takimBilgisi(kazananTakim.takim).ad} · {kavga ? 'kalan can' : beceri ? 'toplam' : 'üye başı'} {kazananTakim.ortalama}{kavga ? '' : ' puan'}
           </p>
         )}
-        {takimli && puanVar && takimlar.length > 1 && asama >= 3 && (
+        {takimli && takimPuaniVar && takimlar.length > 1 && asama >= 3 && (
           <div className="relative mx-auto w-56 h-56" data-denetim="takim-podyumu">
             <UiGorsel ad="podyum" boyut={224} />
             {/* Görseldeki basamakların üstü: ortada birinci, solda ikinci, sağda üçüncü */}

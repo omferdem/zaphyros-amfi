@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import HedefTahtasi from './HedefTahtasi'
 import { titresimAcikMi, titresimAyarla, titret } from '../lib/titresim'
 import { gorselAdresi } from './Gorsel'
+import { useBeceriKaydi } from '../lib/beceriKaydi'
 
 interface Atis {
   halka: number
@@ -24,13 +25,15 @@ const OTOMATIK_ANI = 10_700
  * Telefondaki beceri aşaması: soru sonucu açılınca doğru bilen öğrenci 8 saniye içinde nişan noktasını durdurur.
  * Oyun "Hedefi Vur" değilse hiçbir şey çizmez. Dokunuşta yalnızca geçen süre gönderilir; puanı sunucu hesaplar.
  */
-export default function HedefAtisi({ oturum }: { oturum: string }) {
+export default function HedefAtisi({ oturum, kaydet = false }: { oturum: string; /** Etkinlikte beceri denemesi kaydı tutulur */ kaydet?: boolean }) {
   const [d, setD] = useState<Durum>({ asama: 'yok' })
   const [ms, setMs] = useState(0)
   const [hata, setHata] = useState(false)
   const atildi = useRef(false)
   const [titresim, setTitresim] = useState(titresimAcikMi)
   const bicimRef = useRef<HedefBicimi>('okculuk')
+
+  const ilkDokunma = useBeceriKaydi(oturum, 'hedef', kaydet, d.asama === 'nisan' ? d.sifir : null, d.asama === 'sonuc')
 
   const sonucuGoster = useCallback(
     async (atis: Atis) => {
@@ -148,7 +151,7 @@ export default function HedefAtisi({ oturum }: { oturum: string }) {
   const bitti = kalan <= 0
   // Gövdeye taşınır: üstteki kartların hareket efekti "fixed" katmanı kendi içine hapseder, tepki şeridi de üstüne binerdi
   return createPortal(
-    <div className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none touch-none" data-denetim="hedef-nisan" role="dialog" aria-label="Nişan al">
+    <div onPointerDownCapture={ilkDokunma} className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none touch-none" data-denetim="hedef-nisan" role="dialog" aria-label="Nişan al">
       <div className="flex items-center justify-between gap-2">
         <p className="font-display font-extrabold text-lg flex items-center gap-2">
           <img src={gorselAdresi(d.bicim === 'dart' ? 'ok-dart.webp' : 'ok-yay.webp')} alt="" width={40} height={40} className="w-10 h-10 object-contain" onError={(e) => (e.currentTarget.hidden = true)} />

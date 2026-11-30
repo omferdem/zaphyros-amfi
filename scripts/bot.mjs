@@ -149,6 +149,7 @@ async function beceriOyna() {
         atis++
         puan += r.puan
       }
+      await beceriKaydi(b, 'hedef')
     }),
   )
   if (atis) log(`nişan: ${atis} atış, ${puan} puan`)
@@ -175,6 +176,7 @@ async function durbunOyna() {
         atis++
         puan += a.puan
       }
+      await beceriKaydi(b, 'nisan')
     }),
   )
   if (atis) log(`dürbün: ${atis} atış, ${puan} puan`)
@@ -190,11 +192,16 @@ async function kavgaOyna() {
       const rakipler = Array.from({ length: v.takim_sayisi }, (_, i) => i + 1).filter((t) => t !== v.takim)
       const { data: r } = await sb.rpc('kavga_hamle', { p_session: oturum, p_cihaz: b.cihaz, p_hamle: ['yumruk', 'tekme', 'salto'][Math.floor(Math.random() * 3)], p_hedef: rakipler[Math.floor(Math.random() * rakipler.length)] })
       if (r?.durum) hamle++
+      await beceriKaydi(b, 'kavga')
     }),
   )
   if (hamle) log(`kapışma: ${hamle} hamle`)
 }
 const sinirla = (n, en) => Math.max(0, Math.min(en, n))
+/** Etkinlikte telefonun gönderdiği beceri denemesi kaydı (ders oturumunda sunucu yok sayar) */
+async function beceriKaydi(b, oyun) {
+  await sb.rpc('beceri_kaydet', { p_session: oturum, p_cihaz: b.cihaz, p_oyun: oyun, p_ilk_ms: Math.round(rastgele(300, 2500)), p_tarayici: Math.random() < 0.6 ? 'android' : 'iphone', p_genislik: Math.random() < 0.2 ? 360 : 390 })
+}
 /** Rastgele bir kırmızı ya da mavi balonun o andaki yeri (src/lib/nisan.ts formülü) */
 function nisanHedefi(tohum, ms) {
   const no = Math.random() < 0.5 ? 0 : 1

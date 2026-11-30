@@ -6,6 +6,7 @@ import { HAMLELER, HAMLE_BILGISI, KAVGA_SURESI_MS, kavgaHesapla, type Dovuscu, t
 import { takimBilgisi } from '../lib/takim'
 import { titret } from '../lib/titresim'
 import { TakimAmblemi } from './UiGorsel'
+import { useBeceriKaydi } from '../lib/beceriKaydi'
 
 interface Hak {
   hata?: string
@@ -38,7 +39,7 @@ async function dovusculeriGetir(oturum: string): Promise<Dovuscu[]> {
  * Telefondaki hamle ekranı: soru sonucu açılınca doğru bilen öğrenci 8 saniye içinde bir hareket ve (üç takımda) hedef
  * seçer; tek mesaj gider. Oyun "Mahalle Kapışması" değilse hiçbir şey çizmez.
  */
-export default function KavgaHamlesi({ oturum }: { oturum: string }) {
+export default function KavgaHamlesi({ oturum, kaydet = false }: { oturum: string; /** Etkinlikte beceri denemesi kaydı tutulur */ kaydet?: boolean }) {
   const [d, setD] = useState<Durum>({ asama: 'yok' })
   const [takimlar, setTakimlar] = useState<Dovuscu[]>([])
   const [hedef, setHedef] = useState<number | null>(null)
@@ -67,6 +68,8 @@ export default function KavgaHamlesi({ oturum }: { oturum: string }) {
       iptal = true
     }
   }, [oturum])
+
+  const ilkDokunma = useBeceriKaydi(oturum, 'kavga', kaydet, d.asama === 'secim' ? d.sifir : null, d.asama === 'sonuc')
 
   const secim = d.asama === 'secim' ? d : null
   const rakipler = secim ? Array.from({ length: secim.sayi }, (_, i) => i + 1).filter((t) => t !== secim.takim) : []
@@ -135,7 +138,7 @@ export default function KavgaHamlesi({ oturum }: { oturum: string }) {
   const kalan = Math.max(0, KAVGA_SURESI_MS - ms)
   const benim = takimBilgisi(d.takim)
   return createPortal(
-    <div className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none overflow-y-auto" data-denetim="kavga" role="dialog" aria-label="Hamleni seç">
+    <div onPointerDownCapture={ilkDokunma} className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none overflow-y-auto" data-denetim="kavga" role="dialog" aria-label="Hamleni seç">
       <div className="flex items-center justify-between gap-2">
         <p className="font-display font-extrabold text-lg">
           <span className={benim.yazi}>

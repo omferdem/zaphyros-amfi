@@ -167,3 +167,7 @@ PPTX'i tarayıcıda birebir çizmek güvenilir değil. Hoca sunumu **PDF olarak*
 ### Rozetler (0063)
 
 Rozetler yalnız sunucuda hesaplanır (`ozel.rozet_hesapla`): oturum bitince tetikleyiciyle, oyun finalinde perdenin `rozetleri_hesapla` çağrısıyla. Telefon bitiş ekranında ve (derste) bekleme ekranında bir kez `rozetlerim` çağırır; perde finalde bir hesap ve bir okuma yapar. 200 öğrenci için ders başına yaklaşık 400 ek istek. Tabloda ad tutulmaz; etkinlik rozetleri `etkinlik_temizle` ile silinir. "Tam yoklama" için `attendance.turlar` katılınan yoklama turlarını tutar.
+
+### Beceri denemesi kaydı (0064, Faz 0)
+
+Yalnız etkinlikte, telefon beceri sonucuna geçince bir `beceri_kaydet` çağırır (200 öğrenci, 20 soruda en çok 4.000 istek); bitişte bir `beceri_anketi_durumu` ve isteğe bağlı bir yazma. Atış zamanı, otomatik atış ve sonuç oyun tablolarından okunur; günlükte yalnız tarayıcı ailesi, ekran genişliği ve ilk dokunma anı tutulur. Veri etkinlikle birlikte 24 saatte silinir.

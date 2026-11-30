@@ -6,6 +6,7 @@ import { NEFES_MS, NISAN_BOY, NISAN_EN, NISAN_SURESI_MS, nisanHedefleri, nisanIs
 import { titresimAcikMi, titresimAyarla, titret } from '../lib/titresim'
 import NisanHedefiCizimi from './NisanHedefiCizimi'
 import { gorselAdresi } from './Gorsel'
+import { useBeceriKaydi } from '../lib/beceriKaydi'
 
 interface Atis {
   ms: number
@@ -47,7 +48,7 @@ const sinirla = (n: number, en: number) => Math.max(0, Math.min(en, n))
  * kaldırılınca atış gider. Atışlar mermi bitince ya da süre dolunca tek mesajda gönderilir; isabeti sunucu hesaplar.
  * Oyun "Keskin Nişancı" değilse hiçbir şey çizmez.
  */
-export default function NisanAtisi({ oturum }: { oturum: string }) {
+export default function NisanAtisi({ oturum, kaydet = false }: { oturum: string; /** Etkinlikte beceri denemesi kaydı tutulur */ kaydet?: boolean }) {
   const [d, setD] = useState<Durum>({ asama: 'yok' })
   const [ms, setMs] = useState(0)
   const [nisan, setNisan] = useState({ x: NISAN_EN / 2, y: NISAN_BOY / 2 })
@@ -61,6 +62,8 @@ export default function NisanAtisi({ oturum }: { oturum: string }) {
   const bitti = useRef(false)
   const konum = useRef(nisan)
   konum.current = nisan
+
+  const ilkDokunma = useBeceriKaydi(oturum, 'nisan', kaydet, d.asama === 'nisan' ? d.sifir : null, d.asama === 'sonuc')
 
   const sonucuGoster = useCallback(
     async (liste: Sonuc[], mermi: number) => {
@@ -221,7 +224,7 @@ export default function NisanAtisi({ oturum }: { oturum: string }) {
   const kalan = Math.max(0, NISAN_SURESI_MS - ms)
   const nefes = tutulan === 0 ? 1 : Math.max(0, 1 - tutulan / NEFES_MS)
   return createPortal(
-    <div className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none touch-none" data-denetim="nisan" role="dialog" aria-label="Nişan al">
+    <div onPointerDownCapture={ilkDokunma} className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none touch-none" data-denetim="nisan" role="dialog" aria-label="Nişan al">
       <div className="flex items-center justify-between gap-2">
         <p className="font-display font-extrabold text-lg" data-denetim="mermi" aria-label={`${d.mermi - atilan.length} mermi`}>
           🎯 {'●'.repeat(d.mermi - atilan.length)}

@@ -20,6 +20,7 @@ import { MOD_METINLERI, useOturumBilgisi } from '../lib/oturumBaglami'
 import AvatarSimgesi from '../bilesenler/Avatar'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { Rozetlerim } from '../bilesenler/Rozetler'
+import BeceriAnketi from '../bilesenler/BeceriAnketi'
 
 interface Bilet {
   bilet: string
@@ -673,6 +674,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
               </div>
             )}
             <Rozetlerim oturum={oturum} bitti />
+            {tur === 'etkinlik' && <BeceriAnketi oturum={oturum} />}
             <p className="text-xs text-slate-400">Bu sayfayı kapatabilirsin.</p>
           </div>
         ) : adim?.tur === 'slayt' ? (

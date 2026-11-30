@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.78.0 (30 Kasım 2026)
+`0064_beceri_gunlugu.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`beceri_gunlugu`, `beceri_anketi`, `beceri_kaydet`, `beceri_anketi_durumu`, `beceri_anketi_yaz`, `beceri_ozeti`).
+- **Faz 0, beceri denemesi kaydı:** etkinliklerde Hedefi Vur, Keskin Nişancı ve Mahalle Kapışması için cihaz ailesi, ekran genişliği ve ilk dokunma süresi kaydedilir. Oyun kuralları değişmedi.
+- Etkinlik bitince telefonda atlanabilir üç soruluk anket.
+- Panel: "Beceri denemesi özeti" (otomatik atış oranı, tamamlama süresi, cihazlar, anket, eşik uyarıları).
+- Test: `scripts/beceri-gunlugu-testi.mjs`. Rapor ve deneme adımları: `denetim/v0.78/KONTROL.md`.
+
 ## v0.77.8 (30 Kasım 2026)
 Yeni veritabanı değişikliği yok.
 - Finalde takımların hiçbiri puan almadıysa (oyuncular takımsız kaldıysa) "kazanan" ya da "berabere" yazılmaz.

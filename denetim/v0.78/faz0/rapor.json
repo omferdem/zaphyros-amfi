@@ -1,0 +1,67 @@
+[
+  {
+    "tamam": true,
+    "ad": "okculuk: telefonda beceri ekranı açılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "nisan: telefonda beceri ekranı açılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "kavga: telefonda beceri ekranı açılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik bitince telefonda anket",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "anket gönderilir",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "özette üç oyun",
+    "not": "[{\"hak\":3,\"kisi\":3,\"orta\":1,\"oyun\":\"hedef\",\"soru\":1,\"hizli\":2,\"ort_ms\":3517,\"sinirda\":0,\"otomatik\":0,\"ort_ilk_ms\":1502},{\"hak\":3,\"kisi\":3,\"orta\":1,\"oyun\":\"kavga\",\"soru\":1,\"hizli\":1,\"ort_ms\":2959,\"sinirda\":0,\"otomatik\":1,\"ort_ilk_ms\":2249},{\"hak\":2,\"kisi\":2,\"orta\":0,\"oyun\":\"nisan\",\"soru\":1,\"hizli\":2,\"ort_ms\":2257,\"sinirda\":0,\"otomatik\":0,\"ort_ilk_ms\":2011}]"
+  },
+  {
+    "tamam": true,
+    "ad": "hak sayıları oyun tablolarıyla aynı",
+    "not": "{\"hedef\":3,\"kavga\":3}"
+  },
+  {
+    "tamam": true,
+    "ad": "dokunmayan telefonun hamlesi otomatik sayılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "her hak için cihaz kaydı geldi",
+    "not": "[{\"dar\":false,\"hak\":5,\"otomatik\":1,\"tarayici\":\"android\"},{\"dar\":true,\"hak\":2,\"otomatik\":0,\"tarayici\":\"android\"},{\"dar\":true,\"hak\":1,\"otomatik\":0,\"tarayici\":\"iphone\"}]"
+  },
+  {
+    "tamam": true,
+    "ad": "anket özete yansır",
+    "not": "{\"sayi\":1,\"sure\":2,\"aciklik\":4,\"haksizlik\":1}"
+  },
+  {
+    "tamam": true,
+    "ad": "hoca özet sayfası",
+    "not": "TEST-BOT Faz0 Denemesi · 30.11.2026 21:02 Oyun Kişi / soru Hak Otomatik Ort. tamamlama İlk dokunma 3 sn altı 3 ile 6 sn 6 sn ve üstü Hedefi Vur 3 / 1 3 0 (%0) 3"
+  },
+  {
+    "tamam": true,
+    "ad": "süre eşiği uyarısı görünür (ortalama 2)",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "sayfa hatası yok",
+    "not": ""
+  }
+]

@@ -201,10 +201,10 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false }
       {sonucta && sonucum === null && <p className="text-slate-400 text-sm text-center">Sonuç geliyor…</p>}
       {sonucta && sonucum?.dogru && <Konfeti adet={36} />}
       {/* Beceri aşaması olan oyunlarda nişan ekranı; öteki oyunlarda hiçbir şey çizmez */}
-      {sonucta && sonucum?.cevapladi && <HedefAtisi oturum={oturum} />}
+      {sonucta && sonucum?.cevapladi && <HedefAtisi oturum={oturum} kaydet={!numarali} />}
       {/* Mermi biriktiği için bu soruyu cevaplamayan öğrenci de atabilir */}
-      {sonucta && <NisanAtisi oturum={oturum} />}
-      {sonucta && sonucum?.cevapladi && <KavgaHamlesi oturum={oturum} />}
+      {sonucta && <NisanAtisi oturum={oturum} kaydet={!numarali} />}
+      {sonucta && sonucum?.cevapladi && <KavgaHamlesi oturum={oturum} kaydet={!numarali} />}
 
       {/* Şıklar: açıkken dokunma kartları, sonuçta yüzdeli çubuklar */}
       {!sonucta ? (

@@ -362,6 +362,11 @@ function olcumBetigi() {
     }
   }
 
+  // Soru ve şık metinleri kutusuna sığar (kesilen satır yok)
+  for (const e of document.querySelectorAll('[data-sigan]')) {
+    if (gorunur(e) && !e.closest('[inert]') && (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2)) ihlal.push(`metin kesiliyor: ${e.textContent?.trim().slice(0, 24)} (${e.scrollHeight}/${e.clientHeight})`)
+  }
+
   // Şıklar görünür alanda ve üstü kapalı değil
   for (const sik of q('sik')) {
     const b = r(sik)

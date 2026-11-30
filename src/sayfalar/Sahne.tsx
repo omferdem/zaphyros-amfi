@@ -57,6 +57,7 @@ import { bildir, onayla } from '../lib/pencere'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { RozetSeridi } from '../bilesenler/Rozetler'
 import { kisaAdres, kokAdres } from '../lib/adres'
+import SiganMetin from '../bilesenler/SiganMetin'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -1815,11 +1816,13 @@ function SoruSahnesi({
         </p>
       </header>
 
-      <section data-denetim="icerik" className="cam-panel rounded-3xl p-[clamp(10px,2.2vh,32px)] flex items-center gap-6 flex-none max-h-[42%] min-h-0">
-        <h1 className="flex-1 min-h-0 max-h-full overflow-y-auto text-[clamp(18px,4.6vh,48px)] font-extrabold leading-tight whitespace-pre-line">{durum?.soru ?? 'Yükleniyor…'}</h1>
+      <section data-denetim="icerik" className="cam-panel rounded-3xl p-[clamp(10px,2.2vh,32px)] flex items-center gap-3 sm:gap-6 flex-none max-h-[42%] max-sm:max-h-[32%] min-h-0">
+        <SiganMetin etiket="h1" className="flex-1 min-w-0 min-h-0 max-h-full self-stretch overflow-y-auto text-[clamp(16px,min(4.6vh,6vw),48px)] font-extrabold leading-tight whitespace-pre-line">
+          {durum?.soru ?? 'Yükleniyor…'}
+        </SiganMetin>
         {!sonuc && kalan !== null && (
           <div className={Math.ceil(kalan / 1000) <= 5 ? 'acil-halka' : ''}>
-            <Halka oran={kalan / ((durum?.sure_sn ?? 20) * 1000)} etiket={Math.ceil(kalan / 1000)} boyut={Math.max(64, Math.min(150, Math.round(window.innerHeight * 0.16)))} />
+            <Halka oran={kalan / ((durum?.sure_sn ?? 20) * 1000)} etiket={Math.ceil(kalan / 1000)} boyut={Math.max(52, Math.min(150, Math.round(Math.min(window.innerHeight * 0.16, window.innerWidth * 0.18))))} />
           </div>
         )}
       </section>
@@ -1833,7 +1836,7 @@ function SoruSahnesi({
             <div
               data-denetim="sik"
               key={i}
-              className={`pop relative overflow-hidden rounded-3xl min-h-0 px-4 py-1 lg:px-6 flex items-center gap-4 text-[clamp(15px,3.6vh,36px)] font-bold leading-tight transition-all duration-500 ${sik.renk} ${
+              className={`pop relative overflow-hidden rounded-3xl min-h-0 px-4 py-1 lg:px-6 flex items-center gap-4 text-[clamp(14px,min(3.6vh,5vw),36px)] font-bold leading-tight transition-all duration-500 ${sik.renk} ${
                 sonuc && !dogru ? 'opacity-30 scale-[0.98]' : ''
               } ${dogru ? 'ring-8 ring-white scale-[1.02]' : ''}`}
               style={{ animationDelay: `${i * 70}ms` }}
@@ -1844,7 +1847,7 @@ function SoruSahnesi({
               <span className="relative w-[clamp(32px,6vh,56px)] h-[clamp(32px,6vh,56px)] rounded-xl bg-black/25 flex items-center justify-center shrink-0">
                 <span className="flex flex-col items-center leading-none"><span className="text-xs lg:text-sm opacity-80">{sik.sekil}</span>{sik.harf}</span>
               </span>
-              <span className="relative flex-1 min-w-0 max-h-full overflow-hidden">{x}</span>
+              <SiganMetin className="relative block flex-1 min-w-0 max-h-full overflow-hidden">{x}</SiganMetin>
               {sonuc && (
                 <span className="relative font-mono text-xl lg:text-3xl text-right leading-tight">
                   %{toplamCevap > 0 ? Math.round((sayi / toplamCevap) * 100) : 0}

@@ -30,6 +30,11 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
   const [mesgul, setMesgul] = useState(false)
   const [mesaj, setMesaj] = useState<{ tur: 'iyi' | 'kotu'; metin: string } | null>(null)
   // Yoklaması ve takma adı olmayan öğrenci düğmeye basınca önce takma ad ister
+  useEffect(() => {
+    if (!mesaj) return
+    const t = setTimeout(() => setMesaj(null), 8000)
+    return () => clearTimeout(t)
+  }, [mesaj])
   const [bekleyen, setBekleyen] = useState<{ tur: string; metin?: string } | null>(null)
   const [adGirdisi, setAdGirdisi] = useState('')
 
@@ -192,6 +197,12 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
           {oyunda && takim.takim !== null && <p className="text-xs text-slate-400">Oyun sürerken takım değişmez.</p>}
         </div>
       )}
+      {/* Bildirim düğmelerin üstündedir: alttaki tepki şeridi üzerine binmez */}
+      {mesaj && (
+        <p role="status" className={`text-sm rounded-xl p-3 ${mesaj.tur === 'iyi' ? 'text-emerald-200 bg-emerald-500/10' : 'text-rose-200 bg-rose-500/10'}`}>
+          {mesaj.metin}
+        </p>
+      )}
       <div className="grid grid-cols-3 gap-2">
         <button
           disabled={mesgul}
@@ -264,8 +275,6 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
           </div>
         </form>
       )}
-
-      {mesaj && <p className={`text-sm rounded-xl p-3 ${mesaj.tur === 'iyi' ? 'text-emerald-200 bg-emerald-500/10' : 'text-rose-200 bg-rose-500/10'}`}>{mesaj.metin}</p>}
 
       {d && d.sorular.length > 0 && (
         <ul className="text-xs text-slate-400 space-y-1">

@@ -130,6 +130,13 @@ try {
       await istek({ tur: 'kahoot', paket: 'UI', mod, adet: 3, zorluk: 'orta', sure: 0, lobi: true })
       await cek(perde, `lobi-${mod}-1920`, 7000)
       await perde.getByRole('button', { name: /Başlat/ }).first().click({ timeout: 5000 }).catch(() => hatalar.push(`${mod}: başlatılamadı`))
+      if (mod === 'kule') {
+      // Takıma yerleşme bildirimi düğmelerin üstünde durur; alttaki tepki şeridiyle çakışmaz
+      const bildirim = await telefon.getByRole('status').filter({ hasText: 'takıma katıldın' }).boundingBox({ timeout: 14000 }).catch(() => null)
+      const dugme = await telefon.getByRole('button', { name: /Parmak kaldır|Elini indir/ }).boundingBox({ timeout: 3000 }).catch(() => null)
+      await telefon.screenshot({ path: join(CIKTI, `${on}telefon-takim-390.png`) })
+      if (!engelli) kontrol(!!bildirim && !!dugme && bildirim.y + bildirim.height <= dugme.y + 1, 'takım bildirimi düğmelerin üstünde', JSON.stringify({ bildirim: bildirim && Math.round(bildirim.y), dugme: dugme && Math.round(dugme.y) }))
+      }
       await cek(perde, `${mod}-soru-1920`, 9000)
       await perde.getByRole('button', { name: 'Cevabı göster' }).first().click({ timeout: 4000 }).catch(() => {})
       await cek(perde, `${mod}-sahne-1920`, 5000)

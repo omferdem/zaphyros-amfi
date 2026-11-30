@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.78.1 (30 Kasım 2026)
+Yeni veritabanı değişikliği yok.
+- "Beceri denemesi özeti" sayfasında **Dosya olarak indir** (.csv, Excel ile açılır; ad ve cihaz kimliği içermez).
+- Perdede uzun soru ve şıklar kutusuna sığana kadar küçülür; telefondan açılan perdede ve 1024 genişlikte kesilme kalktı. Görsel denetim artık kesilen metni de ihlal sayar.
+- Yüzde ekleri düzeldi ("%73'ü", "%60'ı").
+- Öğrenci ekranında takım ve soru bildirimi düğmelerin üstünde görünür ve birkaç saniye sonra kalkar; tepki şeridinin altında kalmaz.
+
 ## v0.78.0 (30 Kasım 2026)
 `0064_beceri_gunlugu.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`beceri_gunlugu`, `beceri_anketi`, `beceri_kaydet`, `beceri_anketi_durumu`, `beceri_anketi_yaz`, `beceri_ozeti`).
 - **Faz 0, beceri denemesi kaydı:** etkinliklerde Hedefi Vur, Keskin Nişancı ve Mahalle Kapışması için cihaz ailesi, ekran genişliği ve ilk dokunma süresi kaydedilir. Oyun kuralları değişmedi.

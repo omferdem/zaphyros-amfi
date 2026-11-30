@@ -151,6 +151,11 @@ try {
   const metin = (await bolum.innerText().catch(() => '')).replace(/\s+/g, ' ')
   kontrol(/Hedefi Vur/.test(metin) && /Keskin Nişancı/.test(metin) && /Mahalle Kapışması/.test(metin) && /Anket \(1 kişi/.test(metin), 'hoca özet sayfası', metin.slice(0, 160))
   kontrol(/8 saniyenin artırılması/.test(metin), 'süre eşiği uyarısı görünür (ortalama 2)')
+  const [indirme] = await Promise.all([perde.waitForEvent('download', { timeout: 6000 }), perde.getByRole('button', { name: /Dosya olarak indir/ }).click()])
+  const dosya = join(CIKTI, 'beceri-ozeti.csv')
+  await indirme.saveAs(dosya)
+  const csv = readFileSync(dosya, 'utf8')
+  kontrol(indirme.suggestedFilename().endsWith('.csv') && csv.charCodeAt(0) === 0xfeff && /TEST-BOT Faz0 Denemesi/.test(csv) && /Hedefi Vur;\d/.test(csv) && !csv.includes(cihaz), 'özet dosya olarak iner, cihaz kimliği içermez', indirme.suggestedFilename())
   kontrol(hatalar.length === 0, 'sayfa hatası yok', hatalar.join(' | '))
   writeFileSync(join(CIKTI, 'rapor.json'), JSON.stringify(sonuc, null, 2))
   const kaldi = sonuc.filter((r) => !r.tamam).length

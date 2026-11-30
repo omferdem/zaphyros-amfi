@@ -17,6 +17,7 @@ import { oyuncuYorumlari } from '../lib/yorum'
 import { useSahne } from '../lib/katmanlar'
 import { OyunKapagi } from './UiGorsel'
 import { OYUNLAR } from '../lib/oyun'
+import { yuzdeIyelik } from '../lib/turkce'
 
 const ANAHTAR = (oturum: string) => `amfi_zombi_${oturum}`
 const KARAKTERLER = ['🧑‍🎓', '👩‍🎓', '🧙', '🦸', '🥷', '🧑‍🚀', '👨‍🔬', '👩‍🎨', '🧝', '🕵️', '👩‍🚀', '🧑‍🍳', '🦹', '🤠', '👩‍🏫', '🧑‍🎤']
@@ -256,7 +257,7 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
         <span className="text-sm">
           Yakalanan <b className="text-rose-300 text-lg tabular-nums">{d.yakalanan}</b>
         </span>
-        <span className="text-xs text-slate-400">Kurtulmak için oyun sonunda sınıfın %{Math.round(KURTULMA_ORANI * 100)}'i yakalanmadan kalmalı ({d.kurtulan} kişi kurtuldu)</span>
+        <span className="text-xs text-slate-400">Kurtulmak için oyun sonunda sınıfın {yuzdeIyelik(KURTULMA_ORANI * 100)} yakalanmadan kalmalı ({d.kurtulan} kişi kurtuldu)</span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kapat}>
           Küçült
         </button>

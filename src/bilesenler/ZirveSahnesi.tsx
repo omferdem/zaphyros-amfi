@@ -10,6 +10,7 @@ import type { SoruJokerleri } from './MerdivenPaneli'
 import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
 import { takimBilgisi } from '../lib/takim'
 import { OYUNLAR } from '../lib/oyun'
+import { yuzdeIyelik } from '../lib/turkce'
 
 /**
  * Zirveye Tırmanış: sınıf bir tırmanış ekibidir. Dağın eteğinden zirveye kıvrılan patikada kamplar sıralanır;
@@ -228,7 +229,7 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
           <div ref={bobRef} className="flex flex-col items-center">
             {sonOran !== null && sonSonuc && (
               <span className={`mb-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[1.5cqw] font-bold ${sonSonuc === 'dustu' ? 'bg-rose-500/80 border-rose-200/40' : 'bg-emerald-500/80 border-emerald-200/40'}`}>
-                {sonSonuc === 'dustu' ? `Çığ! Sınıfın %${sonOran}'i bildi` : `Sınıfın %${sonOran}'i bildi`}
+                {sonSonuc === 'dustu' ? `Çığ! Sınıfın ${yuzdeIyelik(sonOran ?? 0)} bildi` : `Sınıfın ${yuzdeIyelik(sonOran ?? 0)} bildi`}
               </span>
             )}
             <div className="flex items-end -space-x-[1.2cqw]">
@@ -272,7 +273,7 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
             <p className="font-display font-extrabold text-[2.8cqw]">⛰ {OYUNLAR.merdiven.ad}: nasıl oynanır?</p>
             <ul className="list-disc pl-[2.5cqw] space-y-[0.6cqw] text-slate-200">
               <li>Sınıf bir tırmanış ekibidir; zirveye {n} kamp var.</li>
-              <li>Her soruda sınıfın en az %{d.esik}'i doğru bilirse ekip bir kamp yukarı çıkar.</li>
+              <li>Her soruda sınıfın en az {yuzdeIyelik(d.esik)} doğru bilirse ekip bir kamp yukarı çıkar.</li>
               <li>Bilemezse çığ düşer, ekip son güvenli kampa (⛺ bayraklı) kayar.</li>
               <li>Üç eşya: ✂ Kestirme yol, 📻 Telsizle şerpaya sor, 🫁 Oksijen tüpü.</li>
             </ul>

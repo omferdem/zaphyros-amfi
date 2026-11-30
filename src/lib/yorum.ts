@@ -1,6 +1,8 @@
 // Yorumcu bandı: her sonuçtan sonra perdede tek satırlık, gerçek verilere dayalı kısa yorum.
 // Saf kurallar (ekran ve veritabanı bilmez). Kimseyle alay etmez; aynı yorum üst üste gelmez.
 
+import { yuzdeIyelik } from './turkce'
+
 export type YorumSonucu = 1 | 0 | -1 | null
 
 export interface YorumOyuncusu {
@@ -51,9 +53,9 @@ export function sinifYorumlari(oran: number, oynanan: number, toplam: number, ge
   // Aynı aralıkta art arda gelen sorularda iki söyleyiş dönüşümlü kullanılır
   const v = oynanan % 2
   const sec = (a: string, b2: string) => (v === 0 ? a : b2)
-  if (o >= 90) liste.push({ anahtar: 'cok-kolay', metin: sec(`Sınıfın %${o}'i bildi, bu soru kolay geldi 👏`, `%${o} doğru, sınıf soruyu uçurdu 🚀`) })
-  else if (o >= 75) liste.push({ anahtar: 'kolay', metin: sec(`Sınıfın %${o}'i doğru cevapladı, güzel gidiyor`, `%${o} doğru, sınıf ısındı 👍`) })
-  else if (o >= 60) liste.push({ anahtar: 'orta-iyi', metin: sec(`Sınıfın %${o}'i bildi, fena değil`, `Soruyu sınıfın %${o}'i doğru yaptı`) })
+  if (o >= 90) liste.push({ anahtar: 'cok-kolay', metin: sec(`Sınıfın ${yuzdeIyelik(o)} bildi, bu soru kolay geldi 👏`, `%${o} doğru, sınıf soruyu uçurdu 🚀`) })
+  else if (o >= 75) liste.push({ anahtar: 'kolay', metin: sec(`Sınıfın ${yuzdeIyelik(o)} doğru cevapladı, güzel gidiyor`, `%${o} doğru, sınıf ısındı 👍`) })
+  else if (o >= 60) liste.push({ anahtar: 'orta-iyi', metin: sec(`Sınıfın ${yuzdeIyelik(o)} bildi, fena değil`, `Soruyu sınıfın ${yuzdeIyelik(o)} doğru yaptı`) })
   else if (o >= 40) liste.push({ anahtar: 'ikiye-bolundu', metin: sec(`Sınıf ikiye bölündü: %${o} bildi, %${100 - o} bilemedi`, `Kafalar karıştı: %${o} doğru, %${100 - o} yanlış`) })
   else if (o >= 20) liste.push({ anahtar: 'zor', metin: sec(`Bu soru zorladı, %${o} doğru cevap verdi`, `Sert soruydu: yalnızca %${o} bildi`) })
   else liste.push({ anahtar: 'cok-zor', metin: sec(`Soru sınıfa baskın çıktı, yalnızca %${o} bildi`, `%${o} doğru: bu soru kolay pes etmedi`) })

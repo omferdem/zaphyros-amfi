@@ -3,10 +3,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { BECERI_OYUN_ADI, beceriUyarilari, yuzde, type BeceriOturumu } from '../lib/beceriOzeti'
+import { BECERI_OYUN_ADI, beceriCsv, beceriUyarilari, yuzde, type BeceriOturumu } from '../lib/beceriOzeti'
 
 const sn = (ms: number | null) => (ms === null ? '-' : `${(ms / 1000).toFixed(1)} sn`)
 const AILE: Record<string, string> = { android: 'Android', iphone: 'iPhone', diger: 'Diğer', bilinmiyor: 'Bilinmiyor (kayıt gelmedi)' }
+
+/** Excel Türkçe karakterleri doğru okusun diye dosyanın başına bayt sırası işareti konur */
+function indir(liste: BeceriOturumu[]) {
+  const adres = URL.createObjectURL(new Blob(['\uFEFF', beceriCsv(liste)], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = adres
+  a.download = `beceri-ozeti-${new Date().toISOString().slice(0, 10)}.csv`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(adres), 10_000)
+}
 
 export default function BeceriOzeti() {
   const [liste, setListe] = useState<BeceriOturumu[] | null>(null)
@@ -31,9 +41,12 @@ export default function BeceriOzeti() {
         <button className="ikincil-buton" onClick={() => void yukle()}>
           Yenile
         </button>
+        <button className="parlak-buton rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-40" disabled={!liste?.length} onClick={() => liste && indir(liste)}>
+          ⬇ Dosya olarak indir
+        </button>
       </div>
       <p className="text-sm text-slate-300">
-        Hedefi Vur, Keskin Nişancı ve Mahalle Kapışması'nın 8 saniyelik beceri aşaması. Yalnız etkinlikler. Etkinlik verisi bitişten 24 saat sonra silinir; özeti o süre içinde oku ya da ekran görüntüsünü al.
+        Hedefi Vur, Keskin Nişancı ve Mahalle Kapışması'nın 8 saniyelik beceri aşaması. Yalnız etkinlikler. Etkinlik verisi bitişten 24 saat sonra silinir; özeti o süre içinde dosya olarak indir.
       </p>
       {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">Özet yüklenemedi.</p>}
       {liste && liste.length === 0 && <p className="text-sm text-slate-400">Son 24 saatte beceri aşaması oynanan bir etkinlik yok.</p>}

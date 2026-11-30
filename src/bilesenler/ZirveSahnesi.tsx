@@ -11,6 +11,7 @@ import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
 import { takimBilgisi } from '../lib/takim'
 import { OYUNLAR } from '../lib/oyun'
 import { yuzdeIyelik } from '../lib/turkce'
+import KimlikRozeti from './KimlikRozeti'
 
 /**
  * Zirveye Tırmanış: sınıf bir tırmanış ekibidir. Dağın eteğinden zirveye kıvrılan patikada kamplar sıralanır;
@@ -211,7 +212,8 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
                 title={`${o.ad}: ${o.dogru} doğru, enerji ${o.enerji}`}
                 data-tirmanici
               >
-                <span className="block rounded-full p-[0.15cqw]" style={{ boxShadow: o.takim ? `0 0 0 0.22cqw ${takimBilgisi(o.takim).hex}` : undefined }}>
+                <span className="relative block rounded-full p-[0.15cqw]" style={{ boxShadow: o.takim ? `0 0 0 0.22cqw ${takimBilgisi(o.takim).hex}` : undefined }}>
+                  <KimlikRozeti ad={o.ad} />
                   <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz={o.son === 'eksi' ? 'dus' : 'tirman'} emoji="🧗" className="w-[2.4cqw] h-[2.4cqw] drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[1.6cqw]" />
                 </span>
                 <span className="block w-[2.6cqw] h-[0.35cqw] rounded-full bg-black/70 overflow-hidden">
@@ -237,7 +239,10 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
                 <div key={`${o.ad}-${i}`} className={`relative flex flex-col items-center ${o.son !== null && o.son !== 1 ? 'opacity-60 rotate-[-8deg]' : ''}`}>
                   {o.son === 1 && sonSonuc && <span className="absolute -top-[1.8cqw] text-[1.4cqw] font-extrabold text-emerald-300 drop-shadow">+1</span>}
                   {o.son !== null && o.son !== 1 && sonSonuc && <span className="absolute -top-[1.8cqw] text-[1.4cqw]">😵</span>}
-                  <Gorsel ad={`ogrenci-${(i % 8) + 1}.webp`} poz={d.kazandi ? 'sevin' : o.son !== null && o.son !== 1 && sonSonuc ? 'dus' : 'tirman'} emoji="🧗" className="w-[3.6cqw] h-[3.6cqw] drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[2.4cqw]" />
+                  <span className="relative block">
+                    <Gorsel ad={`ogrenci-${o.ad ? adIndeksi(o.ad, 8) : (i % 8) + 1}.webp`} poz={d.kazandi ? 'sevin' : o.son !== null && o.son !== 1 && sonSonuc ? 'dus' : 'tirman'} emoji="🧗" className="w-[3.6cqw] h-[3.6cqw] drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[2.4cqw]" />
+                    {o.ad && <KimlikRozeti ad={o.ad} />}
+                  </span>
                   {o.ad && <span className="max-w-[7cqw] truncate text-[1cqw] font-bold leading-none rounded bg-black/55 px-1">{o.ad}</span>}
                 </div>
               ))}

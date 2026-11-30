@@ -1,5 +1,6 @@
 import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
 import { takimBilgisi } from '../lib/takim'
+import KimlikRozeti from './KimlikRozeti'
 
 /** Karakterin altında ya da üstünde küçük enerji barı */
 export function MiniBar({ enerji, className = 'w-full' }: { enerji: number; className?: string }) {
@@ -24,6 +25,7 @@ export default function SahneKisisi({ o, raund, gorsel, dogruSinifi, yanlisSinif
         {dogru && dogruSimgesi}
         {yanlis && yanlisSimgesi}
         {gorsel}
+        <KimlikRozeti ad={o.ad} />
       </span>
       <MiniBar enerji={o.enerji} className="w-[80%]" />
       {adGoster && (

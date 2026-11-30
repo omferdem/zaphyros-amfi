@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { kimlikSirasi } from '../lib/kimlik'
 
 /** public/gorseller altındaki bir görselin adresi (site alt klasörde yayınlansa da doğru çalışır). */
 export function gorselAdresi(ad: string): string {
@@ -31,9 +32,5 @@ export default function Gorsel({ ad, emoji, className = '', emojiClass, alt = ''
   }} />
 }
 
-/** Bir addan 1 ile n arasında sabit bir sıra numarası (aynı öğrenci hep aynı karakteri alır). */
-export function adIndeksi(ad: string, n: number): number {
-  let h = 0
-  for (let i = 0; i < ad.length; i++) h = (h * 31 + ad.charCodeAt(i)) >>> 0
-  return (h % n) + 1
-}
+/** Bir addan 1 ile n arasında sabit bir sıra numarası (aynı öğrenci hep aynı karakteri alır; kural kimlik.ts'dedir). */
+export const adIndeksi = kimlikSirasi

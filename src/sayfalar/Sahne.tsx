@@ -1047,7 +1047,7 @@ export default function Sahne() {
         />
       )}
       {/* Sahnesi olmayan takım yarışmasında takım toplamları ve üyeler sağdaki panelde görünür */}
-      {kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun="takim" etkinlik={etkinlikMi} />}
+      {kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun="takim" />}
       {kahootAkisi && zapootOyunu === null && !turTakimli && !lobi && !finalAcik && seritSonuclari.length > 0 && (
         <AltSerit>
           <div data-denetim="etiket" className="w-full max-w-5xl max-h-[20vh] overflow-hidden">
@@ -1138,7 +1138,7 @@ export default function Sahne() {
       <HedefPaneli bicim="dart" oturum={oturum.id} anahtar={null} mod="perde" />
       <NisanPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <KavgaPaneli oturum={oturum.id} anahtar={null} mod="perde" />
-      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun={zapootOyunu} etkinlik={etkinlikMi} />}
+      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun={zapootOyunu} />}
     </>
   )
 }

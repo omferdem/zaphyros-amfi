@@ -23,6 +23,22 @@ describe('takım enerjisi', () => {
     expect(takimlar[1].ortalama).toBe(53)
   })
 
+  it('görünen adı aynı iki öğrenci oyuncu anahtarıyla ayrı takımlarda ve ayrı enerjide kalır', () => {
+    const { takimlar, oyuncular } = takimEnerjileri(
+      [
+        { ad: 'Ayşe Yı.', k: 'a1', sonuc: [1, 1] },
+        { ad: 'Ayşe Yı.', k: 'b2', sonuc: [0, 0] },
+      ],
+      [
+        { ad: 'Ayşe Yı.', k: 'a1', takim: 1 },
+        { ad: 'Ayşe Yı.', k: 'b2', takim: 2 },
+      ],
+      2,
+    )
+    expect(oyuncular).toHaveLength(2)
+    expect(takimlar.map((t) => t.toplam)).toEqual([80, 20])
+  })
+
   it('bireysel modda takım ve takımsız listesi yoktur', () => {
     expect(takimEnerjileri(sonuclar, uyeler, 0).takimlar).toHaveLength(0)
     expect(takimEnerjileri(sonuclar, uyeler, 0).takimsiz).toHaveLength(0)

@@ -8,6 +8,7 @@ import Konfeti from './Konfeti'
 import { CamurSicrama, HavaiFisek } from './FinalEfekti'
 import { useSahne } from '../lib/katmanlar'
 import { TakimAmblemi } from './UiGorsel'
+import KimlikRozeti from './KimlikRozeti'
 
 export interface HalatSahneDurumu {
   /** -1 (1. takım kazandı) ile +1 (2. takım kazandı) */
@@ -122,7 +123,10 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
                   {k.son === 'arti' && k.seri > 0 && k.seri % 3 === 0 ? '🔥' : ''}
                 </span>
               )}
-              <Gorsel ad={`ogrenci-${adIndeksi(k.ad, 8)}.webp`} poz={h.kazanan ? (h.kazanan === k.takim ? 'sevin' : 'dus') : 'cek'} emoji="🧑" className="w-full aspect-square" emojiClass="text-4xl" />
+              <span className="relative block w-full">
+                <Gorsel ad={`ogrenci-${adIndeksi(k.ad, 8)}.webp`} poz={h.kazanan ? (h.kazanan === k.takim ? 'sevin' : 'dus') : 'cek'} emoji="🧑" className="w-full aspect-square" emojiClass="text-4xl" />
+                <KimlikRozeti ad={k.ad} />
+              </span>
               {ad && (
                 <span className="text-center font-bold text-white drop-shadow leading-none truncate max-w-full" style={{ fontSize: `max(10px, calc(${boy} * 0.17))` }}>
                   {ad}

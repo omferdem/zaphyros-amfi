@@ -126,6 +126,12 @@ Atışlar Realtime ile yayımlanmaz; **ek Broadcast mesajı 0'dır**. Telefon so
 
 Burada da **ek Broadcast mesajı 0'dır**. Telefon sonuç açılınca `nisan_baslat` (mermi ve sahne tohumu), atışlar bitince tek `nisan_gonder` (en çok 3 atış) çağırır; perde `nisan_goster` ile 1,5 saniyede bir okur. `hedef_baslat` ile `nisan_baslat` her oyunda sonuç açılınca birer kez çağrılır ve oyun başka ise hemen döner: 200 öğrenci ve 20 soruda en çok 4.000 `nisan_baslat`, 4.000 `nisan_gonder`, 4.000 `nisan_benim`. Hedeflerin yeri tohum ve süreden sunucuda yeniden hesaplanır; aynı hedefi vuranlar sunucu saatine göre sıralanır. Sınır: nişan noktası parmaktan geldiği için istemciden alınır; hazırlanmış bir betik kusursuz nişan alabilir.
 
+### Beceri aşaması (Mahalle Kapışması)
+
+**Ek Broadcast mesajı 0'dır.** Telefon sonuç açılınca `kavga_baslat`, hamle seçince tek `kavga_hamle` çağırır; hamle ekranı açılırken ve perdede `kavga_goster` (ad ve cihaz içermeyen takım özeti) okunur, perde 1,5 saniyede bir sorar. 200 öğrenci ve 20 soruda en çok 4.000 `kavga_baslat`, 4.000 `kavga_hamle`, 4.000 `kavga_goster`. Sunucu hak, takım, hedef ve süreyi denetler; canlar yazılan hamlelerden ortak kurallarla (`src/lib/kavga.ts`) hesaplanır.
+
+Not: sonuç açılınca her telefon `hedef_baslat` ve `nisan_baslat` çağrılarını oyun ne olursa olsun yapar, `kavga_baslat` ise soruyu cevaplayan telefondan gider; oyun başka ise hepsi hemen döner.
+
 ## Slaytlar
 
 PPTX'i tarayıcıda birebir çizmek güvenilir değil. Hoca sunumu **PDF olarak** yükler, pdf.js ile sayfa sayfa gösterilir, görüntü birebir korunur. PPTX/PPT yüklenirse Faz 2c'de GitHub Actions'taki LibreOffice ile PDF'e çevrilecek.

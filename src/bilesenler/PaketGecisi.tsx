@@ -5,7 +5,7 @@ import { paketleriSirala } from '../lib/gecis'
 import { dengeliSec, elleSecilenler, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
 import SoruSecici from './SoruSecici'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
-import { GRUPLU_OYUNLAR, GRUP_SAYILARI } from '../lib/oyunAc'
+import { GRUPLU_OYUNLAR, grupSayilari } from '../lib/oyunAc'
 import { ZORLUKLAR, ZORLUK_ACIKLAMASI, ZORLUK_OYUNLARI, zorlukBekleyenAyarla, type Zorluk } from '../lib/zorluk'
 import type { Soru } from '../lib/tipler'
 import {
@@ -104,7 +104,7 @@ export function KahootSecici({
           >
             ✨ Önerilen
           </button>
-          {([null, 'takim', 'halat', 'hoca', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'merdiven', 'okculuk', 'dart', 'nisan'] as (OyunAnahtari | null)[]).map((k) => (
+          {([null, 'takim', 'halat', 'hoca', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'merdiven', 'okculuk', 'dart', 'nisan', 'kavga'] as (OyunAnahtari | null)[]).map((k) => (
             <button
               key={k ?? 'bireysel'}
               onClick={() => setMod(k)}
@@ -122,7 +122,7 @@ export function KahootSecici({
           <div className="space-y-1.5 pt-1">
             <h3 className="text-xs font-bold text-slate-300">Kaç grup olsun?</h3>
             <div className="flex flex-wrap gap-2">
-              {GRUP_SAYILARI.map((n) => (
+              {grupSayilari(mod).map((n) => (
                 <button
                   key={n}
                   onClick={() => setGrup(n)}

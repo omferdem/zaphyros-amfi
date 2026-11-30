@@ -1,3 +1,4 @@
+import KavgaHamlesi from './KavgaHamlesi'
 import NisanAtisi from './NisanAtisi'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -185,6 +186,7 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false }
       {sonucta && sonucum?.cevapladi && <HedefAtisi oturum={oturum} />}
       {/* Mermi biriktiği için bu soruyu cevaplamayan öğrenci de atabilir */}
       {sonucta && <NisanAtisi oturum={oturum} />}
+      {sonucta && sonucum?.cevapladi && <KavgaHamlesi oturum={oturum} />}
 
       {/* Şıklar: açıkken dokunma kartları, sonuçta yüzdeli çubuklar */}
       {!sonucta ? (

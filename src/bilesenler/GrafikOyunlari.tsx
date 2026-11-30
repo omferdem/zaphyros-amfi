@@ -1,3 +1,5 @@
+import { kavgaHesapla, type KavgaOzeti } from '../lib/kavga'
+import KavgaSahnesi from './KavgaSahnesi'
 import type { NisanDurumu } from '../lib/nisan'
 import NisanSahnesi from './NisanSahnesi'
 import { zombiGoster } from '../lib/zombiGoster'
@@ -846,6 +848,39 @@ export function NisanPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
         </p>
       )}
       sahne={(d, kucult) => <NisanSahnesi d={d} kucult={kucult} />}
+    />
+  )
+}
+
+// ---------------------------------------------------------------------------------------------- Mahalle Kapışması
+
+async function kavgaVerisi(oturum: string): Promise<KavgaOzeti | null> {
+  const { data } = await supabase.rpc('kavga_goster', { p_session: oturum })
+  const v = data as (KavgaOzeti & { hata?: string }) | null
+  return v && !v.hata && v.sorular ? v : null
+}
+
+const kavgaDurumu = (v: KavgaOzeti) => ({ ...kavgaHesapla(v), bekleyen: v.bekleyen })
+
+export function KavgaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
+  return (
+    <OyunKabugu<ReturnType<typeof kavgaDurumu>, KavgaOzeti>
+      oyun="kavga"
+      baslik="🥋 Mahalle Kapışması"
+      oturum={oturum}
+      anahtar={anahtar}
+      mod={mod}
+      getir={kavgaVerisi}
+      hesapla={kavgaDurumu}
+      konum="bottom-28"
+      aralik={1500}
+      ozet={(d) => (
+        <p className="text-sm">
+          {d.siralama.map((x) => `${takimBilgisi(x.takim).ad} ${x.can}`).join(' · ')}
+          {d.bekleyen > 0 ? ` · ${d.bekleyen} kişi seçiyor` : ''}
+        </p>
+      )}
+      sahne={(d, kucult) => <KavgaSahnesi d={d} bekleyen={d.bekleyen} kucult={kucult} />}
     />
   )
 }

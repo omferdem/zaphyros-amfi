@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.76.2 (30 Kasım 2026)
+`0061_mahalle_kapismasi.sql` PGlite testinden geçti ve onayla canlıya uygulandı (`kavga_hamleleri`, `kavga_baslat`, `kavga_hamle`, `kavga_goster`).
+- **Yeni oyun: 🥋 Mahalle Kapışması.** 2 ya da 3 takım, takım başına bir dövüşçü ve can çubuğu. Doğru bilen telefonundan 8 saniyede yumruk, uçan tekme ya da salto ve hedef takım seçer; salto yumruğu boşa çıkarır, yumruk tekmeyi keser, tekme saltoyu yakalar. Takımın art arda iyi bilmesi kombo verir. Kimse elenmez: yerdeki takım doğru bilen üyesiyle yarım canla kalkar. Finalde kalan cana göre kazanan.
+- Kavga görselleri (`kavga-N-poz.webp`, `arka-sokak.webp`) henüz yok; öğrenci karakterleri ve sahne zemini kullanılıyor, dosyalar eklenince kendiliğinden devreye girer.
+- Uçtan uca test: `scripts/kavga-testi.mjs` (2 ve 3 takım).
+
 ## v0.76.1 (30 Kasım 2026)
 Yeni veritabanı değişikliği yok (0060 v0.76.0 ile uygulanmıştı).
 - **Yeni oyun: 🔭 Keskin Nişancı.** Her doğru cevap bir mantar mermi (en çok 3 birikir). Telefonda dürbün: parmağını sürükle, basılı tutup nefesini tut, kaldırınca atış gider. Perdede panayır alanında yürüyen balon, teneke, drone ve nadir altın hedef; vuruşlar patlama ve adla görünür. Aynı hedefi ilk vuran tam, sonrakiler yarım puan. Bireysel ve takım; teselli mermisi seçeneği; finalde Nişancı ödülü ve takım toplamı.

@@ -43,7 +43,7 @@ import TakimPaneli from '../bilesenler/TakimPaneli'
 import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
 import MerdivenPaneli from '../bilesenler/MerdivenPaneli'
 import ZombiPaneli from '../bilesenler/ZombiPaneli'
-import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KalePaneli, KulePaneli, NisanPaneli, OrmanPaneli, RoketPaneli } from '../bilesenler/GrafikOyunlari'
+import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KalePaneli, KavgaPaneli, KulePaneli, NisanPaneli, OrmanPaneli, RoketPaneli } from '../bilesenler/GrafikOyunlari'
 import DersSayaci from '../bilesenler/DersSayaci'
 import OyunSahnesi from '../bilesenler/OyunSahnesi'
 import OyunOnizleme from '../bilesenler/OyunOnizleme'
@@ -244,7 +244,7 @@ export default function Sahne() {
   }
   const [kahootAkisi, setZapootAkisi] = useState<{ id: string; ad: string } | null>(null)
   // Zapoot'ta seçilen perde oyunu (zombi, roket...). Seçiliyken sahne o oyunda kilitli kalır; sorular telefonlarda, perdede oyun görünür.
-  const GRAFIK_OYUNLAR = ['zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'orman', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan']
+  const GRAFIK_OYUNLAR = ['zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'orman', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan', 'kavga']
   const oyunKaydi = `amfi_zapoot_oyun_${oturumId}`
   const [zapootOyunu, setZapootOyunu] = useState<OyunAnahtari | null>(() => {
     try {
@@ -1110,7 +1110,7 @@ export default function Sahne() {
                 ))}
                 <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 cursor-pointer">
                   <input type="checkbox" checked={teselli} onChange={(e) => void hedefAyarla({ teselli: e.target.checked })} className="accent-emerald-400 w-4 h-4" />
-                  Teselli atışı (yanlış cevaba çeyrek puan)
+                  {lobi.mod === 'kavga' ? 'Teselli hamlesi (yanlış cevaba çeyrek güç)' : 'Teselli atışı (yanlış cevaba çeyrek puan)'}
                 </label>
               </div>
             ) : undefined
@@ -1125,7 +1125,7 @@ export default function Sahne() {
           {geriAl.kural && <p className="rounded-2xl bg-slate-950/90 border border-white/15 px-4 py-2 text-center font-bold text-lg" data-denetim="kural">{geriAl.kural}</p>}
         </div>
       )}
-      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} beceri={zapootOyunu === 'nisan' ? 'nisan' : hedefBicimiMi(zapootOyunu) ? 'hedef' : null} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={() => setFinalAcik(false)} />}
+      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} beceri={zapootOyunu === 'nisan' ? 'nisan' : hedefBicimiMi(zapootOyunu) ? 'hedef' : null} kavga={zapootOyunu === 'kavga'} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={() => setFinalAcik(false)} />}
       {quizAcik && icerikId && <QuizPaneli dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
       <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="perde" />
@@ -1142,6 +1142,7 @@ export default function Sahne() {
       <HedefPaneli bicim="okculuk" oturum={oturum.id} anahtar={null} mod="perde" />
       <HedefPaneli bicim="dart" oturum={oturum.id} anahtar={null} mod="perde" />
       <NisanPaneli oturum={oturum.id} anahtar={null} mod="perde" />
+      <KavgaPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun={zapootOyunu} etkinlik={etkinlikMi} />}
     </>
   )

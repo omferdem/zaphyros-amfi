@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
-import { GRUPLU_OYUNLAR, GRUP_SAYILARI } from '../lib/oyunAc'
+import { GRUPLU_OYUNLAR, grupSayilari } from '../lib/oyunAc'
 import { ZORLUKLAR, ZORLUK_OYUNLARI, type Zorluk } from '../lib/zorluk'
 import { adaGoreHafta, paketTuru } from '../lib/gecis'
 
@@ -99,7 +99,7 @@ export default function KumandaBaslat({ oturum, anahtar }: { oturum: string; ana
               <div className="space-y-1">
                 <p className="text-xs font-bold text-slate-300">Kaç grup?</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {GRUP_SAYILARI.map((n) => (
+                  {grupSayilari(mod).map((n) => (
                     <button key={n} onClick={() => setGrup(n)} className={`rounded-full border px-2.5 py-1 text-xs ${grup === n ? 'border-emerald-300 bg-emerald-500/25 font-bold' : 'border-white/10 bg-white/5'}`}>
                       {n} grup
                     </button>

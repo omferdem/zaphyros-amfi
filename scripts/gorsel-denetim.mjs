@@ -44,7 +44,7 @@ const EKRANLAR = {
 }
 // Oyun durumları için kısa liste (hepsini her boyutta almak çok uzun sürer)
 const OYUN_EKRANLARI = ['projeksiyon', 'projeksiyon-tam', 'dar-laptop-1024', 'telefon-390']
-const OYUNLAR = ['zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'orman', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan']
+const OYUNLAR = ['zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'orman', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan', 'kavga']
 
 const durumFiltresi = (arg('durum', '') || '').split(',').filter(Boolean)
 const ekranFiltresi = (arg('ekran', '') || '').split(',').filter(Boolean)

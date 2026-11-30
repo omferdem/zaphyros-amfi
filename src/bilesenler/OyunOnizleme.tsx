@@ -1,3 +1,5 @@
+import { HAMLELER, kavgaHesapla, type KavgaOzeti } from '../lib/kavga'
+import KavgaSahnesi from './KavgaSahnesi'
 import { nisanHedefleri, type NisanDurumu } from '../lib/nisan'
 import NisanSahnesi from './NisanSahnesi'
 import { useEffect, useMemo, useState } from 'react'
@@ -100,6 +102,26 @@ function ornekNisan(oyuncular: SahneOyuncusu[], k: number, takimSayisi?: number)
   return { adim: 'p', tohum: 40, bekleyen: 0, atislar: atislar.slice(-40), oyuncular: [...topla.values()].sort((a, b) => b.puan - a.puan), takimlar }
 }
 
+/** Mahalle Kapışması önizlemesi: doğru bilen her öğrenci rastgele bir hamle yapar */
+function ornekKavga(oyuncular: SahneOyuncusu[], k: number, takimSayisi?: number): KavgaOzeti {
+  const ts = Math.max(2, Math.min(3, takimSayisi ?? 3))
+  const takimi = (i: number) => (i % ts) + 1
+  const uyeler: Record<string, number> = {}
+  oyuncular.forEach((_, i) => (uyeler[takimi(i)] = (uyeler[takimi(i)] ?? 0) + 1))
+  const sorular = Array.from({ length: k }, (_, q) => {
+    const dogru: Record<string, number> = {}
+    const hamleler: KavgaOzeti['sorular'][number]['hamleler'] = []
+    for (let t = 1; t <= ts; t++) {
+      const n = oyuncular.filter((o, i) => takimi(i) === t && o.sonuc[q] === 1).length
+      dogru[t] = n
+      const r = tohumluRastgele(q * 37 + t)
+      if (n > 0) hamleler.push({ takim: t, hamle: HAMLELER[Math.floor(r() * 3)], hedef: (t % ts) + 1, otomatik: false, teselli: false, sayi: n })
+    }
+    return { adim: `p${q}`, dogru, hamleler }
+  })
+  return { takim_sayisi: ts, uyeler, bekleyen: 0, aktif: null, sorular }
+}
+
 /**
  * Bir oyunun perde sahnesini verilen oyuncu ve sonuçlarla çizer. Prova, kart önizlemesi ve oyun başlamadan önceki sahne
  * aynı çizimi kullanır; fark yalnızca verinin nereden geldiğidir.
@@ -162,6 +184,9 @@ export function oyunSahnesiUret({
   }
   if (oyun === 'nisan') {
     return <NisanSahnesi d={ornekNisan(oyuncular, k, takimSayisi)} soru={k} toplam={toplam} kucult={kapat} />
+  }
+  if (oyun === 'kavga') {
+    return <KavgaSahnesi d={kavgaHesapla(ornekKavga(oyuncular, k, takimSayisi))} soru={k} toplam={toplam} kucult={kapat} />
   }
   if (oyun === 'halat') {
     const h = halatTurHesapla(takimOzetiUret(oyuncular, 2, toplam, k))

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sorulariGetir } from '../lib/akis'
+import { grupSayilari } from '../lib/oyunAc'
 import { paketleriSirala } from '../lib/gecis'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { paketleriGrupla } from '../lib/paket'
@@ -41,6 +42,11 @@ const OYUN_LISTESI: { anahtar: OyunAnahtari; etiket: Etiket; kural: string }[] =
     anahtar: 'arena',
     etiket: 'bireysel',
     kural: 'Yanlış can götürür; son kalan kazanır.',
+  },
+  {
+    anahtar: 'kavga',
+    etiket: 'takim',
+    kural: 'Bilen hamle seçer; salto, yumruk, tekme dengesi.',
   },
   {
     anahtar: 'nisan',
@@ -162,7 +168,7 @@ export function OyunSihirbazi({
   const oyunGruplu = tur === 'oyun' && bilgi?.etiket === 'takim'
   const takimiGerekli = tur === 'zapoot' ? takimli : oyunGruplu || (bilgi?.etiket === 'ikisi' && oyunTakimi)
   const mod: OyunAnahtari | null = tur === 'zapoot' ? (takimli ? 'takim' : null) : oyun
-  const grupSayisi = takimiGerekli && mod !== 'halat' ? grup : null
+  const grupSayisi = takimiGerekli && mod !== 'halat' ? Math.min(grup, grupSayilari(mod).at(-1) ?? grup) : null
 
   async function baslat() {
     if (seciliPaketler.length === 0 || (elle && elle.length === 0)) return
@@ -223,8 +229,8 @@ export function OyunSihirbazi({
                 👥 Takım
               </button>
               {takimli &&
-                [2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                  <button key={n} onClick={() => setGrup(n)} className={dugme(grup === n, 'emerald')}>
+                grupSayilari(mod).map((n) => (
+                  <button key={n} onClick={() => setGrup(n)} className={dugme(Math.min(grup, grupSayilari(mod).at(-1) ?? grup) === n, 'emerald')}>
                     {n} takım
                   </button>
                 ))}
@@ -289,8 +295,8 @@ export function OyunSihirbazi({
                       (mod === 'halat' ? (
                         <span className="text-sm text-slate-300">Halat çekme her zaman 2 takımdır.</span>
                       ) : (
-                        [2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                          <button key={n} onClick={() => setGrup(n)} className={dugme(grup === n, 'emerald')}>
+                        grupSayilari(mod).map((n) => (
+                          <button key={n} onClick={() => setGrup(n)} className={dugme(Math.min(grup, grupSayilari(mod).at(-1) ?? grup) === n, 'emerald')}>
                             {n} takım
                           </button>
                         ))

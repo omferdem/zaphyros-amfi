@@ -176,6 +176,21 @@ async function durbunOyna() {
   )
   if (atis) log(`dürbün: ${atis} atış, ${puan} puan`)
 }
+/** Mahalle Kapışması: hakkı olan bot rastgele hamle ve rakip seçer. */
+async function kavgaOyna() {
+  let hamle = 0
+  await Promise.all(
+    bot.map(async (b) => {
+      const { data: v } = await sb.rpc('kavga_baslat', { p_session: oturum, p_cihaz: b.cihaz })
+      if (!v || v.hata || v.atildi) return
+      await bekle(rastgele(600, 6000))
+      const rakipler = Array.from({ length: v.takim_sayisi }, (_, i) => i + 1).filter((t) => t !== v.takim)
+      const { data: r } = await sb.rpc('kavga_hamle', { p_session: oturum, p_cihaz: b.cihaz, p_hamle: ['yumruk', 'tekme', 'salto'][Math.floor(Math.random() * 3)], p_hedef: rakipler[Math.floor(Math.random() * rakipler.length)] })
+      if (r?.durum) hamle++
+    }),
+  )
+  if (hamle) log(`kapışma: ${hamle} hamle`)
+}
 const sinirla = (n, en) => Math.max(0, Math.min(en, n))
 /** Rastgele bir kırmızı ya da mavi balonun o andaki yeri (src/lib/nisan.ts formülü) */
 function nisanHedefi(tohum, ms) {
@@ -207,6 +222,7 @@ async function dongu() {
         sonAtisAdim = a.id
         void beceriOyna()
         void durbunOyna()
+        void kavgaOyna()
       }
       if (a && a.tur === 'soru' && a.soru_durum === 'acik' && a.id !== sonAdim) {
         sonAdim = a.id

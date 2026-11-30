@@ -1,3 +1,4 @@
+import { kavgaHesapla, type KavgaOzeti } from '../lib/kavga'
 import { zombiGoster } from '../lib/zombiGoster'
 import GirisEkrani, { Katilanlar } from './GirisEkrani'
 import QRCode from 'qrcode'
@@ -303,7 +304,7 @@ function OyunOzetKarti({ oturumId }: { oturumId: string }) {
 }
 
 /** Final töreni: 3. sonra 2. sonra 1. davul sesiyle ve konfetiyle; altta tüm sıralama. Takım modunda önce kazanan takım. */
-export function Final({ oturumId, takimli, beceri = null, paylasim, kapat }: { oturumId: string; takimli: boolean; /** Atışlı oyunlar: sıralama nişan puanına göre, takım puanı üye atışlarının toplamı */ beceri?: 'hedef' | 'nisan' | null; /** Ders dışı etkinlikte paylaşılabilir skor görselinin başlığı */ paylasim?: string; kapat: () => void }) {
+export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasim, kapat }: { oturumId: string; takimli: boolean; /** Mahalle Kapışması: takım sıralaması kalan cana göre */ kavga?: boolean; /** Atışlı oyunlar: sıralama nişan puanına göre, takım puanı üye atışlarının toplamı */ beceri?: 'hedef' | 'nisan' | null; /** Ders dışı etkinlikte paylaşılabilir skor görselinin başlığı */ paylasim?: string; kapat: () => void }) {
   const finalKatmani = useSahne('final')
   const [puanlar, setPuanlar] = useState<PuanSatiri[] | null>(null)
   const [takimlar, setTakimlar] = useState<TakimSatiri[]>([])
@@ -320,13 +321,18 @@ export function Final({ oturumId, takimli, beceri = null, paylasim, kapat }: { o
       return
     }
     void supabase.rpc('puan_tablosu', { p_session: oturumId, p_limit: 200 }).then(({ data }) => setPuanlar((data as PuanSatiri[] | null) ?? []))
-    if (takimli) {
+    if (kavga) {
+      void supabase.rpc('kavga_goster', { p_session: oturumId }).then(({ data }) => {
+        const v = data as (KavgaOzeti & { hata?: string }) | null
+        if (v?.sorular) setTakimlar(kavgaHesapla(v).siralama.map((d, i) => ({ takim: d.takim, puan: d.can, ortalama: d.can, sira: i + 1 })))
+      })
+    } else if (takimli) {
       void supabase.rpc('takim_goster', { p_session: oturumId, p_anahtar: null }).then(({ data }) => {
         const t = ((data as { takimlar?: TakimSatiri[] } | null)?.takimlar ?? []).slice().sort((a, b) => a.sira - b.sira)
         setTakimlar(t)
       })
     }
-  }, [oturumId, takimli, beceri])
+  }, [oturumId, takimli, beceri, kavga])
 
   useEffect(() => {
     if (!puanlar) return
@@ -378,7 +384,7 @@ export function Final({ oturumId, takimli, beceri = null, paylasim, kapat }: { o
         {beceri && ilk3[0] && asama >= 3 && <p className="text-3xl font-display font-extrabold text-ze-cyan animate-pop">🎯 Nişancı ödülü: {ilk3[0].ad}</p>}
         {takimli && kazananTakim && (
           <p className="text-2xl font-bold text-ze-yellow animate-pop">
-            Kazanan takım: {takimBilgisi(kazananTakim.takim).emoji} {takimBilgisi(kazananTakim.takim).ad} · {beceri ? 'toplam' : 'üye başı'} {kazananTakim.ortalama} puan
+            Kazanan takım: {takimBilgisi(kazananTakim.takim).emoji} {takimBilgisi(kazananTakim.takim).ad} · {kavga ? 'kalan can' : beceri ? 'toplam' : 'üye başı'} {kazananTakim.ortalama}{kavga ? '' : ' puan'}
           </p>
         )}
         {!puanlar && <p className="text-slate-400">Sonuçlar hazırlanıyor…</p>}
@@ -408,7 +414,7 @@ export function Final({ oturumId, takimli, beceri = null, paylasim, kapat }: { o
                 <span className="font-bold">
                   {t.sira}. {takimBilgisi(t.takim).emoji} {takimBilgisi(t.takim).ad}
                 </span>
-                <span className="font-mono">{beceri ? 'toplam' : 'üye başı'} {t.ortalama}</span>
+                <span className="font-mono">{kavga ? 'can' : beceri ? 'toplam' : 'üye başı'} {t.ortalama}</span>
               </li>
             ))}
           </ul>

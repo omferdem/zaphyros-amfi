@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Enerji kabul testi: botlarla her oyunda perdedeki takım toplamı, üye barlarının sayısal toplamına eşit mi?
-// Kullanım: node scripts/enerji-testi.mjs [--oyun kule,kale,...] [--etiket v0.74]
+// Kullanım: node scripts/enerji-testi.mjs [--oyun kule,kale,...] [--etiket v0.74] [--takimsiz 2]
+// --takimsiz: takımlı oyunlarda takım seçmeyen bot sayısı; perdede "N kişi takımsız" yazmalı ve toplama girmemeli
 import { chromium } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { spawn, execSync } from 'node:child_process'
@@ -28,6 +29,7 @@ const DURUMLAR = [
   ['kule', 3, 40],
 ]
 const secili = arg('oyun', null)?.split(',')
+const TAKIMSIZ = Number(arg('takimsiz', 0))
 const CIKTI = join(KOK, 'denetim', arg('etiket', 'v0.74'), 'enerji')
 mkdirSync(CIKTI, { recursive: true })
 const SIFRE = readFileSync(join(KOK, 'denetim', '.gizli-sifre'), 'utf8').trim()
@@ -83,9 +85,16 @@ async function main() {
       await s.waitForTimeout(3500)
       await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Enerji', mod: oyun, adet: 6, zorluk: 'orta', sure: takim || 0, t: Date.now() } }).eq('id', o.id)
       await s.waitForTimeout(3000)
-      bot = spawn('node', ['scripts/bot.mjs', '--oturum', o.id, '--n', String(n), '--takim', String(takim), '--basari', '0.65', '--gecikme', '1-3'], { cwd: KOK, stdio: 'ignore' })
+      bot = spawn('node', ['scripts/bot.mjs', '--oturum', o.id, '--n', String(n), '--takim', String(takim), '--takimsiz', String(takim ? TAKIMSIZ : 0), '--basari', '0.65', '--gecikme', '1-3'], { cwd: KOK, stdio: ['ignore', 'pipe', 'ignore'] })
+      // Cevap perdede açılmadan önce botların o soruyu bitirmesi beklenir (sabit süre yavaş açılışta yetmiyordu)
+      let biten = 0
+      bot.stdout.on('data', (d) => (biten += (String(d).match(/ cevap, /g) ?? []).length))
+      const botlarBitirsin = async (q) => {
+        for (let i = 0; i < 60 && biten < q; i++) await bekle(500)
+      }
       await s.waitForTimeout(6000)
       for (let q = 1; q <= 2; q++) {
+        await botlarBitirsin(q)
         const goster = s.getByRole('button', { name: 'Cevabı göster' })
         if (await goster.count()) await goster.first().click().catch(() => {})
         await s.waitForTimeout(5000)
@@ -118,11 +127,13 @@ async function main() {
       for (let i = 0; i < 12 && (await acikDugme.count()); i++) await acikDugme.first().click().catch(() => {})
       await s.waitForTimeout(300)
       await s.screenshot({ path: join(CIKTI, `${ad}.png`) })
+      const cip = await s.evaluate(() => document.querySelector('[data-takimsiz]')?.textContent?.trim() ?? null)
+      const cipDogru = takim && TAKIMSIZ ? cip === `${TAKIMSIZ} kişi takımsız` : cip === null
       const gecti = takim
-        ? acik.length === takim && acik.every((t) => t.toplam === t.uyeToplami) && acik.reduce((a, t) => a + t.uye, 0) === n && !olcum.tasan
+        ? acik.length === takim && acik.every((t) => t.toplam === t.uyeToplami) && acik.reduce((a, t) => a + t.uye, 0) === n - TAKIMSIZ && cipDogru && !olcum.tasan
         : olcum.takimlar.length === 0 && olcum.ortalama !== null
       sonuclar.push({ ad, gecti: gecti && hatalar.length === 0, takimlar: acik, ortalama: olcum.ortalama, hatalar })
-      console.log(gecti && !hatalar.length ? 'GEÇTİ' : 'KALDI', ad, takim ? acik.map((t) => `${t.toplam}=${t.uyeToplami} (${t.uye})`).join(' | ') : `ortalama ${olcum.ortalama}`, olcum.tasan ? 'SAHNE PANELE TAŞIYOR' : '', hatalar.join(' '))
+      console.log(gecti && !hatalar.length ? 'GEÇTİ' : 'KALDI', ad, takim ? acik.map((t) => `${t.toplam}=${t.uyeToplami} (${t.uye})`).join(' | ') : `ortalama ${olcum.ortalama}`, cip ?? '', olcum.tasan ? 'SAHNE PANELE TAŞIYOR' : '', hatalar.join(' '))
       bot.kill()
       await b.close()
     }

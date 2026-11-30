@@ -24,13 +24,13 @@ export interface TakimEnerjisi {
 
 /**
  * Sonuç listesi ile takım üyeliklerini ad üzerinden birleştirir. Takımda olup henüz sonucu olmayan (yeni katılan) öğrenci
- * taban enerjiyle sayılır. Takım sayısı 0 ise takım toplamı üretilmez.
+ * taban enerjiyle sayılır. Takım sayısı 0 ise takım toplamı ve takımsız listesi üretilmez.
  */
 export function takimEnerjileri(
   sonuclar: { ad: string; sonuc: OyuncuSonucu[]; hizli?: (1 | 0)[] }[],
   uyeler: { ad: string; takim: number }[],
   takimSayisi: number,
-): { oyuncular: EnerjiliOyuncu[]; takimlar: TakimEnerjisi[] } {
+): { oyuncular: EnerjiliOyuncu[]; takimlar: TakimEnerjisi[]; takimsiz: EnerjiliOyuncu[] } {
   const takimi = new Map(takimSayisi > 0 ? uyeler.map((u) => [u.ad, u.takim]) : [])
   const oyuncular: EnerjiliOyuncu[] = sonuclar.map((o) => {
     const e = enerjiHesapla(o.sonuc ?? [], o.hizli)
@@ -43,5 +43,7 @@ export function takimEnerjileri(
     const toplam = l.reduce((a, o) => a + o.enerji, 0)
     return { takim: i + 1, toplam, ortalama: l.length ? Math.round(toplam / l.length) : 0, uyeler: l }
   })
-  return { oyuncular, takimlar }
+  // Takımlı oyunda takımı olmayanlar takım toplamına girmez ama ekranda unutulmaz
+  const takimsiz = takimSayisi > 0 ? oyuncular.filter((o) => o.takim === null) : []
+  return { oyuncular, takimlar, takimsiz }
 }

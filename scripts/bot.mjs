@@ -30,6 +30,8 @@ const [GEC_MIN, GEC_MAX] = String(arg('gecikme', '1-15')).split('-').map(Number)
 let oturum = arg('oturum', null)
 const kod = arg('kod', null)
 const TAKIM = Number(arg('takim', 0))
+// Takımlı oyunda takım seçmeyen bot sayısı (listenin sonundakiler)
+const TAKIMSIZ = Math.max(0, Number(arg('takimsiz', 0)))
 
 const sb = createClient(AYAR.supabaseUrl, AYAR.supabaseKey, { auth: { persistSession: false } })
 
@@ -77,7 +79,8 @@ async function katil() {
 let takimKuruldu = 0
 async function takimlariKur() {
   if (!TAKIM) return
-  const bekleyen = bot.filter((b) => !b.takimTamam)
+  const sececek = bot.slice(0, Math.max(0, bot.length - TAKIMSIZ))
+  const bekleyen = sececek.filter((b) => !b.takimTamam)
   if (bekleyen.length === 0) return
   let hata = null
   for (let i = 0; i < bekleyen.length; i += 10) {
@@ -90,10 +93,10 @@ async function takimlariKur() {
       }),
     )
   }
-  const tamam = bot.filter((b) => b.takimTamam).length
+  const tamam = sececek.filter((b) => b.takimTamam).length
   if (tamam !== takimKuruldu) {
     takimKuruldu = tamam
-    log(`takım seçimi: ${tamam}/${bot.length}` + (hata && tamam < bot.length ? ` (bekleniyor: ${hata})` : ''))
+    log(`takım seçimi: ${tamam}/${sececek.length}` + (hata && tamam < sececek.length ? ` (bekleniyor: ${hata})` : ''))
   }
 }
 

@@ -85,12 +85,14 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
     })
   }, [oyunda, takim.sayi, takim.takim, oturum, sor])
 
+  // Takımlı oyunda henüz takımı olmayan öğrenci sık sorulur: otomatik yerleştirme gecikmesin
+  const takimBekliyor = takim.sayi > 0 && takim.takim === null
   useEffect(() => {
     sor()
     // Mola sırasında çekilişin sonucu çabuk görünsün
-    const t = setInterval(sor, d?.mola ? 3000 : 8000)
+    const t = setInterval(sor, d?.mola || takimBekliyor ? 3000 : 8000)
     return () => clearInterval(t)
-  }, [sor, d?.mola])
+  }, [sor, d?.mola, takimBekliyor])
 
   async function gonder(tur: string, m?: string): Promise<boolean> {
     setMesgul(true)

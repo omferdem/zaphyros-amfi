@@ -2,6 +2,7 @@ import { zombiGoster } from '../lib/zombiGoster'
 import { useEffect, useMemo, useState } from 'react'
 import { oku, sakla } from '../lib/cihaz'
 import { takimEnerjileri, type EnerjiliOyuncu, type TakimEnerjisi } from '../lib/takimEnerjisi'
+import { sonrakiAralik, uyariVar } from '../lib/yenidenDene'
 import { takimBilgisi } from '../lib/takim'
 import { kaleHaritaVerisi } from './KaleHaritasi'
 import { usePerdeDegiskeni } from './PerdeKabugu'
@@ -15,25 +16,47 @@ import UiGorsel, { TakimAmblemi } from './UiGorsel'
 const KENDI_BARI_OLAN = ['zombi', 'roket', 'ejderha', 'arena', 'orman']
 const KALABALIK = 40
 
+export interface Enerjiler {
+  oyuncular: EnerjiliOyuncu[]
+  takimlar: TakimEnerjisi[]
+  takimsiz: EnerjiliOyuncu[]
+  /** Art arda istekler başarısız: ekrandaki değerler son bilinen değerlerdir */
+  baglantiSorunu: boolean
+}
+
 /** Oyun sürerken bütün oyuncuların enerjisini (ve takım toplamlarını) getirir. */
-export function useEnerjiler(oturum: string, anahtar: string | null): { oyuncular: EnerjiliOyuncu[]; takimlar: TakimEnerjisi[] } {
+export function useEnerjiler(oturum: string, anahtar: string | null): Enerjiler {
   const [veri, setVeri] = useState<{ sayi: number; uyeler: { ad: string; takim: number }[]; sonuclar: { ad: string; sonuc: OyuncuSonucu[]; hizli?: (1 | 0)[] }[] }>({ sayi: 0, uyeler: [], sonuclar: [] })
+  const [sorun, setSorun] = useState(false)
   useEffect(() => {
     let iptal = false
+    let t: number | undefined
+    let hata = 0
     async function cek() {
-      const [takim, { data }] = await Promise.all([kaleHaritaVerisi(oturum, anahtar), zombiGoster(oturum, anahtar)])
-      const sonuclar = (data as { oyuncular?: { ad: string; sonuc: OyuncuSonucu[]; hizli?: (1 | 0)[] }[] } | null)?.oyuncular
-      if (iptal || !sonuclar) return
-      setVeri({ sayi: takim?.takimSayisi ?? 0, uyeler: takim?.oyuncular ?? [], sonuclar })
+      let tamam = false
+      try {
+        const [takim, { data }] = await Promise.all([kaleHaritaVerisi(oturum, anahtar), zombiGoster(oturum, anahtar)])
+        if (iptal) return
+        const sonuclar = (data as { oyuncular?: { ad: string; sonuc: OyuncuSonucu[]; hizli?: (1 | 0)[] }[] } | null)?.oyuncular
+        // Takım bilgisi gelmediyse önceki takımlar korunur; yoksa panel bir anlığına bireysel görünüme düşer
+        if (sonuclar) setVeri((v) => ({ sayi: takim ? takim.takimSayisi : v.sayi, uyeler: takim ? takim.oyuncular : v.uyeler, sonuclar }))
+        tamam = !!takim && !!sonuclar
+      } catch {
+        if (iptal) return
+      }
+      hata = tamam ? 0 : hata + 1
+      setSorun(uyariVar(hata))
+      // İstek bitmeden yenisi başlamaz (yavaş ağda istekler üst üste binmez)
+      t = window.setTimeout(() => void cek(), sonrakiAralik(hata))
     }
     void cek()
-    const t = setInterval(() => void cek(), 3000)
     return () => {
       iptal = true
-      clearInterval(t)
+      clearTimeout(t)
     }
   }, [oturum, anahtar])
-  return useMemo(() => takimEnerjileri(veri.sonuclar, veri.uyeler, veri.sayi), [veri])
+  const enerjiler = useMemo(() => takimEnerjileri(veri.sonuclar, veri.uyeler, veri.sayi), [veri])
+  return { ...enerjiler, baglantiSorunu: sorun }
 }
 
 const renk = (e: number) => (e >= 60 ? 'bg-emerald-400' : e >= 30 ? 'bg-amber-400' : 'bg-rose-500')
@@ -84,7 +107,7 @@ function Uyeler({ liste, sirala, etkinlik }: { liste: EnerjiliOyuncu[]; sirala: 
  * yanında üye başına ortalama yazar. Enerji yalnız göstergedir; kazanan hesabını değiştirmez.
  */
 export default function EnerjiPaneli({ oturum, oyun, etkinlik = false }: { oturum: string; oyun: string; etkinlik?: boolean }) {
-  const { oyuncular, takimlar } = useEnerjiler(oturum, null)
+  const { oyuncular, takimlar, takimsiz, baglantiSorunu } = useEnerjiler(oturum, null)
   const [sirala, setSirala] = useState<'enerji' | 'ad'>(() => (oku('amfi_enerji_sira') === 'ad' ? 'ad' : 'enerji'))
   const [genis, setGenis] = useState(() => window.innerWidth >= 900)
   useEffect(() => {
@@ -97,10 +120,23 @@ export default function EnerjiPaneli({ oturum, oyun, etkinlik = false }: { oturu
   const satirModu = !takimli && KENDI_BARI_OLAN.includes(oyun)
   const panel = genis && !ortulu && oyuncular.length > 0 && !satirModu
   usePerdeDegiskeni('--enerji-sag', panel ? 'clamp(13rem, 19vw, 21rem)' : '0px')
-  if (!genis || ortulu || oyuncular.length === 0) return null
+  const uyari = baglantiSorunu && !ortulu && (
+    <p
+      role="status"
+      data-denetim="etiket"
+      data-baglanti-sorunu
+      className="fixed z-[45] left-1/2 -translate-x-1/2 rounded-full bg-slate-950/90 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-200 pointer-events-none whitespace-nowrap"
+      style={{ top: 'calc(var(--perde-ust, 0px) + 6px)' }}
+    >
+      Bağlantı sorunu, son bilinen değerler gösteriliyor
+    </p>
+  )
+  if (!genis || ortulu || oyuncular.length === 0) return uyari || null
   const ortalama = Math.round(oyuncular.reduce((a, o) => a + o.enerji, 0) / oyuncular.length)
   if (satirModu)
     return (
+      <>
+      {uyari}
       <p
         data-denetim="etiket"
         data-sinif-ortalamasi={ortalama}
@@ -109,8 +145,11 @@ export default function EnerjiPaneli({ oturum, oyun, etkinlik = false }: { oturu
       >
         ⚡ Sınıf ortalaması {ortalama}
       </p>
+      </>
     )
   return (
+    <>
+    {uyari}
     <aside
       data-denetim="enerji"
       aria-label="Enerji paneli"
@@ -132,6 +171,11 @@ export default function EnerjiPaneli({ oturum, oyun, etkinlik = false }: { oturu
           {sirala === 'enerji' ? 'Ada göre sırala' : 'Enerjiye göre sırala'}
         </button>
       </div>
+      {takimsiz.length > 0 && (
+        <p data-takimsiz={takimsiz.length} className="rounded-full bg-white/10 px-2 py-1 text-center text-xs font-semibold text-slate-200">
+          {takimsiz.length} kişi takımsız
+        </p>
+      )}
       {takimli ? (
         takimlar.map((t) => {
           const b = takimBilgisi(t.takim)
@@ -162,6 +206,7 @@ export default function EnerjiPaneli({ oturum, oyun, etkinlik = false }: { oturu
         </section>
       )}
     </aside>
+    </>
   )
 }
 

@@ -23,8 +23,15 @@ describe('takım enerjisi', () => {
     expect(takimlar[1].ortalama).toBe(53)
   })
 
-  it('bireysel modda takım yoktur', () => {
+  it('bireysel modda takım ve takımsız listesi yoktur', () => {
     expect(takimEnerjileri(sonuclar, uyeler, 0).takimlar).toHaveLength(0)
+    expect(takimEnerjileri(sonuclar, uyeler, 0).takimsiz).toHaveLength(0)
+  })
+
+  it('takımsız öğrenci ayrı listelenir, takım toplamına girmez', () => {
+    const { takimlar, takimsiz, oyuncular } = takimEnerjileri([...sonuclar, { ad: 'Boşta', sonuc: [1] }], uyeler, 2)
+    expect(takimsiz.map((o) => o.ad)).toEqual(['Boşta'])
+    expect(takimlar.reduce((a, t) => a + t.uyeler.length, 0) + takimsiz.length).toBe(oyuncular.length)
   })
 
   it('ilk cevabından önceki cevapsız sorular geç katılanın enerjisini düşürmez', () => {

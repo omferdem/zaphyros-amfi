@@ -1,0 +1,14 @@
+﻿Etkinlik;TEST-BOT Faz0 Denemesi
+Başlangıç;30.11.2026 22:46:41
+Bitiş;30.11.2026 22:48:08
+Oyun;Kişi;Soru;Hak;Otomatik;Otomatik %;Ort. tamamlama (sn);İlk dokunma (sn);3 sn altı;3 ile 6 sn;6 sn ve üstü
+Hedefi Vur;4;1;4;0;0;2,2;1,7;4;0;0
+Mahalle Kapışması;2;1;2;1;50;5,2;1,6;0;1;0
+Keskin Nişancı;2;1;2;0;0;1,4;1,8;2;0;0
+Cihaz;Dar ekran;Hak;Otomatik
+android;hayır;4;1
+iphone;hayır;4;0
+Anket;Kişi;Açık ve anlaşılır;Süre yeterliydi;Haksızlık hissettim
+;1;4;2;1
+Uyarı;Mahalle Kapışması: otomatik atış %50 (eşik %25). Süre ya da mekanik gözden geçirilmeli.
+Uyarı;"""Süre yeterliydi"" ortalaması 2 (eşik 3). 8 saniyenin artırılması düşünülmeli."

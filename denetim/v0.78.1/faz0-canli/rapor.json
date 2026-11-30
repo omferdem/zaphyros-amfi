@@ -1,0 +1,72 @@
+[
+  {
+    "tamam": true,
+    "ad": "okculuk: telefonda beceri ekranı açılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "nisan: telefonda beceri ekranı açılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "kavga: telefonda beceri ekranı açılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik bitince telefonda anket",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "anket gönderilir",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "özette üç oyun",
+    "not": "[{\"hak\":4,\"kisi\":4,\"orta\":0,\"oyun\":\"hedef\",\"soru\":1,\"hizli\":4,\"ort_ms\":2191,\"sinirda\":0,\"otomatik\":0,\"ort_ilk_ms\":1672},{\"hak\":2,\"kisi\":2,\"orta\":1,\"oyun\":\"kavga\",\"soru\":1,\"hizli\":0,\"ort_ms\":5218,\"sinirda\":0,\"otomatik\":1,\"ort_ilk_ms\":1621},{\"hak\":2,\"kisi\":2,\"orta\":0,\"oyun\":\"nisan\",\"soru\":1,\"hizli\":2,\"ort_ms\":1415,\"sinirda\":0,\"otomatik\":0,\"ort_ilk_ms\":1842}]"
+  },
+  {
+    "tamam": true,
+    "ad": "hak sayıları oyun tablolarıyla aynı",
+    "not": "{\"hedef\":4,\"kavga\":2}"
+  },
+  {
+    "tamam": true,
+    "ad": "dokunmayan telefonun hamlesi otomatik sayılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "her hak için cihaz kaydı geldi",
+    "not": "[{\"dar\":false,\"hak\":4,\"otomatik\":1,\"tarayici\":\"android\"},{\"dar\":false,\"hak\":4,\"otomatik\":0,\"tarayici\":\"iphone\"}]"
+  },
+  {
+    "tamam": true,
+    "ad": "anket özete yansır",
+    "not": "{\"sayi\":1,\"sure\":2,\"aciklik\":4,\"haksizlik\":1}"
+  },
+  {
+    "tamam": true,
+    "ad": "hoca özet sayfası",
+    "not": "TEST-BOT Faz0 Denemesi · 30.11.2026 22:46 Oyun Kişi / soru Hak Otomatik Ort. tamamlama İlk dokunma 3 sn altı 3 ile 6 sn 6 sn ve üstü Hedefi Vur 4 / 1 4 0 (%0) 2"
+  },
+  {
+    "tamam": true,
+    "ad": "süre eşiği uyarısı görünür (ortalama 2)",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "özet dosya olarak iner, cihaz kimliği içermez",
+    "not": "beceri-ozeti-2026-11-30.csv"
+  },
+  {
+    "tamam": true,
+    "ad": "sayfa hatası yok",
+    "not": ""
+  }
+]

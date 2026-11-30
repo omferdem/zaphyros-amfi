@@ -15,7 +15,7 @@ import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import SinifDugmeleri from '../bilesenler/SinifDugmeleri'
 import { BuradayimPenceresi } from '../bilesenler/Buradayim'
 import KimlikKarti, { takmaAnahtari } from '../bilesenler/KimlikKarti'
-import TelefonEnerjisi from '../bilesenler/TelefonEnerjisi'
+import TelefonKimlik from '../bilesenler/TelefonKimlik'
 import { MOD_METINLERI, useOturumBilgisi } from '../lib/oturumBaglami'
 import AvatarSimgesi from '../bilesenler/Avatar'
 import UiGorsel from '../bilesenler/UiGorsel'
@@ -537,6 +537,9 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
 
   return (
     <main className="min-h-screen p-4 pb-28 flex flex-col gap-4 max-w-lg mx-auto">
+      {/* Kimlik şeridi hep üstte durur: kendi avatarın, enerjin ve takımın */}
+      {durum && !durum.bitti && !kimliksiz && <TelefonKimlik oturum={oturum} anahtar={`${adim?.id ?? ''}-${adim?.soru_durum ?? ''}`} adYedek={ad || takma || null} />}
+
       <header className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-mono font-semibold text-slate-300 truncate">{durum?.ders ?? ders}</p>
@@ -579,7 +582,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
       {!kimliksiz && ad === null && takma && !durum?.bitti && (
         <p className="text-sm text-slate-300 flex items-center justify-between gap-2" data-denetim="girdin">
           <span className="flex items-center gap-1.5">
-            {!dersMi && <AvatarSimgesi ad={takma} />}
+            <AvatarSimgesi ad={takma} />
             <span>
               <b className="text-white">{takma}</b> olarak girdin
             </span>
@@ -614,9 +617,6 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
           </p>
         </div>
       )}
-
-      {/* Enerji satırı sorunun üstünde ince bir şerittir; soruyu örtmez */}
-      {durum && !durum.bitti && !kimliksiz && <TelefonEnerjisi oturum={oturum} anahtar={`${adim?.id ?? ''}-${adim?.soru_durum ?? ''}`} />}
 
       <section className={`glass-panel p-4 flex-1 flex flex-col ${kimliksiz ? 'hidden' : ''}`}>
         {!durum || (kimliksiz && adim) ? (

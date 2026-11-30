@@ -60,8 +60,16 @@ h1, h2, h3, .baslik {
   top: var(--perde-ust, 0px);
   left: 0;
   right: var(--perde-sag, 0px);
-  bottom: var(--perde-alt, 0px);
+  bottom: calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px));
 }
+
+/* Kadro şeridi açık ve ekran kısaysa sahneye yer açmak için uzun oyun açıklaması gizlenir */
+@media (max-height: 800px) { :root[data-kadro] .sahne-aciklama { display: none; } }
+
+/* Kalabalık kadroda sayfa değişimi yalnız saydamlıkla yapılır (hiçbir şey yer değiştirmez) */
+.kadro-sayfa { animation: kadro-belir 0.5s ease-out; }
+@keyframes kadro-belir { from { opacity: 0.15 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .kadro-sayfa { animation: none; } }
 
 /* Oyun sahnesinin sağında enerji paneli açıkken sahne daralır */
 .perde-alan[data-sahne='oyun'] { right: calc(var(--perde-sag, 0px) + var(--enerji-sag, 0px)); }

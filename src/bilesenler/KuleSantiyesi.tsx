@@ -243,19 +243,12 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
         </div>
 
         {/* İşçiler kamerayla kaymayan sabit katmandadır: kule yükselse de ekranın altında, takımının hizasında görünür.
-            Blok kazanan takımın işçileri birkaç saniye sevinir; altlarında takım üyelerinin adları yazar. */}
-        <div className="absolute inset-x-[2%] bottom-[7cqh] flex justify-around items-end z-20 pointer-events-none" data-denetim="isciler">
+            Blok kazanan takımın işçileri birkaç saniye sevinir. */}
+        <div className="absolute inset-x-[2%] bottom-[max(7cqh,40px)] flex justify-around items-end z-20 pointer-events-none" data-denetim="isciler">
           {satirlar.map((s) => {
             const ekip = [...(uyeler[s.takim] ?? [])].sort((a, b) => b.enerji - a.enerji)
-            // Üye adları henüz gelmediyse (önizleme) örnek üç işçi durur
-            if (ekip.length === 0)
-              return (
-                <div key={s.takim} className="flex items-end justify-center -space-x-[1cqh]" style={{ width: genislik }}>
-                  {[0, 1, 2].map((i) => (
-                    <Gorsel key={i} ad={`ogrenci-${((s.takim * 3 + i) % 8) + 1}.webp`} poz={sevinen.has(s.takim) || d.bitti ? 'sevin' : 'kos'} emoji="👷" className="h-[11cqh] w-auto drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[5cqh]" />
-                  ))}
-                </div>
-              )
+            // Üyesi olmayan takımın işçisi de olmaz (adsız örnek karakter çizilmez)
+            if (ekip.length === 0) return <div key={s.takim} style={{ width: genislik }} />
             const gorunen = ekip.slice(0, 8)
             return (
               <div key={s.takim} className="flex flex-col items-center" style={{ width: genislik }}>
@@ -270,7 +263,7 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
                       yanlisSinifi="kisi-bos"
                       dogruSimgesi={<img src={gorselAdresi('kule-tugla.webp')} alt="" className="absolute -top-[1.2cqh] left-1/2 -translate-x-1/2 h-[3cqh] w-auto z-10" />}
                       yanlisSimgesi={<span className="absolute -top-[1.6cqh] right-0 text-[2.4cqh] leading-none z-10" aria-label="blok taşımadı">🤷</span>}
-                      gorsel={<Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz={d.bitti ? 'sevin' : o.son === 'arti' ? 'kos' : undefined} emoji="👷" className={`${gorunen.length > 4 ? 'h-[7.5cqh]' : 'h-[9.5cqh]'} w-auto drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]`} emojiClass="text-[5cqh]" />}
+                      gorsel={<Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz={d.bitti || sevinen.has(s.takim) ? 'sevin' : o.son === 'arti' ? 'kos' : undefined} emoji="👷" className={`${gorunen.length > 4 ? 'h-[7.5cqh]' : 'h-[9.5cqh]'} w-auto drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]`} emojiClass="text-[5cqh]" />}
                     />
                   ))}
                 </ul>
@@ -308,7 +301,7 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
           </div>
         )}
       </div>
-      <p className="text-xs text-slate-500 text-center">Her soruda takımın doğru oranı 0-3 blok getirir; takımın yarısından fazlası yanlış yaparsa rüzgâr üst bloğu düşürür.</p>
+      <p className="sahne-aciklama text-xs text-slate-500 text-center">Her soruda takımın doğru oranı 0-3 blok getirir; takımın yarısından fazlası yanlış yaparsa rüzgâr üst bloğu düşürür.</p>
     </div>
   )
 }

@@ -12,16 +12,16 @@ export function MiniBar({ enerji, className = 'w-full' }: { enerji: number; clas
 }
 
 /**
- * Sahnedeki tek öğrenci: sonuca göre hareket eder (doğruda `dogruSinifi` ve simgesi, yanlışta `yanlisSinifi`), altında adı
- * ve enerji barı durur. `raund` değişince hareket yeniden oynar.
+ * Sahnedeki tek öğrenci: sonuca göre hareket eder (doğruda `dogruSinifi` ve simgesi, yanlışta `yanlisSinifi`), altında
+ * enerji barı, çevresinde takım rengi durur. Adlar sahnede okunmayacak kadar küçük kaldığı için kadro şeridindedir. `raund` değişince hareket yeniden oynar.
  */
-export default function SahneKisisi({ o, raund, gorsel, dogruSinifi, yanlisSinifi, dogruSimgesi, yanlisSimgesi, adGoster = true, genislik }: { o: EnerjiliOyuncu; raund: number; gorsel: React.ReactNode; dogruSinifi: string; yanlisSinifi: string; dogruSimgesi?: React.ReactNode; yanlisSimgesi?: React.ReactNode; adGoster?: boolean; genislik: string }) {
+export default function SahneKisisi({ o, raund, gorsel, dogruSinifi, yanlisSinifi, dogruSimgesi, yanlisSimgesi, adGoster = false, genislik }: { o: EnerjiliOyuncu; raund: number; gorsel: React.ReactNode; dogruSinifi: string; yanlisSinifi: string; dogruSimgesi?: React.ReactNode; yanlisSimgesi?: React.ReactNode; adGoster?: boolean; genislik: string }) {
   const dogru = o.son === 'arti'
   const yanlis = o.son === 'eksi' || o.son === 'bos'
   const renk = o.takim ? takimBilgisi(o.takim).hex : '#94a3b8'
   return (
     <li className="relative flex flex-col items-center" style={{ width: genislik }} data-kisi={o.son ?? 'yok'}>
-      <span key={raund} className={`relative inline-flex justify-center ${dogru ? dogruSinifi : yanlis ? yanlisSinifi : ''}`}>
+      <span key={raund} className={`relative inline-flex justify-center rounded-[40%] ${dogru ? dogruSinifi : yanlis ? yanlisSinifi : ''}`} style={adGoster ? undefined : { boxShadow: `0 0 0 2px ${renk}` }} title={o.ad}>
         {dogru && dogruSimgesi}
         {yanlis && yanlisSimgesi}
         {gorsel}

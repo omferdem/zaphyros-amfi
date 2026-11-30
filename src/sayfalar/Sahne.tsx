@@ -15,7 +15,6 @@ import { kalinanAdim, sonAkisBilgisi } from '../lib/veri'
 import { QuizPaneli } from '../bilesenler/PaketGecisi'
 import { OyunSihirbazi, type TurIstegi } from '../bilesenler/OyunSihirbazi'
 import { Final, Lobi, takimliMi } from '../bilesenler/LobiFinal'
-import { EnerjiSeridi, useOyuncuSonuclari } from '../bilesenler/EnerjiSeridi'
 import TepkiKatmani from '../bilesenler/TepkiKatmani'
 import Cizim, { type CizimModu } from '../bilesenler/Cizim'
 import { dengeliSec, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
@@ -58,6 +57,7 @@ import UiGorsel from '../bilesenler/UiGorsel'
 import { RozetSeridi } from '../bilesenler/Rozetler'
 import { kisaAdres, kokAdres } from '../lib/adres'
 import SiganMetin from '../bilesenler/SiganMetin'
+import SahneKadro from '../bilesenler/SahneKadro'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -259,7 +259,6 @@ export default function Sahne() {
     const kanal = supabase.channel(`final:${oturumId}`, { config: { broadcast: { self: false } } })
     void kanal.httpSend(finalAcik ? 'final' : 'kapat', { t: Date.now() }).catch(() => {})
   }, [finalAcik, oturumId])
-  const seritSonuclari = useOyuncuSonuclari(oturumId, !!kahootAkisi && zapootOyunu === null && !lobi && !finalAcik)
   // Süreli oyun: süre dolunca o anki soru bitince (sonuç açılınca) final açılır
   useEffect(() => {
     if (!turBitis) return
@@ -980,7 +979,7 @@ export default function Sahne() {
         // Pencere, lobi ve finalde taban bütünüyle gizli ve dokunulmazdır; oyun sahnesi açıkken yalnız alt kontrol şeridi kalır
         data-ortulu={ustKatman >= KATMAN.menu ? '' : ustKatman >= KATMAN.oyun && !oyunKilitli ? 'icerik' : undefined}
         inert={ustKatman >= KATMAN.menu}
-        className="h-dvh box-border overflow-y-auto overflow-x-hidden" style={{ paddingTop: ARAC_YUKSEKLIK, paddingRight: 'calc(var(--perde-sag, 0px) + var(--enerji-sag, 0px))', paddingBottom: 'var(--perde-alt, 0px)' }}>
+        className="h-dvh box-border overflow-y-auto overflow-x-hidden" style={{ paddingTop: ARAC_YUKSEKLIK, paddingRight: 'calc(var(--perde-sag, 0px) + var(--enerji-sag, 0px))', paddingBottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))' }}>
       {aktif?.tur === 'soru' ? (
         <SoruSahnesi
           // Her soruda baştan kurulur; önceki sorunun bitmiş sayacı yeni soruya taşınmasın.
@@ -1047,14 +1046,9 @@ export default function Sahne() {
         />
       )}
       {/* Sahnesi olmayan takım yarışmasında takım toplamları ve üyeler sağdaki panelde görünür */}
-      {kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun="takim" />}
-      {kahootAkisi && zapootOyunu === null && !turTakimli && !lobi && !finalAcik && seritSonuclari.length > 0 && (
-        <AltSerit>
-          <div data-denetim="etiket" className="w-full max-w-5xl max-h-[20vh] overflow-hidden">
-            <EnerjiSeridi oyuncular={seritSonuclari} />
-          </div>
-        </AltSerit>
-      )}
+      {kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} />}
+      {/* Her yarışmada (sahneli ya da sahnesiz, takımlı ya da bireysel) öğrencilerin tamamı alttaki kadro şeridindedir */}
+      {kahootAkisi && zapootOyunu === null && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
       <Cizim oturum={oturum.id} anahtar={oturum.aktif_adim ?? 'yok'} mod={cizimModu} kapat={() => setCizimModu('kapali')} bitti={!!oturum.bitti} ac={() => setCizimModu('lazer')} modDegistir={setCizimModu} kodDegistir={() => setKodGoster((g) => !g)} />
       {notAcik && <PerdeNotu key={oturum.id} dersId={oturum.course_id} baglam={`${new Date().toLocaleString('tr-TR')} · ${oturum.courses.ad}${oturum.baslik ? ` · ${oturum.baslik}` : ''}`} kapat={() => setNotAcik(false)} />}
       <TepkiKatmani oturum={oturum.id} etkin={tepkiAcik && !quizAcik && !lobi && !finalAcik} ayar={tepkiAyarla} />
@@ -1138,7 +1132,8 @@ export default function Sahne() {
       <HedefPaneli bicim="dart" oturum={oturum.id} anahtar={null} mod="perde" />
       <NisanPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <KavgaPaneli oturum={oturum.id} anahtar={null} mod="perde" />
-      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} oyun={zapootOyunu} />}
+      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} />}
+      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
     </>
   )
 }

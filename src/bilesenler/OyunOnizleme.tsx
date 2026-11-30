@@ -24,6 +24,8 @@ import { EnerjiSaglayici } from './KarakterEnerjisi'
 import HedefSahnesi from './HedefSahnesi'
 import { hedefHalkasi, type HedefAtisi, type HedefBicimi, type HedefDurumu } from '../lib/hedef'
 import { KATMAN, SahneIcinde, useSahne, useUstKatman } from '../lib/katmanlar'
+import { takimEnerjileri } from '../lib/takimEnerjisi'
+import { KadroSeridi } from './SahneKadro'
 
 export type SonucDizisi = (1 | 0 | -1 | null)[]
 export interface SahneOyuncusu {
@@ -48,6 +50,15 @@ export function takimOzetiUret(oyuncular: SahneOyuncusu[], takimSayisi: number, 
       }
     }),
   }
+}
+
+/** Önizlemedeki kadro: örnek oyuncular, canlı oyundakiyle aynı enerji kuralıyla */
+function ornekKadro(oyuncular: SahneOyuncusu[], k: number, takimSayisi: number) {
+  return takimEnerjileri(
+    oyuncular.map((o) => ({ ad: o.ad, sonuc: o.sonuc.map((s, q) => (q < k ? s : null)) })),
+    oyuncular.map((o, i) => ({ ad: o.ad, takim: (i % Math.max(1, takimSayisi)) + 1 })),
+    takimSayisi,
+  )
 }
 
 /** Prova ve önizleme için "Hedefi Vur" atışları: her doğru cevap, oyuncuya ve soruya göre sabit bir yere saplanır. */
@@ -135,6 +146,7 @@ export function oyunSahnesiUret({
   basari = 0.6,
   cevapBekle = false,
   takimSayisi,
+  kadroGoster = false,
 }: {
   oyun: OyunAnahtari
   oyuncular: SahneOyuncusu[]
@@ -145,6 +157,8 @@ export function oyunSahnesiUret({
   cevapBekle?: boolean
   /** Takımlı oyunlarda takım sayısı (halat her zaman 2) */
   takimSayisi?: number
+  /** Örnek kadro şeridi de çizilsin (oyun kartındaki canlı örnek) */
+  kadroGoster?: boolean
 }): React.ReactNode {
   const sorular: ZombiSorusu[] = Array.from({ length: toplam }, (_, i) => ({ adim: `p${i}`, sira: i + 1, acildi: i < k }))
   // Henüz oynanmamış sorular boş (null) görünür; sahne ilk soru açılmadan da başlangıç hâliyle çizilir
@@ -172,12 +186,26 @@ export function oyunSahnesiUret({
   }
   if (oyun === 'kule') {
     const d = kuleTurHesapla(takimOzetiUret(oyuncular, ts, toplam, k))
-    return d ? <KuleSahnesi d={d} kucult={kapat} /> : null
+    if (!d) return null
+    const kadro = ornekKadro(oyuncular, k, ts)
+    return (
+      <>
+        <KuleSahnesi d={d} kucult={kapat} uyeler={Object.fromEntries(kadro.takimlar.map((t) => [t.takim, t.uyeler]))} />
+        {kadroGoster && <KadroSeridi veri={kadro} puanlar={[]} />}
+      </>
+    )
   }
   if (oyun === 'kale') {
     const kale = oyuncular.map((x, i) => ({ ad: x.ad, takim: (i % ts) + 1, sonuc: x.sonuc.map((s, q) => (q < k ? s : null)) }))
     const d = kaleHaritasiHesapla(kale, ts, toplam)
-    return d ? <KaleHaritaSahnesi h={d} takimSayisi={ts} kucult={kapat} /> : null
+    if (!d) return null
+    const kadro = ornekKadro(oyuncular, k, ts)
+    return (
+      <>
+        <KaleHaritaSahnesi h={d} takimSayisi={ts} kucult={kapat} askerler={kadro.oyuncular} />
+        {kadroGoster && <KadroSeridi veri={kadro} puanlar={[]} />}
+      </>
+    )
   }
   if (oyun === 'okculuk' || oyun === 'dart') {
     return <HedefSahnesi d={ornekHedef(oyun, oyuncular, k, takimSayisi)} soru={k} toplam={toplam} kucult={kapat} />
@@ -200,10 +228,14 @@ export function oyunSahnesiUret({
       return { adim: s.adim, sira: s.sira, cevap, oran: s.acildi && cevap > 0 ? Math.round((100 * dogru) / cevap) : null, acildi: s.acildi }
     })
     const d = merdivenHesapla(ms, new Set())
+    const kadro = ornekKadro(oyuncular, k, 0)
     return (
-      <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex items-center justify-center p-6">
-        <Merdiven d={d} sonSonuc={d.gecmis[d.gecmis.length - 1]?.sonuc ?? null} kucuk={false} joker={() => {}} kapat={kapat} tamEkran />
-      </div>
+      <>
+        <div data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex items-center justify-center p-6">
+          <Merdiven d={d} kisiler={kadro.oyuncular} sonSonuc={d.gecmis[d.gecmis.length - 1]?.sonuc ?? null} kucuk={false} joker={() => {}} kapat={kapat} tamEkran />
+        </div>
+        {kadroGoster && <KadroSeridi veri={kadro} puanlar={[]} />}
+      </>
     )
   }
   // Hocayla yarış: hoca her soruda aynı başarı oranıyla bilir; sınıf puanı için doğru oranı en az %60 olmalı
@@ -263,8 +295,8 @@ export default function OyunOnizleme({ oyun, adlar, demo, takimSayisi }: { oyun:
   }, [])
 
   const sahne = useMemo(
-    () => oyunSahnesiUret({ oyun, oyuncular, k, toplam: ONIZLEME_TOPLAM, kapat: () => {}, cevapBekle, takimSayisi }),
-    [oyun, oyuncular, k, cevapBekle, takimSayisi],
+    () => oyunSahnesiUret({ oyun, oyuncular, k, toplam: ONIZLEME_TOPLAM, kapat: () => {}, cevapBekle, takimSayisi, kadroGoster: demo }),
+    [oyun, oyuncular, k, cevapBekle, takimSayisi, demo],
   )
   const enerji = useMemo(() => oyuncular.map((o) => ({ ad: o.ad, sonuc: o.sonuc.map((s, q) => (q < k ? s : null)) })), [oyuncular, k])
   // Gerçek oyun sahnesi açılınca önizleme gizlenmekle kalmaz, hiç çizilmez: gizli kopyanın aynı adlı SVG maske ve

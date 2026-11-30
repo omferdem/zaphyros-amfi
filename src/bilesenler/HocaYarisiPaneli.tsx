@@ -113,7 +113,7 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
           }}
         />
       )}
-    <div className={perde ? `fixed left-1/2 -translate-x-1/2 bottom-14 ${sahneAcik ? 'z-[45]' : 'z-30'} flex flex-col items-center gap-2 max-w-[22rem]` : 'cam-panel rounded-2xl p-4 space-y-3'} style={perde ? { marginBottom: 'var(--perde-alt, 0px)' } : undefined}>
+    <div className={perde ? `fixed left-1/2 -translate-x-1/2 bottom-14 ${sahneAcik ? 'z-[45]' : 'z-30'} flex flex-col items-center gap-2 max-w-[22rem]` : 'cam-panel rounded-2xl p-4 space-y-3'} style={perde ? { marginBottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))' } : undefined}>
       {!sahneAcik && <div className="relative z-50 cam-panel rounded-2xl px-4 py-2 flex items-center gap-3">
         <Gorsel ad="hoca-yaris.webp" emoji="🥊" className="w-12 h-12" emojiClass="text-xl" />
         <span className="font-display font-extrabold tabular-nums text-lg relative">

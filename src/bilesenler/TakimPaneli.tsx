@@ -44,6 +44,9 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
             setOynanan(h.oynanan)
           }
         }
+      }
+      // Sahnedeki kişiler soru açıkken de yenilenir (sonradan katılan hemen ipe geçer; açık sorunun sonucu sunucudan gelmez)
+      if (g.sayi === 2) {
         const v: KaleHaritaGirdisi | null = await kaleHaritaVerisi(oturum, anahtar)
         if (v) setSahneOyuncu(v.oyuncular)
       }
@@ -121,7 +124,7 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
   )
 
   return (
-    <div className={perde ? 'fixed bottom-24 z-30 flex flex-col items-end gap-2' : 'space-y-2'} style={perde ? { right: `calc(var(--perde-sag, 0px) + ${kaydir ? 'var(--enerji-sag, 0px) + ' : ''}16px)`, marginBottom: 'var(--perde-alt, 0px)' } : undefined}>
+    <div className={perde ? 'fixed bottom-24 z-30 flex flex-col items-end gap-2' : 'space-y-2'} style={perde ? { right: `calc(var(--perde-sag, 0px) + ${kaydir ? 'var(--enerji-sag, 0px) + ' : ''}16px)`, marginBottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))' } : undefined}>
       {halatSahnesi}
       {halatGorunumu}
       {/* Sıralama kartı yalnızca "takım" düğmesiyle açılır; sahnedeki karakterlerin üstüne kendiliğinden binmez */}

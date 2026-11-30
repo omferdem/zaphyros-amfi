@@ -1,5 +1,5 @@
 import { zombiGoster } from '../lib/zombiGoster'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { oku, sakla } from '../lib/cihaz'
 import { takimEnerjileri, type EnerjiliOyuncu, type TakimEnerjisi } from '../lib/takimEnerjisi'
 import { sonrakiAralik, uyariVar } from '../lib/yenidenDene'
@@ -11,9 +11,6 @@ import { KATMAN, useUstKatman } from '../lib/katmanlar'
 import AvatarSimgesi from './Avatar'
 import UiGorsel, { TakimAmblemi } from './UiGorsel'
 
-/** Karakterlerinin üstünde zaten enerji barı olan sahneler: bireysel modda yalnız sınıf ortalaması gösterilir */
-const KENDI_BARI_OLAN = ['zombi', 'roket', 'ejderha', 'arena', 'orman']
-const KALABALIK = 40
 
 export interface Enerjiler {
   oyuncular: EnerjiliOyuncu[]
@@ -74,34 +71,45 @@ function Uye({ o, ince }: { o: EnerjiliOyuncu; ince: boolean }) {
 }
 
 function Uyeler({ liste, sirala }: { liste: EnerjiliOyuncu[]; sirala: 'enerji' | 'ad' }) {
-  const [hepsi, setHepsi] = useState(false)
-  const kalabalik = liste.length > 11
-  const enerjiye = [...liste].sort((a, b) => b.enerji - a.enerji || a.ad.localeCompare(b.ad, 'tr'))
-  // Kalabalıkta en yüksek 8 ve en düşük 3 görünür
-  const secilen = !kalabalik || hepsi ? enerjiye : [...enerjiye.slice(0, 8), ...enerjiye.slice(-3)]
-  const sirali = sirala === 'ad' ? [...secilen].sort((a, b) => a.ad.localeCompare(b.ad, 'tr')) : secilen
-  const ince = liste.length >= KALABALIK || kalabalik
+  const sirali = [...liste].sort((a, b) => (sirala === 'ad' ? 0 : b.enerji - a.enerji) || a.ad.localeCompare(b.ad, 'tr'))
+  const ince = liste.length > 11
   return (
-    <>
-      <ul className={ince ? 'space-y-0.5' : 'space-y-1'}>
-        {sirali.map((o, i) => (
-          <Uye key={`${o.ad}-${i}`} o={o} ince={ince} />
-        ))}
-      </ul>
-      {kalabalik && (
-        <button className="text-xs text-slate-300 underline py-1" onClick={() => setHepsi((h) => !h)} aria-expanded={hepsi}>
-          {hepsi ? 'Daha az göster' : `+${liste.length - secilen.length} kişi`}
-        </button>
-      )}
-    </>
+    <ul className={ince ? 'space-y-0.5' : 'space-y-1'}>
+      {sirali.map((o, i) => (
+        <Uye key={o.k ?? `${o.ad}-${i}`} o={o} ince={ince} />
+      ))}
+    </ul>
   )
+}
+
+/** Fare gerekmeden herkes görünsün diye uzun liste yavaşça aşağı kayar, sonda bekleyip başa döner */
+function useKendiligindenKaydir(kutu: React.RefObject<HTMLElement | null>, etkin: boolean) {
+  useEffect(() => {
+    if (!etkin) return
+    let bekle = 40
+    const t = setInterval(() => {
+      const el = kutu.current
+      if (!el || el.scrollHeight <= el.clientHeight + 1) return
+      if (bekle > 0) {
+        bekle--
+        if (bekle === 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1) {
+          el.scrollTop = 0
+          bekle = 40
+        }
+        return
+      }
+      el.scrollTop += 1
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) bekle = 40
+    }, 75)
+    return () => clearInterval(t)
+  }, [kutu, etkin])
 }
 
 /**
  * Oyun sahnesinin sağındaki enerji paneli. Takım modunda takım enerjisi üyelerin enerjilerinin toplamıdır (kapasite: üye × 100),
  * yanında üye başına ortalama yazar. Enerji yalnız göstergedir; kazanan hesabını değiştirmez.
  */
-export default function EnerjiPaneli({ oturum, oyun }: { oturum: string; oyun: string }) {
+export default function EnerjiPaneli({ oturum }: { oturum: string }) {
   const { oyuncular, takimlar, takimsiz, baglantiSorunu } = useEnerjiler(oturum, null)
   const [sirala, setSirala] = useState<'enerji' | 'ad'>(() => (oku('amfi_enerji_sira') === 'ad' ? 'ad' : 'enerji'))
   const [genis, setGenis] = useState(() => window.innerWidth >= 900)
@@ -112,9 +120,10 @@ export default function EnerjiPaneli({ oturum, oyun }: { oturum: string; oyun: s
   }, [])
   const ortulu = useUstKatman() >= KATMAN.menu
   const takimli = takimlar.length > 0
-  const satirModu = !takimli && KENDI_BARI_OLAN.includes(oyun)
-  const panel = genis && !ortulu && oyuncular.length > 0 && !satirModu
+  const panel = genis && !ortulu && oyuncular.length > 0
   usePerdeDegiskeni('--enerji-sag', panel ? 'clamp(13rem, 19vw, 21rem)' : '0px')
+  const kutu = useRef<HTMLElement>(null)
+  useKendiligindenKaydir(kutu, panel)
   const uyari = baglantiSorunu && !ortulu && (
     <p
       role="status"
@@ -127,29 +136,17 @@ export default function EnerjiPaneli({ oturum, oyun }: { oturum: string; oyun: s
     </p>
   )
   if (!genis || ortulu || oyuncular.length === 0) return uyari || null
-  const ortalama = Math.round(oyuncular.reduce((a, o) => a + o.enerji, 0) / oyuncular.length)
-  if (satirModu)
-    return (
-      <>
-      {uyari}
-      <p
-        data-denetim="etiket"
-        data-sinif-ortalamasi={ortalama}
-        className="fixed z-[45] rounded-full bg-slate-950/85 border border-white/15 px-3 py-1 text-xs font-bold pointer-events-none"
-        style={{ right: 'calc(var(--perde-sag, 0px) + 12px)', bottom: 'calc(var(--perde-alt, 0px) + 8px)' }}
-      >
-        ⚡ Sınıf ortalaması {ortalama}
-      </p>
-      </>
-    )
+  const toplamEnerji = oyuncular.reduce((a, o) => a + o.enerji, 0)
+  const ortalama = Math.round(toplamEnerji / oyuncular.length)
   return (
     <>
     {uyari}
     <aside
+      ref={kutu}
       data-denetim="enerji"
       aria-label="Enerji paneli"
       className="fixed z-[41] overflow-y-auto bg-slate-950/95 border-l border-white/10 p-2 space-y-2"
-      style={{ top: 'var(--perde-ust, 0px)', right: 'var(--perde-sag, 0px)', bottom: 'var(--perde-alt, 0px)', width: 'var(--enerji-sag, 0px)' }}
+      style={{ top: 'var(--perde-ust, 0px)', right: 'var(--perde-sag, 0px)', bottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))', width: 'var(--enerji-sag, 0px)' }}
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-bold text-slate-300">
@@ -166,6 +163,9 @@ export default function EnerjiPaneli({ oturum, oyun }: { oturum: string; oyun: s
           {sirala === 'enerji' ? 'Ada göre sırala' : 'Enerjiye göre sırala'}
         </button>
       </div>
+      <p className="sticky -top-2 z-10 bg-slate-950 py-1 text-xs font-bold text-slate-100 tabular-nums" data-enerji-ozet>
+        {takimli ? 'Herkes' : 'Sınıf'}: toplam {toplamEnerji}, ort. {ortalama}, {oyuncular.length} kişi
+      </p>
       {takimsiz.length > 0 && (
         <p data-takimsiz={takimsiz.length} className="rounded-full bg-white/10 px-2 py-1 text-center text-xs font-semibold text-slate-200">
           {takimsiz.length} kişi takımsız
@@ -194,9 +194,6 @@ export default function EnerjiPaneli({ oturum, oyun }: { oturum: string; oyun: s
         })
       ) : (
         <section className="space-y-1">
-          <p className="text-xs text-slate-300" data-sinif-ortalamasi={ortalama}>
-            Sınıf ortalaması <b className="text-white">{ortalama}</b>
-          </p>
           <Uyeler liste={oyuncular} sirala={sirala} />
         </section>
       )}
@@ -209,6 +206,7 @@ export default function EnerjiPaneli({ oturum, oyun }: { oturum: string; oyun: s
 export function EnerjiOzeti({ oturum, anahtar }: { oturum: string; anahtar: string }) {
   const { oyuncular, takimlar } = useEnerjiler(oturum, anahtar)
   const oynayan = oyuncular.filter((o) => o.oynadi)
+  const katilmayan = oyuncular.length - oynayan.length
   if (oynayan.length === 0) return null
   const dusuk = [...oynayan].sort((a, b) => a.enerji - b.enerji).slice(0, 3)
   return (
@@ -234,6 +232,11 @@ export function EnerjiOzeti({ oturum, anahtar }: { oturum: string; anahtar: stri
           <span className="font-mono">{o.enerji}</span>
         </p>
       ))}
+      {katilmayan > 0 && (
+        <p className="text-sm text-slate-300" data-katilmayan={katilmayan}>
+          Katılmayan {katilmayan} kişi
+        </p>
+      )}
     </section>
   )
 }

@@ -39,6 +39,7 @@ import { useSahne } from '../lib/katmanlar'
 import { OyunKapagi, TakimAmblemi } from './UiGorsel'
 import { OYUNLAR } from '../lib/oyun'
 import KimlikRozeti from './KimlikRozeti'
+import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
 
 type Veri = { sorular: ZombiSorusu[]; oyuncular: ZombiOyuncusu[] }
 
@@ -185,7 +186,7 @@ function OyunKabugu<D, V = Veri>({
   return (
     <>
       {!buyuk && (
-        <div className={`fixed ${konum} z-30 w-[min(22rem,90vw)]`} style={{ right: 'calc(var(--perde-sag, 0px) + 16px)', marginBottom: 'var(--perde-alt, 0px)' }}>
+        <div className={`fixed ${konum} z-30 w-[min(22rem,90vw)]`} style={{ right: 'calc(var(--perde-sag, 0px) + 16px)', marginBottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))' }}>
           <div className="cam-panel rounded-2xl p-3 space-y-2">
             <div className="flex items-center gap-2 text-sm">
               <b>{baslik}</b>
@@ -320,7 +321,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
                   💨
                 </span>
               )}
-              <span className="text-[10px] font-bold px-1 rounded bg-slate-950/70 whitespace-nowrap ml-1 max-w-24 truncate">{o.ad}</span>
+              {n <= 40 && <span className="text-[10px] font-bold px-1 rounded bg-slate-950/70 whitespace-nowrap ml-1 max-w-24 truncate">{o.ad}</span>}
             </div>
           )
         })}
@@ -336,7 +337,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
         )}
         {d.bitti && <RoketFinali siralama={d.siralama} podyum={podyum} hedef={d.hedef} />}
       </div>
-      <p className="text-xs text-slate-500 text-center">Her doğru cevap roketi ileri iter. Cevap vermeyen ya da yanlış bilen yerinde kalır.</p>
+      <p className="sahne-aciklama text-xs text-slate-500 text-center">Her doğru cevap roketi ileri iter. Cevap vermeyen ya da yanlış bilen yerinde kalır.</p>
     </div>
   )
 }
@@ -438,7 +439,7 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
   useOyunSesi(d.oynanan, d.bitti, d.kazandi, 'ejderha')
   const n = d.kahramanlar.length
   const boy = n > 80 ? 'text-2xl' : n > 40 ? 'text-4xl' : n > 20 ? 'text-5xl' : 'text-6xl'
-  const adBoy = n > 40 ? 'text-[10px] max-w-16' : 'text-sm max-w-24'
+  const adBoy = 'text-sm max-w-24'
   const sonHasar = d.hasarlar[d.hasarlar.length - 1] ?? 0
   const oran = d.can / d.enCok
   const { raund } = useRaund(d.oynanan, 9000)
@@ -561,7 +562,7 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
         <span className="text-sm">
           Ayakta <b className="text-emerald-300 tabular-nums">{d.ayakta}</b> / {n}
         </span>
-        <span className="text-xs text-slate-400">Doğru cevap ejderhaya vurur; yanlış ya da cevapsız kahraman bir can kaybeder ({KAHRAMAN_CANI} can). Ejderha can: sınıf×soru×%{Math.round(EJDERHA_ORANI * 100)}</span>
+        <span className="sahne-aciklama text-xs text-slate-400">Doğru cevap ejderhaya vurur; yanlış ya da cevapsız kahraman bir can kaybeder ({KAHRAMAN_CANI} can). Ejderha can: sınıf×soru×%{Math.round(EJDERHA_ORANI * 100)}</span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
           Küçült
         </button>
@@ -601,7 +602,7 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
                   {!dustu && <span className="absolute -right-1 top-0 text-base sm:text-xl pointer-events-none" aria-hidden>{SILAHLAR[adIndeksi(h.ad, SILAHLAR.length) - 1]}</span>}
                   {!dustu && <KarakterEnerjisi ad={h.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-[min(100%,3.5rem)]" />}
                   <div className={`relative ${boy}`}><KimlikRozeti ad={h.ad} />{dustu ? '💤' : <Gorsel ad={`kahraman-${adIndeksi(h.ad, 8)}.webp`} poz={d.kazandi ? 'sevin' : 'vur'} emoji={karakter(h.ad, KAHRAMANLAR)} className={n > 60 ? 'w-9 h-9' : n > 40 ? 'w-11 h-11' : n > 20 ? 'w-16 h-16' : 'w-20 h-20'} emojiClass={boy} />}</div>
-                  <div className={`${adBoy} font-bold truncate mx-auto`}>{h.ad}</div>
+                  {n <= 40 && <div className={`${adBoy} font-bold truncate mx-auto`}>{h.ad}</div>}
                   <div className={n > 40 ? "text-[9px] tracking-tighter" : "text-xs tracking-tighter"}>{'❤️'.repeat(Math.max(0, h.kalan)) + '🖤'.repeat(KAHRAMAN_CANI - Math.max(0, h.kalan))}</div>
                 </li>
               )
@@ -720,7 +721,7 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
   }, [raund])
   const n = d.oyuncular.length
   const boy = n > 80 ? 'text-2xl' : n > 40 ? 'text-3xl' : n > 20 ? 'text-5xl' : 'text-6xl'
-  const adBoy = n > 40 ? 'text-[10px] max-w-16' : 'text-sm max-w-24'
+  const adBoy = 'text-sm max-w-24'
   const ayaktakiler = d.oyuncular.filter((o) => o.elendi === null)
   const dusenler = d.oyuncular.filter((o) => o.elendi !== null)
   const kazananlar = d.bitti ? d.kazananlar.slice(0, 3) : []
@@ -744,7 +745,7 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
         <span className="text-sm">
           Ayakta <b className="text-emerald-300 tabular-nums">{d.ayakta}</b> / {n}
         </span>
-        <span className="text-xs text-slate-400">{d.can} can: yanlış ya da cevapsız bir can götürür, canı biten arenadan düşer.</span>
+        <span className="sahne-aciklama text-xs text-slate-400">{d.can} can: yanlış ya da cevapsız bir can götürür, canı biten arenadan düşer.</span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
           Küçült
         </button>
@@ -763,7 +764,7 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
               >
                 <KarakterEnerjisi ad={o.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-[min(100%,3.5rem)]" />
                 <div className={`relative ${boy}`}><KimlikRozeti ad={o.ad} /><Gorsel ad={`kahraman-${adIndeksi(o.ad, 8)}.webp`} poz="vur" emoji={karakter(o.ad, ARENA_KARAKTERLERI)} className={n > 60 ? 'w-12 h-12' : n > 40 ? 'w-14 h-14' : n > 20 ? 'w-16 h-16' : 'w-20 h-20'} emojiClass={boy} /></div>
-                <div className={`${adBoy} font-bold truncate mx-auto`}>{o.ad}</div>
+                {n <= 40 && <div className={`${adBoy} font-bold truncate mx-auto`}>{o.ad}</div>}
                 <div className={n > 40 ? 'text-[10px] font-bold tabular-nums' : 'text-xs'}>{n > 40 ? `❤️ ${Math.max(0, o.kalan)}` : '❤️'.repeat(Math.max(0, o.kalan)) + '🖤'.repeat(d.can - Math.max(0, o.kalan))}</div>
               </li>
             ))}
@@ -937,8 +938,8 @@ function KuleSahnesiAdli({ oturum, anahtar, d, kucult }: { oturum: string; anaht
   return <KuleSantiyesi d={d} kucult={kucult} uyeler={uyeler} />
 }
 
-export function KuleSahnesi({ d, kucult }: { d: KuleDurumu; kucult: () => void }) {
-  return <KuleSantiyesi d={d} kucult={kucult} />
+export function KuleSahnesi({ d, kucult, uyeler }: { d: KuleDurumu; kucult: () => void; uyeler?: Record<number, EnerjiliOyuncu[]> }) {
+  return <KuleSantiyesi d={d} kucult={kucult} uyeler={uyeler} />
 }
 
 function KaleSahnesiAdli({ oturum, anahtar, d, kucult }: { oturum: string; anahtar: string | null; d: KaleHaritasi; kucult: () => void }) {
@@ -1135,7 +1136,7 @@ export function KaleSahnesi({ d, kucult }: { d: KaleDurumu; kucult: () => void }
           </div>
         )}
       </div>
-      <p className="text-xs text-slate-500 text-center">Her takım bir sonraki takımın kalesine saldırır. Doğru cevaplar ordunu yürütür, sonra kalenin etrafını sarar; sıralama kişi başına doğruya göredir.</p>
+      <p className="sahne-aciklama text-xs text-slate-500 text-center">Her takım bir sonraki takımın kalesine saldırır. Doğru cevaplar ordunu yürütür, sonra kalenin etrafını sarar; sıralama kişi başına doğruya göredir.</p>
     </div>
   )
 }

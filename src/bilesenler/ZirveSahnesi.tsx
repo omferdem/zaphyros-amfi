@@ -161,7 +161,7 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
   const guvenliKamp = (b: number) => b % GUVENLI_ARALIK === 0
 
   return (
-    <div className="relative mx-auto overflow-hidden rounded-3xl border border-white/10 [container-type:inline-size]" style={{ aspectRatio: '16 / 9', width: sigdir ? 'min(100cqw, calc(100cqh * 16 / 9))' : 'min(100%, calc((100dvh - var(--perde-ust, 0px) - var(--perde-alt, 0px) - 7rem) * 16 / 9))', background: `url("${gorselAdresi('arka-dag.webp')}") center / cover, linear-gradient(to top, #1e1b4b, #312e81 45%, #0ea5e9 130%)` }}>
+    <div className="relative mx-auto overflow-hidden rounded-3xl border border-white/10 [container-type:inline-size]" style={{ aspectRatio: '16 / 9', width: sigdir ? 'min(100cqw, calc(100cqh * 16 / 9))' : 'min(100%, calc((100dvh - var(--perde-ust, 0px) - var(--perde-alt, 0px) - var(--kadro-alt, 0px) - 7rem) * 16 / 9))', background: `url("${gorselAdresi('arka-dag.webp')}") center / cover, linear-gradient(to top, #1e1b4b, #312e81 45%, #0ea5e9 130%)` }}>
       {/* gökyüzü: yükseldikçe kararır */}
       <div className="absolute inset-0 bg-slate-950 pointer-events-none transition-opacity duration-[1500ms]" style={{ opacity: ilerleme * 0.22 }} aria-hidden />
       {/* patika: yalnızca konum hesabı için (görseldeki gerçek patikayı izler), çizilmez */}
@@ -207,7 +207,7 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
             return (
               <li
                 key={`${o.ad}-${i}`}
-                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition-all duration-[1500ms] z-[5]"
+                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition-all duration-[1500ms] z-[11]"
                 style={{ left: `${(q.x / DAG_GENISLIK) * 100 + ((sira % 2 ? -1 : 1) * Math.ceil(sira / 2) % 7) * 2.6 - 4}%`, top: `${(q.y / DAG_YUKSEKLIK) * 100 + Math.floor(sira / 14) * 4 + 4}%` }}
                 title={`${o.ad}: ${o.dogru} doğru, enerji ${o.enerji}`}
                 data-tirmanici
@@ -219,7 +219,6 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
                 <span className="block w-[2.6cqw] h-[0.35cqw] rounded-full bg-black/70 overflow-hidden">
                   <span className={`block h-full ${o.enerji >= 60 ? 'bg-emerald-400' : o.enerji >= 30 ? 'bg-amber-400' : 'bg-rose-500'}`} style={{ width: `${o.enerji}%` }} />
                 </span>
-                {kisiler.length <= 14 && <span className="max-w-[5cqw] truncate rounded bg-black/60 px-1 text-[0.85cqw] font-bold leading-tight">{o.ad.split(' ')[0]}</span>}
               </li>
             )
           })}
@@ -243,7 +242,6 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
                     <Gorsel ad={`ogrenci-${o.ad ? adIndeksi(o.ad, 8) : (i % 8) + 1}.webp`} poz={d.kazandi ? 'sevin' : o.son !== null && o.son !== 1 && sonSonuc ? 'dus' : 'tirman'} emoji="🧗" className="w-[3.6cqw] h-[3.6cqw] drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[2.4cqw]" />
                     {o.ad && <KimlikRozeti ad={o.ad} />}
                   </span>
-                  {o.ad && <span className="max-w-[7cqw] truncate text-[1cqw] font-bold leading-none rounded bg-black/55 px-1">{o.ad}</span>}
                 </div>
               ))}
             </div>

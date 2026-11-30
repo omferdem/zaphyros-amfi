@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { ORMAN_KALBI, type OrmanOyuncusu, type OrmanSonucu } from '../lib/orman'
-import { gorunenAd, kalabalikAyari, tohumluRastgele } from '../lib/oyunMotoru'
+import { tohumluRastgele } from '../lib/oyunMotoru'
 import { sesCal, useOyunSesi } from '../lib/ses'
 import { useAkiskanSayilar } from '../lib/akiskan'
 import Gorsel, { adIndeksi, gorselAdresi } from './Gorsel'
@@ -140,13 +140,10 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
     oncekiKurt.current = { gozu: d.kurtGozu, yakalanan }
   }, [d.kurtGozu, d.oyuncular])
   const n = d.oyuncular.length
-  const ayar = kalabalikAyari(n)
-  const ozel = useMemo(() => new Set([...d.siralama.slice(0, 3), ...d.siralama.slice(-3)].map((o) => o.ad)), [d.siralama])
   const evde = d.oyuncular.filter((o) => o.durum === 'evde')
   const yakalanan = d.oyuncular.filter((o) => o.durum === 'kapildi').sort((a, b) => (a.bittigiSoru ?? 0) - (b.bittigiSoru ?? 0))
   // Karakter genişliği (alanın yüzdesi): kalabalıkta küçülür
   const boy = n <= 20 ? 6.2 : n <= 40 ? 5 : n <= 60 ? 4.2 : 3.6
-  const adPunto = Math.max(1.1, boy * 0.3)
   const GOSTER = 4
 
   // Aynı adımdaki oyuncular patikanın iki yanına yelpaze gibi açılır; 4'ten fazlası "+N" rozetinde toplanır
@@ -197,7 +194,7 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
         <span className="text-sm">
           Evde <b className="text-emerald-300 tabular-nums">{evde.length}</b> / {n}
         </span>
-        <span className="text-xs text-slate-400">
+        <span className="sahne-aciklama text-xs text-slate-400">
           Her doğru 1 adım; yanlış ya da cevapsız 1 kalp götürür ({ORMAN_KALBI} kalp). Kalbi biten kurda yakalanır; üst üste 3 doğru fener bulup 1 kalp kazandırır. Eve {d.patika} adımda varılır.
         </span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
@@ -289,7 +286,6 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
 
           {/* Patikadaki öğrenciler */}
           {yoldakiler.cikti.map(({ o, yuva, tek }, i) => {
-            const ad = gorunenAd(o.ad, ayar, ozel.has(o.ad))
             const oran = (animAdim.get(o.ad) ?? o.adim) / d.patika
             const p = patikaNoktasi(oran)
             const { nx, ny } = dikYon(oran)
@@ -313,11 +309,6 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
                 {o.fener > 0 && (
                   <span className="absolute right-0 top-1/3 block" style={{ fontSize: `${boy * 0.4}cqw`, width: `${boy * 0.4}cqw`, height: `${boy * 0.4}cqw` }} aria-label="fener">
                     <Gorsel ad="orman-fener.webp" emoji="🏮" className="w-full h-full" emojiClass="" />
-                  </span>
-                )}
-                {ad && (
-                  <span className="font-bold text-white whitespace-nowrap rounded bg-slate-950/65 px-[3%]" style={{ fontSize: `${adPunto}cqw` }}>
-                    {ad}
                   </span>
                 )}
                 <span style={{ fontSize: `${Math.max(0.9, boy * 0.26)}cqw` }} aria-hidden>
@@ -386,7 +377,6 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
                       <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} emoji="😰" poz="dus" className="w-[2.3cqw] h-[2.3cqw] grayscale opacity-80" emojiClass="text-sm" />
                       <KimlikRozeti ad={o.ad} />
                     </span>
-                    <span className="truncate max-w-[6cqw]">{n > 40 ? o.ad.split(/\s+/)[0] : o.ad}</span>
                   </span>
                 )
               })}

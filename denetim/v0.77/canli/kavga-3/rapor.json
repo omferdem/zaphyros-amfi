@@ -67,12 +67,12 @@
   {
     "ad": "finalde kazanan takım ve kalan can",
     "gecti": true,
-    "ayrinti": "canlar [[1,37],[2,48],[3,47]]"
+    "ayrinti": "canlar [[1,59],[2,32],[3,32]]"
   },
   {
     "ad": "kazanan en çok canı kalan takım",
     "gecti": true,
-    "ayrinti": "Kazanan takım: Mavi · kalan can 48 Emine 5198 puan · 5"
+    "ayrinti": "Kazanan takım: Kırmızı · kalan can 59 Mustafa 5201 pua"
   },
   {
     "ad": "oyunda can gerçekten azaldı",
@@ -80,7 +80,7 @@
     "ayrinti": ""
   },
   {
-    "ad": "53 hamle yazıldı, hiçbiri kendi takımına değil",
+    "ad": "54 hamle yazıldı, hiçbiri kendi takımına değil",
     "gecti": true,
     "ayrinti": ""
   },

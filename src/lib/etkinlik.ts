@@ -122,3 +122,20 @@ export async function etkinlikKopyala(e: EtkinlikSatiri, kaynakIcerikId: string,
   const mevcut = await etkinlikleriGetir(alan.courseId)
   await etkinlikEkle(alan.courseId, { ad: e.ad, paket: e.paket, mod: hedef === 'oyun' && (e.mod === 'oneri' || e.mod === 'bireysel') ? 'ejderha' : hedef === 'zapoot' && !['oneri', 'bireysel'].includes(e.mod) ? 'oneri' : e.mod, adet: e.adet, zorluk: e.zorluk }, mevcut.length + 1)
 }
+
+/** Beceri denemesi (Faz 0): atış aşaması olan üç oyun, etkinlik olarak art arda oynanır; sonuç "Beceri denemesi özeti"ne düşer. */
+export const BECERI_DENEMESI: { ad: string; mod: string }[] = [
+  { ad: 'Beceri denemesi: Hedefi Vur', mod: 'okculuk' },
+  { ad: 'Beceri denemesi: Keskin Nişancı', mod: 'nisan' },
+  { ad: 'Beceri denemesi: Mahalle Kapışması', mod: 'kavga' },
+]
+export const BECERI_DENEMESI_SORU = 8
+
+/** Henüz kurulmamış deneme etkinliklerini seçilen soru paketiyle ekler; kurulan satır sayısını döndürür */
+export async function beceriDenemesiKur(courseId: string, paket: string, mevcut: EtkinlikSatiri[]): Promise<number> {
+  const adlar = new Set(mevcut.map((e) => e.ad))
+  const eksik = BECERI_DENEMESI.filter((b) => !adlar.has(b.ad))
+  let sira = mevcut.length
+  for (const b of eksik) await etkinlikEkle(courseId, { ad: b.ad, paket, mod: b.mod, adet: BECERI_DENEMESI_SORU, zorluk: 'orta' }, ++sira)
+  return eksik.length
+}

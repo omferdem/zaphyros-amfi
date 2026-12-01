@@ -10,6 +10,8 @@ import { oturumBaslat } from '../lib/veri'
 import {
   BOLUMLER,
   acikEtkinlik,
+  BECERI_DENEMESI,
+  beceriDenemesiKur,
   etkinlikAlani,
   etkinlikEkle,
   etkinlikGuncelle,
@@ -63,6 +65,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
   const [yeniAkisAd, setYeniAkisAd] = useState('')
   const [bilgi, setBilgi] = useState<string | null>(null)
   const [bankaSurum, setBankaSurum] = useState(0)
+  const [denemePaketi, setDenemePaketi] = useState('')
 
   const yukle = useCallback(async () => {
     try {
@@ -100,6 +103,20 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
       await yukle()
     } catch {
       setHata('Etkinlik eklenemedi.')
+    }
+  }
+
+  async function beceriDenemesiHazirla() {
+    if (!alan || !denemePaketi) return
+    setHata(null)
+    setBilgi(null)
+    try {
+      const mevcut = [...(await etkinlikleriGetir(alan.courseId, false)), ...(await etkinlikleriGetir(alan.courseId, true))]
+      const n = await beceriDenemesiKur(alan.courseId, denemePaketi, mevcut)
+      setBilgi(n > 0 ? `Beceri denemesi için ${n} etkinlik eklendi. Aşağıdaki listeden sırayla ▶ Başlat de.` : 'Beceri denemesi etkinlikleri zaten var. Aşağıdaki listeden ▶ Başlat de.')
+      await yukle()
+    } catch {
+      setHata('Beceri denemesi kurulamadı.')
     }
   }
 
@@ -232,6 +249,33 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
       </p>
 
       {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
+
+      {bolum === 'oyun' && !arsivde && (
+        <section className="cam-panel rounded-2xl p-4 space-y-2" data-denetim="beceri-denemesi">
+          <h2 className="text-lg font-bold">🎯 Beceri denemesi</h2>
+          <p className="text-sm text-slate-300">
+            Hedefi Vur, Keskin Nişancı ve Mahalle Kapışması'nın 8 saniyelik atış aşamasını gerçek öğrencilerle denemek için üç hazır etkinlik kurar ({BECERI_DENEMESI.map((b) => b.ad.replace('Beceri denemesi: ', '')).join(', ')}; her biri {8} soru). Sırayla oynat; telefonlardaki otomatik atış oranı, tamamlama süresi ve cihazlar kaydedilir.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <select className="giris-kutusu !w-auto text-sm max-w-64" value={denemePaketi} onChange={(e) => setDenemePaketi(e.target.value)} aria-label="Deneme için soru paketi">
+              <option value="">Soru paketi seç…</option>
+              {paketAdlari.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+            <button className="parlak-buton rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-40" disabled={!denemePaketi || !alan} onClick={() => void beceriDenemesiHazirla()}>
+              Üç oyunu hazırla
+            </button>
+            <Link to="/panel/beceri-ozeti" className="text-sm text-slate-300 underline hover:text-white">
+              Beceri denemesi özeti →
+            </Link>
+          </div>
+          {paketAdlari.length === 0 && <p className="text-xs text-amber-200">Önce aşağıdaki soru bankasına en az {8} soruluk bir paket yükle.</p>}
+          <p className="text-[11px] text-slate-400">Kayıtlar yalnız etkinliklerde tutulur ve 24 saat sonra silinir; özeti o süre içinde dosya olarak indir.</p>
+        </section>
+      )}
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">

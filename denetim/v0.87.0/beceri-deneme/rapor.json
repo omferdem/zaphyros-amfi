@@ -1,0 +1,37 @@
+[
+  {
+    "ad": "kart Oyunlar sayfasında görünür",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "paket yokken düğme kapalı ve uyarı var",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "üç etkinlik kuruldu (okçuluk, nişancı, kapışma), seçilen paketle",
+    "gecti": true,
+    "not": "[{\"ad\":\"Beceri denemesi: Hedefi Vur\",\"paket\":\"TEST-BOT Deneme Paketi\",\"mod\":\"okculuk\",\"adet\":8},{\"ad\":\"Beceri denemesi: Keskin Nişancı\",\"paket\":\"TEST-BOT Deneme Paketi\",\"mod\":\"nisan\",\"adet\":8},{\"ad\":\"Beceri denemesi: Mahalle Kapışması\",\"paket\":\"TEST-BOT Deneme Paketi\",\"mod\":\"kavga\",\"adet\":8}]"
+  },
+  {
+    "ad": "listede üç ▶ Başlat düğmesi",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "ikinci basış etkinlikleri yinelemez",
+    "gecti": true,
+    "not": "3"
+  },
+  {
+    "ad": "telefonda yatay taşma yok",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "not": ""
+  }
+]

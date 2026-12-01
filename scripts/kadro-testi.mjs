@@ -161,7 +161,7 @@ async function main() {
           const m = await s.evaluate(olc)
           eksik.push(...new Set(m.sorunlar))
           if (m.kisi !== n || m.hucreSayisi !== n) eksik.push(`şeritteki kişi ${m.hucreSayisi}/${m.kisi}, kayıtlı ${n}`)
-          if (m.satir > 3 || m.seritBoy > 120) eksik.push(`şerit çok yüksek: ${m.satir} satır, ${m.seritBoy}px`)
+          if (m.satir > (n > 150 ? 4 : 2) || m.seritBoy > 120) eksik.push(`şerit çok yüksek: ${m.satir} satır, ${m.seritBoy}px`)
           const beklenenIlk = n > 15 ? 10 : n
           if (m.ilk.length !== beklenenIlk) eksik.push(`ilk bölüm ${m.ilk.length} satır, beklenen ${beklenenIlk}`)
           if (m.son.length !== (n > 15 ? 5 : 0)) eksik.push(`son bölüm ${m.son.length} satır`)

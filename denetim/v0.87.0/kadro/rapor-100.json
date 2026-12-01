@@ -1,0 +1,30 @@
+[
+  {
+    "ad": "halat-2-100",
+    "gecti": true,
+    "seritBoy": 66,
+    "satir": 2,
+    "eksik": []
+  },
+  {
+    "ad": "kavga-3-100",
+    "gecti": true,
+    "seritBoy": 66,
+    "satir": 2,
+    "eksik": []
+  },
+  {
+    "ad": "dart-bireysel-100",
+    "gecti": true,
+    "seritBoy": 66,
+    "satir": 2,
+    "eksik": []
+  },
+  {
+    "ad": "zombi-bireysel-100",
+    "gecti": true,
+    "seritBoy": 66,
+    "satir": 2,
+    "eksik": []
+  }
+]

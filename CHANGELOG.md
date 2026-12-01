@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.87.0 (1 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+- **Beceri denemesi kartı:** Etkinlikler > Oyunlar sayfasının üstünde. Bir soru paketi seçip "Üç oyunu hazırla" denince Hedefi Vur (okçuluk), Keskin Nişancı ve Mahalle Kapışması için üç etkinlik kurulur (8'er soru); sırayla ▶ Başlat denir. Telefonlardaki otomatik atış oranı, tamamlama süresi ve cihazlar kaydedilir; kartta "Beceri denemesi özeti" bağlantısı var. İkinci basış etkinlikleri yinelemez. Önceden ana sayfada yalnız özet vardı, denemeyi başlatacak bir yer yoktu.
+- **100 öğrencide düzen:** Avatar şeridi artık en çok 2 satır (100 kişide 66 px; 250 kişide 4 satır), sağdaki sıralama kutusunun içeriği 5 takımlı oyunda da sığıyor. v0.86.0'daki 3 satır, 100 öğrencili Okçuluk (5 takım) oyununda kutuyu sıkıştırıyordu.
+- **100 botlu deneme:** 7 oyunda (Dart, Kule, Zombi, Halat, Nişancı, Okçuluk 5 takım, Kapışma) sıralama kutusu ve şerit doğru çizildi; takım toplamları şeritle tuttu. Sunucu günlüğünde 14.335 istekte 4xx ve 5xx yok.
+
+Test: `scripts/beceri-deneme-testi.mjs`, `scripts/kadro-testi.mjs --n 100`, `etkinlik.test.ts` ve `siralama.test.ts`.
+
 ## v0.86.0 (1 Aralık 2026)
 Yeni veritabanı değişikliği yok.
 

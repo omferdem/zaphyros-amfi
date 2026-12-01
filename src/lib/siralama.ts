@@ -37,9 +37,9 @@ export interface SeritYerlesimi {
 
 export const SERIT_EN_COK = 26
 export const SERIT_EN_AZ = 12
-const SERIT_SATIR = 3
+const SERIT_SATIR = 2
 
-/** Herkes en çok 3 satırda görünsün diye hücre eni, kişi sayısına göre 12 ile 26 px arasında seçilir */
+/** Herkes mümkünse 2 satırda görünsün diye hücre eni, kişi sayısına göre 12 ile 26 px arasında seçilir (sağdaki kutuya yer kalsın) */
 export function seritYerlesimi(kisi: number, genislik: number): SeritYerlesimi {
   const bos = { en: SERIT_EN_COK, boy: SERIT_EN_COK + 6, avatar: SERIT_EN_COK - 4, sutun: 1, satir: 0 }
   if (kisi <= 0 || genislik <= 0) return bos

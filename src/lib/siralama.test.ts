@@ -24,10 +24,10 @@ describe('canlı sıralama', () => {
 })
 
 describe('avatar şeridi yerleşimi', () => {
-  it('az kişide hücre en geniş, çok kişide 3 satıra sığacak kadar dar olur', () => {
+  it('az kişide hücre en geniş, çok kişide 2 satıra sığacak kadar dar olur', () => {
     expect(seritYerlesimi(10, 1000)).toMatchObject({ en: SERIT_EN_COK, satir: 1 })
     const y = seritYerlesimi(100, 1000)
-    expect(y.satir).toBeLessThanOrEqual(3)
+    expect(y.satir).toBeLessThanOrEqual(2)
     expect(y.en).toBeGreaterThanOrEqual(SERIT_EN_AZ)
     expect(y.sutun * y.satir).toBeGreaterThanOrEqual(100)
     const k = seritYerlesimi(250, 1000)

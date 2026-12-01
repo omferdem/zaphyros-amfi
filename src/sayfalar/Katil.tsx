@@ -11,7 +11,9 @@ import type { DersDurumu } from '../lib/tipler'
 import SoruCevabi from '../bilesenler/SoruCevabi'
 import IsinmaKarti from '../bilesenler/IsinmaKarti'
 import { useOyunDurumu } from '../lib/atisKanali'
-import { ARALIK, dagit } from '../lib/yoklamaAraligi'
+import { aralik } from '../lib/yoklamaAraligi'
+import { periyodik } from '../lib/yukKalkani'
+import { kanalSagligi } from '../lib/kanalSagligi'
 import { EtkinlikCevabi } from '../bilesenler/Etkinlik'
 import { useSlaytGorseli } from '../lib/gorsel'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
@@ -416,10 +418,10 @@ function QuizBandi({ oturum }: { oturum: string }) {
     }
     sor()
     setYeniden(() => sor)
-    const t = setInterval(() => !document.hidden && void sor(), dagit(ARALIK.quiz))
+    const durdur = periyodik(sor, aralik('quiz'))
     return () => {
       iptal = true
-      clearInterval(t)
+      durdur()
     }
   }, [oturum])
   if (!quiz || quiz.bitti || !quiz.kimlik) return null
@@ -465,7 +467,8 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
   const ad = ilkAd ?? yazilanAd
   const [takma, setTakma] = useState(() => oku(takmaAnahtari(oturum)))
   const [bilgi, bilgiYenile] = useOturumBilgisi(oturum, ad === null && !takma)
-  useTazeleKanali(oturum)
+  const [kanalNo, setKanalNo] = useState(0)
+  useTazeleKanali(oturum, kanalNo)
   useTazele('bilgi', bilgiYenile)
   // Hocanın "hâlâ buradayım" isteği: yayın geldiği an (her yeni istek pencereyi yeniden açar)
   const [buradaIstek, setBuradaIstek] = useState(0)
@@ -478,37 +481,42 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
       if (!iptal && data && !(data as { hata?: string }).hata) setDurum(data as DersDurumu)
     }
     sor()
-    // Yayın bağlıyken ders durumu seyrek sorulur; yayın kopuksa sık
-    let yayinVar = false
-    let zamanlayici: ReturnType<typeof setTimeout>
-    const sirala = () => {
-      zamanlayici = setTimeout(async () => {
-        if (!document.hidden) await sor()
-        if (!iptal) sirala()
-      }, dagit(yayinVar ? ARALIK.durumYayinVar : ARALIK.durumYayinYok))
-    }
-    sirala()
+    // Kanal sağlıklıyken ders durumu seyrek sorulur; görünür olunca hemen sorulur
+    const durdur = periyodik(sor, aralik('durum'))
     const kanal = supabase
       .channel(`oturum:${oturum}`)
       .on('broadcast', { event: 'durum' }, ({ payload }) => {
+        kanalSagligi.haber()
         if (payload && typeof payload === 'object' && 'ders' in payload) setDurum(payload as DersDurumu)
         else sor()
       })
       .on('broadcast', { event: 'burada' }, () => setBuradaIstek(Date.now()))
-      .subscribe((durum) => {
-        yayinVar = durum === 'SUBSCRIBED'
-      })
-    const gorunur = () => {
-      if (document.visibilityState === 'visible') sor()
-    }
-    document.addEventListener('visibilitychange', gorunur)
+      .subscribe()
     return () => {
-      document.removeEventListener('visibilitychange', gorunur)
       iptal = true
-      clearTimeout(zamanlayici)
+      durdur()
       supabase.removeChannel(kanal)
     }
+  }, [oturum, kanalNo])
+
+  // Uzun süredir haber gelmiyorsa (ya da telefon uykudan döndüyse) kanallar yeniden kurulur; en sık dakikada bir
+  useEffect(() => {
+    kanalSagligi.sifirla()
   }, [oturum])
+  useEffect(() => {
+    let son = Date.now()
+    const dene = () => {
+      if (document.hidden || kanalSagligi.saglikli() || Date.now() - son < 60_000) return
+      son = Date.now()
+      setKanalNo((n) => n + 1)
+    }
+    const t = setInterval(dene, 10_000)
+    document.addEventListener('visibilitychange', dene)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', dene)
+    }
+  }, [])
 
   // Çevrimiçi sayısı için sahneye "bağlıyım" bildirimi (veritabanına yazılmaz)
   useEffect(() => varlikBildir(oturum, cihazKimligi()), [oturum])

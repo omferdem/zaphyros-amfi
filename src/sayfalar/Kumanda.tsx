@@ -26,7 +26,8 @@ import YedekYoklama from '../bilesenler/YedekYoklama'
 import { EnerjiOzeti } from '../bilesenler/EnerjiPaneli'
 import AtisDugmeleri from '../bilesenler/AtisDugmeleri'
 import { onayla } from '../lib/pencere'
-import { tazeleGonder } from '../lib/tazele'
+import { tazeleGonder, useTazeleKanali } from '../lib/tazele'
+import { useNabiz } from '../lib/nabiz'
 import { hedefAdimAnahtari } from '../lib/veri'
 
 interface KumandaDurumu extends DersDurumu {
@@ -56,6 +57,9 @@ export default function Kumanda() {
   const [sekme, setSekme] = useState<'ders' | 'oyun' | 'ayar'>('ders')
   const [kopyalandi, setKopyalandi] = useState(false)
   const [durum, setDurum] = useState<KumandaDurumu | null>(null)
+  // Perde açık değilse (telefondan ders) nabzı kumanda yollar; perdeyi duyuyorsa susar
+  useTazeleKanali(oturum)
+  useNabiz(oturum, 'kumanda', !!durum && !durum.bitti)
   const [hata, setHata] = useState<string | null>(null)
   const [mesgul, setMesgul] = useState(false)
   const [gonderildi, setGonderildi] = useState('')

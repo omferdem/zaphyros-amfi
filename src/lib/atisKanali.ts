@@ -2,7 +2,8 @@
 // Broadcast yalnız "yeniden sor" ve "ısınma" haberidir; durdurmanın kendisi veritabanındadır (0066), öğrenci taklit edemez.
 import { useEffect, useRef, useState } from 'react'
 import { useTazele } from './tazele'
-import { ARALIK } from './yoklamaAraligi'
+import { yayinGonder } from './yayin'
+import { OYUN_ESKIME } from './yoklamaAraligi'
 import { supabase } from './supabase'
 import { OYUNLAR, type OyunAnahtari } from './oyun'
 
@@ -38,7 +39,7 @@ export function useOyunDurumu(oturum: string, anahtar: string): OyunDurumu & { i
   useTazele('oyun', () => setHaber((h) => h + 1), 1500)
   useEffect(() => {
     const s = sonSoru.current
-    const taze = s.oturum === oturum && s.haber === haber && Date.now() - s.an < ARALIK.oyun
+    const taze = s.oturum === oturum && s.haber === haber && Date.now() - s.an < OYUN_ESKIME
     if (taze) return
     let iptal = false
     const t = setTimeout(() => {
@@ -73,8 +74,4 @@ export function useOyunDurumu(oturum: string, anahtar: string): OyunDurumu & { i
   return { ...d, dur: d.dur && durAdimi === anahtar, isinma, bilinen }
 }
 
-export async function atisHaberi(oturum: string, olay: 'dur' | 'isinma') {
-  const kanal = supabase.channel(kanalAdi(oturum))
-  await kanal.httpSend(olay, { t: Date.now() }).catch(() => {})
-  void supabase.removeChannel(kanal)
-}
+export const atisHaberi = (oturum: string, olay: 'dur' | 'isinma') => yayinGonder(kanalAdi(oturum), olay, { t: Date.now() })

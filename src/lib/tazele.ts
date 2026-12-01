@@ -3,36 +3,43 @@
 // okunur, bu yüzden sahte haber en fazla fazladan bir sorguya yol açar. Yayın veritabanına yazılmaz.
 import { useEffect, useRef } from 'react'
 import { supabase } from './supabase'
+import { kanalSagligi } from './kanalSagligi'
+import { yayinGonder } from './yayin'
 
 export type Tazelenen = 'sinif' | 'oyun' | 'bilgi' | 'quiz' | 'perde'
 
 const OLAY = 'amfi-tazele'
+/** Başka bir hoca ekranının nabzı duyuldu */
+export const NABIZ_OLAYI = 'amfi-nabiz'
 const kanalAdi = (oturum: string) => `tazele:${oturum}`
 /** Bütün sınıf aynı anda sormasın */
 const DAGILIM = 2500
 
+export const tazeleKonusu = kanalAdi
+
 export function tazeleGonder(oturum: string, ...neler: Tazelenen[]): void {
-  const kanal = supabase.channel(kanalAdi(oturum))
-  void kanal
-    .httpSend('tazele', { neler })
-    .catch(() => {})
-    .finally(() => void supabase.removeChannel(kanal))
+  void yayinGonder(kanalAdi(oturum), 'tazele', { neler })
 }
 
-/** Sayfada bir kez: gelen haberi tarayıcı olayına çevirir */
-export function useTazeleKanali(oturum: string): void {
+/** Sayfada bir kez: gelen haberi tarayıcı olayına çevirir ve nabzı sayar. `kanalNo` değişince kanal yeniden kurulur */
+export function useTazeleKanali(oturum: string, kanalNo = 0): void {
   useEffect(() => {
     const kanal = supabase
       .channel(kanalAdi(oturum))
       .on('broadcast', { event: 'tazele' }, ({ payload }) => {
+        kanalSagligi.haber()
         const neler = (payload as { neler?: Tazelenen[] } | null)?.neler
         if (Array.isArray(neler)) window.dispatchEvent(new CustomEvent(OLAY, { detail: neler }))
+      })
+      .on('broadcast', { event: 'nabiz' }, ({ payload }) => {
+        kanalSagligi.haber()
+        window.dispatchEvent(new CustomEvent(NABIZ_OLAYI, { detail: payload }))
       })
       .subscribe()
     return () => {
       void supabase.removeChannel(kanal)
     }
-  }, [oturum])
+  }, [oturum, kanalNo])
 }
 
 /** Haber gelince `yap` çalışır; `dagilim` 0 ise hemen */

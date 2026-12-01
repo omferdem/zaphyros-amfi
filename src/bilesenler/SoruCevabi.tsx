@@ -108,7 +108,14 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
   async function cevapla(i: number) {
     setHata(null)
     setSecim(i)
-    const { data, error } = await supabase.rpc('cevap_ver', { p_session: oturum, p_cihaz: cihazKimligi(), p_secim: i })
+    let data: unknown = null
+    let error: unknown = null
+    // Sunucuya ulaşılamazsa 1 ve 3 saniye sonra yeniden denenir; aynı cevap iki kez yazılmaz (sunucu reddeder)
+    for (const bekleme of [0, 1000, 3000]) {
+      if (bekleme) await new Promise((r) => setTimeout(r, bekleme))
+      ;({ data, error } = await supabase.rpc('cevap_ver', { p_session: oturum, p_cihaz: cihazKimligi(), p_secim: i }))
+      if (!error && data) break
+    }
     const sonuc = (data ?? {}) as { durum?: string; hata?: string }
     if (error || (!sonuc.durum && !sonuc.hata)) {
       setSecim(null)

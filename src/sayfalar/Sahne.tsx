@@ -60,6 +60,7 @@ import SiganMetin from '../bilesenler/SiganMetin'
 import SahneKadro from '../bilesenler/SahneKadro'
 import { DURUM_OLAYI, PERDE_OLAYI, yanitGecerli } from '../lib/oturumYazimi'
 import { tazeleGonder, useTazele, useTazeleKanali } from '../lib/tazele'
+import { useNabiz } from '../lib/nabiz'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -426,6 +427,7 @@ export default function Sahne() {
 
   // Kumandadan "hemen bak" haberi gelince oturum satırı beklemeden sorulur
   useTazeleKanali(oturumId)
+  useNabiz(oturumId, 'perde', !!oturum && !oturum.bitti)
   useTazele('perde', () => window.dispatchEvent(new Event(PERDE_OLAYI)), 0)
   // Soru ya da adım değişince oyun sahneleri kendi verisini hemen yeniler
   useEffect(() => {

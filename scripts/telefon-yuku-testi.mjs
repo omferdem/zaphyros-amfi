@@ -13,7 +13,8 @@ const AYAR = JSON.parse(readFileSync(join(KOK, 'public', 'ayarlar.json'), 'utf8'
 const i = process.argv.indexOf('--sure')
 const SURE = i > -1 ? Number(process.argv[i + 1]) : 90
 /** Dakikada izin verilen en çok istek */
-const SINIR = 9
+const SINIR_SAGLIKLI = 9
+const SINIR_SAGLIKSIZ = 26
 const SIFRE = readFileSync(join(KOK, 'denetim', '.gizli-sifre'), 'utf8').trim()
 const BASE = 'http://localhost:4197/'
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -43,13 +44,30 @@ try {
   const s = await b.newPage()
   const istekler = []
   await s.goto(`${BASE}#/katil?s=${o.id}`)
-  await bekle(10000)
-  s.on('request', (r) => r.url().includes('/rest/v1/') && r.method() !== 'OPTIONS' && istekler.push(r.url().split('/rest/v1/')[1].split('?')[0]))
-  await bekle(SURE * 1000)
-  const dakikada = Math.round((istekler.length * 60) / SURE)
-  const dagilim = istekler.reduce((a, x) => ({ ...a, [x]: (a[x] ?? 0) + 1 }), {})
-  console.log(dakikada <= SINIR ? 'GEÇTİ' : 'KALDI', `bekleyen telefon dakikada ${dakikada} istek (sınır ${SINIR})`, JSON.stringify(dagilim))
-  kod = dakikada <= SINIR ? 0 : 1
+  s.on('request', (r) => r.url().includes('/rest/v1/') && r.method() !== 'OPTIONS' && istekler.push({ t: Date.now(), yol: r.url().split('/rest/v1/')[1].split('?')[0] }))
+  async function olc(ad, sinir) {
+    const bas = Date.now()
+    await bekle(SURE * 1000)
+    const bu = istekler.filter((x) => x.t >= bas)
+    const dakikada = Math.round((bu.length * 60) / SURE)
+    const dagilim = bu.reduce((a, x) => ({ ...a, [x.yol]: (a[x.yol] ?? 0) + 1 }), {})
+    console.log(dakikada <= sinir ? 'GEÇTİ' : 'KALDI', `${ad}: bekleyen telefon dakikada ${dakikada} istek (sınır ${sinir})`, JSON.stringify(dagilim))
+    return dakikada <= sinir
+  }
+  // Hoca nabzı varken: yedek sorgular seyrek
+  const kanal = hoca.channel(`tazele:${o.id}`)
+  const nabiz = () => kanal.httpSend('nabiz', { rol: 'perde' }).catch(() => {})
+  await bekle(3000)
+  await nabiz()
+  const nabizZamanlayici = setInterval(nabiz, 10_000)
+  await bekle(22_000)
+  const saglikli = await olc('nabız varken', SINIR_SAGLIKLI)
+  // Nabız kesilince güvenlik ağı: eski sık aralıklara dönülür
+  clearInterval(nabizZamanlayici)
+  await bekle(30_000)
+  const sagliksiz = await olc('nabız yokken', SINIR_SAGLIKSIZ)
+  await hoca.removeChannel(kanal)
+  kod = saglikli && sagliksiz ? 0 : 1
 } finally {
   await tarayici?.close()
   if (ders) {

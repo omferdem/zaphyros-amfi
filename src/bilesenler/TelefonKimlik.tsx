@@ -5,7 +5,8 @@ import { supabase } from '../lib/supabase'
 import { cihazKimligi } from '../lib/cihaz'
 import { enerjiHesapla, type OyuncuSonucu } from '../lib/oyunMotoru'
 import { takimBilgisi } from '../lib/takim'
-import { ARALIK, PUANIM_OLAYI, dagit } from '../lib/yoklamaAraligi'
+import { PUANIM_OLAYI, aralik } from '../lib/yoklamaAraligi'
+import { periyodik } from '../lib/yukKalkani'
 import AvatarSimgesi from './Avatar'
 import { TakimAmblemi } from './UiGorsel'
 
@@ -43,11 +44,11 @@ export default function TelefonKimlik({ oturum, anahtar, adYedek }: { oturum: st
     }
     // Bütün sınıf aynı anda sormasın
     const ilk = setTimeout(() => void cek(), 500 + Math.random() * 4500)
-    const t = setInterval(() => !document.hidden && void cek(), dagit(ARALIK.kimlik))
+    const durdur = periyodik(cek, aralik('kimlik'))
     return () => {
       iptal = true
       clearTimeout(ilk)
-      clearInterval(t)
+      durdur()
     }
   }, [oturum, sonucAni])
   useEffect(() => {

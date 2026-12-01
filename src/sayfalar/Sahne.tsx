@@ -1699,7 +1699,7 @@ function SoruSahnesi({
   const puanlar = usePuanlar(oturumId, sonuc && araTablo, 5)
   const [otoDurdu, setOtoDurdu] = useState(false)
   // Beceri aşaması olan oyunlarda nişan (8 sn) ve otomatik atış bitmeden sonraki soruya geçilmez
-  const otoSure = beceriOyunuMu(oyunKilitli?.oyun) ? 14 : oyunKilitli ? 10 : araTablo ? 10 : 6
+  const otoSure = beceriOyunuMu(oyunKilitli?.oyun) ? 16 : oyunKilitli ? 10 : araTablo ? 10 : 6
   const [otoKalan, setOtoKalan] = useState<number | null>(null)
 
   // Soru bilgisi (şıkların karışık sırası sunucudan gelir) ve sonuç. Adım değişikliği veritabanına

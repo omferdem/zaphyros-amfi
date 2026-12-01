@@ -6,7 +6,9 @@ import { supabase } from './supabase'
 /** Enerji bilgisi geldiğinde üstteki kimlik şeridine haber verilir */
 export const ENERJIM_OLAYI = 'amfi:enerjim'
 /** Bütün sınıf aynı anda sormasın: istek bu süre içinde rastgele bir anda gider */
-export const SONUC_YAYILIMI = 2500
+/** 100 telefonlu atış oyunlarında 2,5 saniyede puan sorguları p95 1,1 sn'ye çıkmıştı (v0.84 testi); 4 saniyeye yayıldı. Atış penceresi
+ * (8 sn) sonuçtan sonra başladığı için perdenin atışlı oyun bekleme süresi buna göre 16 saniyedir. */
+export const SONUC_YAYILIMI = 4000
 
 export async function telefonSonucu(oturum: string): Promise<{ sonucum: unknown; enerji: unknown } | null> {
   const p = { p_session: oturum, p_cihaz: cihazKimligi() }

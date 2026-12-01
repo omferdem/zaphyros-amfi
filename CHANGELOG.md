@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.84.0 (1 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+- 100 telefonlu Dart ve Nişancı testinde (v0.84 yük testi, `denetim/v0.84.0/KONTROL.md`) oyunlar kilitlenmeden bitti, hata ve zaman aşımı olmadı. Tek sıkışma noktası sonuç anıydı: her telefon puanını aynı 2,5 saniyede sorduğu için `telefon_sonucum` p95 1,1 sn'ye çıktı. Bu sorgular artık 4 saniyeye yayılıyor.
+- Atış penceresi sonuçtan sonra başladığı için perdenin atışlı oyunlarda sonraki soruya geçmeden önce beklediği süre 14 saniyeden 16 saniyeye çıktı.
+- Atış oyunu yük testi betiği: `scripts/oyun-yuk-testi.mjs` (ders dışında, onayla, en çok 5 dakika).
+
 ## v0.83.0 (1 Aralık 2026)
 Yeni veritabanı değişikliği yok.
 

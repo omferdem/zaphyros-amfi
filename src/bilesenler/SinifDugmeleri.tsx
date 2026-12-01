@@ -3,7 +3,9 @@ import { supabase } from '../lib/supabase'
 import { cihazKimligi, sakla } from '../lib/cihaz'
 import { takimBilgisi } from '../lib/takim'
 import UiGorsel, { TakimAmblemi } from './UiGorsel'
-import { ARALIK, dagit } from '../lib/yoklamaAraligi'
+import { SINIF_HIZLI, aralik } from '../lib/yoklamaAraligi'
+import { periyodik } from '../lib/yukKalkani'
+import { useTazele } from '../lib/tazele'
 
 interface Durumum {
   el: boolean
@@ -92,10 +94,9 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
   useEffect(() => {
     sor()
     // Mola sırasında çekilişin sonucu çabuk görünsün
-    const t = setInterval(() => !document.hidden && void sor(), d?.mola || takimBekliyor ? ARALIK.sinifHizli : dagit(ARALIK.sinif))
-    return () => clearInterval(t)
-    // `oyunda`: soru ekrana gelince takım bilgisi beklemeden sorulur
-  }, [sor, d?.mola, takimBekliyor, oyunda])
+    return periyodik(sor, d?.mola || takimBekliyor ? () => SINIF_HIZLI : aralik('sinif'))
+  }, [sor, d?.mola, takimBekliyor])
+  useTazele('sinif', () => void sor())
 
   async function gonder(tur: string, m?: string): Promise<boolean> {
     setMesgul(true)

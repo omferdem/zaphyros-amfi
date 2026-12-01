@@ -1,0 +1,307 @@
+[
+  {
+    "ad": "ilk açılışta üç adımlık yardım görünür",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "zombi: telefon çerçevesi takma ad sorar",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "zombi: perdede lobi açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "zombi: 20 bot ve telefon katılır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "telefon 390x844, cihaz kimliği hocadan ayrı, çerez ve hoca deposuna yazı yok",
+    "gecti": true,
+    "ayrinti": "{\"en\":390,\"boy\":844,\"cihaz\":\"prova-ogrenci-443bded4-1a9d-4850-a287-0d0dcda2530a\",\"cerez\":false,\"anahtar\":0,\"oyuncu\":\"prova-ogrenci-443bde\",\"hocaCihazi\":\"hoca-cihazi-prova-testi\"}"
+  },
+  {
+    "ad": "telefon çerçevesi hoca oturumunu görmez",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "çerçeve yenilenince aynı kimlik ve takma ad",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "yenileme yeni oyuncu eklemez",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "gerçek telefon prova koduyla katılamaz",
+    "gecti": true,
+    "ayrinti": "{\"hata\":\"kod_yanlis\"}"
+  },
+  {
+    "ad": "perdede karekod ve ders kodu yok, PROVA bandı var",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "zombi: perdeden açılan soru telefonda görünür",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "zombi: telefonun ve botların cevabı sunucuya ulaşır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "zombi: perdede 21 kişi ve telefonun puanı sunucuyla aynı",
+    "gecti": true,
+    "ayrinti": "şerit 21, perde 991, sunucu 991"
+  },
+  {
+    "ad": "dart: telefon çerçevesi takma ad sorar",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: perdede lobi açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: 20 bot ve telefon katılır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "dart: perdeden açılan soru telefonda görünür",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: telefonun ve botların cevabı sunucuya ulaşır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "dart: ölçekli telefonda dokunuşla atış gerçek sunucuya yazılır, botlar da atar",
+    "gecti": true,
+    "ayrinti": "telefon 1, atan 13, otomatik false"
+  },
+  {
+    "ad": "dart: perdede 21 kişi ve telefonun puanı sunucuyla aynı",
+    "gecti": true,
+    "ayrinti": "şerit 21, perde 993, sunucu 993"
+  },
+  {
+    "ad": "okculuk: telefon çerçevesi takma ad sorar",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: perdede lobi açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: 20 bot ve telefon katılır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "okculuk: perdeden açılan soru telefonda görünür",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: telefonun ve botların cevabı sunucuya ulaşır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "okculuk: ölçekli telefonda dokunuşla atış gerçek sunucuya yazılır, botlar da atar",
+    "gecti": true,
+    "ayrinti": "telefon 1, atan 12, otomatik false"
+  },
+  {
+    "ad": "okculuk: perdede 21 kişi ve telefonun puanı sunucuyla aynı",
+    "gecti": true,
+    "ayrinti": "şerit 21, perde 993, sunucu 993"
+  },
+  {
+    "ad": "nisan: telefon çerçevesi takma ad sorar",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "nisan: perdede lobi açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "nisan: 20 bot ve telefon katılır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "nisan: perdeden açılan soru telefonda görünür",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "nisan: telefonun ve botların cevabı sunucuya ulaşır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "nisan: ölçekli telefonda dokunuşla atış gerçek sunucuya yazılır, botlar da atar",
+    "gecti": true,
+    "ayrinti": "telefon 1, atan 0, otomatik undefined"
+  },
+  {
+    "ad": "nisan: perdede 21 kişi ve telefonun puanı sunucuyla aynı",
+    "gecti": true,
+    "ayrinti": "şerit 21, perde 992, sunucu 992"
+  },
+  {
+    "ad": "kavga: telefon çerçevesi takma ad sorar",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: perdede lobi açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: 20 bot ve telefon katılır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "kavga: perdeden açılan soru telefonda görünür",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: telefonun ve botların cevabı sunucuya ulaşır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "kavga: ölçekli telefonda dokunuşla atış gerçek sunucuya yazılır, botlar da atar",
+    "gecti": true,
+    "ayrinti": "telefon 1, atan 15, otomatik false"
+  },
+  {
+    "ad": "kavga: perdede 21 kişi ve telefonun puanı sunucuyla aynı",
+    "gecti": true,
+    "ayrinti": "şerit 21, perde 993, sunucu 993"
+  },
+  {
+    "ad": "merdiven: telefon çerçevesi takma ad sorar",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "merdiven: perdede lobi açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "merdiven: 20 bot ve telefon katılır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "merdiven: perdeden açılan soru telefonda görünür",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "merdiven: telefonun ve botların cevabı sunucuya ulaşır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "merdiven: perdede 21 kişi ve telefonun puanı sunucuyla aynı",
+    "gecti": true,
+    "ayrinti": "şerit 21, perde 988, sunucu 988"
+  },
+  {
+    "ad": "halat: telefon çerçevesi takma ad sorar",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "halat: perdede lobi açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "halat: 20 bot ve telefon katılır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "halat: perdeden açılan soru telefonda görünür",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "halat: telefonun ve botların cevabı sunucuya ulaşır",
+    "gecti": true,
+    "ayrinti": "21"
+  },
+  {
+    "ad": "halat: perdede 21 kişi ve telefonun puanı sunucuyla aynı",
+    "gecti": true,
+    "ayrinti": "şerit 21, perde 993, sunucu 993"
+  },
+  {
+    "ad": "bitirince sanal öğrenci döngüsü durur",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "açık prova oturumu kalmaz",
+    "gecti": true,
+    "ayrinti": "0"
+  },
+  {
+    "ad": "süren gerçek ders kapanmaz",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "yoklama, öğrenci, rozet ve beceri özeti değişmez",
+    "gecti": true,
+    "ayrinti": "{\"yoklama\":0,\"ogrenci\":1,\"rozet\":0,\"beceri\":0} -> {\"yoklama\":0,\"ogrenci\":1,\"rozet\":0,\"beceri\":0}"
+  },
+  {
+    "ad": "prova dersi Derslerim listesinde yok",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "\"Bu adımı dene\": adım perdede ve telefonda açılır; prova dersi gerçek içeriğe bağlanmaz",
+    "gecti": true,
+    "ayrinti": "perde true, telefon true"
+  },
+  {
+    "ad": "dar ekranda tek çerçeve görünür",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  }
+]

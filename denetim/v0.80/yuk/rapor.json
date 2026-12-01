@@ -1,0 +1,1013 @@
+{
+  "adres": "https://zapedu.app/",
+  "basladi": "2026-12-01T15:23:00.595Z",
+  "kademeler": [
+    {
+      "telefon": 20,
+      "katilma": {
+        "saniye": 5,
+        "istek": 169,
+        "istekSaniye": 36.8,
+        "istekSaniyeEnCok": 69,
+        "telefonBasiDakika": 94.8,
+        "p50": 313,
+        "p95": 1099,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 24.8,
+        "iletiSaniyeEnCok": 58,
+        "varlikIletiSaniye": 23.5,
+        "varlikIletiSaniyeEnCok": 58,
+        "yollar": [
+          [
+            "rpc/sinif_durumum",
+            30,
+            836
+          ],
+          [
+            "rpc/takim_durumum",
+            30,
+            823
+          ],
+          [
+            "rpc/ders_durumu",
+            17,
+            1118
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            15,
+            960
+          ],
+          [
+            "rpc/oturum_quizi",
+            15,
+            981
+          ],
+          [
+            "rpc/etkinlik_kodu",
+            15,
+            1282
+          ],
+          [
+            "rpc/oyun_kurali",
+            14,
+            981
+          ],
+          [
+            "rpc/benim_sonucum",
+            7,
+            249
+          ],
+          [
+            "sessions",
+            4,
+            571
+          ],
+          [
+            "rpc/benim_enerjim",
+            4,
+            825
+          ]
+        ]
+      },
+      "bekleme": {
+        "saniye": 20,
+        "istek": 165,
+        "istekSaniye": 8.2,
+        "istekSaniyeEnCok": 16,
+        "telefonBasiDakika": 13.5,
+        "p50": 84,
+        "p95": 101,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 2.1,
+        "iletiSaniyeEnCok": 21,
+        "varlikIletiSaniye": 0,
+        "varlikIletiSaniyeEnCok": 0,
+        "yollar": [
+          [
+            "rpc/ders_durumu",
+            28,
+            114
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            20,
+            91
+          ],
+          [
+            "rpc/oturum_quizi",
+            20,
+            93
+          ],
+          [
+            "rpc/takim_durumum",
+            16,
+            96
+          ],
+          [
+            "rpc/sinif_durumum",
+            16,
+            104
+          ],
+          [
+            "rpc/zombi_goster",
+            12,
+            92
+          ],
+          [
+            "session_players",
+            11,
+            162
+          ],
+          [
+            "sessions",
+            10,
+            100
+          ],
+          [
+            "rpc/takim_oyuncu_sonuclari",
+            7,
+            102
+          ],
+          [
+            "rpc/hoca_yaris_goster",
+            6,
+            109
+          ]
+        ]
+      },
+      "gecis": {
+        "saniye": 36,
+        "istek": 485,
+        "istekSaniye": 13.4,
+        "istekSaniyeEnCok": 31,
+        "telefonBasiDakika": 27.2,
+        "p50": 88,
+        "p95": 129,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 7.2,
+        "iletiSaniyeEnCok": 41,
+        "varlikIletiSaniye": 0,
+        "varlikIletiSaniyeEnCok": 0,
+        "yollar": [
+          [
+            "rpc/oyun_kurali",
+            100,
+            123
+          ],
+          [
+            "rpc/cevap_ver",
+            100,
+            159
+          ],
+          [
+            "rpc/telefon_sonucum",
+            100,
+            133
+          ],
+          [
+            "rpc/ders_durumu",
+            30,
+            118
+          ],
+          [
+            "rpc/zombi_goster",
+            20,
+            206
+          ],
+          [
+            "session_players",
+            20,
+            197
+          ],
+          [
+            "sessions",
+            19,
+            128
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            15,
+            141
+          ],
+          [
+            "rpc/hoca_yaris_goster",
+            13,
+            153
+          ],
+          [
+            "rpc/benim_enerjim",
+            12,
+            116
+          ]
+        ]
+      },
+      "butun": {
+        "saniye": 71,
+        "istek": 935,
+        "istekSaniye": 13.2,
+        "istekSaniyeEnCok": 69,
+        "telefonBasiDakika": 27.1,
+        "p50": 89,
+        "p95": 741,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 7.6,
+        "iletiSaniyeEnCok": 58,
+        "varlikIletiSaniye": 2.9,
+        "varlikIletiSaniyeEnCok": 58,
+        "yollar": [
+          [
+            "rpc/oyun_kurali",
+            120,
+            758
+          ],
+          [
+            "rpc/cevap_ver",
+            100,
+            159
+          ],
+          [
+            "rpc/telefon_sonucum",
+            100,
+            133
+          ],
+          [
+            "rpc/ders_durumu",
+            88,
+            785
+          ],
+          [
+            "rpc/sinif_durumum",
+            57,
+            826
+          ],
+          [
+            "rpc/takim_durumum",
+            57,
+            821
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            55,
+            764
+          ],
+          [
+            "rpc/oturum_quizi",
+            40,
+            962
+          ],
+          [
+            "rpc/zombi_goster",
+            40,
+            1014
+          ],
+          [
+            "session_players",
+            39,
+            197
+          ]
+        ]
+      },
+      "gecisler": [
+        {
+          "soru": 1,
+          "alan": "20/20",
+          "uc_sn_icinde": 20,
+          "soruP95": 311,
+          "soruEnGec": 311,
+          "cevap": 20,
+          "sonucGoren": "20/20",
+          "sonucP95": 2771,
+          "sonucEnGec": 2771
+        },
+        {
+          "soru": 2,
+          "alan": "20/20",
+          "uc_sn_icinde": 20,
+          "soruP95": 362,
+          "soruEnGec": 362,
+          "cevap": 20,
+          "sonucGoren": "20/20",
+          "sonucP95": 2595,
+          "sonucEnGec": 2595
+        },
+        {
+          "soru": 3,
+          "alan": "20/20",
+          "uc_sn_icinde": 20,
+          "soruP95": 291,
+          "soruEnGec": 291,
+          "cevap": 20,
+          "sonucGoren": "20/20",
+          "sonucP95": 2814,
+          "sonucEnGec": 2814
+        },
+        {
+          "soru": 4,
+          "alan": "20/20",
+          "uc_sn_icinde": 20,
+          "soruP95": 275,
+          "soruEnGec": 275,
+          "cevap": 20,
+          "sonucGoren": "20/20",
+          "sonucP95": 2735,
+          "sonucEnGec": 2735
+        },
+        {
+          "soru": 5,
+          "alan": "20/20",
+          "uc_sn_icinde": 20,
+          "soruP95": 290,
+          "soruEnGec": 290,
+          "cevap": 20,
+          "sonucGoren": "20/20",
+          "sonucP95": 2616,
+          "sonucEnGec": 2616
+        }
+      ],
+      "esZamanliBaglanti": 21
+    },
+    {
+      "telefon": 50,
+      "katilma": {
+        "saniye": 6,
+        "istek": 321,
+        "istekSaniye": 53.5,
+        "istekSaniyeEnCok": 68,
+        "telefonBasiDakika": 59.4,
+        "p50": 130,
+        "p95": 208,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 76.3,
+        "iletiSaniyeEnCok": 160,
+        "varlikIletiSaniye": 72.8,
+        "varlikIletiSaniyeEnCok": 160,
+        "yollar": [
+          [
+            "rpc/sinif_durumum",
+            53,
+            184
+          ],
+          [
+            "rpc/takim_durumum",
+            53,
+            209
+          ],
+          [
+            "rpc/ders_durumu",
+            31,
+            235
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            30,
+            228
+          ],
+          [
+            "rpc/oyun_kurali",
+            27,
+            193
+          ],
+          [
+            "rpc/oturum_quizi",
+            25,
+            228
+          ],
+          [
+            "rpc/etkinlik_kodu",
+            25,
+            273
+          ],
+          [
+            "rpc/telefon_sonucum",
+            19,
+            302
+          ],
+          [
+            "rpc/benim_enerjim",
+            18,
+            189
+          ],
+          [
+            "rpc/benim_sonucum",
+            15,
+            124
+          ]
+        ]
+      },
+      "bekleme": {
+        "saniye": 25,
+        "istek": 285,
+        "istekSaniye": 11.4,
+        "istekSaniyeEnCok": 28,
+        "telefonBasiDakika": 9.3,
+        "p50": 84,
+        "p95": 100,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 6.1,
+        "iletiSaniyeEnCok": 51,
+        "varlikIletiSaniye": 0,
+        "varlikIletiSaniyeEnCok": 0,
+        "yollar": [
+          [
+            "rpc/oturum_quizi",
+            50,
+            91
+          ],
+          [
+            "rpc/takim_durumum",
+            42,
+            94
+          ],
+          [
+            "rpc/sinif_durumum",
+            42,
+            100
+          ],
+          [
+            "rpc/ders_durumu",
+            40,
+            97
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            32,
+            95
+          ],
+          [
+            "session_players",
+            14,
+            103
+          ],
+          [
+            "rpc/zombi_goster",
+            14,
+            196
+          ],
+          [
+            "sessions",
+            12,
+            93
+          ],
+          [
+            "rpc/hoca_yaris_goster",
+            8,
+            95
+          ],
+          [
+            "rpc/takim_oyuncu_sonuclari",
+            8,
+            178
+          ]
+        ]
+      },
+      "gecis": {
+        "saniye": 37,
+        "istek": 997,
+        "istekSaniye": 27.1,
+        "istekSaniyeEnCok": 72,
+        "telefonBasiDakika": 27.4,
+        "p50": 88,
+        "p95": 161,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 17.8,
+        "iletiSaniyeEnCok": 51,
+        "varlikIletiSaniye": 0,
+        "varlikIletiSaniyeEnCok": 0,
+        "yollar": [
+          [
+            "rpc/oyun_kurali",
+            250,
+            126
+          ],
+          [
+            "rpc/cevap_ver",
+            250,
+            112
+          ],
+          [
+            "rpc/telefon_sonucum",
+            250,
+            295
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            47,
+            228
+          ],
+          [
+            "rpc/ders_durumu",
+            36,
+            152
+          ],
+          [
+            "rpc/benim_enerjim",
+            30,
+            110
+          ],
+          [
+            "sessions",
+            20,
+            139
+          ],
+          [
+            "rpc/zombi_goster",
+            20,
+            127
+          ],
+          [
+            "session_players",
+            20,
+            207
+          ],
+          [
+            "rpc/hoca_yaris_goster",
+            12,
+            109
+          ]
+        ]
+      },
+      "butun": {
+        "saniye": 78,
+        "istek": 1768,
+        "istekSaniye": 22.7,
+        "istekSaniyeEnCok": 77,
+        "telefonBasiDakika": 22.4,
+        "p50": 90,
+        "p95": 175,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 20.2,
+        "iletiSaniyeEnCok": 160,
+        "varlikIletiSaniye": 8.9,
+        "varlikIletiSaniyeEnCok": 160,
+        "yollar": [
+          [
+            "rpc/oyun_kurali",
+            285,
+            134
+          ],
+          [
+            "rpc/telefon_sonucum",
+            280,
+            295
+          ],
+          [
+            "rpc/cevap_ver",
+            250,
+            112
+          ],
+          [
+            "rpc/ders_durumu",
+            138,
+            174
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            114,
+            205
+          ],
+          [
+            "rpc/sinif_durumum",
+            112,
+            176
+          ],
+          [
+            "rpc/takim_durumum",
+            112,
+            171
+          ],
+          [
+            "rpc/oturum_quizi",
+            80,
+            177
+          ],
+          [
+            "rpc/benim_enerjim",
+            67,
+            147
+          ],
+          [
+            "rpc/zombi_goster",
+            44,
+            143
+          ]
+        ]
+      },
+      "gecisler": [
+        {
+          "soru": 6,
+          "alan": "50/50",
+          "uc_sn_icinde": 50,
+          "soruP95": 317,
+          "soruEnGec": 334,
+          "cevap": 50,
+          "sonucGoren": "50/50",
+          "sonucP95": 2611,
+          "sonucEnGec": 2681
+        },
+        {
+          "soru": 7,
+          "alan": "50/50",
+          "uc_sn_icinde": 50,
+          "soruP95": 246,
+          "soruEnGec": 264,
+          "cevap": 50,
+          "sonucGoren": "50/50",
+          "sonucP95": 2681,
+          "sonucEnGec": 2722
+        },
+        {
+          "soru": 8,
+          "alan": "50/50",
+          "uc_sn_icinde": 50,
+          "soruP95": 357,
+          "soruEnGec": 357,
+          "cevap": 50,
+          "sonucGoren": "50/50",
+          "sonucP95": 2708,
+          "sonucEnGec": 2881
+        },
+        {
+          "soru": 9,
+          "alan": "50/50",
+          "uc_sn_icinde": 50,
+          "soruP95": 316,
+          "soruEnGec": 322,
+          "cevap": 50,
+          "sonucGoren": "50/50",
+          "sonucP95": 2649,
+          "sonucEnGec": 2703
+        },
+        {
+          "soru": 10,
+          "alan": "50/50",
+          "uc_sn_icinde": 50,
+          "soruP95": 298,
+          "soruEnGec": 314,
+          "cevap": 50,
+          "sonucGoren": "50/50",
+          "sonucP95": 2661,
+          "sonucEnGec": 2776
+        }
+      ],
+      "esZamanliBaglanti": 51
+    },
+    {
+      "telefon": 100,
+      "katilma": {
+        "saniye": 11,
+        "istek": 673,
+        "istekSaniye": 61.9,
+        "istekSaniyeEnCok": 79,
+        "telefonBasiDakika": 34.7,
+        "p50": 122,
+        "p95": 204,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 153.3,
+        "iletiSaniyeEnCok": 307,
+        "varlikIletiSaniye": 147.7,
+        "varlikIletiSaniyeEnCok": 307,
+        "yollar": [
+          [
+            "rpc/sinif_durumum",
+            106,
+            206
+          ],
+          [
+            "rpc/takim_durumum",
+            106,
+            204
+          ],
+          [
+            "rpc/ders_durumu",
+            88,
+            200
+          ],
+          [
+            "rpc/oturum_quizi",
+            56,
+            229
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            52,
+            210
+          ],
+          [
+            "rpc/oyun_kurali",
+            50,
+            208
+          ],
+          [
+            "rpc/etkinlik_kodu",
+            46,
+            235
+          ],
+          [
+            "rpc/telefon_sonucum",
+            42,
+            153
+          ],
+          [
+            "rpc/benim_enerjim",
+            37,
+            188
+          ],
+          [
+            "rpc/benim_sonucum",
+            37,
+            147
+          ]
+        ]
+      },
+      "bekleme": {
+        "saniye": 40,
+        "istek": 435,
+        "istekSaniye": 10.9,
+        "istekSaniyeEnCok": 36,
+        "telefonBasiDakika": 4.3,
+        "p50": 86,
+        "p95": 122,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 10.1,
+        "iletiSaniyeEnCok": 101,
+        "varlikIletiSaniye": 0,
+        "varlikIletiSaniyeEnCok": 0,
+        "yollar": [
+          [
+            "rpc/oturum_bilgisi",
+            80,
+            110
+          ],
+          [
+            "rpc/oturum_quizi",
+            62,
+            106
+          ],
+          [
+            "rpc/takim_durumum",
+            57,
+            102
+          ],
+          [
+            "rpc/sinif_durumum",
+            57,
+            116
+          ],
+          [
+            "rpc/ders_durumu",
+            38,
+            116
+          ],
+          [
+            "rpc/zombi_goster",
+            23,
+            146
+          ],
+          [
+            "session_players",
+            23,
+            123
+          ],
+          [
+            "sessions",
+            19,
+            225
+          ],
+          [
+            "rpc/hoca_yaris_goster",
+            14,
+            155
+          ],
+          [
+            "rpc/takim_oyuncu_sonuclari",
+            13,
+            147
+          ]
+        ]
+      },
+      "gecis": {
+        "saniye": 39,
+        "istek": 2185,
+        "istekSaniye": 56,
+        "istekSaniyeEnCok": 150,
+        "telefonBasiDakika": 31,
+        "p50": 98,
+        "p95": 868,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 36,
+        "iletiSaniyeEnCok": 113,
+        "varlikIletiSaniye": 0,
+        "varlikIletiSaniyeEnCok": 0,
+        "yollar": [
+          [
+            "rpc/oyun_kurali",
+            500,
+            998
+          ],
+          [
+            "rpc/cevap_ver",
+            500,
+            315
+          ],
+          [
+            "rpc/telefon_sonucum",
+            500,
+            950
+          ],
+          [
+            "rpc/ders_durumu",
+            130,
+            734
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            92,
+            806
+          ],
+          [
+            "rpc/takim_durumum",
+            91,
+            737
+          ],
+          [
+            "rpc/sinif_durumum",
+            91,
+            691
+          ],
+          [
+            "rpc/oturum_quizi",
+            86,
+            773
+          ],
+          [
+            "rpc/benim_enerjim",
+            57,
+            846
+          ],
+          [
+            "rpc/zombi_goster",
+            22,
+            204
+          ]
+        ]
+      },
+      "butun": {
+        "saniye": 100,
+        "istek": 3547,
+        "istekSaniye": 35.5,
+        "istekSaniyeEnCok": 150,
+        "telefonBasiDakika": 18.9,
+        "p50": 98,
+        "p95": 738,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "iletiSaniye": 40,
+        "iletiSaniyeEnCok": 307,
+        "varlikIletiSaniye": 20.3,
+        "varlikIletiSaniyeEnCok": 307,
+        "yollar": [
+          [
+            "rpc/oyun_kurali",
+            559,
+            980
+          ],
+          [
+            "rpc/telefon_sonucum",
+            550,
+            937
+          ],
+          [
+            "rpc/cevap_ver",
+            500,
+            315
+          ],
+          [
+            "rpc/ders_durumu",
+            307,
+            505
+          ],
+          [
+            "rpc/sinif_durumum",
+            290,
+            326
+          ],
+          [
+            "rpc/takim_durumum",
+            290,
+            311
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            245,
+            389
+          ],
+          [
+            "rpc/oturum_quizi",
+            236,
+            458
+          ],
+          [
+            "rpc/benim_enerjim",
+            120,
+            697
+          ],
+          [
+            "rpc/zombi_goster",
+            57,
+            170
+          ]
+        ]
+      },
+      "gecisler": [
+        {
+          "soru": 11,
+          "alan": "100/100",
+          "uc_sn_icinde": 100,
+          "soruP95": 905,
+          "soruEnGec": 958,
+          "cevap": 100,
+          "sonucGoren": "100/100",
+          "sonucP95": 2718,
+          "sonucEnGec": 2803
+        },
+        {
+          "soru": 12,
+          "alan": "100/100",
+          "uc_sn_icinde": 100,
+          "soruP95": 475,
+          "soruEnGec": 492,
+          "cevap": 100,
+          "sonucGoren": "100/100",
+          "sonucP95": 3153,
+          "sonucEnGec": 3176
+        },
+        {
+          "soru": 13,
+          "alan": "100/100",
+          "uc_sn_icinde": 100,
+          "soruP95": 328,
+          "soruEnGec": 332,
+          "cevap": 100,
+          "sonucGoren": "100/100",
+          "sonucP95": 2960,
+          "sonucEnGec": 3022
+        },
+        {
+          "soru": 14,
+          "alan": "100/100",
+          "uc_sn_icinde": 100,
+          "soruP95": 305,
+          "soruEnGec": 322,
+          "cevap": 100,
+          "sonucGoren": "100/100",
+          "sonucP95": 3131,
+          "sonucEnGec": 3162
+        },
+        {
+          "soru": 15,
+          "alan": "100/100",
+          "uc_sn_icinde": 100,
+          "soruP95": 292,
+          "soruEnGec": 325,
+          "cevap": 100,
+          "sonucGoren": "100/100",
+          "sonucP95": 2735,
+          "sonucEnGec": 2903
+        }
+      ],
+      "esZamanliBaglanti": 101
+    }
+  ],
+  "durduruldu": null,
+  "toplamSaniye": 250,
+  "saglik": {
+    "p50": 84,
+    "enCok": 368
+  },
+  "enCokBaglanti": 101,
+  "sayfaHatalari": []
+}

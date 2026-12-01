@@ -2,16 +2,20 @@ import TepkiSeridi from '../bilesenler/TepkiSeridi'
 import TelefonFinali from '../bilesenler/TelefonFinali'
 import { kartiKaydet, slaytKartiOlustur } from '../lib/slaytKarti'
 import Gorsel from '../bilesenler/Gorsel'
-import { varlikBildir } from '../lib/varlik'
+import { useVarlikBildir } from '../lib/varlik'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { cihazKimligi, oku, sakla } from '../lib/cihaz'
+import { cihazKimligi, oku, sakla, sil } from '../lib/cihaz'
+import EtkinlikKodKarti from '../bilesenler/EtkinlikKodKarti'
 import type { DersDurumu } from '../lib/tipler'
 import SoruCevabi from '../bilesenler/SoruCevabi'
 import IsinmaKarti from '../bilesenler/IsinmaKarti'
 import { useOyunDurumu } from '../lib/atisKanali'
-import { ARALIK, dagit } from '../lib/yoklamaAraligi'
+import { aralik } from '../lib/yoklamaAraligi'
+import { periyodik } from '../lib/yukKalkani'
+import { kanalSagligi } from '../lib/kanalSagligi'
+import { yenidenSorulsunMu } from '../lib/geride'
 import { EtkinlikCevabi } from '../bilesenler/Etkinlik'
 import { useSlaytGorseli } from '../lib/gorsel'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
@@ -24,6 +28,7 @@ import AvatarSimgesi from '../bilesenler/Avatar'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { Rozetlerim } from '../bilesenler/Rozetler'
 import BeceriAnketi from '../bilesenler/BeceriAnketi'
+import { useTazele, useTazeleKanali } from '../lib/tazele'
 
 interface Bilet {
   bilet: string
@@ -76,21 +81,23 @@ export default function Katil() {
   const [gonderiliyor, setGonderiliyor] = useState(false)
   const [formHata, setFormHata] = useState<string | null>(null)
   const basladi = useRef<string | null | undefined>(undefined)
-  const [devam, setDevam] = useState<{ s: string; ders: string } | null>(null)
+  const [devam, setDevam] = useState<{ s: string; ders: string; etkinlik: boolean } | null>(null)
 
   useEffect(() => {
     if (basladi.current === oturum) return
     basladi.current = oturum
 
     if (!oturum) {
-      // Kod kutusu her zaman hemen açılır. Son 12 saatte katılınan ders hâlâ açıksa "Devam et" olarak önerilir; kendiliğinden yönlendirilmez
+      // Kod kutusu her zaman hemen açılır. Son 12 saatte katılınan ders ya da etkinlik hâlâ açıksa geri dönüş önerilir; kendiliğinden yönlendirilmez
       setDurum({ tur: 'kod' })
       try {
         const kayit = JSON.parse(oku('amfi_son_oturum') ?? 'null') as { s: string; t: number } | null
-        if (kayit && Date.now() - kayit.t < 12 * 3600 * 1000 && (oku(katildiAnahtari(kayit.s)) !== null || oku(dersAnahtari(kayit.s)) !== null)) {
-          void supabase.rpc('ders_durumu', { p_session: kayit.s }).then(({ data }) => {
+        if (kayit && Date.now() - kayit.t < 12 * 3600 * 1000 && [katildiAnahtari, dersAnahtari, biletAnahtari].some((a) => oku(a(kayit.s)) !== null)) {
+          void supabase.rpc('ders_durumu', { p_session: kayit.s }).then(async ({ data }) => {
             const d = data as { bitti?: boolean; hata?: string; ders?: string } | null
-            if (d && !d.hata && !d.bitti) setDevam({ s: kayit.s, ders: d.ders ?? '' })
+            if (!d || d.hata || d.bitti) return
+            const { data: bilgi } = await supabase.rpc('oturum_bilgisi', { p_session: kayit.s })
+            setDevam({ s: kayit.s, ders: d.ders ?? '', etkinlik: (bilgi as { tur?: string } | null)?.tur === 'etkinlik' })
           })
         }
       } catch {
@@ -110,7 +117,7 @@ export default function Katil() {
         setDurum({ tur: 'ders', ad, ders })
         return
       }
-      const kayitli = sessionStorage.getItem(biletAnahtari(oturum))
+      const kayitli = oku(biletAnahtari(oturum))
       if (kayitli) {
         setDurum({ tur: 'form', bilet: JSON.parse(kayitli) as Bilet })
         return
@@ -139,7 +146,7 @@ export default function Katil() {
           return
         }
         const bilet = sonuc as Bilet
-        sessionStorage.setItem(biletAnahtari(oturum), JSON.stringify(bilet))
+        sakla(biletAnahtari(oturum), JSON.stringify(bilet))
         setDurum({ tur: 'form', bilet })
       })
   }, [oturum, token, setParametreler])
@@ -166,7 +173,7 @@ export default function Katil() {
     if (sonuc.hata) {
       const metin = HATALAR[sonuc.hata] ?? 'Bir sorun oldu. Tekrar dene.'
       if (KALICI.has(sonuc.hata)) {
-        sessionStorage.removeItem(biletAnahtari(oturum))
+        sil(biletAnahtari(oturum))
         setDurum({ tur: 'hata', metin })
       } else {
         setFormHata(metin)
@@ -176,7 +183,7 @@ export default function Katil() {
     const ad = sonuc.ad ?? ''
     sakla('amfi_ogrenci_no', numara.trim())
     sakla(katildiAnahtari(oturum), JSON.stringify({ ad, ders: durum.bilet.ders }))
-    sessionStorage.removeItem(biletAnahtari(oturum))
+    sil(biletAnahtari(oturum))
     setDurum({ tur: 'ders', ad, ders: durum.bilet.ders })
   }
 
@@ -215,9 +222,10 @@ export default function Katil() {
       setDurum({ tur: 'ders', ad: k.ad, ders: k.ders })
     } else if (sonuc.bilet) {
       const bilet: Bilet = { bilet: sonuc.bilet, ders, baslik: sonuc.baslik ?? null }
-      sessionStorage.setItem(biletAnahtari(s), JSON.stringify(bilet))
+      sakla(biletAnahtari(s), JSON.stringify(bilet))
       setDurum({ tur: 'form', bilet })
     } else {
+      sil(biletAnahtari(s))
       sakla(dersAnahtari(s), JSON.stringify({ ders }))
       sakla(`amfi_kod_${s}`, kod)
       sakla('amfi_son_oturum', JSON.stringify({ s, t: Date.now() }))
@@ -254,13 +262,20 @@ export default function Katil() {
               className="glass-panel w-full p-4 text-left border-ze-cyan/50"
               onClick={() => {
                 const katildi = oku(katildiAnahtari(devam.s))
-                setDurum(katildi ? { tur: 'ders', ...(JSON.parse(katildi) as { ad: string; ders: string }) } : { tur: 'ders', ad: null, ders: devam.ders })
+                const bilet = oku(biletAnahtari(devam.s))
+                setDurum(
+                  katildi
+                    ? { tur: 'ders', ...(JSON.parse(katildi) as { ad: string; ders: string }) }
+                    : bilet
+                      ? { tur: 'form', bilet: JSON.parse(bilet) as Bilet }
+                      : { tur: 'ders', ad: null, ders: devam.ders },
+                )
                 basladi.current = devam.s
                 navigate(`/katil?s=${devam.s}`, { replace: true })
               }}
             >
-              <b className="block text-ze-cyan">Devam et</b>
-              <span className="text-sm text-slate-300">{devam.ders}</span>
+              <b className="block text-ze-cyan">{devam.etkinlik ? `Etkinliğe geri dön: ${devam.ders.replace(/^Etkinlik: /, '')}` : 'Devam et'}</b>
+              {!devam.etkinlik && <span className="text-sm text-slate-300">{devam.ders}</span>}
             </button>
           )}
           <KodFormu gonder={kodlaKatil} />
@@ -404,6 +419,8 @@ function KodFormu({ gonder, kucuk = false }: { gonder: (kod: string) => Promise<
 /** Şubede açık quiz varsa derse girmiş öğrenciye tek dokunuşluk bant gösterir (kod ve numara sorulmaz). RPC yoksa sessizce görünmez. */
 function QuizBandi({ oturum }: { oturum: string }) {
   const [quiz, setQuiz] = useState<{ baslik: string; sure_dk: number; kimlik: boolean; bitti: boolean } | null>(null)
+  const [yeniden, setYeniden] = useState<(() => Promise<void>) | null>(null)
+  useTazele('quiz', () => void yeniden?.())
   useEffect(() => {
     let iptal = false
     async function sor() {
@@ -412,10 +429,11 @@ function QuizBandi({ oturum }: { oturum: string }) {
       setQuiz((data as { quiz?: typeof quiz })?.quiz ?? null)
     }
     sor()
-    const t = setInterval(() => !document.hidden && void sor(), dagit(ARALIK.quiz))
+    setYeniden(() => sor)
+    const durdur = periyodik(sor, aralik('quiz'))
     return () => {
       iptal = true
-      clearInterval(t)
+      durdur()
     }
   }, [oturum])
   if (!quiz || quiz.bitti || !quiz.kimlik) return null
@@ -458,12 +476,17 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
   const [durum, setDurum] = useState<DersDurumu | null>(null)
   // Yoklama bu sayfadayken (yedek modda) yazılabilir
   const [yazilanAd, setYazilanAd] = useState<string | null>(null)
-  const [bilgi, bilgiYenile] = useOturumBilgisi(oturum, ilkAd === null && yazilanAd === null)
   const ad = ilkAd ?? yazilanAd
   const [takma, setTakma] = useState(() => oku(takmaAnahtari(oturum)))
+  const [bilgi, bilgiYenile] = useOturumBilgisi(oturum, ad === null && !takma)
+  const [kanalNo, setKanalNo] = useState(0)
+  useTazeleKanali(oturum, kanalNo)
+  useTazele('bilgi', bilgiYenile)
   // Hocanın "hâlâ buradayım" isteği: yayın geldiği an (her yeni istek pencereyi yeniden açar)
   const [buradaIstek, setBuradaIstek] = useState(0)
   const [elAcik, setElAcik] = useState(false)
+  const gosterilen = useRef<DersDurumu['adim']>(undefined)
+  gosterilen.current = durum?.adim
 
   useEffect(() => {
     let iptal = false
@@ -472,41 +495,49 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
       if (!iptal && data && !(data as { hata?: string }).hata) setDurum(data as DersDurumu)
     }
     sor()
-    // Yayın bağlıyken ders durumu seyrek sorulur; yayın kopuksa sık
-    let yayinVar = false
-    let zamanlayici: ReturnType<typeof setTimeout>
-    const sirala = () => {
-      zamanlayici = setTimeout(async () => {
-        if (!document.hidden) await sor()
-        if (!iptal) sirala()
-      }, dagit(yayinVar ? ARALIK.durumYayinVar : ARALIK.durumYayinYok))
-    }
-    sirala()
+    // Kanal sağlıklıyken ders durumu seyrek sorulur; görünür olunca hemen sorulur
+    const durdur = periyodik(sor, aralik('durum'))
     const kanal = supabase
       .channel(`oturum:${oturum}`)
       .on('broadcast', { event: 'durum' }, ({ payload }) => {
+        kanalSagligi.haber()
         if (payload && typeof payload === 'object' && 'ders' in payload) setDurum(payload as DersDurumu)
-        else sor()
+        else if (payload && typeof payload === 'object' && 'yenile' in payload) {
+          // Hoca soruyu yeniden yayınladı: yalnız soruyu almamış telefonlar, yayılarak sorar
+          if (yenidenSorulsunMu(payload.yenile, gosterilen.current)) setTimeout(() => !iptal && void sor(), Math.random() * 1500)
+        } else sor()
       })
       .on('broadcast', { event: 'burada' }, () => setBuradaIstek(Date.now()))
-      .subscribe((durum) => {
-        yayinVar = durum === 'SUBSCRIBED'
-      })
-    const gorunur = () => {
-      if (document.visibilityState === 'visible') sor()
-    }
-    document.addEventListener('visibilitychange', gorunur)
+      .subscribe()
     return () => {
-      document.removeEventListener('visibilitychange', gorunur)
       iptal = true
-      clearTimeout(zamanlayici)
+      durdur()
       supabase.removeChannel(kanal)
     }
-  }, [oturum])
+  }, [oturum, kanalNo])
 
-  // Çevrimiçi sayısı için sahneye "bağlıyım" bildirimi (veritabanına yazılmaz)
-  useEffect(() => varlikBildir(oturum, cihazKimligi()), [oturum])
-  const [oturumKodu] = useState(() => oku(`amfi_kod_${oturum}`))
+  // Uzun süredir haber gelmiyorsa (ya da telefon uykudan döndüyse) kanallar yeniden kurulur; en sık dakikada bir
+  useEffect(() => {
+    kanalSagligi.sifirla()
+  }, [oturum])
+  useEffect(() => {
+    let son = Date.now()
+    const dene = () => {
+      if (document.hidden || kanalSagligi.saglikli() || Date.now() - son < 60_000) return
+      son = Date.now()
+      setKanalNo((n) => n + 1)
+    }
+    const t = setInterval(dene, 10_000)
+    document.addEventListener('visibilitychange', dene)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', dene)
+    }
+  }, [])
+
+  // Çevrimiçi sayısı için sahneye "buradayım" yayını (veritabanına yazılmaz)
+  useVarlikBildir(oturum)
+  const [oturumKodu, setOturumKodu] = useState(() => oku(`amfi_kod_${oturum}`))
 
   // Devam serisi: yoklaması alınmış öğrenciye "🔥 N ders üst üste" rozeti (fonksiyon yoksa ya da hata olursa sessizce görünmez)
   const [seri, setSeri] = useState<{ seri: number; katilan: number; toplam: number } | null>(null)
@@ -531,6 +562,16 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
 
   const tur = bilgi?.tur ?? null
   const dersMi = tur === 'ders'
+  // Etkinlikte kod telefonda yoksa (karekodla ya da başka yoldan girildiyse) bir kez sorulur
+  useEffect(() => {
+    if (tur !== 'etkinlik' || oturumKodu) return
+    void supabase.rpc('etkinlik_kodu', { p_session: oturum }).then(({ data }) => {
+      const kod = (data as { kod?: string } | null)?.kod
+      if (!kod) return
+      sakla(`amfi_kod_${oturum}`, kod)
+      setOturumKodu(kod)
+    })
+  }, [tur, oturum, oturumKodu])
   // Kimliği olmayan öğrenci önce tek giriş kartını görür (derste numara, etkinlikte takma ad)
   const kimliksiz = tur !== null && ad === null && !takma && !durum?.bitti
   function kimlikTamam(yeni: string, yoklamaYazildi: boolean) {
@@ -556,7 +597,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
   return (
     <main className="min-h-screen p-4 pb-28 flex flex-col gap-4 max-w-lg mx-auto">
       {/* Kimlik şeridi hep üstte durur: kendi avatarın, enerjin ve takımın */}
-      {durum && !durum.bitti && !kimliksiz && <TelefonKimlik oturum={oturum} anahtar={`${adim?.id ?? ''}-${adim?.soru_durum ?? ''}`} adYedek={ad || takma || null} />}
+      {durum && !durum.bitti && !kimliksiz && <TelefonKimlik oturum={oturum} adYedek={ad || takma || null} />}
 
       <header className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
         <div className="min-w-0 flex-1">
@@ -574,6 +615,9 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
           </span>
         )}
       </header>
+
+      {/* Telefon modunda kod dakikada bir değişir; saklanan kod eskiyeceği için gösterilmez */}
+      {tur === 'etkinlik' && oturumKodu && durum && !durum.bitti && !durum.telefon_modu && <EtkinlikKodKarti kod={oturumKodu} dar={adim?.tur === 'soru'} />}
 
       <QuizBandi oturum={oturum} />
 
@@ -804,7 +848,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
       {durum && !durum.bitti && !kimliksiz && <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={adim?.tur === 'soru'} elDurumu={setElAcik} />}
       <TelefonFinali oturum={oturum} />
       {durum && !durum.bitti && !(adim?.tur === 'soru' && adim.soru_durum === 'acik') && <TepkiSeridi oturum={oturum} />}
-      {oturumKodu && !durum?.bitti && !bilgi?.bitti && (
+      {tur !== 'etkinlik' && oturumKodu && !durum?.bitti && !bilgi?.bitti && (
         <span className="fixed right-3 bottom-3 z-20 rounded-lg bg-ze-bg/80 border border-white/10 px-2 py-1 font-mono text-[11px] text-slate-400 backdrop-blur" title="Katılım kodu (sayfa yenilenirse kod sorulmaz)">
           Kod {oturumKodu.slice(0, 3)} {oturumKodu.slice(3)}
         </span>

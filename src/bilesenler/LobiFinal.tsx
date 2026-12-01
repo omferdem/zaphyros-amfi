@@ -20,6 +20,7 @@ import { kartiKaydet } from '../lib/slaytKarti'
 import { RozetSeridi } from './Rozetler'
 import UiGorsel, { OyunKapagi, TakimAmblemi } from './UiGorsel'
 import { gorselAdresi } from './Gorsel'
+import { tazeleGonder } from '../lib/tazele'
 
 const takimliMi = (mod: OyunAnahtari | null) => mod === 'halat' || (mod !== null && GRUPLU_OYUNLAR.includes(mod))
 const TAKIM_RENKLERI = TAKIMLAR.map((t) => t.yazi)
@@ -128,6 +129,7 @@ export function Lobi({
       p_anahtar: null,
       p_yontem: yontem,
     })
+    tazeleGonder(oturumId, 'sinif')
     await yukle()
   }
 

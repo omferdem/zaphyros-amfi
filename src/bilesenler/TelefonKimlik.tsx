@@ -5,7 +5,9 @@ import { supabase } from '../lib/supabase'
 import { cihazKimligi } from '../lib/cihaz'
 import { enerjiHesapla, type OyuncuSonucu } from '../lib/oyunMotoru'
 import { takimBilgisi } from '../lib/takim'
-import { ARALIK, PUANIM_OLAYI, dagit } from '../lib/yoklamaAraligi'
+import { PUANIM_OLAYI, aralik } from '../lib/yoklamaAraligi'
+import { periyodik } from '../lib/yukKalkani'
+import { ENERJIM_OLAYI } from '../lib/telefonSonucu'
 import AvatarSimgesi from './Avatar'
 import { TakimAmblemi } from './UiGorsel'
 
@@ -27,29 +29,31 @@ interface Puanim {
 
 const renk = (e: number) => (e >= 60 ? 'bg-emerald-400' : e >= 30 ? 'bg-amber-400' : 'bg-rose-500')
 
-export default function TelefonKimlik({ oturum, anahtar, adYedek }: { oturum: string; /** Soru ya da sonuç değiştikçe hemen yeniden sorulur */ anahtar: string; adYedek: string | null }) {
+export default function TelefonKimlik({ oturum, adYedek }: { oturum: string; adYedek: string | null }) {
   const [d, setD] = useState<Enerjim | null>(null)
   const [puan, setPuan] = useState<Puanim | null>(null)
-  // Yük: enerji yalnız sonuç açılınca ve ilk açılışta (arada seyrek) sorulur. Puan bütün sıralamayı hesaplattığı için
-  // yalnız ilk açılışta istenir; sonrakiler soru ekranının zaten aldığı sonuçtan gelir.
-  const sonucAni = anahtar.endsWith('-sonuc') ? anahtar : ''
+  // Yük: enerji ve puan ilk açılışta sorulur (enerji arada seyrek yinelenir). Sonuç açılınca ikisi de soru ekranının
+  // tek isteğinden gelir.
   useEffect(() => {
     let iptal = false
+    // Yanıt gelmezse son bilinen değerler ekranda kalır
+    const yaz = (v: (Enerjim & { hata?: string }) | null | undefined) => !iptal && v && !v.hata && setD(v)
     async function cek() {
       const { data } = await supabase.rpc('benim_enerjim', { p_session: oturum, p_cihaz: cihazKimligi() })
-      // Yanıt gelmezse son bilinen değerler ekranda kalır
-      const v = data as (Enerjim & { hata?: string }) | null
-      if (!iptal && v && !v.hata) setD(v)
+      yaz(data as Enerjim | null)
     }
+    const dinle = (e: Event) => yaz((e as CustomEvent<Enerjim>).detail)
+    window.addEventListener(ENERJIM_OLAYI, dinle)
     // Bütün sınıf aynı anda sormasın
-    const ilk = setTimeout(() => void cek(), Math.random() * 2500)
-    const t = setInterval(() => !document.hidden && void cek(), dagit(ARALIK.kimlik))
+    const ilk = setTimeout(() => void cek(), 500 + Math.random() * 4500)
+    const durdur = periyodik(cek, aralik('kimlik'))
     return () => {
       iptal = true
       clearTimeout(ilk)
-      clearInterval(t)
+      durdur()
+      window.removeEventListener(ENERJIM_OLAYI, dinle)
     }
-  }, [oturum, sonucAni])
+  }, [oturum])
   useEffect(() => {
     let iptal = false
     const yaz = (x: Puanim | null | undefined) => !iptal && x && typeof x.toplam === 'number' && setPuan(x)

@@ -1,0 +1,62 @@
+[
+  {
+    "ad": "oturum etkinlik türünde",
+    "gecti": true,
+    "not": "etkinlik"
+  },
+  {
+    "ad": "telefonda etkinlik kodu kartı",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "saklı kod yoksa etkinlik_kodu bir kez sorulur",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "geri dönünce aynı takma ad, tek oyuncu",
+    "gecti": true,
+    "not": "[{\"takma_ad\":\"Deniz\"}]"
+  },
+  {
+    "ad": "perdede soru sürerken küçük karekod",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "büyük kod Esc ile kapanır",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "geride uyarısı ve yeniden yayın",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "soruyu gösteren telefon yeniden yayında sunucuya sormaz",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "sonuçta tek birleşik istek",
+    "gecti": true,
+    "not": "telefon_sonucum 1, benim_sonucum 0, benim_enerjim 0, görünme 2524 ms"
+  },
+  {
+    "ad": "kimlik şeridi puanı ve enerjiyi birleşik yanıttan alır",
+    "gecti": true,
+    "not": "puan 963"
+  },
+  {
+    "ad": "telefon \"buradayım\" yollar, sayaç kanalına abone olmaz",
+    "gecti": true,
+    "not": "yayın 5"
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "not": ""
+  }
+]

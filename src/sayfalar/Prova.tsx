@@ -10,7 +10,7 @@ import { provaBotlari, type BotDongusu } from '../lib/provaBot'
 import { PROVA_CERCEVE_ONEKI } from '../lib/provaYalitim'
 import NasilAnlatilir from '../bilesenler/NasilAnlatilir'
 
-const BOT_SECENEKLERI = [0, 20, 40]
+const BOT_SECENEKLERI = [0, 10, 20]
 const YARDIM = ['Oyunu seç ve Dene', 'Telefonda bir kez cevap ver, atış katmanını gör', 'Perdede sonuca bak, Sıfırla']
 type Cerceve = 'perde' | 'telefon' | 'kumanda'
 const BOYUTLAR: Record<Cerceve, { en: number; boy: number; ad: string }> = {

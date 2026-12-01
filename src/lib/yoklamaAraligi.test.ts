@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { ARALIK, dagit } from './yoklamaAraligi'
+import { SAGLIKLI, SAGLIKSIZ, type Sorgu } from './yoklamaAraligi'
+
+const dakikada = (ms: number) => 60_000 / ms
+const bekleyen = (t: Record<Sorgu, number>) => dakikada(t.durum) + dakikada(t.oturumBilgisi) + 2 * dakikada(t.sinif) + dakikada(t.quiz) + dakikada(t.kimlik)
 
 describe('telefon yoklama aralıkları', () => {
-  it('rastgele ek aralığı kısaltmaz ve en çok dörtte bir uzatır', () => {
-    expect(dagit(10_000, 0)).toBe(10_000)
-    expect(dagit(10_000, 1)).toBe(12_500)
+  it('kanal sağlıklıyken bekleyen telefon dakikada en çok 6 istek yollar (100 telefon: saniyede 10 istek)', () => {
+    expect(bekleyen(SAGLIKLI)).toBeLessThanOrEqual(6.5)
   })
-
-  it('beklemedeki bir telefon dakikada en çok 20 istek yollar', () => {
-    const dakikada = (ms: number) => 60_000 / ms
-    const istek = dakikada(ARALIK.durumYayinVar) + dakikada(ARALIK.oturumBilgisi) + 2 * dakikada(ARALIK.sinif) + dakikada(ARALIK.quiz) + dakikada(ARALIK.kimlik)
-    expect(istek).toBeLessThanOrEqual(20)
+  it('kanal sağlıksızken güvenlik ağı sıktır ama dakikada 22 isteği geçmez', () => {
+    expect(bekleyen(SAGLIKSIZ)).toBeLessThanOrEqual(22)
+    for (const k of Object.keys(SAGLIKLI) as Sorgu[]) expect(SAGLIKSIZ[k]).toBeLessThan(SAGLIKLI[k])
   })
 })

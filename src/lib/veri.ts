@@ -2,6 +2,7 @@ import { supabase } from './supabase'
 import type { Ders, Ogrenci, Oturum, Yoklama } from './tipler'
 import type { CevapKaydi, KatilimKaydi } from './gelisim'
 import type { MisafirKatilim } from './rapor'
+import { sakla } from './cihaz'
 
 // PostgREST tek seferde en fazla 1000 satır döndürür. 14 hafta x 150 öğrenci bunu aşar,
 // bu yüzden yoklama kayıtları sayfa sayfa çekilir.
@@ -148,6 +149,12 @@ export async function oturumGetir(id: string): Promise<(Oturum & { courses: Ders
 
 const OTURUM_ALANLARI = 'id, course_id, tur, baslik, yoklama_acik, basladi, bitti, lesson_id, aktif_adim, aktif_tur, soru_durum, telefon_modu, ekran_goruntusu, hafta_no'
 
+/** Perdenin yoklaması: oturum satırının değişebilen alanları ve kumandadan gelen istek (yanıt yoksa null) */
+export async function oturumYokla(id: string): Promise<(Partial<Oturum> & { kumanda_istek?: unknown }) | null> {
+  const { data, error } = await supabase.from('sessions').select(`${OTURUM_ALANLARI}, kumanda_istek`).eq('id', id).maybeSingle()
+  return error ? null : (data as unknown as (Partial<Oturum> & { kumanda_istek?: unknown }) | null)
+}
+
 /** Dersi bitirir: yoklama kapanır, öğrencilerin telefonunda "Ders bitti" görünür. Silmez; yeniden açılabilir. */
 export async function oturumuBitir(id: string): Promise<Oturum> {
   const { data, error } = await supabase
@@ -248,14 +255,19 @@ export async function oturumBaslat(
     const kalinan = await kalinanAdim(dersId, akisId).catch(() => null)
     if (kalinan) ilkAdim = kalinan.adimId
   }
+  // Yoklama alınacaksa oturum yoklama ekranında açılır (karekod hoca derse geçene kadar durur); hedef adım saklanır
   const { data, error } = await supabase
     .from('sessions')
-    .insert({ course_id: dersId, baslik: baslik.trim() || null, lesson_id: akisId, aktif_adim: ilkAdim, yoklama_acik: yoklamaAl, telefon_modu: telefonModu })
+    .insert({ course_id: dersId, baslik: baslik.trim() || null, lesson_id: akisId, aktif_adim: yoklamaAl ? null : ilkAdim, yoklama_acik: yoklamaAl, telefon_modu: telefonModu })
     .select('id')
     .single()
   if (error) throw error
+  if (yoklamaAl && ilkAdim) sakla(hedefAdimAnahtari(data.id as string), ilkAdim)
   return data.id as string
 }
+
+/** Yoklama ekranından derse geçince açılacak adım (aynı cihazdaki kumanda için) */
+export const hedefAdimAnahtari = (oturum: string) => `amfi_hedef_${oturum}`
 
 /** Öğrencilerin misafir olarak başka şubelerde katıldığı oturumlar (asıl şubenin yoklamasına yazılmak üzere). */
 export async function misafirKatilimlari(ogrenciler: Ogrenci[]): Promise<MisafirKatilim[]> {

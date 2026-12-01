@@ -1,13 +1,13 @@
 # Sürüm Geçmişi
 
-## v0.80.0 (1 Aralık 2026)
-`0067_puan_anahtari_prova_adimi.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, onayla uygulandı.
+## v0.81.0 (1 Aralık 2026)
+`0067_puan_anahtari_prova_adimi.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, onayla uygulandı (v0.80.0 ile birlikte ana dala alınmıştı).
 
 **Canlı prova**
 - Her oyun kartında ve oyun seçiminde **Dene**, akış önizlemesinde **Bu adımı dene**. Yeni sekmede solda gerçek perde, sağda gerçek öğrenci telefonu, istenirse kumanda açılır; dar ekranda tek çerçeve ve geçiş düğmeleri.
 - Oturum gizli "TEST-BOT Prova" dersinde kurulur. Süren gerçek ders kapanmaz; yoklama, sınıf listesi, rozetler ve beceri özeti değişmez; ders koduyla katılınamaz.
 - Öğrenci telefonu hocadan yalıtılmıştır (ayrı kimlik, hoca oturumunu görmez) ve çerçeve yenilenince aynı öğrenci kalır.
-- Kalabalık testi: yok, 20 (varsayılan) ya da 40 sanal öğrenci. Ses kapalı başlar, her çerçevede ayrı açılır.
+- Kalabalık testi: yok, 10 ya da 20 (varsayılan) sanal öğrenci; hepsi birlikte sunucuya saniyede en çok 5 istek yollar. Ses kapalı başlar, her çerçevede ayrı açılır.
 - Perdede "PROVA" bandı ve Sıfırla; karekod ve ders kodu görünmez. İlk açılışta üç adımlık yardım.
 - Sunucuya bağlanmayan eski "Oyun provası"nın adı **Hızlı prova** oldu.
 - Puan tablosu oyuncu anahtarı verir: aynı adlı iki öğrencinin puanı kadro şeridinde karışmaz.
@@ -19,6 +19,42 @@
 - Prova oturumu ve verisi diğer etkinlikler gibi 24 saat sonra silinir.
 
 Test: `scripts/prova-testi.mjs`.
+
+
+
+## v0.80.1 (1 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+- Çevrimiçi sayacı değişti: telefonlar artık ortak "presence" kanalına katılmaz. Her telefon 25 saniyede bir yalnız sahnenin dinlediği bir "buradayım" yayını yollar; telefonlar birbirinin haberini almaz. 100 telefonluk testte katılma anında saniyede 147,7 ileti üreten trafik kişi sayısıyla doğru orantılı hâle geldi (100 telefonda saniyede yaklaşık 8 ileti; bu sayı hesaptır, yük testi yinelenmedi). Veritabanına yazılmaz.
+- Ekranı kapalı telefon bir dakika sonra sayıdan düşer. Perde yeni açıldığında sayı 5 saniye 0 görünür; eksik sayıyla sonuç erken açılmaz.
+- Yayında cihaz kimliği artık gönderilmez (yalnız sayım için ayrı, rastgele bir etiket).
+
+Test: `buradaSayaci` birim testleri, `scripts/donus-testi.mjs`, `scripts/mod-testi.mjs`.
+
+## v0.80.0 (1 Aralık 2026)
+`0068_durum_onbellek.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, onayla uygulandı. (Ücretsiz planda kalma kararı üzerine sunucuya giden iş azaltıldı; puan, enerji ve rozet hesapları değişmedi.)
+
+**Sunucu yükü**
+- Hoca nabzı: açık oturumda hoca ekranlarından biri 10 saniyede bir küçük bir yayın yollar. Nabzı duyan telefon ders durumunu 60 saniyede bir sorar; 25 saniye haber alamayan eski sık aralıklara döner ve kanalını yeniden kurar. Ölçüm: bekleyen telefon dakikada 5 istek (nabız kesilirse 17; v0.79.1'de 16-20, daha önce 50-75).
+- Geri çekilme: art arda iki hatada telefonun bütün yoklama aralıkları iki katına çıkar (en çok dört kat, 90 saniye), üç başarıda geri döner. Cevap gönderimi 1 ve 3 saniye sonra yeniden denenir. Gizli sekme sorgu yapmaz.
+- Perde artık veritabanı değişikliklerini canlı dinlemez (veritabanında en çok süre alan işti); oturum, yoklama ve cevap sayısı seyrek sorulur, telefonlara "yenile" haberi yayınla gider.
+- Ders durumu önbelleği: adımın değişmeyen kısmı adım değişince bir kez hesaplanır. Canlıda 24 oturumda ders durumu ortalama 2,11 ms yerine 0,36 ms (en çok 0,81 ms); 26 oturumda eski ve yeni çıktı birebir aynı çıktı. Ölçüm EXPLAIN ANALYZE ile değil, sunucu saatiyle yapıldı.
+- Sonuç açılınca telefon puanını ve enerjisini tek istekte, 0-2,5 saniyeye yayılarak sorar (`telefon_sonucum`).
+- Aynı tarayıcıdaki sekmeler enerji sorgusunu paylaşır: yalnız biri sorar, gizli sekme sormaz.
+- `responses` için yeni indeks gerekmedi (birincil anahtar yeterli).
+
+**Dersten gelen düzeltmeler**
+- Yoklama ekranı artık kendiliğinden kapanmaz; hoca "Yoklamayı bitir ve derse geç" ya da "Yoklama açık kalsın, derse geç" der (perde ve kumanda).
+- Etkinlikte telefonda her ekranda "Etkinlik kodun" kartı durur (dokununca kopyalanır). Giriş sayfasında "Etkinliğe geri dön" çıkar; aynı telefon aynı takma adla döner. Yoklama bileti sayfa kapansa da saklanır.
+- Perdede etkinlik sürerken küçük giriş karekodu ve tek dokunuşla büyük kod.
+- Soru süresinin yarısında cevaplar çevrimiçi telefonların yüzde 60'ının altındaysa perdede uyarı ve "Soruyu yeniden yayınla" düğmesi çıkar (en az 5 telefon varken). Uyarı kumandada yok. Yavaş düşünen sınıfta da görünebilir.
+
+- Kısa perdede (1280×720) yoklama ekranındaki karekod biraz küçülür; yeni düğmeler adres satırını ekran dışına itmez.
+- Kadro şeridinde çok dar kalan takım sütununun başlığı taşmaz (kişi sayısı yazılmaz).
+
+**Yük testi (yayından sonra, aynı gün):** 20, 50, 100 telefonda 15 soru geçişinin hepsinde bütün telefonlar soruyu 1 saniyede aldı; hata ve zaman aşımı 0. 100 telefonda bekleme 10,9, soru geçişleri 56 istek/sn. Varlık (presence) kanalı katılma anında 147,7 ileti/sn üretiyor; değiştirilip değiştirilmeyeceği karara bağlı. Ayrıntı `denetim/v0.80/KONTROL.md`.
+
+Test: `scripts/donus-testi.mjs`, `scripts/yoklama-gecis-testi.mjs`, `scripts/telefon-yuku-testi.mjs`, `supabase/test/0068_durum_onbellek_test.sql`; `yukKalkani`, `nabiz`, `ortakKaynak` (önder seçimi) ve `geride` birim testleri. Görsel denetim: 52 ekran, ihlal yok (`denetim/v0.80/`).
 
 ## v0.79.1 (1 Aralık 2026)
 Yeni veritabanı değişikliği yok.

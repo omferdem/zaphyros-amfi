@@ -138,7 +138,7 @@ function Sutun({ g, sutun, satir, sayfa, hucreEni }: { g: KadroGrubu; sutun: num
         <span className={takim?.yazi ?? 'text-slate-200'}>{takim ? takim.ad : g.anahtar === 'sinif' ? 'Sınıf' : `Takımsız (${g.oyuncular.length})`}</span>
         {g.anahtar !== 'takimsiz' && (
           <span className="ml-auto font-semibold text-slate-300 tabular-nums">
-            {dar ? `${g.toplam} · ort. ${g.ortalama} · ${g.oyuncular.length}` : `toplam ${g.toplam}, ort. ${g.ortalama}, ${g.oyuncular.length} kişi`}
+            {sutun * hucreEni < 170 ? `${g.toplam} · ort. ${g.ortalama}` : dar ? `${g.toplam} · ort. ${g.ortalama} · ${g.oyuncular.length}` : `toplam ${g.toplam}, ort. ${g.ortalama}, ${g.oyuncular.length} kişi`}
           </span>
         )}
       </p>

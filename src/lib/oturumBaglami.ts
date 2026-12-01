@@ -2,7 +2,9 @@
 // moda göre değişen bütün sözcükler burada durur, ekranlar kendi koşulunu kurmaz.
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
-import { ARALIK, dagit } from './yoklamaAraligi'
+import { aralik } from './yoklamaAraligi'
+import { periyodik } from './yukKalkani'
+import { tazeleGonder } from './tazele'
 
 export type OturumTuru = 'ders' | 'etkinlik'
 
@@ -38,13 +40,7 @@ export function useOturumBilgisi(oturum: string, bekliyor = false): [OturumBilgi
   }, [oturum])
   useEffect(() => {
     void sor()
-    const t = setInterval(() => !document.hidden && void sor(), dagit(bekliyor ? ARALIK.oturumBilgisiBekleyen : ARALIK.oturumBilgisi))
-    const gorunur = () => !document.hidden && void sor()
-    document.addEventListener('visibilitychange', gorunur)
-    return () => {
-      clearInterval(t)
-      document.removeEventListener('visibilitychange', gorunur)
-    }
+    return periyodik(sor, aralik(bekliyor ? 'oturumBilgisiBekleyen' : 'oturumBilgisi'))
   }, [sor, bekliyor])
   return [bilgi, () => void sor()]
 }
@@ -78,6 +74,7 @@ export function useYoklamaOzeti(oturum: string, anahtar: string | null, etkin = 
   const kodAyarla = useCallback(
     async (dk: number) => {
       const { data, error } = await supabase.rpc('kod_yoklama_ayarla', { p_session: oturum, p_dk: dk, p_anahtar: anahtar })
+      tazeleGonder(oturum, 'bilgi')
       await sor()
       return !error && !(data as { hata?: string } | null)?.hata
     },

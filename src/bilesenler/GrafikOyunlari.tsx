@@ -40,6 +40,7 @@ import { OyunKapagi, TakimAmblemi } from './UiGorsel'
 import { OYUNLAR } from '../lib/oyun'
 import KimlikRozeti from './KimlikRozeti'
 import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
+import { DURUM_OLAYI } from '../lib/oturumYazimi'
 
 type Veri = { sorular: ZombiSorusu[]; oyuncular: ZombiOyuncusu[] }
 
@@ -113,18 +114,16 @@ function OyunKabugu<D, V = Veri>({
     const t = setInterval(yenile, aralik)
     // Olay odaklı: soru açılıp kapanınca ve adım değişince veri hemen çekilir (sahne 3,5 saniye beklemez)
     let gecikmeli: ReturnType<typeof setTimeout> | undefined
-    const kanal = supabase
-      .channel(`oyunkabugu:${oyun}:${oturum}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'sessions', filter: `id=eq.${oturum}` }, () => {
-        void yenile()
-        clearTimeout(gecikmeli)
-        gecikmeli = setTimeout(() => void yenile(), 900)
-      })
-      .subscribe()
+    const hemen = () => {
+      void yenile()
+      clearTimeout(gecikmeli)
+      gecikmeli = setTimeout(() => void yenile(), 900)
+    }
+    window.addEventListener(DURUM_OLAYI, hemen)
     return () => {
       clearInterval(t)
       clearTimeout(gecikmeli)
-      supabase.removeChannel(kanal)
+      window.removeEventListener(DURUM_OLAYI, hemen)
     }
   }, [yenile, acik, oyun, oturum, aralik])
 

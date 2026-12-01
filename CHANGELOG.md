@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.85.0 (1 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+**Perdenin boştaki sorguları kesildi.** Art arda üç oyunluk tanı denemesinde (v0.84) birikme çıkmadı, ama perde hiçbir oyun oynanmıyorken bile saniyede yaklaşık 5 istek yapıyordu; çoğu oynanmayan oyunların panellerindendi.
+- Bilgi merdiveni paneli artık yalnız merdiven oynanırken sorar (önceden her 4 saniyede üç sorgu: `merdiven_goster`, `joker_durumu`, `zombi_goster`; ayrıca enerji sorgusunu boşta canlı tutuyordu).
+- Hocayla yarış paneli kapalıyken yalnız 15 saniyede bir durumu sorar; açılınca 3 saniyeye döner.
+- Takım paneli takım modu kapalıyken 15 saniyede bir yalnız ayarı sorar; açılınca 5 saniyeye döner. Kumandadan takım sayısı değişince bildirimle hemen yenilenir.
+- Ölçüm (20 telefon, Dart, Nişancı, Dart): perde istek hızı oyun sırasında 5,23'ten 3,42'ye, "derse dön"den sonra 4,3-5,0'dan 2,5-2,8'e indi (yaklaşık yüzde 35-45). Perde sorgularından `ders_durumu` 41'den 7'ye, `zombi_goster` 38'den 17'ye, `hoca_yaris_goster` 21'den 4'e, `takim_goster` 13'ten 4'e düştü; `merdiven_goster` ve `joker_durumu` hiç sorulmuyor.
+- Henüz kalan: oyun panelinin 1,5 saniyelik sorgusu (`hedef_goster`, `nisan_goster`) ve perdenin gelenler listesi (`session_players`) saniyede yaklaşık 0,7-0,8 istek yapıyor.
+
+Test: `scripts/oyun-ardarda-testi.mjs` (art arda 3 oyun; perde, kumanda ve telefon istekleri uç nokta bazında), kadro, hedef, atış düğmeleri, mod ve kumanda testleri.
+
 ## v0.84.0 (1 Aralık 2026)
 Yeni veritabanı değişikliği yok.
 

@@ -1,5 +1,7 @@
 import { zombiGoster } from '../lib/zombiGoster'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTazele } from '../lib/tazele'
+import { OYUN_OLAYI } from '../lib/oyun'
 import { supabase } from '../lib/supabase'
 import Gorsel from './Gorsel'
 import { HocaYarisSahnesi } from './HocaYarisSahnesi'
@@ -37,29 +39,43 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
   const [kapatildi, setKapatildi] = useState(false)
   const [sinifVerisi, setSinifVerisi] = useState<{ toplam: number; oyuncular: SeritOyuncusu[] }>({ toplam: 0, oyuncular: [] })
 
+  // Yarış kapalıyken yalnız durumu seyrek sorulur (ders durumu ve sınıf verisi istenmez); açılınca 3 saniyede bir
+  const yarisAcik = useRef(false)
   const yenile = useCallback(async () => {
-    const [{ data }, { data: durum }] = await Promise.all([
-      supabase.rpc('hoca_yaris_goster', { p_session: oturum, p_anahtar: anahtar }),
-      supabase.rpc('ders_durumu', { p_session: oturum }),
-    ])
-    if (data && !(data as { hata?: string }).hata) {
-      const yeni = data as Yaris
-      setY(yeni)
-      if (mod === 'perde' && yeni.acik) {
-        const { data: z } = await zombiGoster(oturum, null)
-        const v = z as { sorular?: unknown[]; oyuncular?: SeritOyuncusu[] } | null
-        if (v?.sorular && v.oyuncular) setSinifVerisi({ toplam: v.sorular.length, oyuncular: v.oyuncular })
-      }
+    const { data } = await supabase.rpc('hoca_yaris_goster', { p_session: oturum, p_anahtar: anahtar })
+    const ok = !!data && !(data as { hata?: string }).hata
+    const yeni = ok ? (data as Yaris) : null
+    if (yeni) setY(yeni)
+    yarisAcik.current = !!yeni?.acik
+    if (!yeni?.acik) return
+    const { data: durum } = await supabase.rpc('ders_durumu', { p_session: oturum })
+    if (mod === 'perde') {
+      const { data: z } = await zombiGoster(oturum, null)
+      const v = z as { sorular?: unknown[]; oyuncular?: SeritOyuncusu[] } | null
+      if (v?.sorular && v.oyuncular) setSinifVerisi({ toplam: v.sorular.length, oyuncular: v.oyuncular })
     }
     const adim = (durum as { adim?: { id: string; tur: string; secenekler?: string[]; soru_durum?: string | null } | null } | null)?.adim
     setSoru(adim && adim.tur === 'soru' && adim.secenekler ? { id: adim.id, secenekler: adim.secenekler, acik: adim.soru_durum === 'acik' } : null)
   }, [oturum, anahtar, mod])
 
   useEffect(() => {
-    yenile()
-    const t = setInterval(yenile, 3000)
-    return () => clearInterval(t)
+    let durdu = false
+    let t: ReturnType<typeof setTimeout>
+    const don = async () => {
+      await yenile()
+      if (!durdu) t = setTimeout(don, yarisAcik.current ? 3000 : 15000)
+    }
+    void don()
+    // Oyun seçilince ya da hoca ayarı değişince (başka cihazdan da) hemen yenilenir
+    const olay = () => setTimeout(() => void yenile(), 400)
+    window.addEventListener(OYUN_OLAYI, olay)
+    return () => {
+      durdu = true
+      clearTimeout(t)
+      window.removeEventListener(OYUN_OLAYI, olay)
+    }
   }, [yenile])
+  useTazele('oyun', () => void yenile(), 800)
 
   async function ayarla(acik: boolean) {
     setHata(null)

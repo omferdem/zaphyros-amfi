@@ -27,10 +27,12 @@ interface EnerjiVerisi {
 }
 
 /** Oyun sürerken bütün oyuncuların enerjisini (ve takım toplamlarını) getirir. */
-export function useEnerjiler(oturum: string, anahtar: string | null): Enerjiler {
+export function useEnerjiler(oturum: string, anahtar: string | null, etkin = true): Enerjiler {
   const [durum, setDurum] = useState<KaynakDurumu<EnerjiVerisi>>({ veri: null, sorun: false })
   useEffect(() => {
     setDurum({ veri: null, sorun: false })
+    // Oyun oynanmıyorken (kapalı panel) sunucuya sorulmaz
+    if (!etkin) return
     return ortakKaynak<EnerjiVerisi>(
       `enerji|${oturum}|${anahtar ?? ''}`,
       async (onceki) => {
@@ -42,7 +44,7 @@ export function useEnerjiler(oturum: string, anahtar: string | null): Enerjiler 
       },
       setDurum,
     )
-  }, [oturum, anahtar])
+  }, [oturum, anahtar, etkin])
   const enerjiler = useMemo(() => takimEnerjileri(durum.veri?.sonuclar ?? [], durum.veri?.uyeler ?? [], durum.veri?.sayi ?? 0), [durum.veri])
   return { ...enerjiler, baglantiSorunu: durum.sorun }
 }

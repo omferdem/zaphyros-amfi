@@ -61,11 +61,14 @@ export default function MerdivenPaneli({ oturum, anahtar, mod, dugme = true }: {
     await yenile()
   }
 
+  // Merdiven oynanmıyorken ve düğmesi de gösterilmiyorken hiçbir şey sorulmaz (önceden her 4 saniyede üç sorgu giderdi)
+  const etkin = kayit.acik || dugme
   useEffect(() => {
+    if (!etkin) return
     yenile()
     const t = setInterval(yenile, 4000)
     return () => clearInterval(t)
-  }, [yenile])
+  }, [yenile, etkin])
 
   function kaydet(k: Kayit) {
     setKayit(k)
@@ -88,7 +91,7 @@ export default function MerdivenPaneli({ oturum, anahtar, mod, dugme = true }: {
   }, [oturum])
 
   const katman = useSahne('oyun', mod === 'perde' && kayit.acik && sorular.length > 0)
-  const enerji = useEnerjiler(oturum, anahtar)
+  const enerji = useEnerjiler(oturum, anahtar, etkin)
   const perde = mod === 'perde'
   if (sorular.length === 0) return null
 

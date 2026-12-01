@@ -59,3 +59,14 @@ Aynı koşullar: ders yok (son 10 dakikada gerçek telefon isteği yok), hocanı
 - **Perde boşta bile saniyede yaklaşık 5 istek yapıyor** ve 14 farklı uca gidiyor: `zombi_goster`, `hoca_yaris_goster`, `merdiven_goster`, `joker_durumu`, `takim_goster`, `takim_oyuncu_sonuclari`, `sinif_goster`, `session_players`, `responses`, `ders_durumu` vb. Bunların çoğu oynanmayan oyunların panelleri. Bu hız öğrenci sayısına bağlı değil, ama her çağrının maliyeti öğrenci sayısıyla büyüyor.
 - **Nişancı oyunu 20 telefonda bile sunucuyu yavaşlattı:** perdenin ve kumandanın bütün sorgularının p95'i 90-120 ms yerine 250-860 ms. Dart'ta bu görülmedi. Nişancı'nın sunucu işi (`nisan_goster`, `nisan_baslat`, atış hesabı) incelenmeli.
 - Sonrasında test verisi silindi.
+
+## v0.85.0 sonrası ölçüm (aynı deneme, yeni sürüm; `denetim/v0.85.0/oyun-ardarda/`)
+| | v0.84 | v0.85 |
+|---|---|---|
+| Perde istek/sn, oyun sırasında | 5,23 | 3,42 |
+| Perde istek/sn, derse dönünce | 4,3-5,0 | 2,45-2,84 |
+| Perde zamanlayıcısı | 14 | 11 |
+| Perde `ders_durumu` (65 sn) | 41 | 7 |
+| Perde `zombi_goster` (65 sn) | 38 | 17 |
+| Perde `hoca_yaris_goster` (65 sn) | 21 | 4 |
+- Birikme yine yok (oyun 1-3 aynı hızda). Nişancı oyununda perde p95'i bu koşuda 192 ms; önceki koşudaki 681 ms bir kez daha görülmedi (neden hâlâ belirsiz).

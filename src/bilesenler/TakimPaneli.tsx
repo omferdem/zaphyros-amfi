@@ -9,7 +9,7 @@ import type { KaleOyuncusu } from '../lib/kaleHarita'
 import { TAKIM_SAYILARI, takimBilgisi, type HalatDurumu, type TakimDurumu } from '../lib/takim'
 import { halatTurHesapla, type TakimOzeti } from '../lib/takimOyunlari'
 import { TakimAmblemi } from './UiGorsel'
-import { tazeleGonder } from '../lib/tazele'
+import { tazeleGonder, useTazele } from '../lib/tazele'
 
 /** Takım yarışması: hoca takım sayısını seçer, takımların üye başına ortalama puanı canlı görünür. */
 export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir = false, oyun = null }: { /** Süren oyun: takım sayısı seçenekleri ona göre daralır */ oyun?: string | null; oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda'; dugme?: boolean; /** Perdede enerji paneli açıkken düğme panelin soluna alınır */ kaydir?: boolean }) {
@@ -27,14 +27,19 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
   const [oynanan, setOynanan] = useState(0)
   const [soruAcik, setSoruAcik] = useState(false)
 
+  // Takım modu kapalıyken yalnız takım ayarı seyrek sorulur (ders durumu ve sahne verisi istenmez); açılınca 5 saniyede bir
+  const takimAcik = useRef(false)
   const yenile = useCallback(async () => {
-    const [{ data }, { data: durum }] = await Promise.all([
-      supabase.rpc('takim_goster', { p_session: oturum, p_anahtar: anahtar }),
-      supabase.rpc('ders_durumu', { p_session: oturum }),
-    ])
+    const { data } = await supabase.rpc('takim_goster', { p_session: oturum, p_anahtar: anahtar })
     if (data && !(data as { hata?: string }).hata) {
       const g = data as TakimDurumu
       setD(g)
+      takimAcik.current = g.sayi > 0
+      if (g.sayi === 0) {
+        setSoruAcik(false)
+        return
+      }
+      const { data: durum } = await supabase.rpc('ders_durumu', { p_session: oturum })
       const acikMi = (durum as { adim?: { tur?: string; soru_durum?: string | null } | null } | null)?.adim?.soru_durum === 'acik'
       setSoruAcik(acikMi)
       // İp, soru açıkken kımıldamaz; ama sahne ilk soruda da hazır olmalı, yoksa sonuç açılınca perde birkaç saniye boş kalır
@@ -58,10 +63,21 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
   }, [oturum, anahtar])
 
   useEffect(() => {
-    yenile()
-    const t = setInterval(yenile, 5000)
-    return () => clearInterval(t)
+    let durdu = false
+    let t: ReturnType<typeof setTimeout>
+    const don = async () => {
+      await yenile()
+      if (!durdu) t = setTimeout(don, takimAcik.current ? 5000 : 15000)
+    }
+    void don()
+    return () => {
+      durdu = true
+      clearTimeout(t)
+    }
   }, [yenile])
+  // Takım sayısı başka cihazdan (kumanda) değişince hemen yenilenir
+  useTazele('sinif', () => void yenile(), 800)
+  useTazele('oyun', () => void yenile(), 800)
 
   // Akıştaki "oyun" adımı takım ya da halat çekmeyi başlatınca tablo hemen yenilenir, halat açılır
   useEffect(() => {

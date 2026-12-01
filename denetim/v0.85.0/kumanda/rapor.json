@@ -1,0 +1,57 @@
+[
+  {
+    "tamam": true,
+    "ad": "#14 akış yokken yönlendirici mesaj",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "#18 sekme görünür olunca karekod hemen istenir",
+    "not": "4/4"
+  },
+  {
+    "tamam": true,
+    "ad": "#11 kumanda penceresi açıkken ikinci karekod gizli",
+    "not": "önce 1"
+  },
+  {
+    "tamam": true,
+    "ad": "#4 kumandada cevap sayısı ve kalan süre",
+    "not": "0 cevap· 76 sn kaldı"
+  },
+  {
+    "tamam": true,
+    "ad": "#7 geçiş düğmeleri alta sabit",
+    "not": "alt kenar 844 / 828"
+  },
+  {
+    "tamam": true,
+    "ad": "#5 Sonraki geri bildirimi",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "#16 aç/kapat durumu işaretli",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "\"Dersi bitir\" ana sayfadan ayrı",
+    "not": "24 px"
+  },
+  {
+    "tamam": true,
+    "ad": "onay kutusu telefonda alttan açılır ve Vazgeç kapatır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "oyun finalinde rozet şeridi",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "sayfa hatası yok",
+    "not": ""
+  }
+]

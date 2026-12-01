@@ -29,23 +29,25 @@ const C = [48, 52, 55]
 const G = [55, 59, 62]
 const Dm = [50, 53, 57]
 const Em = [52, 55, 59]
+const Bm = [47, 50, 54]
 const E = [52, 56, 59]
 const Bb = [46, 50, 53]
 const Gm = [55, 58, 62]
 const D = [50, 54, 57]
+const A = [57, 61, 64]
 const LA_BESLI = [69, 72, 74, 76, 79, 81, 84]
 const DO_BESLI = [72, 74, 76, 79, 81, 84, 86]
 const RE_BESLI = [62, 65, 67, 69, 72, 74, 77]
 
 export const TARZLAR: Record<TarzAdi, Tarz> = {
-  lobi: { ad: 'lobi', etiket: 'Bekleme (lobi)', bpm: 84, a: [C, Am, F, G], b: [Am, Em, F, G], dizi: DO_BESLI, ezgi: 0.25, eslik: 'uzun', basDalga: 'sine', eslikDalga: 'triangle', davul: { zil: '....x.......x...' } },
+  lobi: { ad: 'lobi', etiket: 'Bekleme (lobi): hafif ve neşeli', bpm: 104, a: [C, G, Am, F], b: [C, G, F, G], dizi: DO_BESLI, ezgi: 0.32, eslik: 'arpej', basDalga: 'triangle', eslikDalga: 'triangle', davul: { bas: 'x.......x.......', zil: '..x...x...x...x.' } },
   soru: { ad: 'soru', etiket: 'Soru (Zapoot, quiz)', bpm: 118, a: [Am, F, C, G], b: [Dm, Am, F, E], dizi: LA_BESLI, ezgi: 0.3, eslik: 'arpej', basDalga: 'sawtooth', eslikDalga: 'square', davul: { bas: 'x...x...x...x...', trampet: '....x.......x...', zil: '..x...x...x...x.' } },
   yaris: { ad: 'yaris', etiket: 'Yarış (halat, hocayla yarış, roket, dart)', bpm: 142, a: [C, G, Am, F], b: [F, G, Em, Am], dizi: DO_BESLI, ezgi: 0.4, eslik: 'arpej', basDalga: 'sawtooth', eslikDalga: 'square', davul: { bas: 'x...x...x...x.x.', trampet: '....x.......x...', zil: 'x.x.x.x.x.x.x.x.' } },
-  orman: { ad: 'orman', etiket: 'Orman gecesi', bpm: 80, a: [Dm, C, Dm, Am], b: [Bb, C, Dm, Dm], dizi: RE_BESLI, ezgi: 0.22, eslik: 'uzun', basDalga: 'triangle', eslikDalga: 'triangle', davul: { tom: 'x.........x.....' }, ambiyans: 'gece' },
-  gerilim: { ad: 'gerilim', etiket: 'Gerilim (zombi)', bpm: 98, a: [[52, 55, 59], [52, 55, 58], [50, 53, 57], [51, 54, 58]], b: [[52, 55, 59], [53, 56, 60], [52, 55, 58], [47, 51, 54]], dizi: [64, 67, 70, 71, 74, 76], ezgi: 0.18, eslik: 'arpej', basDalga: 'sawtooth', eslikDalga: 'sawtooth', davul: { bas: 'x..x............', tom: '........x.....x.' } },
+  orman: { ad: 'orman', etiket: 'Orman gecesi (ambiyans, halk ezgisi)', bpm: 98, a: [D, G, D, A], b: [Bm, G, D, A], dizi: RE_BESLI, ezgi: 0.28, eslik: 'arpej', basDalga: 'triangle', eslikDalga: 'triangle', davul: { tom: 'x.......x...x...' }, ambiyans: 'gece' },
+  gerilim: { ad: 'gerilim', etiket: 'Gerilim (zombi)', bpm: 114, a: [[52, 55, 59], [52, 55, 58], [50, 53, 57], [51, 54, 58]], b: [[52, 55, 59], [53, 56, 60], [52, 55, 58], [47, 51, 54]], dizi: [64, 67, 70, 71, 74, 76], ezgi: 0.18, eslik: 'arpej', basDalga: 'sawtooth', eslikDalga: 'sawtooth', davul: { bas: 'x..x..x.x...x...', tom: '........x.....x.', zil: '..x...x...x...x.' } },
   savas: { ad: 'savas', etiket: 'Marş ve savaş (kale, kule, arena, kapışma)', bpm: 116, a: [Am, Am, G, E], b: [Dm, Am, F, E], dizi: LA_BESLI, ezgi: 0.35, eslik: 'arpej', basDalga: 'square', eslikDalga: 'sawtooth', davul: { bas: 'x.......x.......', trampet: '..x.x.xx..x.x.xx', tom: '............x.x.' } },
   zirve: { ad: 'zirve', etiket: 'Zirve (yükselen, epik)', bpm: 104, a: [Dm, Bb, F, C], b: [Gm, Bb, C, D], dizi: RE_BESLI, ezgi: 0.4, eslik: 'arpej', basDalga: 'sawtooth', eslikDalga: 'triangle', davul: { bas: 'x.....x.x.......', trampet: '....x.......x...', tom: '..........x...xx' } },
-  odak: { ad: 'odak', etiket: 'Odaklanma (nişancı, okçuluk)', bpm: 76, a: [Am, Em, F, C], b: [Dm, Am, Em, Am], dizi: LA_BESLI, ezgi: 0.2, eslik: 'uzun', basDalga: 'sine', eslikDalga: 'sine', davul: { zil: '........x.......' } },
+  odak: { ad: 'odak', etiket: 'Odaklanma (nişancı, okçuluk): sakin ama ritimli', bpm: 96, a: [C, G, Am, F], b: [C, F, G, C], dizi: DO_BESLI, ezgi: 0.22, eslik: 'arpej', basDalga: 'triangle', eslikDalga: 'sine', davul: { bas: 'x.......x.......', zil: '....x.......x...' } },
   macera: { ad: 'macera', etiket: 'Macera (ejderha)', bpm: 110, a: [Gm, Gm, F, Am], b: [Bb, F, Gm, D], dizi: [67, 70, 72, 74, 77, 79], ezgi: 0.32, eslik: 'arpej', basDalga: 'sawtooth', eslikDalga: 'triangle', davul: { bas: 'x.......x..x....', tom: '....x.x.....x.x.' } },
   final: { ad: 'final', etiket: 'Final (zafer)', bpm: 128, a: [C, F, G, C], b: [Am, F, G, C], dizi: DO_BESLI, ezgi: 0.55, eslik: 'arpej', basDalga: 'sawtooth', eslikDalga: 'square', davul: { bas: 'x...x...x...x...', trampet: '....x.......x..x', zil: 'x.x.x.x.x.x.x.x.' } },
 }

@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.86.0 (1 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+**Oyun ekranı sadeleşti** (perdede üç ayrı puan listesi yerine tek düzen)
+- Sağda tek **Sıralama** kutusu: takım toplam enerjisi ve ortalaması, sınıfın **ilk 10'u ve son 5'i** (sıra, avatar, ad, puan, enerji çizgisi). 15 kişi ya da azsa hepsi görünür. Tam sıralama oyun sonu podyumunda.
+- Altta tek satırlık **avatar şeridi**: her öğrencinin avatarı ve üstünde enerji çubuğu, takım rengi avatarın altında. İsim ve puan yok. En çok 3 satıra sığacak şekilde avatar boyu kişi sayısına göre 12 ile 26 px arasında seçilir (40 kişide tek satır, 38 px).
+- Eski sağdaki enerji listesi ve alttaki isimli kadro şeridi kalktı; takım ve ortalama bilgisi kutuya taşındı.
+- Puan sorgusu (`puan_tablosu`) kutu ve şerit arasında paylaşılıyor ve en çok 6 saniyede bir soruluyor (önceden iki ayrı döngüydü).
+- Testler: kadro testi yeni düzene göre yeniden yazıldı (15 oyun, 40 öğrenci); 120 ve 250 öğrencilik koşu bu sürümde canlıda çalıştırılmadı, yerleşim birim testinde sınanıyor. Görsel denetim temiz.
+
+**Müzik:** Yavaş, uzun akorlu ve minör "cenaze havası" veren dört tarz yeniden yazıldı: bekleme (lobi) 84'ten 104 bpm'e, majör ve ritmik; orman 80'den 98 bpm'e, halk ezgisi tadında majör; odak (nişancı, okçuluk) 76'dan 96 bpm'e, hafif vuruşlu; gerilim (zombi) 98'den 114 bpm'e ve daha hareketli davul. Sürekli uzun pad akoru kalktı. Kulakla denenmedi; `#/ses-lab` sayfasından dinlenebilir.
+
 ## v0.85.0 (1 Aralık 2026)
 Yeni veritabanı değişikliği yok.
 

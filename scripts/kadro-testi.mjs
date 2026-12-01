@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Kadro şeridi kabul testi: her oyunda, 1280x720 perdede, her öğrenci okunur biçimde görünüyor mu?
-// Denetlenenler: ad puntosu (en az 14 px), taşma ve üst üste binme, örtülme, kişi sayısı (72 üstünde bir sayfa turunda
-// herkes), puana göre sıra, takım toplamı ve ortalaması, sahnede 10 px altında ad kalmaması, panel ile şeridin aynı
-// kimliği göstermesi.
+// Oyun ekranı düzeni kabul testi (v0.86): her oyunda, 1280x720 perdede sağda tek sıralama kutusu (takım toplam ve ortalaması,
+// ilk 10, son 5) ve altta isimsiz avatar şeridi (herkes, üstünde enerji çubuğu) görünüyor mu?
+// Denetlenenler: kutudaki satır sayısı ve sıra, kutunun taşmaması, şeritteki kişi sayısı ve satır sayısı, şeridin sahneyi
+// ezmemesi, takım toplamlarının şeritle tutması, örtülme, sayfa hatası.
 // Kullanım: node scripts/kadro-testi.mjs [--oyun kule,zombi] [--n 40,120] [--etiket v0.79.0] [--takimsiz 0]
 // Gereken: denetim/.gizli-sifre (geçici test hocası). TEST-BOT dersleri kurar ve siler.
 import { chromium } from '@playwright/test'
@@ -54,75 +54,47 @@ async function temizle() {
   await sb.from('terms').delete().eq('ad', 'TEST-KADRO')
 }
 
-/** Perdedeki şeridin o anki hâli */
+/** Perdedeki kutunun ve şeridin o anki hâli */
 const olc = () => {
   const kutu = (e) => e.getBoundingClientRect()
   const serit = document.querySelector('[data-denetim="kadro"]')
-  if (!serit) return null
-  const sutunlar = [...serit.querySelectorAll('[data-kadro-sutun]')].map((s) => ({
-    anahtar: s.getAttribute('data-kadro-sutun'),
-    toplam: Number(s.getAttribute('data-toplam')),
-    ort: Number(s.getAttribute('data-ort')),
-    uye: Number(s.getAttribute('data-uye')),
-    hucreler: [...s.querySelectorAll('[data-kadro-hucre]')].map((h) => ({
-      ad: h.getAttribute('title').split(':')[0],
-      enerji: Number(h.getAttribute('data-enerji')),
-      puan: Number(h.getAttribute('data-puan')),
-      sira: h.getAttribute('data-sira') === '' ? null : Number(h.getAttribute('data-sira')),
-      kimlik: h.querySelector('[data-kimlik]')?.getAttribute('data-kimlik') ?? null,
-    })),
-  }))
+  const panel = document.querySelector('[data-denetim="enerji"]')
+  if (!serit || !panel) return null
   const sorunlar = []
-  for (const p of serit.querySelectorAll('[data-kadro-sutun] > p')) if (p.scrollWidth > p.clientWidth + 0.5) sorunlar.push(`taşan başlık: ${p.textContent}`)
-  const hucreler = [...serit.querySelectorAll('[data-kadro-hucre]')]
-  for (const h of hucreler) {
-    const ad = h.querySelector('[data-kadro-ad]')
-    const punto = parseFloat(getComputedStyle(ad).fontSize)
-    if (punto < 14) sorunlar.push(`punto ${punto}: ${ad.textContent}`)
-    if (ad.scrollWidth > ad.clientWidth + 0.5) sorunlar.push(`taşan ad: ${ad.textContent} (${ad.scrollWidth}>${ad.clientWidth})`)
-    if (h.scrollWidth > h.clientWidth + 0.5) sorunlar.push(`taşan hücre: ${ad.textContent}`)
-    const r = kutu(ad)
-    if (r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5 || r.width < 4) sorunlar.push(`ekran dışı ya da boş: ${ad.textContent}`)
+  const hucreler = [...serit.querySelectorAll('[data-kadro-hucre]')].map((h) => ({ enerji: Number(h.getAttribute('data-enerji')), takim: h.getAttribute('data-takim'), kutu: kutu(h) }))
+  for (let i = 0; i < hucreler.length; i++) {
+    const r = hucreler[i].kutu
+    if (r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5 || r.width < 8 || r.height < 12) sorunlar.push(`şerit hücresi ekran dışı ya da çok küçük: ${i}`)
+  }
+  const satirlar = (b) => [...panel.querySelectorAll(`[data-siralama="${b}"] [data-siralama-satir]`)].map((li) => ({ sira: li.getAttribute('data-sira') === '' ? null : Number(li.getAttribute('data-sira')), puan: Number(li.getAttribute('data-puan')), ad: li.querySelector('[data-siralama-ad]')?.textContent }))
+  const ilk = satirlar('ilk')
+  const son = satirlar('son')
+  for (const li of panel.querySelectorAll('[data-siralama-satir]')) {
+    const ad = li.querySelector('[data-siralama-ad]')
+    if (parseFloat(getComputedStyle(ad).fontSize) < 12) sorunlar.push(`ad puntosu küçük: ${ad.textContent}`)
+    const r = kutu(li)
+    if (r.bottom > kutu(panel).bottom + 0.5) sorunlar.push(`satır kutunun dışına taşıyor: ${ad.textContent}`)
     const ust = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
-    if (!ust || !h.contains(ust)) sorunlar.push(`örtülü: ${ad.textContent} <- ${ust?.getAttribute('data-denetim') ?? ust?.className?.toString().slice(0, 60)}`)
+    if (!ust || !li.contains(ust)) sorunlar.push(`örtülü satır: ${ad.textContent}`)
   }
-  const kutular = hucreler.map(kutu)
-  for (let i = 0; i < kutular.length; i++)
-    for (let j = i + 1; j < kutular.length; j++) {
-      const a = kutular[i]
-      const b = kutular[j]
-      if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) sorunlar.push(`üst üste: ${i} ve ${j}`)
-    }
-  // Sahnede (şerit ve panel dışında) okunamayacak kadar küçük ad kalmasın
-  const adlar = new Set(hucreler.map((h) => h.getAttribute('title').split(':')[0]))
-  const sahneKucuk = []
-  for (const e of document.querySelectorAll('.perde-alan *')) {
-    if (e.closest('[data-denetim="kadro"], [data-denetim="enerji"], .sr-only') || e.children.length) continue
-    const metin = e.textContent.trim()
-    if (!adlar.has(metin)) continue
-    const r = kutu(e)
-    if (!r.width || !r.height) continue
-    const olcek = e instanceof SVGElement ? r.height / Math.max(1, e.getBBox?.().height || r.height) : 1
-    const punto = parseFloat(getComputedStyle(e).fontSize) * olcek
-    if (punto < 10) sahneKucuk.push(`${metin} ${punto.toFixed(1)}px`)
-  }
-  const kimlikler = new Map(sutunlar.flatMap((s) => s.hucreler.map((h) => [h.ad, h.kimlik])))
-  const panelUyusmaz = [...document.querySelectorAll('[data-denetim="enerji"] li')]
-    .map((li) => ({ ad: li.querySelector('span.truncate')?.textContent, k: li.querySelector('[data-kimlik]')?.getAttribute('data-kimlik') }))
-    .filter((x) => kimlikler.has(x.ad) && kimlikler.get(x.ad) !== x.k)
-    .map((x) => x.ad)
-  const seritKutu = kutu(serit)
+  const takimlar = [...panel.querySelectorAll('section[data-takim]')].map((t) => ({ no: t.getAttribute('data-takim'), toplam: Number(t.getAttribute('data-takim-enerji')) }))
   const sahne = document.querySelector('.perde-alan[data-sahne="oyun"]')
+  const seritKutu = kutu(serit)
+  const panelKutu = kutu(panel)
   return {
     kisi: Number(serit.getAttribute('data-kadro-kisi')),
-    sayfa: Number(serit.getAttribute('data-kadro-sayfa')),
-    boy: Math.round(seritKutu.height),
-    sahneTasiyor: sahne ? kutu(sahne).bottom > seritKutu.top + 1 : false,
-    sutunlar,
+    satir: Number(serit.getAttribute('data-kadro-satir')),
+    seritBoy: Math.round(seritKutu.height),
+    hucreSayisi: hucreler.length,
+    hucreler: hucreler.map((h) => ({ enerji: h.enerji, takim: h.takim })),
+    panelTasiyor: panel.scrollHeight > panel.clientHeight + 1,
+    panelGenislik: Math.round(panelKutu.width),
+    gizli: Number(panel.querySelector('[data-siralama-gizli]')?.getAttribute('data-siralama-gizli') ?? 0),
+    ilk,
+    son,
+    takimlar,
+    sahneTasiyor: sahne ? kutu(sahne).bottom > seritKutu.top + 1 || kutu(sahne).right > panelKutu.left + 1 : false,
     sorunlar,
-    sahneKucuk,
-    panelUyusmaz,
-    rozet: document.querySelectorAll('.perde-alan [data-kimlik]').length,
   }
 }
 
@@ -182,66 +154,37 @@ async function main() {
         const ilk = await s.evaluate(olc)
         await s.screenshot({ path: join(CIKTI, `${ad}.png`) })
         const eksik = []
-        const gorulen = new Map()
-        let sorunlar = []
-        let sahneKucuk = []
-        let panelUyusmaz = []
-        if (!ilk) eksik.push('kadro şeridi yok')
+        if (!ilk) eksik.push('sıralama kutusu ya da avatar şeridi yok')
         else {
           bot.kill()
           await s.waitForTimeout(4000)
-          const sayfa = ilk.sayfa
-          // Tur sırasında veri değişirse (geç gelen yanıt) toplamlar karşılaştırılamaz: tur baştan alınır
-          let imza = null
-          let basaDonus = 0
-          for (let p = 0; p < sayfa; p++) {
-            const m = await s.evaluate(olc)
-            const yeni = m.sutunlar.map((x) => `${x.anahtar}:${x.toplam}:${x.uye}`).join(' ')
-            if (imza !== null && yeni !== imza && basaDonus < 2) {
-              basaDonus++
-              gorulen.clear()
-              imza = null
-              p = -1
-              await s.waitForTimeout(5000)
-              continue
+          const m = await s.evaluate(olc)
+          eksik.push(...new Set(m.sorunlar))
+          if (m.kisi !== n || m.hucreSayisi !== n) eksik.push(`şeritteki kişi ${m.hucreSayisi}/${m.kisi}, kayıtlı ${n}`)
+          if (m.satir > 3 || m.seritBoy > 120) eksik.push(`şerit çok yüksek: ${m.satir} satır, ${m.seritBoy}px`)
+          const beklenenIlk = n > 15 ? 10 : n
+          if (m.ilk.length !== beklenenIlk) eksik.push(`ilk bölüm ${m.ilk.length} satır, beklenen ${beklenenIlk}`)
+          if (m.son.length !== (n > 15 ? 5 : 0)) eksik.push(`son bölüm ${m.son.length} satır`)
+          if (n > 15 && m.gizli !== n - 15) eksik.push(`gizli kişi ${m.gizli}, beklenen ${n - 15}`)
+          const hepsi = [...m.ilk, ...m.son]
+          for (let i = 1; i < hepsi.length; i++) if (hepsi[i].puan > hepsi[i - 1].puan) eksik.push(`sıra bozuk: ${hepsi[i - 1].ad} ${hepsi[i - 1].puan} < ${hepsi[i].ad} ${hepsi[i].puan}`)
+          if (!hepsi.some((h) => h.puan > 0)) eksik.push('hiç puan görünmüyor')
+          if (m.panelTasiyor) eksik.push('sıralama kutusunun içeriği sığmıyor')
+          if (m.sahneTasiyor) eksik.push('sahne şeride ya da kutuya taşıyor')
+          if (takim) {
+            if (m.takimlar.length !== takim) eksik.push(`takım bloğu ${m.takimlar.length}, beklenen ${takim}`)
+            for (const t of m.takimlar) {
+              const toplam = m.hucreler.filter((h) => h.takim === t.no).reduce((a, h) => a + h.enerji, 0)
+              if (toplam !== t.toplam) eksik.push(`takım ${t.no}: kutuda ${t.toplam}, şeritte ${toplam}`)
             }
-            imza = yeni
-            sorunlar.push(...m.sorunlar)
-            sahneKucuk.push(...m.sahneKucuk)
-            panelUyusmaz.push(...m.panelUyusmaz)
-            for (const sutun of m.sutunlar) {
-              // Her sütunda sıra: puan yukarıdan aşağıya azalır, genel sıra numarası artar
-              for (let i = 1; i < sutun.hucreler.length; i++) {
-                const [u, a] = [sutun.hucreler[i - 1], sutun.hucreler[i]]
-                if (a.puan > u.puan || (a.sira !== null && u.sira !== null && a.puan < u.puan && a.sira < u.sira)) eksik.push(`sıra bozuk (${sutun.anahtar}): ${u.ad} ${u.puan} < ${a.ad} ${a.puan}`)
-              }
-              const k = gorulen.get(sutun.anahtar) ?? { sutun, kisiler: new Map() }
-              k.sutun = sutun
-              for (const h of sutun.hucreler) k.kisiler.set(h.ad, h)
-              gorulen.set(sutun.anahtar, k)
-            }
-            if (p < sayfa - 1) await s.waitForTimeout(5000)
-          }
-          const toplamGorulen = [...gorulen.values()].reduce((a, x) => a + x.kisiler.size, 0)
-          if (toplamGorulen !== n) eksik.push(`görünen kişi ${toplamGorulen}, kayıtlı ${n}`)
-          if (ilk.kisi !== n) eksik.push(`şeritteki kişi sayısı ${ilk.kisi}`)
-          if (n <= 72 && sayfa !== 1) eksik.push(`${n} kişide sayfalama açıldı (${sayfa})`)
-          for (const { sutun, kisiler } of gorulen.values()) {
-            const toplam = [...kisiler.values()].reduce((a, h) => a + h.enerji, 0)
-            if (kisiler.size !== sutun.uye) eksik.push(`sütun ${sutun.anahtar}: ${kisiler.size} görüldü, ${sutun.uye} üye`)
-            if (toplam !== sutun.toplam) eksik.push(`sütun ${sutun.anahtar}: toplam ${sutun.toplam}, hücreler ${toplam}`)
-            if (sutun.uye && Math.round(sutun.toplam / sutun.uye) !== sutun.ort) eksik.push(`sütun ${sutun.anahtar}: ortalama ${sutun.ort}`)
-          }
-          if (![...gorulen.values()].some((x) => [...x.kisiler.values()].some((h) => h.puan > 0))) eksik.push('hiç puan görünmüyor')
-          if (bekleyenTakimsiz && gorulen.get('takimsiz')?.kisiler.size !== bekleyenTakimsiz) eksik.push('takımsız sütunu eksik')
-          if (ilk.sahneTasiyor) eksik.push('sahne şeridin altına taşıyor')
+          } else if (m.takimlar.length) eksik.push('bireysel oyunda takım bloğu var')
+          ilk.seritBoy = m.seritBoy
+          ilk.satir = m.satir
+          ilk.panelGenislik = m.panelGenislik
         }
-        eksik.push(...new Set(sorunlar).values())
-        eksik.push(...[...new Set(sahneKucuk)].map((x) => `sahnede küçük ad: ${x}`))
-        eksik.push(...[...new Set(panelUyusmaz)].map((x) => `panelde farklı kimlik: ${x}`))
         eksik.push(...hatalar)
-        sonuclar.push({ ad, gecti: eksik.length === 0, boy: ilk?.boy, sayfa: ilk?.sayfa, rozet: ilk?.rozet, eksik: eksik.slice(0, 30) })
-        console.log(eksik.length ? 'KALDI' : 'GEÇTİ', ad, ilk ? `şerit ${ilk.boy}px, ${ilk.sayfa} sayfa, sahne rozeti ${ilk.rozet}` : '', eksik.slice(0, 6).join(' | '), eksik.length > 6 ? `(+${eksik.length - 6})` : '')
+        sonuclar.push({ ad, gecti: eksik.length === 0, seritBoy: ilk?.seritBoy, satir: ilk?.satir, eksik: eksik.slice(0, 30) })
+        console.log(eksik.length ? 'KALDI' : 'GEÇTİ', ad, ilk ? `şerit ${ilk.seritBoy}px (${ilk.satir} satır), kutu ${ilk.panelGenislik}px` : '', eksik.slice(0, 6).join(' | '), eksik.length > 6 ? `(+${eksik.length - 6})` : '')
         bot.kill()
         await b.close()
         await temizle().catch(() => {})

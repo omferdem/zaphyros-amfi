@@ -1,6 +1,5 @@
 import { zombiGoster } from '../lib/zombiGoster'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { oku, sakla } from '../lib/cihaz'
+import { useEffect, useMemo, useState } from 'react'
 import { takimEnerjileri, type EnerjiliOyuncu, type TakimEnerjisi } from '../lib/takimEnerjisi'
 import { ortakKaynak, type KaynakDurumu } from '../lib/ortakKaynak'
 import { takimBilgisi } from '../lib/takim'
@@ -8,7 +7,8 @@ import { kaleHaritaVerisi } from './KaleHaritasi'
 import { usePerdeDegiskeni } from './PerdeKabugu'
 import type { OyuncuSonucu } from '../lib/oyunMotoru'
 import { KATMAN, useUstKatman } from '../lib/katmanlar'
-import AvatarSimgesi from './Avatar'
+import SiralamaKutusu from './SiralamaKutusu'
+import { useKadroPuanlari } from '../lib/kadroPuanlari'
 import UiGorsel, { TakimAmblemi } from './UiGorsel'
 
 
@@ -49,63 +49,13 @@ export function useEnerjiler(oturum: string, anahtar: string | null, etkin = tru
   return { ...enerjiler, baglantiSorunu: durum.sorun }
 }
 
-const renk = (e: number) => (e >= 60 ? 'bg-emerald-400' : e >= 30 ? 'bg-amber-400' : 'bg-rose-500')
-
-function Uye({ o, ince }: { o: EnerjiliOyuncu; ince: boolean }) {
-  return (
-    <li className="flex items-center gap-1.5 min-w-0" data-enerji={o.enerji}>
-      <AvatarSimgesi ad={o.ad} className={ince ? 'w-4 h-4 text-[9px]' : 'w-6 h-6 text-sm'} />
-      <span className="truncate flex-1 text-xs font-semibold">{o.ad}</span>
-      <span className={`w-14 shrink-0 rounded-full bg-black/60 overflow-hidden ${ince ? 'h-1' : 'h-1.5'}`}>
-        <span className={`block h-full ${renk(o.enerji)} transition-[width] duration-700`} style={{ width: `${o.enerji}%` }} />
-      </span>
-      <span className="w-6 shrink-0 text-right font-mono text-[10px] tabular-nums text-slate-300">{o.enerji}</span>
-    </li>
-  )
-}
-
-function Uyeler({ liste, sirala }: { liste: EnerjiliOyuncu[]; sirala: 'enerji' | 'ad' }) {
-  const sirali = [...liste].sort((a, b) => (sirala === 'ad' ? 0 : b.enerji - a.enerji) || a.ad.localeCompare(b.ad, 'tr'))
-  const ince = liste.length > 11
-  return (
-    <ul className={ince ? 'space-y-0.5' : 'space-y-1'}>
-      {sirali.map((o, i) => (
-        <Uye key={o.k ?? `${o.ad}-${i}`} o={o} ince={ince} />
-      ))}
-    </ul>
-  )
-}
-
-/** Fare gerekmeden herkes görünsün diye uzun liste yavaşça aşağı kayar, sonda bekleyip başa döner */
-function useKendiligindenKaydir(kutu: React.RefObject<HTMLElement | null>, etkin: boolean) {
-  useEffect(() => {
-    if (!etkin) return
-    let bekle = 40
-    const t = setInterval(() => {
-      const el = kutu.current
-      if (!el || el.scrollHeight <= el.clientHeight + 1) return
-      if (bekle > 0) {
-        bekle--
-        if (bekle === 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1) {
-          el.scrollTop = 0
-          bekle = 40
-        }
-        return
-      }
-      el.scrollTop += 1
-      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) bekle = 40
-    }, 75)
-    return () => clearInterval(t)
-  }, [kutu, etkin])
-}
-
 /**
- * Oyun sahnesinin sağındaki enerji paneli. Takım modunda takım enerjisi üyelerin enerjilerinin toplamıdır (kapasite: üye × 100),
- * yanında üye başına ortalama yazar. Enerji yalnız göstergedir; kazanan hesabını değiştirmez.
+ * Oyun sahnesinin sağındaki sıralama kutusu: takım toplam ve ortalamaları, ilk 10 ve son 5. Her öğrencinin enerjisi alttaki
+ * avatar şeridinde (SahneKadro). Enerji yalnız göstergedir; kazanan hesabını değiştirmez.
  */
 export default function EnerjiPaneli({ oturum }: { oturum: string }) {
   const { oyuncular, takimlar, takimsiz, baglantiSorunu } = useEnerjiler(oturum, null)
-  const [sirala, setSirala] = useState<'enerji' | 'ad'>(() => (oku('amfi_enerji_sira') === 'ad' ? 'ad' : 'enerji'))
+  const puanlar = useKadroPuanlari(oturum)
   const [genis, setGenis] = useState(() => window.innerWidth >= 900)
   useEffect(() => {
     const f = () => setGenis(window.innerWidth >= 900)
@@ -113,11 +63,8 @@ export default function EnerjiPaneli({ oturum }: { oturum: string }) {
     return () => window.removeEventListener('resize', f)
   }, [])
   const ortulu = useUstKatman() >= KATMAN.menu
-  const takimli = takimlar.length > 0
   const panel = genis && !ortulu && oyuncular.length > 0
   usePerdeDegiskeni('--enerji-sag', panel ? 'clamp(13rem, 19vw, 21rem)' : '0px')
-  const kutu = useRef<HTMLElement>(null)
-  useKendiligindenKaydir(kutu, panel)
   const uyari = baglantiSorunu && !ortulu && (
     <p
       role="status"
@@ -129,69 +76,18 @@ export default function EnerjiPaneli({ oturum }: { oturum: string }) {
       Bağlantı sorunu, son bilinen değerler gösteriliyor
     </p>
   )
-  if (!genis || ortulu || oyuncular.length === 0) return uyari || null
-  const toplamEnerji = oyuncular.reduce((a, o) => a + o.enerji, 0)
-  const ortalama = Math.round(toplamEnerji / oyuncular.length)
+  if (!panel) return uyari || null
   return (
     <>
-    {uyari}
-    <aside
-      ref={kutu}
-      data-denetim="enerji"
-      aria-label="Enerji paneli"
-      className="fixed z-[41] overflow-y-auto bg-slate-950/95 border-l border-white/10 p-2 space-y-2"
-      style={{ top: 'var(--perde-ust, 0px)', right: 'var(--perde-sag, 0px)', bottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))', width: 'var(--enerji-sag, 0px)' }}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-bold text-slate-300">
-        <UiGorsel ad="enerji-pil" boyut={18} /> Enerji
-      </p>
-        <button
-          className="text-[11px] underline text-slate-400 py-1"
-          onClick={() => {
-            const yeni = sirala === 'enerji' ? 'ad' : 'enerji'
-            sakla('amfi_enerji_sira', yeni)
-            setSirala(yeni)
-          }}
-        >
-          {sirala === 'enerji' ? 'Ada göre sırala' : 'Enerjiye göre sırala'}
-        </button>
-      </div>
-      <p className="sticky -top-2 z-10 bg-slate-950 py-1 text-xs font-bold text-slate-100 tabular-nums" data-enerji-ozet>
-        {takimli ? 'Herkes' : 'Sınıf'}: toplam {toplamEnerji}, ort. {ortalama}, {oyuncular.length} kişi
-      </p>
-      {takimsiz.length > 0 && (
-        <p data-takimsiz={takimsiz.length} className="rounded-full bg-white/10 px-2 py-1 text-center text-xs font-semibold text-slate-200">
-          {takimsiz.length} kişi takımsız
-        </p>
-      )}
-      {takimli ? (
-        takimlar.map((t) => {
-          const b = takimBilgisi(t.takim)
-          return (
-            <section key={t.takim} className="rounded-xl bg-white/[0.04] p-2 space-y-1" data-takim={t.takim} data-enerji={t.toplam} data-takim-enerji={t.toplam} style={{ borderLeft: `4px solid ${b.hex}` }}>
-              <p className="flex items-baseline gap-2">
-                <span className={`font-display font-extrabold text-sm ${b.yazi}`}>
-                  <TakimAmblemi no={t.takim} boyut={22} /> {b.ad}
-                </span>
-                <span className="ml-auto font-display font-extrabold text-2xl tabular-nums">{t.toplam}</span>
-              </p>
-              <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                <div className="h-full transition-[width] duration-700" style={{ width: `${t.uyeler.length ? t.toplam / t.uyeler.length : 0}%`, background: b.hex }} />
-              </div>
-              <p className="text-[10px] text-slate-400">
-                {t.uyeler.length} kişi · toplam enerji {t.toplam} · ort. {t.ortalama}
-              </p>
-              <Uyeler liste={t.uyeler} sirala={sirala} />
-            </section>
-          )
-        })
-      ) : (
-        <section className="space-y-1">
-          <Uyeler liste={oyuncular} sirala={sirala} />
-        </section>
-      )}
-    </aside>
+      {uyari}
+      <aside
+        data-denetim="enerji"
+        aria-label="Sıralama"
+        className="fixed z-[41] overflow-hidden bg-slate-950/95 border-l border-white/10 p-2 space-y-1"
+        style={{ top: 'var(--perde-ust, 0px)', right: 'var(--perde-sag, 0px)', bottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))', width: 'var(--enerji-sag, 0px)' }}
+      >
+        <SiralamaKutusu oyuncular={oyuncular} takimlar={takimlar} takimsiz={takimsiz} puanlar={puanlar} />
+      </aside>
     </>
   )
 }

@@ -55,7 +55,8 @@ type Mesaj<T> = { istek: true } | { durum: KaynakDurumu<T> }
 
 export function ortakKaynakOlustur(ortam: SekmeOrtami | null) {
   const kaynaklar = new Map<string, Kaynak<unknown>>()
-  return function ortakKaynak<T>(anahtar: string, cek: Cekim<T>, dinle: (d: KaynakDurumu<T>) => void): () => void {
+  /** `enAz`: iki istek arasında en az bu kadar ms (seyrek değişen veriler için) */
+  return function ortakKaynak<T>(anahtar: string, cek: Cekim<T>, dinle: (d: KaynakDurumu<T>) => void, enAz = 0): () => void {
   let k = kaynaklar.get(anahtar) as Kaynak<T> | undefined
   if (!k) {
     const yeni: Kaynak<T> = { aboneler: new Set(), durum: { veri: null, sorun: false }, durdur: () => {} }
@@ -81,7 +82,7 @@ export function ortakKaynakOlustur(ortam: SekmeOrtami | null) {
       bildir()
       kanal?.yolla({ durum: yeni.durum } satisfies Mesaj<T>)
       // İstek bitmeden yenisi başlamaz (yavaş ağda istekler üst üste binmez)
-      zamanlayici = setTimeout(() => void tur(benim), sonrakiAralik(hata))
+      zamanlayici = setTimeout(() => void tur(benim), Math.max(enAz, sonrakiAralik(hata)))
     }
     let bekleyen: AbortController | undefined
     let birak = () => {}

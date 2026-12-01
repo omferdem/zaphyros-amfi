@@ -1,0 +1,37 @@
+[
+  {
+    "ad": "nisan-bireysel-40",
+    "gecti": true,
+    "seritBoy": 38,
+    "satir": 1,
+    "eksik": []
+  },
+  {
+    "ad": "orman-bireysel-40",
+    "gecti": true,
+    "seritBoy": 38,
+    "satir": 1,
+    "eksik": []
+  },
+  {
+    "ad": "zombi-bireysel-40",
+    "gecti": true,
+    "seritBoy": 38,
+    "satir": 1,
+    "eksik": []
+  },
+  {
+    "ad": "roket-bireysel-40",
+    "gecti": true,
+    "seritBoy": 38,
+    "satir": 1,
+    "eksik": []
+  },
+  {
+    "ad": "arena-bireysel-40",
+    "gecti": true,
+    "seritBoy": 38,
+    "satir": 1,
+    "eksik": []
+  }
+]

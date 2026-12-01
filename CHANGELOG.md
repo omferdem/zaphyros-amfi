@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.82.0 (1 Aralık 2026)
+Yeni veritabanı değişikliği yok. Derslerdeki ve oyunlardaki sesler **değişmedi**.
+
+**Ses laboratuvarı** (`zapedu.app/#/ses-lab`, menüde görünmez)
+- 15 efekt ve 10 müzik tarzının eskisi ile yenisi yan yana dinlenir; "Eski kalsın / Yeni olsun" işaretlenir ve "Seçimleri kopyala" ile metin alınır.
+- Yeni efektler katmanlıdır (gövde, parlak üst ses, gürültü, üretilmiş oda yankısı; perde her çalışta en çok ±3 sent kayar). Dosya yok, hepsi tarayıcıda üretilir.
+- Yeni müzikte her tarzda 8 ölçülük A ve B bölümü, bas, arpej ya da uzun akor, seyrek ve yinelenmeyen ezgi, davul; orman tarzında gece ambiyansı; son 5 saniyede tempo yüzde 12 hızlanır; sonuç için majör ve minör vurgu.
+- Müzik efektlerden 12 dB kısık, efekt çalarken biraz daha kısılır; aynı anda en çok 12 ses kaynağı.
+- Henüz yok: yeni seslerin oyunlara bağlanması (seçimden sonra), telefonda ses.
+
+Test: `scripts/ses-lab-testi.mjs` (sesler çevrimdışı ölçülür: sessiz değil, patlamıyor, efektler en çok 3 saniye), `ses2` birim testleri.
+
 ## v0.81.0 (1 Aralık 2026)
 `0067_puan_anahtari_prova_adimi.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, onayla uygulandı (v0.80.0 ile birlikte ana dala alınmıştı).
 

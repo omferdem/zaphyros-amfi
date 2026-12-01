@@ -22,6 +22,7 @@ const Sahne = lazy(() => import('./sayfalar/Sahne'))
 const Prova = lazy(() => import('./sayfalar/Prova'))
 const Kumanda = lazy(() => import('./sayfalar/Kumanda'))
 const Quiz = lazy(() => import('./sayfalar/Quiz'))
+const SesLab = lazy(() => import('./sayfalar/SesLab'))
 
 const bekle = <main className="min-h-screen flex items-center justify-center text-sm text-slate-400">Yükleniyor…</main>
 
@@ -69,6 +70,8 @@ export default function App() {
         <Route path="/katil" element={<Katil />} />
         <Route path="/kumanda" element={<Kumanda />} />
         <Route path="/quiz" element={<Quiz />} />
+        {/* Gizli sayfa: yeni sesleri dinleyip seçmek için; veri okumaz */}
+        <Route path="/ses-lab" element={<SesLab />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

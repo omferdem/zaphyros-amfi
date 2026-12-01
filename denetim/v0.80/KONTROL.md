@@ -34,4 +34,4 @@ Canlı sitede, ders yokken, hocanın onayıyla. `scripts/kademeli-yuk-testi.mjs`
 
 **Başarı ölçütü:** zaman aşımı 0 ve hata fırtınası yok: sağlandı. "100 telefonda saniyede 12'den az istek" yalnız beklemede sağlandı (10,9); soru geçişlerinde 56. Geçişte her telefon soru başına yaklaşık 5 istek yolluyor; bunların biri (`oyun_kurali`) oyun yokken de her soruda gidiyor.
 
-**A7:** Dinleyicisi olmayan telefon da öteki telefonların katılma iletilerini alıyor (ayrı 5 bağlantılık denemeyle doğrulandı), yani katılma anında ileti sayısı kişi sayısının karesiyle büyüyor. Beklemede varlık iletisi 0; katılma anında 100 telefonda 147,7 ileti/sn (sınır 60). Karar bekliyor.
+**A7:** Dinleyicisi olmayan telefon da öteki telefonların katılma iletilerini alıyor (ayrı 5 bağlantılık denemeyle doğrulandı), yani katılma anında ileti sayısı kişi sayısının karesiyle büyüyor. Beklemede varlık iletisi 0; katılma anında 100 telefonda 147,7 ileti/sn (sınır 60). Karar (1 Aralık): presence kaldırıldı, yerine "buradayım" yayını kondu (v0.80.1). Veritabanından sayma yolu, her telefonun yazma yükü getireceği için seçilmedi.

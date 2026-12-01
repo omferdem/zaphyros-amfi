@@ -2,7 +2,7 @@ import TepkiSeridi from '../bilesenler/TepkiSeridi'
 import TelefonFinali from '../bilesenler/TelefonFinali'
 import { kartiKaydet, slaytKartiOlustur } from '../lib/slaytKarti'
 import Gorsel from '../bilesenler/Gorsel'
-import { varlikBildir } from '../lib/varlik'
+import { useVarlikBildir } from '../lib/varlik'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -535,8 +535,8 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
     }
   }, [])
 
-  // Çevrimiçi sayısı için sahneye "bağlıyım" bildirimi (veritabanına yazılmaz)
-  useEffect(() => varlikBildir(oturum, cihazKimligi()), [oturum])
+  // Çevrimiçi sayısı için sahneye "buradayım" yayını (veritabanına yazılmaz)
+  useVarlikBildir(oturum)
   const [oturumKodu, setOturumKodu] = useState(() => oku(`amfi_kod_${oturum}`))
 
   // Devam serisi: yoklaması alınmış öğrenciye "🔥 N ders üst üste" rozeti (fonksiyon yoksa ya da hata olursa sessizce görünmez)

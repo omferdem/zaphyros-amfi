@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.80.1 (1 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+- Çevrimiçi sayacı değişti: telefonlar artık ortak "presence" kanalına katılmaz. Her telefon 25 saniyede bir yalnız sahnenin dinlediği bir "buradayım" yayını yollar; telefonlar birbirinin haberini almaz. 100 telefonluk testte katılma anında saniyede 147,7 ileti üreten trafik kişi sayısıyla doğru orantılı hâle geldi (100 telefonda saniyede yaklaşık 8 ileti; bu sayı hesaptır, yük testi yinelenmedi). Veritabanına yazılmaz.
+- Ekranı kapalı telefon bir dakika sonra sayıdan düşer. Perde yeni açıldığında sayı 5 saniye 0 görünür; eksik sayıyla sonuç erken açılmaz.
+- Yayında cihaz kimliği artık gönderilmez (yalnız sayım için ayrı, rastgele bir etiket).
+
+Test: `buradaSayaci` birim testleri, `scripts/donus-testi.mjs`, `scripts/mod-testi.mjs`.
+
 ## v0.80.0 (1 Aralık 2026)
 `0068_durum_onbellek.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, onayla uygulandı. (Ücretsiz planda kalma kararı üzerine sunucuya giden iş azaltıldı; puan, enerji ve rozet hesapları değişmedi.)
 

@@ -86,6 +86,11 @@ async function main() {
     const katil = async (ad) => {
       const t = await sayfaAc(360, 740)
       t.istekler = []
+      t.yayinlar = []
+      t.on('request', (r) => /\/realtime\/v1\/api\/broadcast\/varlik/.test(decodeURIComponent(r.url())) && t.yayinlar.push(Date.now()))
+      // Telefon çevrimiçi sayacının kanalına abone olmamalı (başka telefonların haberi ona gelmemeli)
+      t.varlikKanali = 0
+      t.on('websocket', (w) => w.on('framesent', (c) => /phx_join/.test(String(c.payload)) && String(c.payload).includes('varlik:') && t.varlikKanali++))
       t.on('request', (r) => {
         const m = r.url().match(/\/rpc\/([a-z_]+)/)
         if (m) t.istekler.push({ ad: m[1], an: Date.now() })
@@ -166,6 +171,8 @@ async function main() {
     const puan = await serit.locator('[data-puan]').getAttribute('data-puan')
     denetle('kimlik şeridi puanı ve enerjiyi birleşik yanıttan alır', Number(puan) > 0 && Number(await serit.getAttribute('data-enerji')) > 0, `puan ${puan}`)
     await t1.screenshot({ path: join(CIKTI, '7-telefon-sonuc.png') })
+    const buradalar = t1.yayinlar.length
+    denetle('telefon "buradayım" yollar, sayaç kanalına abone olmaz', buradalar >= 1 && [t1, ...digerleri].every((t) => t.varlikKanali === 0), `yayın ${buradalar}`)
     denetle('sayfa hatası yok', hatalar.length === 0, hatalar.slice(0, 3).join(' | '))
   } finally {
     await tarayici?.close()

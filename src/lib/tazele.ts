@@ -6,7 +6,7 @@ import { supabase } from './supabase'
 import { kanalSagligi } from './kanalSagligi'
 import { yayinGonder } from './yayin'
 
-export type Tazelenen = 'sinif' | 'oyun' | 'bilgi' | 'quiz' | 'perde'
+export type Tazelenen = 'sinif' | 'oyun' | 'bilgi' | 'quiz' | 'perde' | 'varlik'
 
 const OLAY = 'amfi-tazele'
 /** Başka bir hoca ekranının nabzı duyuldu */

@@ -1,12 +1,15 @@
 // Prova sanal öğrencileri: tek bir döngü ders durumunu sorar, botlar gerçek öğrencilerin kullandığı fonksiyonlarla
-// katılır, cevaplar ve atış yapar. Realtime kullanılmaz. scripts/bot.mjs ile aynı mantıktır.
+// katılır, cevaplar ve atış yapar. Realtime kullanılmaz. Prova da canlı veritabanını kullandığı için istekler seyrek
+// tutulur: yalnız oynanan oyunun atış fonksiyonu çağrılır, takım seçimi birkaç turda bir yinelenir.
 import { createClient } from '@supabase/supabase-js'
 import { ayarlar } from './ayarlar'
 import { HAMLELER } from './kavga'
 import { NISAN_BOY, NISAN_EN, NISAN_SURESI_MS, nisanHedefleri } from './nisan'
 
 const BASARI = 0.6
-const TUR = 1500
+const TUR = 2000
+/** Takıma giremeyen bot kaç turda bir yeniden dener */
+const TAKIM_DENEMESI = 3
 const rastgele = (a: number, b: number) => a + Math.random() * (b - a)
 
 export interface BotDongusu {
@@ -37,8 +40,9 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
     for (let i = 0; i < botlar.length && !dur; i += 10) await Promise.all(botlar.slice(i, i + 10).map((b) => sb.rpc('takma_ad_al', { p_session: oturum, p_cihaz: b.cihaz, p_ad: b.ad })))
   }
 
+  let turNo = 0
   async function takimlar() {
-    if (!takim) return
+    if (!takim || turNo++ % TAKIM_DENEMESI !== 0) return
     const bekleyen = botlar.filter((b) => !b.takimda)
     for (let i = 0; i < bekleyen.length && !dur; i += 10)
       await Promise.all(
@@ -49,16 +53,16 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
       )
   }
 
-  async function atisYap(b: (typeof botlar)[number]) {
+  async function atisYap(b: (typeof botlar)[number], mod: string) {
     const p = { p_session: oturum, p_cihaz: b.cihaz }
-    const hedef = (await sb.rpc('hedef_baslat', p)).data as { hata?: string; atildi?: boolean; gecen_ms?: number } | null
-    if (hedef && !hedef.hata && !hedef.atildi) {
+    if (mod === 'okculuk' || mod === 'dart') {
+      const hedef = (await sb.rpc('hedef_baslat', p)).data as { hata?: string; atildi?: boolean; gecen_ms?: number } | null
+      if (!hedef || hedef.hata || hedef.atildi) return
       const basla = Date.now() - (hedef.gecen_ms ?? 0)
       sonra(rastgele(600, 6000), async () => sb.rpc('hedef_at', { ...p, p_ms: Math.min(8000, Date.now() - basla) }))
-      return
-    }
-    const nisan = (await sb.rpc('nisan_baslat', p)).data as { hata?: string; bitti?: boolean; gecen_ms?: number; mermi?: number; tohum?: number } | null
-    if (nisan && !nisan.hata && !nisan.bitti && nisan.tohum !== undefined) {
+    } else if (mod === 'nisan') {
+      const nisan = (await sb.rpc('nisan_baslat', p)).data as { hata?: string; bitti?: boolean; gecen_ms?: number; mermi?: number; tohum?: number } | null
+      if (!nisan || nisan.hata || nisan.bitti || nisan.tohum === undefined) return
       const basla = Date.now() - (nisan.gecen_ms ?? 0)
       const tohum = nisan.tohum
       sonra(rastgele(1500, 5000), async () => {
@@ -70,10 +74,9 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
         })
         return sb.rpc('nisan_gonder', { ...p, p_atislar: liste })
       })
-      return
-    }
-    const kavga = (await sb.rpc('kavga_baslat', p)).data as { hata?: string; atildi?: boolean; takim?: number; takim_sayisi?: number } | null
-    if (kavga && !kavga.hata && !kavga.atildi && kavga.takim && kavga.takim_sayisi) {
+    } else if (mod === 'kavga') {
+      const kavga = (await sb.rpc('kavga_baslat', p)).data as { hata?: string; atildi?: boolean; takim?: number; takim_sayisi?: number } | null
+      if (!kavga || kavga.hata || kavga.atildi || !kavga.takim || !kavga.takim_sayisi) return
       const rakipler = Array.from({ length: kavga.takim_sayisi }, (_, i) => i + 1).filter((t) => t !== kavga.takim)
       sonra(rastgele(600, 6000), async () => sb.rpc('kavga_hamle', { ...p, p_hamle: HAMLELER[Math.floor(Math.random() * HAMLELER.length)], p_hedef: rakipler[Math.floor(Math.random() * rakipler.length)] }))
     }
@@ -100,7 +103,8 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
       }
       if (adim?.tur === 'soru' && adim.soru_durum === 'sonuc' && !atilan.has(adim.id)) {
         atilan.add(adim.id)
-        for (const b of botlar) sonra(rastgele(200, 1200), () => atisYap(b))
+        const mod = ((await sb.rpc('oyun_kurali', { p_session: oturum })).data as { mod?: string } | null)?.mod
+        if (mod) for (const b of botlar) sonra(rastgele(200, 3000), () => atisYap(b, mod))
       }
     } catch {
       /* bağlantı aksarsa sonraki turda yeniden denenir */

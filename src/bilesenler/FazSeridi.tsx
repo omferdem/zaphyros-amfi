@@ -12,7 +12,7 @@ export default function FazSeridi({ mod, asama }: { mod: string; asama: 'soru' |
         {parca(asama === 'soru', '✏️', 'Soru')}
         {parca(asama === 'atis', '🎯', hamle ? 'Hamle' : 'Atış')}
       </div>
-      {asama === 'soru' && <p className="text-sm font-bold text-center">{hamle ? 'Doğru bil, hamle kazan.' : 'Doğru bil, atış kazan.'}</p>}
+      {asama === 'soru' && <p className="text-xs font-bold text-center">{hamle ? 'Doğru bil, hamle kazan.' : 'Doğru bil, atış kazan.'}</p>}
     </div>
   )
 }

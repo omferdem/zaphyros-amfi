@@ -587,7 +587,8 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
 
       {kimliksiz && tur && <KimlikKarti oturum={oturum} tur={tur} kodYoklama={!!bilgi?.kod_yoklama} tamam={kimlikTamam} />}
 
-      {!kimliksiz && ad === null && takma && !durum?.bitti && (
+      {/* Açık soruda bu satır yer kaplamaz: ad zaten üstteki kimlik şeridinde */}
+      {!kimliksiz && ad === null && takma && !durum?.bitti && !(adim?.tur === 'soru' && adim.soru_durum === 'acik') && (
         <p className="text-sm text-slate-300 flex items-center justify-between gap-2" data-denetim="girdin">
           <span className="flex items-center gap-1.5">
             <AvatarSimgesi ad={takma} />

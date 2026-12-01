@@ -269,6 +269,8 @@ export default function Kumanda() {
           </details>
         </section>
       )}
+      {/* Atış oyunlarında ısınma ve durdurma tuşları ders sekmesinin üstündedir: soru sürerken hoca bu sekmededir */}
+      {sekme === 'ders' && anahtar && <AtisDugmeleri oturum={oturum} anahtar={anahtar} soruDurumu={durum.adim?.soru_durum ?? null} />}
       {sekme === 'ders' && <LazerYuzeyi oturum={oturum} />}
       {sekme === 'ders' && anahtar && <KumandaNotu oturum={oturum} anahtar={anahtar} />}
       {sekme === 'ders' && <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="kumanda" />}
@@ -278,7 +280,6 @@ export default function Kumanda() {
           {anahtar && <HocaYarisiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
           {anahtar && <MerdivenPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
           {anahtar && <KumandaBaslat oturum={oturum} anahtar={anahtar} />}
-          {anahtar && <AtisDugmeleri oturum={oturum} anahtar={anahtar} soruDurumu={durum.adim?.soru_durum ?? null} />}
           {anahtar && <EnerjiOzeti oturum={oturum} anahtar={anahtar} />}
           {anahtar && <ZombiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
           {anahtar && <RoketPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}

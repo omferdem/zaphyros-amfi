@@ -111,7 +111,7 @@ try {
             return true
           }
           const hepsi = [...document.querySelectorAll('[data-sahne], .perde-alan')]
-          const buyuk = hepsi.filter((e) => e.getBoundingClientRect().width * e.getBoundingClientRect().height > innerWidth * innerHeight * 0.4)
+          const buyuk = hepsi.filter((e) => e.getBoundingClientRect().width * e.getBoundingClientRect().height > innerWidth * innerHeight * 0.3)
           return { gorunen: buyuk.filter(gorunur).length, kayit: hepsi.map((e) => `${e.getAttribute('data-sahne')}${e.hasAttribute('data-ortulu') ? '(örtülü)' : ''}:${(e.querySelector('h2')?.textContent ?? '').trim().slice(0, 18)}`) }
         }),
       )

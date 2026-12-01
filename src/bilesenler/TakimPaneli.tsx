@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useRef, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { OYUN_OLAYI } from '../lib/oyun'
 import { oku, sakla } from '../lib/cihaz'
@@ -21,6 +21,7 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
   const [halat, setHalat] = useState(() => oku(halatKaydi) === '1')
   useEffect(() => sakla(halatKaydi, halat ? '1' : '0'), [halatKaydi, halat])
   const [snap, setSnap] = useState<HalatDurumu | null>(null)
+  const ipHazir = useRef(false)
   const [sahneOyuncu, setSahneOyuncu] = useState<KaleOyuncusu[]>([])
   const [oynanan, setOynanan] = useState(0)
   const [soruAcik, setSoruAcik] = useState(false)
@@ -35,11 +36,13 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
       setD(g)
       const acikMi = (durum as { adim?: { tur?: string; soru_durum?: string | null } | null } | null)?.adim?.soru_durum === 'acik'
       setSoruAcik(acikMi)
-      if (!acikMi && g.sayi === 2) {
+      // İp, soru açıkken kımıldamaz; ama sahne ilk soruda da hazır olmalı, yoksa sonuç açılınca perde birkaç saniye boş kalır
+      if (g.sayi === 2 && (!acikMi || !ipHazir.current)) {
         const { data: oz } = await supabase.rpc('takim_soru_ozeti', { p_session: oturum, p_anahtar: anahtar })
         if (oz && !(oz as { hata?: string }).hata) {
           const h = halatTurHesapla(oz as TakimOzeti)
           if (h) {
+            ipHazir.current = true
             setSnap({ konum: h.konum, kazanan: h.kazanan })
             setOynanan(h.oynanan)
           }

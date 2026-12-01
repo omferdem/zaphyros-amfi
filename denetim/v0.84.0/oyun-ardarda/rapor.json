@@ -1,0 +1,913 @@
+{
+  "adres": "https://zapedu.app/",
+  "n": 20,
+  "oyunlar": [
+    "dart",
+    "nisan",
+    "dart"
+  ],
+  "basladi": "2026-12-01T21:18:50.002Z",
+  "durduruldu": null,
+  "oyunSonuclari": [
+    {
+      "no": 1,
+      "oyun": "dart",
+      "sonuc": "bitti",
+      "oyunSaniye": 65,
+      "oyundaOlcum": {
+        "perde": {
+          "zamanlayici": 14,
+          "dom": 525,
+          "bellekMB": 10,
+          "kanal": 4
+        },
+        "kumanda": {
+          "zamanlayici": 6,
+          "dom": 118,
+          "bellekMB": 10,
+          "kanal": 2
+        }
+      },
+      "dersedonduktenSonra": {
+        "perde": {
+          "zamanlayici": 11,
+          "dom": 159,
+          "bellekMB": 10,
+          "kanal": 4
+        },
+        "kumanda": {
+          "zamanlayici": 6,
+          "dom": 67,
+          "bellekMB": 10,
+          "kanal": 2
+        }
+      },
+      "perde": {
+        "istek": 339,
+        "saniyede": 5.23,
+        "hata": 0,
+        "yollar": [
+          [
+            "hedef_goster",
+            55,
+            124
+          ],
+          [
+            "session_players",
+            46,
+            102
+          ],
+          [
+            "ders_durumu",
+            41,
+            123
+          ],
+          [
+            "zombi_goster",
+            38,
+            107
+          ],
+          [
+            "sessions",
+            35,
+            121
+          ],
+          [
+            "takim_oyuncu_sonuclari",
+            21,
+            104
+          ],
+          [
+            "hoca_yaris_goster",
+            21,
+            91
+          ],
+          [
+            "merdiven_goster",
+            16,
+            117
+          ],
+          [
+            "joker_durumu",
+            16,
+            100
+          ],
+          [
+            "sinif_goster",
+            13,
+            120
+          ],
+          [
+            "takim_goster",
+            13,
+            100
+          ],
+          [
+            "responses",
+            11,
+            112
+          ]
+        ]
+      },
+      "kumanda": {
+        "istek": 58,
+        "saniyede": 0.9,
+        "hata": 0,
+        "yollar": [
+          [
+            "kumanda_durumu",
+            17,
+            114
+          ],
+          [
+            "sinif_goster",
+            16,
+            93
+          ],
+          [
+            "oyun_kurali",
+            15,
+            114
+          ],
+          [
+            "yoklama_ozeti",
+            10,
+            107
+          ]
+        ]
+      },
+      "telefon": {
+        "istek": 392,
+        "saniyede": 6.05,
+        "hata": 0,
+        "yollar": [
+          [
+            "hedef_benim",
+            53,
+            254
+          ],
+          [
+            "cevap_ver",
+            40,
+            111
+          ],
+          [
+            "telefon_sonucum",
+            40,
+            178
+          ],
+          [
+            "hedef_baslat",
+            40,
+            124
+          ],
+          [
+            "oturum_bilgisi",
+            34,
+            105
+          ],
+          [
+            "hedef_at",
+            33,
+            118
+          ],
+          [
+            "beceri_kaydet",
+            33,
+            93
+          ],
+          [
+            "sinif_durumum",
+            23,
+            99
+          ],
+          [
+            "takim_durumum",
+            23,
+            91
+          ],
+          [
+            "oturum_quizi",
+            22,
+            99
+          ],
+          [
+            "benim_enerjim",
+            20,
+            133
+          ],
+          [
+            "benim_sonucum",
+            20,
+            156
+          ]
+        ]
+      },
+      "boslukPerde": {
+        "istek": 0,
+        "saniyede": 0,
+        "hata": 0,
+        "yollar": []
+      },
+      "dersedonSonrasiPerde": {
+        "istek": 41,
+        "saniyede": 5.04,
+        "hata": 0,
+        "yollar": [
+          [
+            "sessions",
+            7,
+            124
+          ],
+          [
+            "ders_durumu",
+            5,
+            103
+          ],
+          [
+            "zombi_goster",
+            5,
+            252
+          ],
+          [
+            "session_players",
+            5,
+            242
+          ],
+          [
+            "hoca_yaris_goster",
+            3,
+            126
+          ],
+          [
+            "takim_oyuncu_sonuclari",
+            3,
+            215
+          ],
+          [
+            "hedef_goster",
+            2,
+            79
+          ],
+          [
+            "merdiven_goster",
+            2,
+            102
+          ],
+          [
+            "joker_durumu",
+            2,
+            119
+          ],
+          [
+            "takim_goster",
+            2,
+            94
+          ],
+          [
+            "sinif_goster",
+            2,
+            109
+          ],
+          [
+            "puan_tablosu",
+            1,
+            88
+          ]
+        ]
+      },
+      "dersedonSonrasiKumanda": {
+        "istek": 9,
+        "saniyede": 1.11,
+        "hata": 0,
+        "yollar": [
+          [
+            "kumanda_durumu",
+            3,
+            141
+          ],
+          [
+            "sinif_goster",
+            2,
+            116
+          ],
+          [
+            "yoklama_ozeti",
+            2,
+            94
+          ],
+          [
+            "oyun_kurali",
+            2,
+            81
+          ]
+        ]
+      }
+    },
+    {
+      "no": 2,
+      "oyun": "nisan",
+      "sonuc": "bitti",
+      "oyunSaniye": 68,
+      "oyundaOlcum": {
+        "perde": {
+          "zamanlayici": 14,
+          "dom": 363,
+          "bellekMB": 10,
+          "kanal": 4
+        },
+        "kumanda": {
+          "zamanlayici": 6,
+          "dom": 118,
+          "bellekMB": 10,
+          "kanal": 2
+        }
+      },
+      "dersedonduktenSonra": {
+        "perde": {
+          "zamanlayici": 11,
+          "dom": 159,
+          "bellekMB": 10,
+          "kanal": 4
+        },
+        "kumanda": {
+          "zamanlayici": 6,
+          "dom": 67,
+          "bellekMB": 10,
+          "kanal": 2
+        }
+      },
+      "perde": {
+        "istek": 355,
+        "saniyede": 5.23,
+        "hata": 0,
+        "yollar": [
+          [
+            "nisan_goster",
+            57,
+            460
+          ],
+          [
+            "session_players",
+            47,
+            322
+          ],
+          [
+            "ders_durumu",
+            44,
+            398
+          ],
+          [
+            "zombi_goster",
+            39,
+            314
+          ],
+          [
+            "sessions",
+            37,
+            269
+          ],
+          [
+            "hoca_yaris_goster",
+            23,
+            506
+          ],
+          [
+            "takim_oyuncu_sonuclari",
+            21,
+            244
+          ],
+          [
+            "joker_durumu",
+            17,
+            333
+          ],
+          [
+            "merdiven_goster",
+            17,
+            445
+          ],
+          [
+            "sinif_goster",
+            14,
+            550
+          ],
+          [
+            "takim_goster",
+            14,
+            542
+          ],
+          [
+            "responses",
+            12,
+            681
+          ]
+        ]
+      },
+      "kumanda": {
+        "istek": 62,
+        "saniyede": 0.91,
+        "hata": 0,
+        "yollar": [
+          [
+            "kumanda_durumu",
+            18,
+            862
+          ],
+          [
+            "sinif_goster",
+            17,
+            374
+          ],
+          [
+            "oyun_kurali",
+            16,
+            179
+          ],
+          [
+            "yoklama_ozeti",
+            11,
+            424
+          ]
+        ]
+      },
+      "telefon": {
+        "istek": 376,
+        "saniyede": 5.54,
+        "hata": 0,
+        "yollar": [
+          [
+            "nisan_benim",
+            51,
+            346
+          ],
+          [
+            "cevap_ver",
+            40,
+            679
+          ],
+          [
+            "telefon_sonucum",
+            40,
+            289
+          ],
+          [
+            "nisan_baslat",
+            40,
+            203
+          ],
+          [
+            "nisan_gonder",
+            31,
+            169
+          ],
+          [
+            "beceri_kaydet",
+            31,
+            225
+          ],
+          [
+            "sinif_durumum",
+            22,
+            287
+          ],
+          [
+            "oturum_bilgisi",
+            22,
+            309
+          ],
+          [
+            "takim_durumum",
+            21,
+            281
+          ],
+          [
+            "ders_durumu",
+            20,
+            339
+          ],
+          [
+            "hedef_benim",
+            20,
+            378
+          ],
+          [
+            "benim_sonucum",
+            20,
+            120
+          ]
+        ]
+      },
+      "boslukPerde": {
+        "istek": 0,
+        "saniyede": 0,
+        "hata": 0,
+        "yollar": []
+      },
+      "dersedonSonrasiPerde": {
+        "istek": 37,
+        "saniyede": 4.56,
+        "hata": 0,
+        "yollar": [
+          [
+            "sessions",
+            6,
+            112
+          ],
+          [
+            "zombi_goster",
+            5,
+            90
+          ],
+          [
+            "session_players",
+            4,
+            84
+          ],
+          [
+            "ders_durumu",
+            4,
+            91
+          ],
+          [
+            "nisan_goster",
+            3,
+            94
+          ],
+          [
+            "takim_oyuncu_sonuclari",
+            3,
+            119
+          ],
+          [
+            "hoca_yaris_goster",
+            3,
+            94
+          ],
+          [
+            "joker_durumu",
+            2,
+            80
+          ],
+          [
+            "merdiven_goster",
+            2,
+            123
+          ],
+          [
+            "puan_tablosu",
+            1,
+            100
+          ],
+          [
+            "takim_ayarla",
+            1,
+            85
+          ],
+          [
+            "hoca_yaris_ayarla",
+            1,
+            109
+          ]
+        ]
+      },
+      "dersedonSonrasiKumanda": {
+        "istek": 9,
+        "saniyede": 1.11,
+        "hata": 0,
+        "yollar": [
+          [
+            "oyun_kurali",
+            3,
+            85
+          ],
+          [
+            "sinif_goster",
+            2,
+            80
+          ],
+          [
+            "yoklama_ozeti",
+            2,
+            87
+          ],
+          [
+            "kumanda_durumu",
+            2,
+            117
+          ]
+        ]
+      }
+    },
+    {
+      "no": 3,
+      "oyun": "dart",
+      "sonuc": "bitti",
+      "oyunSaniye": 65,
+      "oyundaOlcum": {
+        "perde": {
+          "zamanlayici": 14,
+          "dom": 535,
+          "bellekMB": 10,
+          "kanal": 4
+        },
+        "kumanda": {
+          "zamanlayici": 6,
+          "dom": 118,
+          "bellekMB": 10,
+          "kanal": 2
+        }
+      },
+      "dersedonduktenSonra": {
+        "perde": {
+          "zamanlayici": 11,
+          "dom": 159,
+          "bellekMB": 10,
+          "kanal": 4
+        },
+        "kumanda": {
+          "zamanlayici": 6,
+          "dom": 67,
+          "bellekMB": 10,
+          "kanal": 2
+        }
+      },
+      "perde": {
+        "istek": 340,
+        "saniyede": 5.25,
+        "hata": 0,
+        "yollar": [
+          [
+            "hedef_goster",
+            55,
+            111
+          ],
+          [
+            "session_players",
+            46,
+            131
+          ],
+          [
+            "ders_durumu",
+            42,
+            112
+          ],
+          [
+            "zombi_goster",
+            38,
+            114
+          ],
+          [
+            "sessions",
+            35,
+            133
+          ],
+          [
+            "hoca_yaris_goster",
+            22,
+            108
+          ],
+          [
+            "takim_oyuncu_sonuclari",
+            21,
+            124
+          ],
+          [
+            "merdiven_goster",
+            16,
+            102
+          ],
+          [
+            "joker_durumu",
+            16,
+            92
+          ],
+          [
+            "takim_goster",
+            13,
+            128
+          ],
+          [
+            "sinif_goster",
+            13,
+            92
+          ],
+          [
+            "responses",
+            10,
+            139
+          ]
+        ]
+      },
+      "kumanda": {
+        "istek": 60,
+        "saniyede": 0.93,
+        "hata": 0,
+        "yollar": [
+          [
+            "kumanda_durumu",
+            17,
+            149
+          ],
+          [
+            "sinif_goster",
+            16,
+            142
+          ],
+          [
+            "oyun_kurali",
+            16,
+            97
+          ],
+          [
+            "yoklama_ozeti",
+            11,
+            88
+          ]
+        ]
+      },
+      "telefon": {
+        "istek": 383,
+        "saniyede": 5.91,
+        "hata": 0,
+        "yollar": [
+          [
+            "hedef_benim",
+            52,
+            161
+          ],
+          [
+            "cevap_ver",
+            40,
+            133
+          ],
+          [
+            "telefon_sonucum",
+            40,
+            173
+          ],
+          [
+            "hedef_baslat",
+            40,
+            118
+          ],
+          [
+            "hedef_at",
+            32,
+            117
+          ],
+          [
+            "beceri_kaydet",
+            32,
+            116
+          ],
+          [
+            "sinif_durumum",
+            22,
+            91
+          ],
+          [
+            "takim_durumum",
+            22,
+            115
+          ],
+          [
+            "oturum_bilgisi",
+            22,
+            96
+          ],
+          [
+            "benim_enerjim",
+            20,
+            98
+          ],
+          [
+            "ders_durumu",
+            20,
+            107
+          ],
+          [
+            "oturum_quizi",
+            20,
+            99
+          ]
+        ]
+      },
+      "boslukPerde": {
+        "istek": 0,
+        "saniyede": 0,
+        "hata": 0,
+        "yollar": []
+      },
+      "dersedonSonrasiPerde": {
+        "istek": 35,
+        "saniyede": 4.31,
+        "hata": 0,
+        "yollar": [
+          [
+            "sessions",
+            7,
+            112
+          ],
+          [
+            "zombi_goster",
+            5,
+            85
+          ],
+          [
+            "session_players",
+            4,
+            84
+          ],
+          [
+            "takim_oyuncu_sonuclari",
+            3,
+            79
+          ],
+          [
+            "ders_durumu",
+            3,
+            77
+          ],
+          [
+            "hedef_goster",
+            2,
+            80
+          ],
+          [
+            "merdiven_goster",
+            2,
+            85
+          ],
+          [
+            "joker_durumu",
+            2,
+            79
+          ],
+          [
+            "hoca_yaris_goster",
+            2,
+            85
+          ],
+          [
+            "puan_tablosu",
+            1,
+            98
+          ],
+          [
+            "takim_ayarla",
+            1,
+            157
+          ],
+          [
+            "hoca_yaris_ayarla",
+            1,
+            95
+          ]
+        ]
+      },
+      "dersedonSonrasiKumanda": {
+        "istek": 8,
+        "saniyede": 0.99,
+        "hata": 0,
+        "yollar": [
+          [
+            "kumanda_durumu",
+            3,
+            124
+          ],
+          [
+            "sinif_goster",
+            2,
+            81
+          ],
+          [
+            "oyun_kurali",
+            2,
+            146
+          ],
+          [
+            "yoklama_ozeti",
+            1,
+            71
+          ]
+        ]
+      }
+    }
+  ],
+  "baslangic": {
+    "perde": {
+      "zamanlayici": 11,
+      "dom": 159,
+      "bellekMB": 10,
+      "kanal": 4
+    },
+    "kumanda": {
+      "zamanlayici": 6,
+      "dom": 67,
+      "bellekMB": 10,
+      "kanal": 2
+    }
+  },
+  "sayfaHatalari": []
+}

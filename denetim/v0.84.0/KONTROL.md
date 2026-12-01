@@ -41,3 +41,21 @@ Aynı koşullar: ders yok (son 10 dakikada gerçek telefon isteği yok), hocanı
 - **Neden bilinmiyor.** Aynı yük (100 telefon, Dart) 1. koşuda temiz geçmişti. Olası neden: ücretsiz planın paylaşımlı işlemcisinde bir saatte art arda altı yük testinden sonra işlemci kredisinin tükenmesi. Bu bir varsayım; doğrulanmadı. Kalıcı çözüm gerekiyorsa ücretli plana ya da veritabanı yükünü azaltmaya (sonuç anındaki puan sıralaması) bakılmalı.
 - 100 telefonda en yavaş uçlar (p95, Dart, takılma dahil): `cevap_ver` 6718 ms, `telefon_sonucum` 5702 ms, `hedef_benim` 1656 ms.
 - Sonrasında kalan test dersi, bot ve cevap 0.
+
+## Art arda 3 oyun tanı denemesi (1 Aralık 2026, 00:19-00:23 TR; `oyun-ardarda/`)
+`scripts/oyun-ardarda-testi.mjs`: aynı oturumda Dart, Nişancı, Dart; 20 telefon, perde ve hocanın telefondaki kumandası açık, oyun başına 2 soru. Soru: ikinci oyunda yük birikiyor mu?
+
+| Ölçüm | Oyun 1 (Dart) | Oyun 2 (Nişancı) | Oyun 3 (Dart) |
+|---|---|---|---|
+| Perde istek/sn | 5,23 | 5,23 | 5,25 |
+| Kumanda istek/sn | 0,90 | 0,91 | 0,93 |
+| Telefon istek/sn (20 telefon) | 6,05 | 5,54 | 5,91 |
+| Perde açık zamanlayıcı / Realtime kanalı | 14 / 4 | 14 / 4 | 14 / 4 |
+| Kumanda zamanlayıcı / kanal | 6 / 2 | 6 / 2 | 6 / 2 |
+| Tarayıcı bellek (JS) | 10 MB | 10 MB | 10 MB |
+| Perde yanıt p95 (en yavaş uç) | 124 ms | 681 ms | 139 ms |
+
+- **Birikme yok:** Oyundan oyuna istek hızı, zamanlayıcı, kanal ve bellek sabit. "Derse dön"den sonra da perdenin istek hızı oyun sırasındaki ile aynı (4,3-5,0/sn).
+- **Perde boşta bile saniyede yaklaşık 5 istek yapıyor** ve 14 farklı uca gidiyor: `zombi_goster`, `hoca_yaris_goster`, `merdiven_goster`, `joker_durumu`, `takim_goster`, `takim_oyuncu_sonuclari`, `sinif_goster`, `session_players`, `responses`, `ders_durumu` vb. Bunların çoğu oynanmayan oyunların panelleri. Bu hız öğrenci sayısına bağlı değil, ama her çağrının maliyeti öğrenci sayısıyla büyüyor.
+- **Nişancı oyunu 20 telefonda bile sunucuyu yavaşlattı:** perdenin ve kumandanın bütün sorgularının p95'i 90-120 ms yerine 250-860 ms. Dart'ta bu görülmedi. Nişancı'nın sunucu işi (`nisan_goster`, `nisan_baslat`, atış hesabı) incelenmeli.
+- Sonrasında test verisi silindi.

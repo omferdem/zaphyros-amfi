@@ -34,6 +34,27 @@ describe('kadro şeridi', () => {
     expect(l.map((o) => o.sira)).toEqual([1, null, null, null])
   })
 
+  it('puan satırında anahtar yoksa adla eşler; aynı adlı iki kişiye başkasının puanı yazılmaz', () => {
+    const veri = takimEnerjileri(
+      [
+        { ad: 'Ece', k: 'e', sonuc: [1] },
+        { ad: 'Ali', k: 'a', sonuc: [1] },
+        { ad: 'Ali', k: 'b', sonuc: [0] },
+      ],
+      [],
+      0,
+    )
+    const l = kadroGruplari(veri, [
+      { ad: 'Ece', puan: 500, sira: 1 },
+      { ad: 'Ali', puan: 400, sira: 2 },
+    ])[0].oyuncular
+    expect(l.map((o) => [o.k, o.puan, o.sira])).toEqual([
+      ['e', 500, 1],
+      ['a', 0, null],
+      ['b', 0, null],
+    ])
+  })
+
   it('1280 genişlikte 72 kişiye kadar herkes aynı anda sığar', () => {
     for (const [n, t, bos] of [[40, 3, 0], [72, 0, 0], [72, 5, 0], [72, 4, 2], [60, 2, 0]]) {
       const g = kadroGruplari(oyuncular(n, t, bos), [])

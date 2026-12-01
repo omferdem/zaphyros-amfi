@@ -1,0 +1,107 @@
+[
+  {
+    "tamam": true,
+    "ad": "kule soru 1: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kule soru 1: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 805=805 (14)\",\"2: 735=735 (13)\",\"3: 700=700 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kule soru 2: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kule soru 2: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 805=805 (14)\",\"2: 645=645 (13)\",\"3: 820=820 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kule soru 3: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kule soru 3: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 840=840 (14)\",\"2: 685=685 (13)\",\"3: 795=795 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kule: sayfa hatası yok",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "kale soru 1: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kale soru 1: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 630=630 (14)\",\"2: 700=700 (13)\",\"3: 630=630 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kale soru 2: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kale soru 2: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 805=805 (14)\",\"2: 680=680 (13)\",\"3: 785=785 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kale soru 3: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kale soru 3: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 935=935 (14)\",\"2: 685=685 (13)\",\"3: 825=825 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kale: sayfa hatası yok",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "kavga soru 1: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kavga soru 1: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 700=700 (14)\",\"2: 630=630 (13)\",\"3: 630=630 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kavga soru 2: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kavga soru 2: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 840=840 (14)\",\"2: 610=610 (13)\",\"3: 750=750 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kavga soru 3: tek tam ekran sahne",
+    "not": "sahne 1"
+  },
+  {
+    "tamam": true,
+    "ad": "kavga soru 3: takım enerji toplamları ve 40 kişi",
+    "not": "[\"1: 835=835 (14)\",\"2: 730=730 (13)\",\"3: 850=850 (13)\"]"
+  },
+  {
+    "tamam": true,
+    "ad": "kavga: sayfa hatası yok",
+    "not": ""
+  }
+]

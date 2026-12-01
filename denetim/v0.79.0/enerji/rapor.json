@@ -1,0 +1,48 @@
+[
+  {
+    "ad": "kule-3-21",
+    "gecti": true,
+    "takimlar": [
+      {
+        "toplam": 455,
+        "uyeToplami": 455,
+        "uye": 7
+      },
+      {
+        "toplam": 330,
+        "uyeToplami": 330,
+        "uye": 6
+      },
+      {
+        "toplam": 400,
+        "uyeToplami": 400,
+        "uye": 6
+      }
+    ],
+    "ortalama": null,
+    "hatalar": []
+  },
+  {
+    "ad": "kule-3-40",
+    "gecti": true,
+    "takimlar": [
+      {
+        "toplam": 715,
+        "uyeToplami": 715,
+        "uye": 13
+      },
+      {
+        "toplam": 820,
+        "uyeToplami": 820,
+        "uye": 13
+      },
+      {
+        "toplam": 730,
+        "uyeToplami": 730,
+        "uye": 12
+      }
+    ],
+    "ortalama": null,
+    "hatalar": []
+  }
+]

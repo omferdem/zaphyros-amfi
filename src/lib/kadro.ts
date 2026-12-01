@@ -27,8 +27,6 @@ export interface KadroGrubu {
   ortalama: number
 }
 
-const oyuncuAnahtari = (o: { ad: string; k?: string }) => o.k ?? o.ad
-
 /** Puana, eşitse enerjiye, sonra ada göre (büyükten küçüğe) */
 export const kadroSirala = (l: KadroOyuncusu[]) => [...l].sort((a, b) => b.puan - a.puan || b.enerji - a.enerji || a.ad.localeCompare(b.ad, 'tr'))
 
@@ -36,14 +34,20 @@ export function kadroGruplari(
   veri: { oyuncular: EnerjiliOyuncu[]; takimlar: TakimEnerjisi[]; takimsiz: EnerjiliOyuncu[] },
   puanlar: { ad: string; k?: string; puan: number; sira: number }[],
 ): KadroGrubu[] {
-  const puani = new Map(puanlar.map((p) => [oyuncuAnahtari(p), p]))
+  // Puan tablosu satırında oyuncu anahtarı yoksa adla eşlenir; aynı ad birden çok kişideyse yanlış puan yazmaktansa boş kalır
+  const puani = new Map(puanlar.flatMap((p) => (p.k ? [[p.k, p] as const] : [])))
+  const adSayisi = new Map<string, number>()
+  for (const o of veri.oyuncular) adSayisi.set(o.ad, (adSayisi.get(o.ad) ?? 0) + 1)
+  const adla = new Map<string, (typeof puanlar)[number] | null>()
+  for (const p of puanlar) if (!p.k) adla.set(p.ad, adla.has(p.ad) ? null : p)
+  const bul = (o: EnerjiliOyuncu) => (o.k ? puani.get(o.k) : undefined) ?? (adSayisi.get(o.ad) === 1 ? (adla.get(o.ad) ?? undefined) : undefined)
   const grup = (anahtar: KadroGrubu['anahtar'], l: EnerjiliOyuncu[]): KadroGrubu => {
     const toplam = l.reduce((a, o) => a + o.enerji, 0)
     return {
       anahtar,
       toplam,
       ortalama: l.length ? Math.round(toplam / l.length) : 0,
-      oyuncular: kadroSirala(l.map((o) => ({ ...o, puan: puani.get(oyuncuAnahtari(o))?.puan ?? 0, sira: puani.get(oyuncuAnahtari(o))?.sira ?? null }))),
+      oyuncular: kadroSirala(l.map((o) => ({ ...o, puan: bul(o)?.puan ?? 0, sira: bul(o)?.sira ?? null }))),
     }
   }
   if (veri.takimlar.length === 0) return [grup('sinif', veri.oyuncular)]

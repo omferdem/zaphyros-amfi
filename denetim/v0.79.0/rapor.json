@@ -1,0 +1,101 @@
+{
+  "surum": "v0.79.0",
+  "sonuclar": [
+    {
+      "durum": "oyun-arena-soru",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-arena-soru__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-arena-soru",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-arena-soru__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-arena-soru",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-arena-soru__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-arena-soru",
+      "ekran": "telefon-390",
+      "dosya": "oyun-arena-soru__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-arena-sonuc",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-arena-sonuc__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-arena-sonuc",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-arena-sonuc__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-arena-sonuc",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-arena-sonuc__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-arena-sonuc",
+      "ekran": "telefon-390",
+      "dosya": "oyun-arena-sonuc__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-soru",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-orman-soru__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-soru",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-orman-soru__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-soru",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-orman-soru__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-soru",
+      "ekran": "telefon-390",
+      "dosya": "oyun-orman-soru__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-sonuc",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-orman-sonuc__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-sonuc",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-orman-sonuc__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-sonuc",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-orman-sonuc__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-orman-sonuc",
+      "ekran": "telefon-390",
+      "dosya": "oyun-orman-sonuc__telefon-390.png",
+      "ihlaller": []
+    }
+  ]
+}

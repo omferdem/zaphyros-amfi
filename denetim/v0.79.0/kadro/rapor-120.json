@@ -1,0 +1,122 @@
+[
+  {
+    "ad": "takim-3-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 3,
+    "rozet": 0,
+    "eksik": []
+  },
+  {
+    "ad": "kule-3-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 3,
+    "rozet": 24,
+    "eksik": []
+  },
+  {
+    "ad": "kale-3-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 3,
+    "rozet": 30,
+    "eksik": []
+  },
+  {
+    "ad": "halat-2-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 2,
+    "rozet": 118,
+    "eksik": []
+  },
+  {
+    "ad": "ejderha-3-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 3,
+    "rozet": 120,
+    "eksik": []
+  },
+  {
+    "ad": "merdiven-3-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 3,
+    "rozet": 45,
+    "eksik": []
+  },
+  {
+    "ad": "kavga-3-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 3,
+    "rozet": 0,
+    "eksik": []
+  },
+  {
+    "ad": "okculuk-5-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 4,
+    "rozet": 0,
+    "eksik": []
+  },
+  {
+    "ad": "dart-bireysel-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 2,
+    "rozet": 0,
+    "eksik": []
+  },
+  {
+    "ad": "nisan-bireysel-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 2,
+    "rozet": 0,
+    "eksik": []
+  },
+  {
+    "ad": "hoca-bireysel-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 2,
+    "rozet": 0,
+    "eksik": []
+  },
+  {
+    "ad": "orman-bireysel-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 2,
+    "rozet": 8,
+    "eksik": []
+  },
+  {
+    "ad": "zombi-bireysel-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 2,
+    "rozet": 120,
+    "eksik": []
+  },
+  {
+    "ad": "roket-bireysel-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 2,
+    "rozet": 120,
+    "eksik": []
+  },
+  {
+    "ad": "arena-bireysel-120",
+    "gecti": true,
+    "boy": 170,
+    "sayfa": 2,
+    "rozet": 120,
+    "eksik": []
+  }
+]

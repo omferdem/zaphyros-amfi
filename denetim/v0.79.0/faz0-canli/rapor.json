@@ -1,0 +1,72 @@
+[
+  {
+    "tamam": true,
+    "ad": "okculuk: telefonda beceri ekranı açılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "nisan: telefonda beceri ekranı açılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "kavga: telefonda beceri ekranı açılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "etkinlik bitince telefonda anket",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "anket gönderilir",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "özette üç oyun",
+    "not": "[{\"hak\":1,\"kisi\":1,\"orta\":0,\"oyun\":\"hedef\",\"soru\":1,\"hizli\":1,\"ort_ms\":1585,\"sinirda\":0,\"otomatik\":0,\"ort_ilk_ms\":1585},{\"hak\":3,\"kisi\":3,\"orta\":2,\"oyun\":\"kavga\",\"soru\":1,\"hizli\":0,\"ort_ms\":4749,\"sinirda\":0,\"otomatik\":1,\"ort_ilk_ms\":2067},{\"hak\":3,\"kisi\":3,\"orta\":0,\"oyun\":\"nisan\",\"soru\":1,\"hizli\":3,\"ort_ms\":1963,\"sinirda\":0,\"otomatik\":0,\"ort_ilk_ms\":1617}]"
+  },
+  {
+    "tamam": true,
+    "ad": "hak sayıları oyun tablolarıyla aynı",
+    "not": "{\"hedef\":1,\"kavga\":3}"
+  },
+  {
+    "tamam": true,
+    "ad": "dokunmayan telefonun hamlesi otomatik sayılır",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "her hak için cihaz kaydı geldi",
+    "not": "[{\"dar\":false,\"hak\":4,\"otomatik\":1,\"tarayici\":\"android\"},{\"dar\":true,\"hak\":1,\"otomatik\":0,\"tarayici\":\"android\"},{\"dar\":false,\"hak\":2,\"otomatik\":0,\"tarayici\":\"iphone\"}]"
+  },
+  {
+    "tamam": true,
+    "ad": "anket özete yansır",
+    "not": "{\"sayi\":1,\"sure\":2,\"aciklik\":4,\"haksizlik\":1}"
+  },
+  {
+    "tamam": true,
+    "ad": "hoca özet sayfası",
+    "not": "TEST-BOT Faz0 Denemesi · 1.12.2026 09:44 Oyun Kişi / soru Hak Otomatik Ort. tamamlama İlk dokunma 3 sn altı 3 ile 6 sn 6 sn ve üstü Hedefi Vur 1 / 1 1 0 (%0) 1."
+  },
+  {
+    "tamam": true,
+    "ad": "süre eşiği uyarısı görünür (ortalama 2)",
+    "not": ""
+  },
+  {
+    "tamam": true,
+    "ad": "özet dosya olarak iner, cihaz kimliği içermez",
+    "not": "beceri-ozeti-2026-12-01.csv"
+  },
+  {
+    "tamam": true,
+    "ad": "sayfa hatası yok",
+    "not": ""
+  }
+]

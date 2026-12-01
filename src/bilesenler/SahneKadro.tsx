@@ -84,6 +84,7 @@ export function KadroSeridi({ veri, puanlar }: { veri: { oyuncular: EnerjiliOyun
   const gruplar = kadroGruplari(veri, puanlar)
   const yer = kadroYerlesimi(gruplar, genislik - sagPay)
   const darSatir = yer.dar ? Math.ceil(gruplar.length / 2) : 1
+  const darEni = (genislik - sagPay) / Math.min(2, gruplar.length)
   const boy = darSatir * (BASLIK_BOY + yer.satir * HUCRE_BOY) + 6
   usePerdeDegiskeni('--kadro-alt', gorunur ? `${boy}px` : '0px')
   useEffect(() => {
@@ -105,11 +106,11 @@ export function KadroSeridi({ veri, puanlar }: { veri: { oyuncular: EnerjiliOyun
         right: 'var(--perde-sag, 0px)',
         bottom: 'var(--perde-alt, 0px)',
         height: boy,
-        gridTemplateColumns: yer.dar ? 'repeat(2, minmax(0, 1fr))' : yer.sutunlar.map((s) => `minmax(0, ${s}fr)`).join(' '),
+        gridTemplateColumns: yer.dar ? `repeat(${Math.min(2, gruplar.length)}, minmax(0, 1fr))` : yer.sutunlar.map((s) => `minmax(0, ${s}fr)`).join(' '),
       }}
     >
       {gruplar.map((g, i) => (
-        <Sutun key={g.anahtar} g={g} sutun={yer.sutunlar[i]} satir={yer.satir} sayfa={sayfa} hucreEni={(yer.dar ? (genislik - sagPay) / 2 : ((genislik - sagPay) * yer.sutunlar[i]) / yer.sutunlar.reduce((a, s) => a + s, 0)) / yer.sutunlar[i]} />
+        <Sutun key={g.anahtar} g={g} sutun={yer.sutunlar[i]} satir={yer.satir} sayfa={sayfa} hucreEni={(yer.dar ? darEni : ((genislik - sagPay) * yer.sutunlar[i]) / yer.sutunlar.reduce((a, s) => a + s, 0)) / yer.sutunlar[i]} />
       ))}
     </section>
   )

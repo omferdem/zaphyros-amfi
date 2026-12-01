@@ -1,5 +1,32 @@
 # Sürüm Geçmişi
 
+## v0.79.0 (1 Aralık 2026)
+`0065_oyuncu_anahtari_prova.sql` ve `0066_oyun_kurali.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, onayla uygulandı.
+
+**Kişi ve enerji görünürlüğü**
+- Her yarışmada sahnenin altında **kadro şeridi**: her öğrencinin avatarı, adı, sırası, puanı ve enerjisi takım sütunlarında. 72 kişiye kadar herkes aynı anda görünür; üstünde liste 5 saniyede bir döner, her takımın ilk üçü ekranda kalır. Takımsız öğrenciler ayrı sütunda.
+- Sağdaki enerji paneli artık "ilk 8 + son 3" diye kısaltmaz; herkes listededir ve liste kendiliğinden kayar. Sahnesiz yarışmanın alttaki eski şeridinin yerini kadro şeridi aldı.
+- Telefonda üstte duran **kimlik şeridi**: avatar, ad, sıra, puan, enerji, takım toplamı ve ortalaması. İlk sorudan önce ve derste de görünür; enerji düşükse uyarır.
+- Öğrencinin avatarı, hayvanı, rengi ve sahne karakteri artık tek kuraldan çıkar; sahnedeki karakterin yanında aynı rozet durur.
+- Aynı görünen adlı iki öğrenci takım ve enerji eşleştirmesinde karışmaz (sunucu oyuncu anahtarı verir).
+- Sahnedeki okunmayacak kadar küçük adlar kaldırıldı. Zirve'de tırmanıcılar takım grubunun altında kalmaz; Halat'ta soru açıkken katılan hemen ipe geçer; oyun önizlemesinde adsız örnek karakter yerine örnek kadro görünür.
+- Bağlantı aksarsa panel son bilinen takımları korur ve uyarı gösterir; takım bekleyen telefon 3 saniyede bir sorar. Kumandada "Katılmayan N kişi".
+
+**Bilgi ve atış anlatımı** (Okçuluk, Dart, Keskin Nişancı, Mahalle Kapışması)
+- Telefonda "Soru / Atış" şeridi ve "Doğru bil, atış kazan." (Kapışma'da "hamle"); perdede soru boyunca tek satır kural.
+- Doğru bilene atıştan önce kısa "Doğru bildin" bilgisi. Atışı olmayana tek kalıp yazı. Süre dolunca davranış aynı, yazı tek biçimde.
+- İlk soruda cihaz başına bir kez puansız deneme; kumandadan 15 saniyelik **ısınma turu** ve **Atışları durdur** tuşu.
+- Oyun seçiminde ve oyun kartında "Nasıl anlatılır?" cümlesi. Her oyunun tek kuralı `src/lib/oyun.ts` içinde.
+
+**Yorumlar (belirsiz kalan yerlerde seçilen yol)**
+- Sonuç satırı "Soru +979 · Atış +60" yazar; toplam yazılmaz, çünkü soru puanı ile atış puanı ayrı sayılır ve toplamları hiçbir sıralamada kullanılmaz.
+- Durdurma kararı veritabanında tutulur (yalnız hoca ya da kumanda yazar); telefonlara haber yayınla gider. Atış yapmayanlar süre dolmuş gibi tamamlanır.
+- Kadro şeridi kalabalık takımda satırı 9'a, yüksekliği 188 px'e kadar çıkarır. Dar hücrede ad 6 harften kısa yazılır; yazı boyutu 14 px'in altına inmez.
+- Bireysel oyunlarda "Nasıl anlatılır?" cümlesi "Doğru cevap sizi ileri taşır." biçimindedir.
+- Kısa ekranda (yükseklik 800 px altı) şerit açıkken sahnedeki uzun oyun açıklaması gizlenir.
+
+Testler: `scripts/kadro-testi.mjs` (15 oyun; 40, 120 ve 250 sanal öğrenci), `scripts/atis-dugmeleri-testi.mjs`, genişletilen `hedef-testi.mjs` ve `enerji-testi.mjs --takimsiz`.
+
 ## v0.78.1 (30 Kasım 2026)
 Yeni veritabanı değişikliği yok.
 - "Beceri denemesi özeti" sayfasında **Dosya olarak indir** (.csv, Excel ile açılır; ad ve cihaz kimliği içermez).

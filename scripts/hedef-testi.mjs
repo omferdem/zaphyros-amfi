@@ -129,13 +129,23 @@ async function main() {
         await sik.waitFor({ timeout: 15000 })
         await sik.click()
         await perde.waitForTimeout(4500)
+        if (q === 1) {
+          denetle(`${mod}: soru açıkken telefonda "Soru" aşaması ve slogan`, /Doğru bil, atış kazan\./.test(await tel.locator('[data-denetim="faz-seridi"][data-asama="soru"]').innerText({ timeout: 3000 }).catch(() => '')))
+          denetle(`${mod}: ilk soruda puansız ısınma kartı`, (await tel.locator('[data-denetim="isinma"]').count()) === 1)
+          denetle(`${mod}: perdede soru boyunca tek satır kural`, (await perde.locator('[data-denetim="kural-satiri"]').count()) === 1)
+        }
         const goster = perde.getByRole('button', { name: 'Cevabı göster' })
         if (await goster.count()) await goster.first().click().catch(() => {})
         const nisan = tel.locator('[data-denetim="hedef-nisan"]')
+        if (q === 1) denetle(`${mod}: atıştan önce "Doğru bildin" bilgisi`, await tel.locator('[data-denetim="hak-ani"]').waitFor({ timeout: 6000 }).then(() => true, () => false))
         const geldi = await nisan.waitFor({ timeout: 7000 }).then(() => true, () => false)
         const beklenen = !yanlis || teselliAcik
         denetle(`${mod} soru ${q}: nişan ekranı ${beklenen ? 'açılır' : 'açılmaz (hak yok)'}`, geldi === beklenen)
         if (geldi) {
+          if (q === 1) {
+            const ilkMetin = await nisan.innerText()
+            denetle(`${mod}: atış ekranında "Atış" aşaması, ısınma kartı yok, süre baştan başlar`, (await nisan.locator('[data-denetim="faz-seridi"][data-asama="atis"]').count()) === 1 && (await tel.locator('[data-denetim="isinma"]').count()) === 0 && /(^|\s)8s/.test(ilkMetin), ilkMetin.replace(/\s+/g, ' ').slice(0, 80))
+          }
           await tel.waitForTimeout(700)
           const kaplar = await tel.evaluate(() => {
             const k = document.querySelector('[data-denetim="hedef-nisan"]')
@@ -165,8 +175,10 @@ async function main() {
           const sonuc = tel.locator('[data-denetim="hedef-sonuc"]')
           const var_ = await sonuc.waitFor({ timeout: 6000 }).then(() => true, () => false)
           denetle(`${mod} soru ${q}: telefonda atış sonucu`, var_, var_ ? (await sonuc.innerText()).replace(/\s+/g, ' ') : '')
+          if (q === 1) denetle(`${mod}: tek sonuç satırı "Soru +… · Atış +…"`, /Soru \+\d+ · Atış \+\d+/.test((await sonuc.innerText()).replace(/\s+/g, ' ')))
           await tel.screenshot({ path: join(CIKTI, `${mod}-${q}-telefon-sonuc.png`), fullPage: true })
         } else {
+          denetle(`${mod} soru ${q}: atışı olmayana tek kalıp yazı`, /Bu soruda atışın yok\. Sonraki soruyu bilirsen kazanırsın\./.test(await tel.locator('body').innerText()))
           await tel.screenshot({ path: join(CIKTI, `${mod}-${q}-telefon-sonuc.png`), fullPage: true })
         }
         if (q === 5) {
@@ -194,7 +206,7 @@ async function main() {
       const finalMetni = (await perde.locator('body').innerText()).replace(/\s+/g, ' ')
       denetle(`${mod}: finalde Nişancı ödülü${BIREYSEL ? '' : ' ve kazanan takım'}`, /Nişancı ödülü/.test(finalMetni) && /Kazanan takım/.test(finalMetni) !== BIREYSEL)
       const telMetni = (await tel.locator('body').innerText()).replace(/\s+/g, ' ')
-      denetle(`${mod}: telefonda enerji satırı ve takım toplamı`, (await tel.locator('[data-denetim="telefon-enerji"]').count()) === 1 && (BIREYSEL || /Kırmızı[^:]*:\s*\d+/.test(await tel.locator('[data-denetim="telefon-enerji"]').innerText())))
+      denetle(`${mod}: telefonda enerji satırı ve takım toplamı`, (await tel.locator('[data-denetim="telefon-enerji"]').count()) === 1 && (BIREYSEL || /Kırmızı\s+toplam \d+/.test(await tel.locator('[data-denetim="telefon-enerji"]').innerText())))
       denetle(`${mod}: telefon finalinde nişan puanı`, /nişan puanı/.test(telMetni) && /nişancı arasında/.test(telMetni))
 
       const { data: atis } = await hoca.from('hedef_atislari').select('cihaz_id, step_id, halka, puan, otomatik, zor, teselli, atildi').eq('session_id', o.id)

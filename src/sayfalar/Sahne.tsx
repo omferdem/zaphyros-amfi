@@ -542,7 +542,7 @@ export default function Sahne() {
     setTurModu(mod)
     setTurTakimli(takimliMi(mod) || (mod !== null && TAKIM_SECILEBILIR.includes(mod) && grup !== null))
     if (lobiyle) setLobi({ ad: paketAdi, mod, sayi: sorular.length, sureDk: lobiyle.sureDk, ilk: idler[0] ?? null })
-    setGeriAl({ tur: turId, ad: mod ? OYUNLAR[mod].ad : 'Zapoot', kural: !lobiyle && mod ? (OYUNLAR[mod].nasil.split(/(?<=[.!?])\s+/)[1] ?? OYUNLAR[mod].nasil) : null, kalan: 5 })
+    setGeriAl({ tur: turId, ad: mod ? OYUNLAR[mod].ad : 'Zapoot', kural: !lobiyle && mod ? OYUNLAR[mod].kural : null, kalan: 5 })
   }
 
   // Hedefi Vur lobisi: biçim (okçuluk / dart) ve teselli hakkı; ikisi de oyun turuna yazılır, sunucu oradan okur
@@ -1760,6 +1760,11 @@ function SoruSahnesi({
           </div>
         )}
         <div className="cam-panel rounded-2xl px-4 py-2 flex flex-wrap items-center justify-center gap-3 max-w-full">
+          {beceriOyunuMu(oyunKilitli.oyun) && (
+            <p className="w-full text-center text-sm font-bold text-amber-200 leading-tight" data-denetim="kural-satiri">
+              {OYUNLAR[oyunKilitli.oyun].kural}
+            </p>
+          )}
           <span className="text-sm font-mono text-fuchsia-300">
             Soru {durum ? `${durum.sira} / ${durum.toplam}` : ''}
           </span>

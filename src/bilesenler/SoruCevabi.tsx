@@ -8,6 +8,10 @@ import { ZE_SIKLAR, bitisAni } from '../lib/yarisma'
 import Konfeti from './Konfeti'
 import UiGorsel from './UiGorsel'
 import HedefAtisi from './HedefAtisi'
+import HakAni from './HakAni'
+import FazSeridi from './FazSeridi'
+import IsinmaKarti, { isinmaGoruldu } from './IsinmaKarti'
+import type { OyunAnahtari } from '../lib/oyun'
 import { titret } from '../lib/titresim'
 
 type SoruAdimi = NonNullable<DersDurumu['adim']>
@@ -43,7 +47,7 @@ function cevapAnahtari(adim: string) {
  * Öğrenci telefonunda bilgi yarışması sorusu. Yoklaması alınan öğrenci adıyla yarışır;
  * yoklamasız derste önce takma ad sorulur.
  */
-export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false }: { oturum: string; adim: SoruAdimi; yoklamali: boolean; /** Ders oturumu (ders dışı etkinlik değil): kodla giren öğrenci numarasını yazar, yalnızca kimlik içindir, yoklama yazmaz */ numarali?: boolean }) {
+export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, atis }: { oturum: string; adim: SoruAdimi; yoklamali: boolean; /** Ders oturumu (ders dışı etkinlik değil): kodla giren öğrenci numarasını yazar, yalnızca kimlik içindir, yoklama yazmaz */ numarali?: boolean; /** Perdedeki oyunun atış ya da hamle aşaması (yoksa mod null) */ atis?: { mod: OyunAnahtari | null; dur: boolean } }) {
   const [takmaAd, setTakmaAd] = useState(() => oku(takmaAdAnahtari(oturum)))
   const [secim, setSecim] = useState<number | null>(() => {
     const k = oku(cevapAnahtari(adim.id))
@@ -153,6 +157,7 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false }
           <UiGorsel ad={maskot} boyut={160} />
         </div>
       )}
+      {atis?.mod && !sonucta && <FazSeridi mod={atis.mod} asama="soru" />}
       {/* Soru başlığı + geri sayım halkası */}
       <div className="glass-panel p-4 flex items-center gap-3.5">
         {acik && kalan !== null && (
@@ -200,11 +205,18 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false }
       )}
       {sonucta && sonucum === null && <p className="text-slate-400 text-sm text-center">Sonuç geliyor…</p>}
       {sonucta && sonucum?.dogru && <Konfeti adet={36} />}
-      {/* Beceri aşaması olan oyunlarda nişan ekranı; öteki oyunlarda hiçbir şey çizmez */}
-      {sonucta && sonucum?.cevapladi && <HedefAtisi oturum={oturum} kaydet={!numarali} />}
-      {/* Mermi biriktiği için bu soruyu cevaplamayan öğrenci de atabilir */}
-      {sonucta && <NisanAtisi oturum={oturum} kaydet={!numarali} />}
-      {sonucta && sonucum?.cevapladi && <KavgaHamlesi oturum={oturum} kaydet={!numarali} />}
+      {/* Beceri aşaması olan oyunlarda nişan ekranı; öteki oyunlarda hiçbir şey çizmez. Mermi biriktiği için bu soruyu
+          cevaplamayan öğrenci de Keskin Nişancı'da atabilir */}
+      {sonucta && sonucum && (
+        <HakAni goster={!!atis?.mod && sonucum.dogru === true && !atis.dur} hamle={atis?.mod === 'kavga'}>
+          {sonucum.cevapladi && <HedefAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />}
+          <NisanAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.cevapladi && sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />
+          {sonucum.cevapladi && <KavgaHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur} />}
+        </HakAni>
+      )}
+
+      {/* Oyunu ilk kez gören cihaz, ilk soruda cevap süresi işlerken puansız bir deneme yapabilir */}
+      {atis?.mod && !sonucta && adim.sira === 1 && !isinmaGoruldu(atis.mod) && <IsinmaKarti mod={atis.mod} />}
 
       {/* Şıklar: açıkken dokunma kartları, sonuçta yüzdeli çubuklar */}
       {!sonucta ? (

@@ -2,6 +2,7 @@ import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import type { Adim } from '../lib/tipler'
 import OyunOnizleme from './OyunOnizleme'
 import { AltSerit } from './PerdeKabugu'
+import NasilAnlatilir from './NasilAnlatilir'
 
 /**
  * Akıştaki "oyun" adımının perde görünümü: oyunun gerçek sahnesi, örnek oyuncularla kendi kendine oynar
@@ -22,6 +23,7 @@ export default function OyunSahnesi({ adim, ac, adlar }: { adim: Adim; ac: (oyun
             {o.emoji} {adim.ayar.baslik || o.ad}
           </p>
           <p className="text-sm text-slate-300 leading-snug">{adim.ayar.aciklama || o.nasil}</p>
+          <NasilAnlatilir oyun={anahtar} />
         </div>
         <div className="flex flex-col items-center gap-1">
           <button className="parlak-buton rounded-2xl px-7 py-3 text-lg font-bold" onClick={() => ac(anahtar)}>

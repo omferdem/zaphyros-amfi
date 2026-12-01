@@ -24,6 +24,7 @@ import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KavgaPaneli, KulePaneli, Nisan
 import { MOD_METINLERI, useYoklamaOzeti } from '../lib/oturumBaglami'
 import YedekYoklama from '../bilesenler/YedekYoklama'
 import { EnerjiOzeti } from '../bilesenler/EnerjiPaneli'
+import AtisDugmeleri from '../bilesenler/AtisDugmeleri'
 import { onayla } from '../lib/pencere'
 
 interface KumandaDurumu extends DersDurumu {
@@ -277,6 +278,7 @@ export default function Kumanda() {
           {anahtar && <HocaYarisiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
           {anahtar && <MerdivenPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
           {anahtar && <KumandaBaslat oturum={oturum} anahtar={anahtar} />}
+          {anahtar && <AtisDugmeleri oturum={oturum} anahtar={anahtar} soruDurumu={durum.adim?.soru_durum ?? null} />}
           {anahtar && <EnerjiOzeti oturum={oturum} anahtar={anahtar} />}
           {anahtar && <ZombiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
           {anahtar && <RoketPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}

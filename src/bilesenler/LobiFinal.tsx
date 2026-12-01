@@ -131,9 +131,8 @@ export function Lobi({
     await yukle()
   }
 
-  const kural = mod ? OYUNLAR[mod].nasil : 'Sorular tek tek perdeye gelir. Telefonundan cevap ver; ne kadar hızlı ve doğru bilirsen o kadar çok puan alırsın.'
   // Geri sayımda tek cümlelik kural: öğrenci ne yapacağını bilsin
-  const kuralCumlesi = kural.split(/(?<=[.!?])\s+/).slice(1, 2)[0] ?? kural.split(/(?<=[.!?])\s+/)[0]
+  const kuralCumlesi = mod ? OYUNLAR[mod].kural : 'Telefonundan cevap ver; ne kadar hızlı ve doğru bilirsen o kadar çok puan alırsın.'
   const takimSutunlari = Array.from({ length: takimSayisi }, (_, i) => ({
     takim: i + 1,
     adlar: takimlar.find((t) => t.takim === i + 1)?.adlar ?? [],

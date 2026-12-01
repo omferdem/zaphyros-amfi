@@ -11,6 +11,7 @@ import type { Soru } from '../lib/tipler'
 import { useSahne } from '../lib/katmanlar'
 import { OyunKapagi } from './UiGorsel'
 import { bildir } from '../lib/pencere'
+import NasilAnlatilir from './NasilAnlatilir'
 
 export interface TurIstegi {
   ad: string
@@ -24,78 +25,22 @@ export interface TurIstegi {
 }
 
 type Etiket = 'bireysel' | 'takim' | 'ikisi'
-const OYUN_LISTESI: { anahtar: OyunAnahtari; etiket: Etiket; kural: string }[] = [
-  {
-    anahtar: 'orman',
-    etiket: 'bireysel',
-    kural: 'Patikada yürü, kalplerini koru; kurda yakalanma.',
-  },
-  {
-    anahtar: 'zombi',
-    etiket: 'bireysel',
-    kural: 'Doğru cevap bir kat çıkarır; zombiler yaklaşır.',
-  },
-  {
-    anahtar: 'roket',
-    etiket: 'bireysel',
-    kural: 'Doğru cevap roketi ileri iter; ilk varan kazanır.',
-  },
-  {
-    anahtar: 'arena',
-    etiket: 'bireysel',
-    kural: 'Yanlış can götürür; son kalan kazanır.',
-  },
-  {
-    anahtar: 'kavga',
-    etiket: 'takim',
-    kural: 'Bilen hamle seçer; salto, yumruk, tekme dengesi.',
-  },
-  {
-    anahtar: 'nisan',
-    etiket: 'ikisi',
-    kural: 'Bilen mermi kazanır; dürbünle hedef vurur.',
-  },
-  {
-    anahtar: 'okculuk',
-    etiket: 'ikisi',
-    kural: 'Bilen ok atar; rüzgâra karşı nişan al.',
-  },
-  {
-    anahtar: 'dart',
-    etiket: 'ikisi',
-    kural: 'Bilen dart atar; hızlı nişan.',
-  },
-  {
-    anahtar: 'ejderha',
-    etiket: 'ikisi',
-    kural: 'Sınıf birlikte ejderhaya vurur.',
-  },
-  {
-    anahtar: 'merdiven',
-    etiket: 'ikisi',
-    kural: 'Sınıf tek yarışmacı gibi basamak çıkar.',
-  },
-  { anahtar: 'hoca', etiket: 'ikisi', kural: 'Sınıf hocaya karşı oynar.' },
-  {
-    anahtar: 'halat',
-    etiket: 'takim',
-    kural: 'İki takım halatı kendine çeker.',
-  },
-  {
-    anahtar: 'kule',
-    etiket: 'takim',
-    kural: 'Her doğru takımın kulesine kat ekler.',
-  },
-  {
-    anahtar: 'kale',
-    etiket: 'takim',
-    kural: 'Ordular rakip kaleyi kuşatır.',
-  },
-  {
-    anahtar: 'takim',
-    etiket: 'takim',
-    kural: 'Takım puanı üye başına ortalamadır.',
-  },
+const OYUN_LISTESI: { anahtar: OyunAnahtari; etiket: Etiket }[] = [
+  { anahtar: 'orman', etiket: 'bireysel' },
+  { anahtar: 'zombi', etiket: 'bireysel' },
+  { anahtar: 'roket', etiket: 'bireysel' },
+  { anahtar: 'arena', etiket: 'bireysel' },
+  { anahtar: 'kavga', etiket: 'takim' },
+  { anahtar: 'nisan', etiket: 'ikisi' },
+  { anahtar: 'okculuk', etiket: 'ikisi' },
+  { anahtar: 'dart', etiket: 'ikisi' },
+  { anahtar: 'ejderha', etiket: 'ikisi' },
+  { anahtar: 'merdiven', etiket: 'ikisi' },
+  { anahtar: 'hoca', etiket: 'ikisi' },
+  { anahtar: 'halat', etiket: 'takim' },
+  { anahtar: 'kule', etiket: 'takim' },
+  { anahtar: 'kale', etiket: 'takim' },
+  { anahtar: 'takim', etiket: 'takim' },
 ]
 const ETIKET_METNI: Record<Etiket, string> = {
   bireysel: 'bireysel',
@@ -254,10 +199,11 @@ export function OyunSihirbazi({
                   <OyunKapagi oyun={o.anahtar} boyut={56} className="float-left mr-3 mb-1" />
                   <b className="text-sm">{OYUNLAR[o.anahtar].ad}</b>
                   <span className="ml-2 text-[11px] rounded-full bg-white/10 px-2 py-0.5 text-slate-300">{ETIKET_METNI[o.etiket]}</span>
-                  <span className="block text-xs text-slate-400 mt-1">{o.kural}</span>
+                  <span className="block text-xs text-slate-400 mt-1">{OYUNLAR[o.anahtar].kural}</span>
                 </button>
               ))}
             </div>
+            <NasilAnlatilir key={oyun} oyun={oyun} />
             {ZORLUK_OYUNLARI.includes(oyun) && (
               <div className="space-y-1.5 pt-1">
                 <p className="text-xs font-bold text-slate-300">Zorluk</p>

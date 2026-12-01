@@ -4,6 +4,7 @@ import { cihazKimligi } from '../lib/cihaz'
 import { HEDEF_SURESI_MS, halkaAdi, hedefKonumu, ruzgar, type HedefBicimi } from '../lib/hedef'
 import { supabase } from '../lib/supabase'
 import HedefTahtasi from './HedefTahtasi'
+import FazSeridi from './FazSeridi'
 import { titresimAcikMi, titresimAyarla, titret } from '../lib/titresim'
 import { gorselAdresi } from './Gorsel'
 import { useBeceriKaydi } from '../lib/beceriKaydi'
@@ -25,7 +26,7 @@ const OTOMATIK_ANI = 10_700
  * Telefondaki beceri aşaması: soru sonucu açılınca doğru bilen öğrenci 8 saniye içinde nişan noktasını durdurur.
  * Oyun "Hedefi Vur" değilse hiçbir şey çizmez. Dokunuşta yalnızca geçen süre gönderilir; puanı sunucu hesaplar.
  */
-export default function HedefAtisi({ oturum, kaydet = false }: { oturum: string; /** Etkinlikte beceri denemesi kaydı tutulur */ kaydet?: boolean }) {
+export default function HedefAtisi({ oturum, kaydet = false, soruPuani = null, durduruldu = false }: { oturum: string; /** Etkinlikte beceri denemesi kaydı tutulur */ kaydet?: boolean; /** Bu sorudan alınan puan */ soruPuani?: number | null; durduruldu?: boolean }) {
   const [d, setD] = useState<Durum>({ asama: 'yok' })
   const [ms, setMs] = useState(0)
   const [hata, setHata] = useState(false)
@@ -82,7 +83,7 @@ export default function HedefAtisi({ oturum, kaydet = false }: { oturum: string;
     [oturum, sonucuGoster],
   )
 
-  const nisan = d.asama === 'nisan' ? d : null
+  const nisan = d.asama === 'nisan' && !durduruldu ? d : null
   useEffect(() => {
     if (!nisan) return
     let kare = 0
@@ -118,7 +119,8 @@ export default function HedefAtisi({ oturum, kaydet = false }: { oturum: string;
   }
 
   if (d.asama === 'yok') return null
-  if (d.asama === 'hak_yok') return <p className="glass-panel p-3.5 text-sm text-center text-slate-300">🎯 Bu soruda atış hakkın yok. Sonraki soruyu bil, nişan al.</p>
+  if (d.asama === 'hak_yok') return <p className="glass-panel p-3.5 text-sm text-center text-slate-300" data-denetim="atis-yok">🎯 Bu soruda atışın yok. Sonraki soruyu bilirsen kazanırsın.</p>
+  if (d.asama === 'nisan' && durduruldu) return <p className="glass-panel p-3.5 text-sm text-center text-slate-300" data-denetim="atis-durdu">✋ Hocan atışları durdurdu.</p>
 
   if (d.asama === 'sonuc') {
     const a = d.atis
@@ -128,8 +130,10 @@ export default function HedefAtisi({ oturum, kaydet = false }: { oturum: string;
           <circle cx={a.x * 100} cy={a.y * 100} r="7" fill="#22e3d2" stroke="#0f172a" strokeWidth="3" />
         </HedefTahtasi>
         <p className="font-display font-extrabold text-2xl">{halkaAdi(a.halka)}</p>
-        <p className="font-mono font-bold text-ze-lime">+{a.puan} nişan puanı</p>
-        {a.otomatik && <p className="text-xs text-slate-400">Süre doldu: atış kendiliğinden yapıldı, puanı yarım.</p>}
+        <p className="font-mono font-bold text-ze-lime" data-denetim="sonuc-satiri">
+          {soruPuani !== null ? `Soru +${soruPuani} · ` : ''}Atış +{a.puan}
+        </p>
+        {a.otomatik && <p className="text-xs text-slate-400">Süre doldu: otomatik atış, puanı yarım.</p>}
         {d.toplam !== null && <p className="text-xs text-slate-300">Toplam nişan puanın: {d.toplam}</p>}
         <button
           className="text-xs text-slate-400 underline py-1"
@@ -152,6 +156,7 @@ export default function HedefAtisi({ oturum, kaydet = false }: { oturum: string;
   // Gövdeye taşınır: üstteki kartların hareket efekti "fixed" katmanı kendi içine hapseder, tepki şeridi de üstüne binerdi
   return createPortal(
     <div onPointerDownCapture={ilkDokunma} className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none touch-none" data-denetim="hedef-nisan" role="dialog" aria-label="Nişan al">
+      <FazSeridi mod={d.bicim} asama="atis" />
       <div className="flex items-center justify-between gap-2">
         <p className="font-display font-extrabold text-lg flex items-center gap-2">
           <img src={gorselAdresi(d.bicim === 'dart' ? 'ok-dart.webp' : 'ok-yay.webp')} alt="" width={40} height={40} className="w-10 h-10 object-contain" onError={(e) => (e.currentTarget.hidden = true)} />

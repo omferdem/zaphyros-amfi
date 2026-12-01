@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { NEFES_MS, NISAN_BOY, NISAN_EN, NISAN_SURESI_MS, nisanHedefleri, nisanIsabeti, nisanSallantisi } from '../lib/nisan'
 import { titresimAcikMi, titresimAyarla, titret } from '../lib/titresim'
 import NisanHedefiCizimi from './NisanHedefiCizimi'
+import FazSeridi from './FazSeridi'
 import { gorselAdresi } from './Gorsel'
 import { useBeceriKaydi } from '../lib/beceriKaydi'
 
@@ -48,7 +49,7 @@ const sinirla = (n: number, en: number) => Math.max(0, Math.min(en, n))
  * kaldırılınca atış gider. Atışlar mermi bitince ya da süre dolunca tek mesajda gönderilir; isabeti sunucu hesaplar.
  * Oyun "Keskin Nişancı" değilse hiçbir şey çizmez.
  */
-export default function NisanAtisi({ oturum, kaydet = false }: { oturum: string; /** Etkinlikte beceri denemesi kaydı tutulur */ kaydet?: boolean }) {
+export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, durduruldu = false }: { oturum: string; /** Etkinlikte beceri denemesi kaydı tutulur */ kaydet?: boolean; /** Bu sorudan alınan puan */ soruPuani?: number | null; durduruldu?: boolean }) {
   const [d, setD] = useState<Durum>({ asama: 'yok' })
   const [ms, setMs] = useState(0)
   const [nisan, setNisan] = useState({ x: NISAN_EN / 2, y: NISAN_BOY / 2 })
@@ -113,7 +114,7 @@ export default function NisanAtisi({ oturum, kaydet = false }: { oturum: string;
     [oturum, sonucuGoster],
   )
 
-  const acik = d.asama === 'nisan' ? d : null
+  const acik = d.asama === 'nisan' && !durduruldu ? d : null
 
   const ates = useCallback(
     (otomatik: boolean) => {
@@ -186,7 +187,8 @@ export default function NisanAtisi({ oturum, kaydet = false }: { oturum: string;
   }
 
   if (d.asama === 'yok') return null
-  if (d.asama === 'hak_yok') return <p className="glass-panel p-3.5 text-sm text-center text-slate-300">🎯 Mermin yok. Sonraki soruyu bil, bir mermi kazan.</p>
+  if (d.asama === 'hak_yok') return <p className="glass-panel p-3.5 text-sm text-center text-slate-300" data-denetim="atis-yok">🎯 Merminiz bitti. Doğru bil, yeni mermi kazan.</p>
+  if (d.asama === 'nisan' && durduruldu) return <p className="glass-panel p-3.5 text-sm text-center text-slate-300" data-denetim="atis-durdu">✋ Hocan atışları durdurdu.</p>
 
   if (d.asama === 'sonuc') {
     const puan = d.atislar.reduce((t, a) => t + a.puan, 0)
@@ -195,7 +197,10 @@ export default function NisanAtisi({ oturum, kaydet = false }: { oturum: string;
     return (
       <div className="glass-panel p-4 space-y-2 text-center animate-pop" data-denetim="nisan-sonuc">
         <p className="font-display font-extrabold text-2xl">{isabet === 0 ? 'Iska' : `${isabet} isabet!`}</p>
-        <p className="font-mono font-bold text-ze-lime">+{puan} nişan puanı</p>
+        <p className="font-mono font-bold text-ze-lime" data-denetim="sonuc-satiri">
+          {soruPuani !== null ? `Soru +${soruPuani} · ` : ''}Atış +{puan}
+        </p>
+        {atilan.some((a) => a.otomatik) && <p className="text-xs text-slate-400">Süre doldu: otomatik atış, puanı yarım.</p>}
         <p className="text-xs text-slate-300">
           {kalan > 0 ? `${kalan} mermin sonraki soruya kaldı. ` : ''}
           {isabet > 0 ? 'Aynı hedefi senden önce vuran olduysa puan yarıya iner.' : ''}
@@ -225,6 +230,7 @@ export default function NisanAtisi({ oturum, kaydet = false }: { oturum: string;
   const nefes = tutulan === 0 ? 1 : Math.max(0, 1 - tutulan / NEFES_MS)
   return createPortal(
     <div onPointerDownCapture={ilkDokunma} className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none touch-none" data-denetim="nisan" role="dialog" aria-label="Nişan al">
+      <FazSeridi mod="nisan" asama="atis" />
       <div className="flex items-center justify-between gap-2">
         <p className="font-display font-extrabold text-lg" data-denetim="mermi" aria-label={`${d.mermi - atilan.length} mermi`}>
           🎯 {'●'.repeat(d.mermi - atilan.length)}

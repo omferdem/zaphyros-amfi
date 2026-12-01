@@ -9,6 +9,8 @@ import { supabase } from '../lib/supabase'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu } from '../lib/tipler'
 import SoruCevabi from '../bilesenler/SoruCevabi'
+import IsinmaKarti from '../bilesenler/IsinmaKarti'
+import { useOyunDurumu } from '../lib/atisKanali'
 import { EtkinlikCevabi } from '../bilesenler/Etkinlik'
 import { useSlaytGorseli } from '../lib/gorsel'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
@@ -528,6 +530,10 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
     bilgiYenile()
   }
   const adim = durum?.adim
+  const atis = useOyunDurumu(oturum, `${adim?.id ?? ''}-${adim?.soru_durum ?? ''}`)
+  // Hocanın açtığı ısınma turu: kart 15 saniye görünür, soru açılırsa kaybolur
+  const [kapanan, setKapanan] = useState(0)
+  const isinmaTuru = atis.isinma > kapanan && !!atis.mod && !durum?.bitti && adim?.soru_durum !== 'acik'
   // Veri tasarrufu: açıkken slayt görseli telefona indirilmez (yalnızca slaytın yazısı görünür)
   const [tasarruf, setTasarruf] = useState(() => oku('amfi_veri_tasarrufu') === '1')
   const gorselGoster = !!adim?.gorsel && !!durum?.telefon_modu && !tasarruf
@@ -558,6 +564,8 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
       </header>
 
       <QuizBandi oturum={oturum} />
+
+      {isinmaTuru && !kimliksiz && <IsinmaKarti key={atis.isinma} mod={atis.mod!} sureMs={15_000} kapat={() => setKapanan(atis.isinma)} />}
 
       {adim?.tur === 'slayt' && adim.gorsel && durum?.telefon_modu && (
         <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10">
@@ -754,7 +762,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
             )}
           </div>
         ) : adim?.tur === 'soru' ? (
-          <SoruCevabi key={`${adim.id}-${takma}`} oturum={oturum} adim={adim} yoklamali={ad !== null} numarali={dersMi} />
+          <SoruCevabi key={`${adim.id}-${takma}`} oturum={oturum} adim={adim} yoklamali={ad !== null} numarali={dersMi} atis={atis} />
         ) : adim?.tur === 'fikir' || adim?.tur === 'oylama' || adim?.tur === 'video' ? (
           <EtkinlikCevabi key={adim.id} oturum={oturum} adim={adim} telefonModu={!!durum?.telefon_modu} />
         ) : adim?.tur === 'yoklama' ? (

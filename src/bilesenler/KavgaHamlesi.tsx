@@ -6,6 +6,7 @@ import { HAMLELER, HAMLE_BILGISI, KAVGA_SURESI_MS, kavgaHesapla, type Dovuscu, t
 import { takimBilgisi } from '../lib/takim'
 import { titret } from '../lib/titresim'
 import { TakimAmblemi } from './UiGorsel'
+import FazSeridi from './FazSeridi'
 import { useBeceriKaydi } from '../lib/beceriKaydi'
 
 interface Hak {
@@ -39,7 +40,7 @@ async function dovusculeriGetir(oturum: string): Promise<Dovuscu[]> {
  * Telefondaki hamle ekranı: soru sonucu açılınca doğru bilen öğrenci 8 saniye içinde bir hareket ve (üç takımda) hedef
  * seçer; tek mesaj gider. Oyun "Mahalle Kapışması" değilse hiçbir şey çizmez.
  */
-export default function KavgaHamlesi({ oturum, kaydet = false }: { oturum: string; /** Etkinlikte beceri denemesi kaydı tutulur */ kaydet?: boolean }) {
+export default function KavgaHamlesi({ oturum, kaydet = false, durduruldu = false }: { oturum: string; /** Etkinlikte beceri denemesi kaydı tutulur */ kaydet?: boolean; durduruldu?: boolean }) {
   const [d, setD] = useState<Durum>({ asama: 'yok' })
   const [takimlar, setTakimlar] = useState<Dovuscu[]>([])
   const [hedef, setHedef] = useState<number | null>(null)
@@ -52,7 +53,7 @@ export default function KavgaHamlesi({ oturum, kaydet = false }: { oturum: strin
     void supabase.rpc('kavga_baslat', { p_session: oturum, p_cihaz: cihazKimligi() }).then(async ({ data }) => {
       const v = data as Hak | null
       if (iptal || !v) return
-      if (v.hata === 'hak_yok' || v.hata === 'cevap_yok') return setD({ asama: 'bilgi', metin: '🥋 Bu soruda hamlen yok. Sonraki soruyu bil, takımın için vur.' })
+      if (v.hata === 'hak_yok' || v.hata === 'cevap_yok') return setD({ asama: 'bilgi', metin: '🥋 Bu soruda hamlen yok. Sonraki soruyu bilirsen kazanırsın.' })
       if (v.hata === 'takim_yok') return setD({ asama: 'bilgi', metin: '🥋 Hamle yapmak için bir takımda olmalısın.' })
       if (v.hata || !v.takim || !v.takim_sayisi) return
       const liste = await dovusculeriGetir(oturum)
@@ -71,7 +72,7 @@ export default function KavgaHamlesi({ oturum, kaydet = false }: { oturum: strin
 
   const ilkDokunma = useBeceriKaydi(oturum, 'kavga', kaydet, d.asama === 'secim' ? d.sifir : null, d.asama === 'sonuc')
 
-  const secim = d.asama === 'secim' ? d : null
+  const secim = d.asama === 'secim' && !durduruldu ? d : null
   const rakipler = secim ? Array.from({ length: secim.sayi }, (_, i) => i + 1).filter((t) => t !== secim.takim) : []
   const canOf = (t: number) => takimlar.find((x) => x.takim === t)?.can ?? 100
   const yerdeMi = (t: number) => takimlar.find((x) => x.takim === t)?.yerde ?? false
@@ -115,7 +116,8 @@ export default function KavgaHamlesi({ oturum, kaydet = false }: { oturum: strin
   }, [secim])
 
   if (d.asama === 'yok') return null
-  if (d.asama === 'bilgi') return <p className="glass-panel p-3.5 text-sm text-center text-slate-300">{d.metin}</p>
+  if (d.asama === 'bilgi') return <p className="glass-panel p-3.5 text-sm text-center text-slate-300" data-denetim="atis-yok">{d.metin}</p>
+  if (d.asama === 'secim' && durduruldu) return <p className="glass-panel p-3.5 text-sm text-center text-slate-300" data-denetim="atis-durdu">✋ Hocan hamleleri durdurdu.</p>
   if (d.asama === 'sonuc') {
     const b = takimBilgisi(d.hedef)
     return (
@@ -129,16 +131,18 @@ export default function KavgaHamlesi({ oturum, kaydet = false }: { oturum: strin
             </b>
           </p>
         )}
-        {d.otomatik && <p className="text-xs text-slate-400">Süre doldu: hamle kendiliğinden seçildi, gücü yarım.</p>}
+        {d.otomatik && <p className="text-xs text-slate-400">Süre doldu: otomatik hamle, gücü yarım.</p>}
         <p className="text-xs text-slate-300">Sonucu perdede izle.</p>
       </div>
     )
   }
 
+  if (!secim) return null
   const kalan = Math.max(0, KAVGA_SURESI_MS - ms)
   const benim = takimBilgisi(d.takim)
   return createPortal(
     <div onPointerDownCapture={ilkDokunma} className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none overflow-y-auto" data-denetim="kavga" role="dialog" aria-label="Hamleni seç">
+      <FazSeridi mod="kavga" asama="atis" />
       <div className="flex items-center justify-between gap-2">
         <p className="font-display font-extrabold text-lg">
           <span className={benim.yazi}>

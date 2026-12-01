@@ -1,0 +1,329 @@
+{
+  "oyun": "nisan",
+  "adres": "https://zapedu.app/",
+  "basladi": "2026-12-01T20:43:48.687Z",
+  "kademeler": [
+    {
+      "telefon": 50,
+      "soru": "3/3",
+      "sonuc": "bitti",
+      "oyunSaniye": 92,
+      "soruGoren": "150/150",
+      "cevaplayan": 150,
+      "atisTiklamasi": 110,
+      "ulasmaP50": 214,
+      "ulasmaP95": 382,
+      "ulasmaEnGec": 442,
+      "oyun": {
+        "saniye": 92,
+        "istek": 1833,
+        "istekSaniye": 19.9,
+        "istekSaniyeEnCok": 136,
+        "telefonBasiDakika": 17.6,
+        "p50": 88,
+        "p95": 255,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "atisIstekleri": [
+          [
+            "rpc/nisan_gonder 200",
+            110
+          ]
+        ],
+        "iletiSaniye": 10.9,
+        "iletiSaniyeEnCok": 103,
+        "yollar": [
+          [
+            "rpc/nisan_benim",
+            160,
+            788
+          ],
+          [
+            "rpc/cevap_ver",
+            150,
+            113
+          ],
+          [
+            "rpc/telefon_sonucum",
+            150,
+            250
+          ],
+          [
+            "rpc/nisan_baslat",
+            150,
+            212
+          ],
+          [
+            "rpc/ders_durumu",
+            113,
+            185
+          ],
+          [
+            "rpc/nisan_gonder",
+            110,
+            198
+          ],
+          [
+            "rpc/beceri_kaydet",
+            110,
+            200
+          ],
+          [
+            "rpc/oturum_quizi",
+            90,
+            143
+          ],
+          [
+            "rpc/takim_durumum",
+            78,
+            143
+          ],
+          [
+            "rpc/sinif_durumum",
+            78,
+            133
+          ]
+        ]
+      },
+      "butun": {
+        "saniye": 99,
+        "istek": 2132,
+        "istekSaniye": 21.6,
+        "istekSaniyeEnCok": 136,
+        "telefonBasiDakika": 19.6,
+        "p50": 86,
+        "p95": 228,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "atisIstekleri": [
+          [
+            "rpc/nisan_gonder 200",
+            110
+          ]
+        ],
+        "iletiSaniye": 11.8,
+        "iletiSaniyeEnCok": 152,
+        "yollar": [
+          [
+            "rpc/nisan_benim",
+            160,
+            788
+          ],
+          [
+            "rpc/takim_durumum",
+            150,
+            109
+          ],
+          [
+            "rpc/sinif_durumum",
+            150,
+            111
+          ],
+          [
+            "rpc/cevap_ver",
+            150,
+            113
+          ],
+          [
+            "rpc/telefon_sonucum",
+            150,
+            250
+          ],
+          [
+            "rpc/nisan_baslat",
+            150,
+            212
+          ],
+          [
+            "rpc/ders_durumu",
+            142,
+            141
+          ],
+          [
+            "rpc/nisan_gonder",
+            110,
+            198
+          ],
+          [
+            "rpc/beceri_kaydet",
+            110,
+            200
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            103,
+            117
+          ]
+        ]
+      },
+      "esZamanliBaglanti": 51
+    },
+    {
+      "telefon": 100,
+      "soru": "4/4",
+      "sonuc": "bitti",
+      "oyunSaniye": 123,
+      "soruGoren": "400/400",
+      "cevaplayan": 400,
+      "atisTiklamasi": 290,
+      "ulasmaP50": 244,
+      "ulasmaP95": 590,
+      "ulasmaEnGec": 747,
+      "oyun": {
+        "saniye": 123,
+        "istek": 4138,
+        "istekSaniye": 33.8,
+        "istekSaniyeEnCok": 140,
+        "telefonBasiDakika": 17.1,
+        "p50": 100,
+        "p95": 818,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "atisIstekleri": [
+          [
+            "rpc/nisan_gonder 200",
+            290
+          ]
+        ],
+        "iletiSaniye": 22.1,
+        "iletiSaniyeEnCok": 109,
+        "yollar": [
+          [
+            "rpc/cevap_ver",
+            400,
+            103
+          ],
+          [
+            "rpc/telefon_sonucum",
+            400,
+            1045
+          ],
+          [
+            "rpc/nisan_baslat",
+            400,
+            517
+          ],
+          [
+            "rpc/nisan_benim",
+            390,
+            1357
+          ],
+          [
+            "rpc/nisan_gonder",
+            290,
+            434
+          ],
+          [
+            "rpc/beceri_kaydet",
+            290,
+            391
+          ],
+          [
+            "rpc/ders_durumu",
+            229,
+            362
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            229,
+            645
+          ],
+          [
+            "rpc/oturum_quizi",
+            189,
+            631
+          ],
+          [
+            "rpc/takim_durumum",
+            181,
+            350
+          ]
+        ]
+      },
+      "butun": {
+        "saniye": 129,
+        "istek": 4603,
+        "istekSaniye": 35.6,
+        "istekSaniyeEnCok": 173,
+        "telefonBasiDakika": 18.2,
+        "p50": 96,
+        "p95": 771,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "atisIstekleri": [
+          [
+            "rpc/nisan_gonder 200",
+            290
+          ]
+        ],
+        "iletiSaniye": 22.6,
+        "iletiSaniyeEnCok": 202,
+        "yollar": [
+          [
+            "rpc/cevap_ver",
+            400,
+            103
+          ],
+          [
+            "rpc/telefon_sonucum",
+            400,
+            1045
+          ],
+          [
+            "rpc/nisan_baslat",
+            400,
+            517
+          ],
+          [
+            "rpc/nisan_benim",
+            390,
+            1357
+          ],
+          [
+            "rpc/sinif_durumum",
+            302,
+            269
+          ],
+          [
+            "rpc/takim_durumum",
+            302,
+            284
+          ],
+          [
+            "rpc/nisan_gonder",
+            290,
+            434
+          ],
+          [
+            "rpc/beceri_kaydet",
+            290,
+            391
+          ],
+          [
+            "rpc/ders_durumu",
+            274,
+            336
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            262,
+            543
+          ]
+        ]
+      },
+      "esZamanliBaglanti": 101
+    }
+  ],
+  "durduruldu": null,
+  "toplamSaniye": 279,
+  "saglik": {
+    "p50": 81,
+    "enCok": 262
+  },
+  "enCokBaglanti": 101,
+  "sayfaHatalari": []
+}

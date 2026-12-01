@@ -1,0 +1,339 @@
+{
+  "oyun": "dart",
+  "adres": "https://zapedu.app/",
+  "basladi": "2026-12-01T20:48:39.328Z",
+  "kademeler": [
+    {
+      "telefon": 50,
+      "soru": "3/3",
+      "sonuc": "bitti",
+      "oyunSaniye": 92,
+      "soruGoren": "150/150",
+      "cevaplayan": 150,
+      "atisTiklamasi": 108,
+      "ulasmaP50": 243,
+      "ulasmaP95": 655,
+      "ulasmaEnGec": 730,
+      "oyun": {
+        "saniye": 92,
+        "istek": 1786,
+        "istekSaniye": 19.4,
+        "istekSaniyeEnCok": 86,
+        "telefonBasiDakika": 17,
+        "p50": 87,
+        "p95": 490,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "atisIstekleri": [
+          [
+            "rpc/hedef_at 200",
+            108
+          ]
+        ],
+        "iletiSaniye": 10.9,
+        "iletiSaniyeEnCok": 105,
+        "yollar": [
+          [
+            "rpc/hedef_benim",
+            158,
+            558
+          ],
+          [
+            "rpc/cevap_ver",
+            150,
+            103
+          ],
+          [
+            "rpc/telefon_sonucum",
+            150,
+            556
+          ],
+          [
+            "rpc/hedef_baslat",
+            150,
+            127
+          ],
+          [
+            "rpc/ders_durumu",
+            113,
+            109
+          ],
+          [
+            "rpc/hedef_at",
+            108,
+            118
+          ],
+          [
+            "rpc/beceri_kaydet",
+            108,
+            104
+          ],
+          [
+            "rpc/oturum_quizi",
+            89,
+            371
+          ],
+          [
+            "rpc/takim_durumum",
+            83,
+            147
+          ],
+          [
+            "rpc/sinif_durumum",
+            83,
+            113
+          ]
+        ]
+      },
+      "butun": {
+        "saniye": 98,
+        "istek": 2067,
+        "istekSaniye": 21.1,
+        "istekSaniyeEnCok": 86,
+        "telefonBasiDakika": 19,
+        "p50": 87,
+        "p95": 411,
+        "hata": 0,
+        "zamanAsimi": 0,
+        "hataTurleri": [],
+        "atisIstekleri": [
+          [
+            "rpc/hedef_at 200",
+            108
+          ]
+        ],
+        "iletiSaniye": 11.8,
+        "iletiSaniyeEnCok": 152,
+        "yollar": [
+          [
+            "rpc/hedef_benim",
+            158,
+            558
+          ],
+          [
+            "rpc/cevap_ver",
+            150,
+            103
+          ],
+          [
+            "rpc/telefon_sonucum",
+            150,
+            556
+          ],
+          [
+            "rpc/hedef_baslat",
+            150,
+            127
+          ],
+          [
+            "rpc/sinif_durumum",
+            149,
+            107
+          ],
+          [
+            "rpc/takim_durumum",
+            149,
+            116
+          ],
+          [
+            "rpc/ders_durumu",
+            142,
+            109
+          ],
+          [
+            "rpc/hedef_at",
+            108,
+            118
+          ],
+          [
+            "rpc/beceri_kaydet",
+            108,
+            104
+          ],
+          [
+            "rpc/oturum_quizi",
+            100,
+            371
+          ]
+        ]
+      },
+      "esZamanliBaglanti": 51
+    },
+    {
+      "telefon": 100,
+      "soru": "4/4",
+      "sonuc": "bitti",
+      "oyunSaniye": 130,
+      "soruGoren": "400/400",
+      "cevaplayan": 400,
+      "atisTiklamasi": 300,
+      "ulasmaP50": 276,
+      "ulasmaP95": 596,
+      "ulasmaEnGec": 809,
+      "oyun": {
+        "saniye": 130,
+        "istek": 4167,
+        "istekSaniye": 32,
+        "istekSaniyeEnCok": 134,
+        "telefonBasiDakika": 16.2,
+        "p50": 99,
+        "p95": 5021,
+        "hata": 2,
+        "zamanAsimi": 2,
+        "hataTurleri": [
+          [
+            "rpc/telefon_sonucum 500",
+            2
+          ]
+        ],
+        "atisIstekleri": [
+          [
+            "rpc/hedef_at 200",
+            300
+          ]
+        ],
+        "iletiSaniye": 21.1,
+        "iletiSaniyeEnCok": 112,
+        "yollar": [
+          [
+            "rpc/cevap_ver",
+            400,
+            6718
+          ],
+          [
+            "rpc/telefon_sonucum",
+            400,
+            5702
+          ],
+          [
+            "rpc/hedef_benim",
+            399,
+            1656
+          ],
+          [
+            "rpc/hedef_baslat",
+            398,
+            651
+          ],
+          [
+            "rpc/hedef_at",
+            300,
+            1163
+          ],
+          [
+            "rpc/beceri_kaydet",
+            299,
+            433
+          ],
+          [
+            "rpc/ders_durumu",
+            269,
+            1302
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            252,
+            4382
+          ],
+          [
+            "rpc/oturum_quizi",
+            196,
+            894
+          ],
+          [
+            "rpc/sinif_durumum",
+            191,
+            661
+          ]
+        ]
+      },
+      "butun": {
+        "saniye": 135,
+        "istek": 4591,
+        "istekSaniye": 33.9,
+        "istekSaniyeEnCok": 154,
+        "telefonBasiDakika": 17.3,
+        "p50": 95,
+        "p95": 4495,
+        "hata": 2,
+        "zamanAsimi": 2,
+        "hataTurleri": [
+          [
+            "rpc/telefon_sonucum 500",
+            2
+          ]
+        ],
+        "atisIstekleri": [
+          [
+            "rpc/hedef_at 200",
+            300
+          ]
+        ],
+        "iletiSaniye": 21.9,
+        "iletiSaniyeEnCok": 205,
+        "yollar": [
+          [
+            "rpc/cevap_ver",
+            400,
+            6718
+          ],
+          [
+            "rpc/telefon_sonucum",
+            400,
+            5702
+          ],
+          [
+            "rpc/hedef_benim",
+            399,
+            1656
+          ],
+          [
+            "rpc/hedef_baslat",
+            398,
+            651
+          ],
+          [
+            "rpc/sinif_durumum",
+            310,
+            428
+          ],
+          [
+            "rpc/takim_durumum",
+            310,
+            459
+          ],
+          [
+            "rpc/hedef_at",
+            300,
+            1163
+          ],
+          [
+            "rpc/ders_durumu",
+            299,
+            1178
+          ],
+          [
+            "rpc/beceri_kaydet",
+            299,
+            433
+          ],
+          [
+            "rpc/oturum_bilgisi",
+            270,
+            4373
+          ]
+        ]
+      },
+      "esZamanliBaglanti": 101
+    }
+  ],
+  "durduruldu": "100 telefonda 2 hata, 2 zaman aşımı",
+  "toplamSaniye": 281,
+  "saglik": {
+    "p50": 81,
+    "enCok": 4010
+  },
+  "enCokBaglanti": 101,
+  "sayfaHatalari": []
+}

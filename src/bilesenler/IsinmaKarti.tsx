@@ -28,18 +28,19 @@ export default function IsinmaKarti({ mod, sureMs, kapat }: { mod: string; /** H
   }, [sureMs])
   if (asama === 'kapali') return null
   return (
-    <section className="glass-panel p-3 space-y-2 text-center" data-denetim="isinma" data-asama={asama}>
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-bold text-left">{sureMs ? 'Isınma turu: puansız deneme' : `İlk kez mi? Puansız bir deneme ${hamle ? 'hamlesi' : 'atışı'} yap.`}</p>
+    <section className="glass-panel p-2 space-y-2 text-center" data-denetim="isinma" data-asama={asama}>
+      {/* Tek satır: açık sorunun şıkları aşağı itilmesin */}
+      <div className="flex items-center gap-2">
+        <p className="flex-1 min-w-0 text-xs font-bold text-left leading-tight">{sureMs ? 'Isınma turu: puansız deneme' : `İlk kez mi? Puansız ${hamle ? 'hamle' : 'atış'} denemesi`}</p>
+        {asama === 'davet' && (
+          <button className="ikincil-buton !py-1.5 !px-3 text-xs shrink-0" onClick={() => setAsama('deneme')}>
+            Dene
+          </button>
+        )}
         <button className="shrink-0 text-xs text-slate-300 underline py-2 px-1" onClick={bitir}>
           Geç
         </button>
       </div>
-      {asama === 'davet' && (
-        <button className="ikincil-buton w-full" onClick={() => setAsama('deneme')}>
-          Dene
-        </button>
-      )}
       {asama === 'deneme' &&
         (hamle ? (
           <div className="grid grid-cols-3 gap-2">

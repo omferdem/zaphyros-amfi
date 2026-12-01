@@ -76,6 +76,8 @@ async function main() {
         ([k, v]) => {
           localStorage.setItem(k, v)
           localStorage.setItem('amfi_oto_ileri', '0')
+          // Tek telefon cevaplayınca soru kendiliğinden kapanmasın: soru aşaması da denetlenir
+          localStorage.setItem('amfi_oto_gec', '0')
         },
         [anahtar, JSON.stringify(giris.session)],
       )
@@ -127,13 +129,31 @@ async function main() {
         const yanlis = q === 3
         const sik = tel.getByRole('radio', { name: new RegExp(yanlis ? 'Birinci' : 'Doğru') })
         await sik.waitFor({ timeout: 15000 })
-        await sik.click()
-        await perde.waitForTimeout(4500)
+        if (q === 1) await tel.locator('[data-denetim="faz-seridi"]').waitFor({ timeout: 5000 }).catch(() => {})
+        if (q === 1) await tel.screenshot({ path: join(CIKTI, `${mod}-1-telefon-soru.png`), fullPage: true })
+        if (q === 1) {
+          // Telefon şeridi ile perdedeki kadro aynı kişiyi aynı kimlikle, takımını aynı toplamla gösterir
+          await perde.locator('[data-kadro-hucre][title^="Telefoncu"]').waitFor({ timeout: 12000 }).catch(() => {})
+          await perde.waitForTimeout(3500)
+          const t = await tel.evaluate(() => {
+            const s = document.querySelector('[data-denetim="telefon-enerji"]')
+            return { kimlik: s?.querySelector('[data-kimlik]')?.getAttribute('data-kimlik'), enerji: s?.getAttribute('data-enerji'), takim: s?.getAttribute('data-takim') ?? null, toplam: s?.querySelector('[data-telefon-takim]')?.getAttribute('data-toplam') ?? null }
+          })
+          const p = await perde.evaluate(() => {
+            const h = document.querySelector('[data-kadro-hucre][title^="Telefoncu"]')
+            const li = [...document.querySelectorAll('[data-denetim="enerji"] li')].find((x) => x.querySelector('span.truncate')?.textContent === 'Telefoncu')
+            const sutun = h?.closest('[data-kadro-sutun]')
+            return { kimlik: h?.querySelector('[data-kimlik]')?.getAttribute('data-kimlik'), panel: li?.querySelector('[data-kimlik]')?.getAttribute('data-kimlik'), enerji: h?.getAttribute('data-enerji'), takim: sutun?.getAttribute('data-kadro-sutun') ?? null, toplam: sutun?.getAttribute('data-toplam') ?? null }
+          })
+          denetle(`${mod}: telefon, kadro ve panel aynı kimlik, enerji ve takım toplamı`, !!t.kimlik && t.kimlik === p.kimlik && t.kimlik === p.panel && t.enerji === p.enerji && (BIREYSEL || (t.takim === p.takim && t.toplam === p.toplam)), JSON.stringify({ t, p }))
+        }
         if (q === 1) {
           denetle(`${mod}: soru açıkken telefonda "Soru" aşaması ve slogan`, /Doğru bil, atış kazan\./.test(await tel.locator('[data-denetim="faz-seridi"][data-asama="soru"]').innerText({ timeout: 3000 }).catch(() => '')))
           denetle(`${mod}: ilk soruda puansız ısınma kartı`, (await tel.locator('[data-denetim="isinma"]').count()) === 1)
           denetle(`${mod}: perdede soru boyunca tek satır kural`, (await perde.locator('[data-denetim="kural-satiri"]').count()) === 1)
         }
+        await sik.click()
+        await perde.waitForTimeout(4500)
         const goster = perde.getByRole('button', { name: 'Cevabı göster' })
         if (await goster.count()) await goster.first().click().catch(() => {})
         const nisan = tel.locator('[data-denetim="hedef-nisan"]')

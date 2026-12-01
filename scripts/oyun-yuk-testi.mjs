@@ -298,7 +298,8 @@ async function main() {
     const gecikmeler = []
     let gordu = 0
     let cevapladi = 0
-    for (let q = 1; q <= adet; q++) {
+    // Oyun soru havuzundan rastgele seçer: bütün havuz sorularına bakılır
+    for (let q = 1; q <= enCokSoru; q++) {
       const anlar = kayitlar.map((r) => Object.entries(r?.sorular ?? {}).find(([b]) => b.startsWith(`Yük sorusu ${q}:`))?.[1]).filter((x) => x && x.gorundu >= t0)
       if (!anlar.length) continue
       const ilk = Math.min(...anlar.map((x) => x.gorundu))

@@ -2,6 +2,8 @@ import { beceriOyunuMu, hedefBicimiMi } from '../lib/hedef'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
+import GerideUyarisi from '../bilesenler/GerideUyarisi'
+import { geridekiVar } from '../lib/geride'
 import { supabase } from '../lib/supabase'
 import type { Adim, Ders, DersDurumu, Oturum, PuanSatiri, Sunum } from '../lib/tipler'
 import { bitirOnayi, oturumGetir, oturumYokla, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
@@ -1016,7 +1018,7 @@ export default function Sahne() {
   return (
     <>
       <AracSeridi>{araclar}</AracSeridi>
-      {kodSeridiGoster && !kumandaAcik && <KodSeridiKabugu oturumId={oturum.id} kod={kod} katilan={gelenler.length} acik={acik} qrGizli={!yoklamaKatmani || !!lobi} qrAc={setYoklamaKatmani} />}
+      {kodSeridiGoster && !kumandaAcik && <KodSeridiKabugu oturumId={oturum.id} kod={kod} katilan={gelenler.length} acik={acik} qrGizli={!yoklamaKatmani || !!lobi} qrAc={setYoklamaKatmani} etkinlik={etkinlikMi && !lobi && !quizLobi} />}
       <div
         data-taban
         // Pencere, lobi ve finalde taban bütünüyle gizli ve dokunulmazdır; oyun sahnesi açıkken yalnız alt kontrol şeridi kalır
@@ -1382,9 +1384,41 @@ function useDonenQr(oturumId: string, acik: boolean) {
 }
 
 /** Slayt, soru ve etkinlik ekranlarında sağ kenardaki kod şeridi (kod, adres ve yoklama açıksa küçük karekod). */
-function KodSeridiKabugu({ oturumId, kod, katilan, acik, qrGizli, qrAc }: { oturumId: string; kod: string; katilan: number; acik: boolean; qrGizli: boolean; qrAc: (ac: boolean) => void }) {
+function KodSeridiKabugu({ oturumId, kod, katilan, acik, qrGizli, qrAc, etkinlik }: { oturumId: string; kod: string; katilan: number; acik: boolean; qrGizli: boolean; qrAc: (ac: boolean) => void; /** Etkinlik sürüyor (lobi dışında): küçük giriş karekodu ve büyütme */ etkinlik: boolean }) {
   const { qr, qrHata, kalanOran } = useDonenQr(oturumId, acik && !qrGizli)
-  return <KodSerit kod={kodBicimle(kod)} adres={kisaAdres()} qr={acik ? qr : null} qrHata={qrHata} kalanOran={kalanOran} katilan={katilan} acik={acik} qrGizli={qrGizli} qrAc={qrAc} donuyor={acik} />
+  const [girisQr, setGirisQr] = useState<string | null>(null)
+  const [buyuk, setBuyuk] = useState(false)
+  useEffect(() => {
+    if (!etkinlik) return
+    let iptal = false
+    void QRCode.toDataURL(girisAdresi(kod), { margin: 1, width: 640, errorCorrectionLevel: 'M' }).then((r) => !iptal && setGirisQr(r))
+    return () => {
+      iptal = true
+    }
+  }, [etkinlik, kod])
+  useEffect(() => {
+    if (!buyuk) return
+    const bas = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      setBuyuk(false)
+    }
+    window.addEventListener('keydown', bas, true)
+    return () => window.removeEventListener('keydown', bas, true)
+  }, [buyuk])
+  return (
+    <>
+      <KodSerit kod={kodBicimle(kod)} adres={kisaAdres()} qr={acik ? qr : null} qrHata={qrHata} kalanOran={kalanOran} katilan={katilan} acik={acik} qrGizli={qrGizli} qrAc={qrAc} donuyor={acik} girisQr={etkinlik ? girisQr : null} buyut={() => setBuyuk(true)} />
+      {buyuk && etkinlik && girisQr && (
+        <button type="button" data-denetim="buyuk-kod" onClick={() => setBuyuk(false)} className="fixed inset-0 z-[95] bg-slate-950/97 flex flex-col items-center justify-center gap-[2vh] p-[3vh]" aria-label="Büyük kodu kapat">
+          <img src={girisQr} alt="Giriş karekodu" className="h-[60vh] w-[60vh] max-w-[90vw] object-contain rounded-2xl bg-white" />
+          <span className="font-mono font-extrabold text-sari tracking-widest text-[min(14vh,14vw)] leading-none">{kodBicimle(kod)}</span>
+          <span className="text-2xl text-slate-200">{kisaAdres()}</span>
+          <span className="text-sm text-slate-400">Kapatmak için dokun ya da Esc</span>
+        </button>
+      )}
+    </>
+  )
 }
 
 function YoklamaSahnesi({
@@ -1783,6 +1817,7 @@ function SoruSahnesi({
 
   const secenekler = durum?.secenekler ?? []
   const toplamCevap = sonuc && durum?.dagilim ? durum.dagilim.reduce((a, b) => a + b, 0) : cevap
+  const geride = !sonuc && geridekiVar(cevap, cevrimici, kalan, durum?.sure_sn ?? 20)
 
   const herkesYanlis = !!durum?.dagilim && (durum.dagilim[durum.dogru_index ?? -1] ?? 0) === 0
 
@@ -1815,6 +1850,7 @@ function SoruSahnesi({
           </div>
         )}
         <div className="cam-panel rounded-2xl px-4 py-2 flex flex-wrap items-center justify-center gap-3 max-w-full">
+          {geride && <GerideUyarisi key={adimId} oturum={oturumId} adim={adimId} />}
           {beceriOyunuMu(oyunKilitli.oyun) && (
             <p className="w-full text-center text-sm font-bold text-amber-200 leading-tight" data-denetim="kural-satiri">
               {OYUNLAR[oyunKilitli.oyun].kural}
@@ -1916,6 +1952,7 @@ function SoruSahnesi({
       </div>
 
       <footer className="flex flex-none flex-wrap items-center gap-4 sm:pl-24">
+        {geride && <GerideUyarisi key={adimId} oturum={oturumId} adim={adimId} />}
         <p className="text-lg text-slate-300">
           <b className="text-white text-2xl tabular-nums">{toplamCevap}</b> cevap
         </p>

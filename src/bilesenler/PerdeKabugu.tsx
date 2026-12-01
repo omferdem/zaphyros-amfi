@@ -62,6 +62,8 @@ export function KodSerit({
   qrGizli,
   qrAc,
   donuyor,
+  girisQr = null,
+  buyut,
 }: {
   kod: string
   adres: string
@@ -74,13 +76,17 @@ export function KodSerit({
   qrAc: (ac: boolean) => void
   /** true: yoklama karekodu (6 sn'de bir döner); false: yalnızca giriş karekodu (sabit, yoklama yazmaz) */
   donuyor: boolean
+  /** Etkinlikte giriş karekodu: düşen öğrenci oyun sürerken de geri dönebilsin diye şeritte küçük durur */
+  girisQr?: string | null
+  buyut?: () => void
 }) {
   // Dar ekranda (telefon) şerit kapalı başlar; içeriğe yer kalsın
   const [kapali, setKapali] = useState(() => typeof window !== 'undefined' && window.innerWidth < 700)
   const qrVar = donuyor ? acik && !qrGizli : !!qr
   // Giriş karekodu (etkinlik) amfinin arka sırasından okunsun diye büyük; döner yoklama karekodu küçük kalır
   const boy = donuyor ? 128 : 288
-  const genislik = kapali ? 40 : qrVar ? boy + 20 : 56
+  const kucukQr = !qrVar && !!girisQr
+  const genislik = kapali ? 40 : qrVar ? boy + 20 : kucukQr ? 104 : 56
   usePerdeDegiskeni('--perde-sag', `${genislik}px`)
   if (kapali)
     return (
@@ -104,6 +110,12 @@ export function KodSerit({
       <button onClick={() => setKapali(true)} aria-label="Kod şeridini gizle" title="Şeridi gizle" className="shrink-0 h-10 min-h-10 w-full text-sm text-slate-400 hover:text-white">
         ▸
       </button>
+      {kucukQr && (
+        <button type="button" data-denetim="kodu-buyut" onClick={buyut} className="shrink-0 w-full px-2 flex flex-col items-center gap-1" title="Karekodu ve kodu büyük göster">
+          <img src={girisQr!} alt="Giriş karekodu" className="w-full rounded-md bg-white" />
+          <span className="text-xs font-bold text-sari leading-tight">Kodu büyüt</span>
+        </button>
+      )}
       <div className="flex-1 min-h-0 w-full flex items-start justify-center overflow-hidden pt-1">
         <p className="whitespace-nowrap text-center font-bold leading-tight text-[clamp(18px,2.8vh,22px)] [writing-mode:vertical-rl] rotate-180">
           <span className="text-slate-300">Kod </span>

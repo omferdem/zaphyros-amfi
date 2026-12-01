@@ -55,6 +55,14 @@ export function sakla(anahtar: string, deger: string) {
   }
 }
 
+export function sil(anahtar: string) {
+  try {
+    localStorage.removeItem(anahtar)
+  } catch {
+    /* depolama kapalıysa yok say */
+  }
+}
+
 export function oku(anahtar: string): string | null {
   try {
     return localStorage.getItem(anahtar)

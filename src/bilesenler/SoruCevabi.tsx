@@ -14,6 +14,7 @@ import IsinmaKarti, { isinmaGoruldu } from './IsinmaKarti'
 import type { OyunAnahtari } from '../lib/oyun'
 import { titret } from '../lib/titresim'
 import { PUANIM_OLAYI } from '../lib/yoklamaAraligi'
+import { ENERJIM_OLAYI, SONUC_YAYILIMI, telefonSonucu } from '../lib/telefonSonucu'
 
 type SoruAdimi = NonNullable<DersDurumu['adim']>
 
@@ -79,12 +80,21 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
   // Sonuç açıklanınca öğrencinin kendi durumu sorulur.
   useEffect(() => {
     if (adim.soru_durum !== 'sonuc') return
-    supabase.rpc('benim_sonucum', { p_session: oturum, p_cihaz: cihazKimligi() }).then(({ data }) => {
-      if (!data) return
-      setSonucum(data as Sonucum)
-      // Üstteki kimlik şeridi puanı buradan alır; aynı soruyu sunucuya iki kez sormaz
-      window.dispatchEvent(new CustomEvent(PUANIM_OLAYI, { detail: data }))
-    })
+    let iptal = false
+    const t = setTimeout(() => {
+      void telefonSonucu(oturum).then((v) => {
+        const s = v?.sonucum as (Sonucum & { hata?: string }) | null | undefined
+        if (iptal || !s || s.hata) return
+        setSonucum(s)
+        // Üstteki kimlik şeridi puanı ve enerjiyi buradan alır; aynı şeyi sunucuya iki kez sormaz
+        window.dispatchEvent(new CustomEvent(PUANIM_OLAYI, { detail: s }))
+        window.dispatchEvent(new CustomEvent(ENERJIM_OLAYI, { detail: v?.enerji }))
+      })
+    }, Math.random() * SONUC_YAYILIMI)
+    return () => {
+      iptal = true
+      clearTimeout(t)
+    }
   }, [oturum, adim.id, adim.soru_durum])
 
   // Telefon titreşimi: doğruda kısa çift, yanlışta tek uzun (cevap vermeyene titreşim yok); destek yoksa sessizce geçilir

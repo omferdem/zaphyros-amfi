@@ -13,7 +13,7 @@ const AYAR = JSON.parse(readFileSync(join(KOK, 'public', 'ayarlar.json'), 'utf8'
 const i = process.argv.indexOf('--sure')
 const SURE = i > -1 ? Number(process.argv[i + 1]) : 90
 /** Dakikada izin verilen en çok istek */
-const SINIR = 24
+const SINIR = 9
 const SIFRE = readFileSync(join(KOK, 'denetim', '.gizli-sifre'), 'utf8').trim()
 const BASE = 'http://localhost:4197/'
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms))

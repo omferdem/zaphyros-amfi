@@ -26,6 +26,8 @@ import YedekYoklama from '../bilesenler/YedekYoklama'
 import { EnerjiOzeti } from '../bilesenler/EnerjiPaneli'
 import AtisDugmeleri from '../bilesenler/AtisDugmeleri'
 import { onayla } from '../lib/pencere'
+import { tazeleGonder } from '../lib/tazele'
+import { hedefAdimAnahtari } from '../lib/veri'
 
 interface KumandaDurumu extends DersDurumu {
   katilan: number
@@ -148,6 +150,7 @@ export default function Kumanda() {
       p_adim: adim ?? null,
     })
     setMesgul(false)
+    tazeleGonder(oturum, 'perde')
     if (error || (data as { hata?: string })?.hata) setHata('Komut gönderilemedi. Tekrar dene.')
     else {
       setHata(null)
@@ -192,7 +195,14 @@ export default function Kumanda() {
   const adimlar = durum.adimlar
   const sira = durum.adim ? durum.adim.sira - 1 : -1
   const onceki = adimlar[sira - 1]
-  const sonraki = adimlar[sira + 1] ?? (sira < 0 ? adimlar[0] : undefined)
+  // Yoklama ekranından derse geçişte hedef: bu cihazda saklanan "kaldığın adım", yoksa ilk adım
+  const hedef = adimlar.find((a) => a.id === oku(hedefAdimAnahtari(oturum))) ?? adimlar[0]
+  const sonraki = sira < 0 ? hedef : adimlar[sira + 1]
+  const derseGec = async (yoklamayiBitir: boolean) => {
+    if (!hedef) return
+    if (yoklamayiBitir) await komut('yoklama_kapat')
+    await komut('git', hedef.id)
+  }
 
   return (
     <main className="min-h-screen p-4 flex flex-col gap-4 max-w-md mx-auto">
@@ -267,6 +277,16 @@ export default function Kumanda() {
               <YedekYoklama ozet={ozet} ayarla={kodAyarla} />
             </div>
           </details>
+        </section>
+      )}
+      {sekme === 'ders' && !etkinlik && sira < 0 && hedef && ozet?.acik && (
+        <section className="cam-panel rounded-2xl p-3 space-y-2" data-denetim="derse-gec">
+          <button className="parlak-buton w-full rounded-xl py-3 font-bold" disabled={mesgul} onClick={() => void derseGec(true)}>
+            ▶ Yoklamayı bitir ve derse geç
+          </button>
+          <button className="ikincil-buton w-full" disabled={mesgul} onClick={() => void derseGec(false)}>
+            Yoklama açık kalsın, derse geç
+          </button>
         </section>
       )}
       {/* Atış oyunlarında ısınma ve durdurma tuşları ders sekmesinin üstündedir: soru sürerken hoca bu sekmededir */}

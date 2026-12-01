@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { supabase } from '../lib/supabase'
 import type { Adim, Ders, DersDurumu, Oturum, PuanSatiri, Sunum } from '../lib/tipler'
-import { bitirOnayi, oturumGetir, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
+import { bitirOnayi, oturumGetir, oturumYokla, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
 import Konfeti from '../bilesenler/Konfeti'
 import Halka from '../bilesenler/Halka'
 import { adimlariGetir, adimlarEkle, akisGetir, akislariGetir, sorulariGetir, sunumlariGetirIdIle } from '../lib/akis'
@@ -58,6 +58,8 @@ import { RozetSeridi } from '../bilesenler/Rozetler'
 import { kisaAdres, kokAdres } from '../lib/adres'
 import SiganMetin from '../bilesenler/SiganMetin'
 import SahneKadro from '../bilesenler/SahneKadro'
+import { DURUM_OLAYI, PERDE_OLAYI, yanitGecerli } from '../lib/oturumYazimi'
+import { tazeleGonder, useTazele, useTazeleKanali } from '../lib/tazele'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -383,32 +385,52 @@ export default function Sahne() {
         gelenleriYukle()
       }, 400)
     }
-    const kanal = supabase
-      .channel(`sahne:${oturumId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance', filter: `session_id=eq.${oturumId}` }, tetikle)
-      // Kumandadan gelen adım değişikliği ve yoklama durumu da bu yoldan gelir.
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'sessions', filter: `id=eq.${oturumId}` }, (p) => {
-        const yeni = p.new as Partial<Oturum> & { kumanda_istek?: KumandaIstegi | null }
-        const { kumanda_istek: istek, ...alanlar } = yeni
-        setOturum((o) => (o ? { ...o, ...alanlar } : o))
-        if (istek) istekIsleyici.current(istek)
-      })
-      .subscribe()
-    // Realtime bağlantısı koparsa diye 20 saniyede bir yedek yenileme
-    const yedek = setInterval(() => {
-      gelenleriYukle()
-      oturumGetir(oturumId)
-        .then((o) => {
-          if (o) setOturum((e) => (e ? { ...e, aktif_adim: o.aktif_adim, yoklama_acik: o.yoklama_acik, bitti: o.bitti, soru_durum: o.soru_durum } : o))
+    // Veritabanını canlı dinlemek sunucuyu en çok yoran işti (1 Aralık 2026 kilitlenmesi). Perde tek bir sayfadır:
+    // oturum satırını 2 saniyede bir, gelenleri 6 saniyede bir sorar; kumanda ayrıca "hemen bak" haberi yollar.
+    let iptal = false
+    let zamanlayici: ReturnType<typeof setTimeout>
+    // İlk yanıttaki istek geçmişte kalmıştır, yeniden uygulanmaz
+    let sonIstek: number | null = null
+    async function yokla() {
+      clearTimeout(zamanlayici)
+      const basladi = Date.now()
+      const o = await oturumYokla(oturumId).catch(() => null)
+      if (iptal) return
+      if (o && yanitGecerli(basladi)) {
+        const { kumanda_istek: ham, ...alanlar } = o
+        const istek = ham as KumandaIstegi | null | undefined
+        setOturum((e) => {
+          if (!e) return e
+          const degisti = (Object.keys(alanlar) as (keyof typeof alanlar)[]).some((k) => alanlar[k] !== e[k as keyof typeof e])
+          return degisti ? { ...e, ...(alanlar as Partial<typeof e>) } : e
         })
-        .catch(() => {})
-    }, 20000)
+        const t = istek?.t ?? 0
+        if (sonIstek !== null && istek && t !== sonIstek) istekIsleyici.current(istek)
+        sonIstek = t
+      }
+      clearTimeout(zamanlayici)
+      zamanlayici = setTimeout(() => void yokla(), 2000)
+    }
+    void yokla()
+    const hemen = () => void yokla()
+    window.addEventListener(PERDE_OLAYI, hemen)
+    const gelen = setInterval(tetikle, 6000)
     return () => {
-      clearInterval(yedek)
+      iptal = true
+      clearTimeout(zamanlayici)
+      clearInterval(gelen)
+      window.removeEventListener(PERDE_OLAYI, hemen)
       if (bekleyen.current) clearTimeout(bekleyen.current)
-      supabase.removeChannel(kanal)
     }
   }, [oturumId, gelenleriYukle])
+
+  // Kumandadan "hemen bak" haberi gelince oturum satırı beklemeden sorulur
+  useTazeleKanali(oturumId)
+  useTazele('perde', () => window.dispatchEvent(new Event(PERDE_OLAYI)), 0)
+  // Soru ya da adım değişince oyun sahneleri kendi verisini hemen yeniler
+  useEffect(() => {
+    window.dispatchEvent(new Event(DURUM_OLAYI))
+  }, [oturum?.aktif_adim, oturum?.soru_durum])
 
   const aktifSira = useMemo(() => adimlar.findIndex((a) => a.id === oturum?.aktif_adim), [adimlar, oturum?.aktif_adim])
   const aktif = aktifSira >= 0 ? adimlar[aktifSira] : null
@@ -428,7 +450,9 @@ export default function Sahne() {
     },
     [oturumId],
   )
-  const ileri = useCallback(() => git(adimlar[aktifSira + 1]), [git, adimlar, aktifSira])
+  // Yoklama ekranında "ileri" (ok tuşu, sunum kumandası) ilk adıma değil, derste kalınan yere götürür
+  const yoklamadanGec = useRef<(() => void) | null>(null)
+  const ileri = useCallback(() => (aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira])
   const geri = useCallback(() => git(adimlar[aktifSira - 1]), [git, adimlar, aktifSira])
 
   // Klavye ve sunum kumandası (clicker): sağ ok, PageDown, boşluk ileri; sol ok, PageUp geri.
@@ -534,6 +558,7 @@ export default function Sahne() {
     if (error) throw error
     setOturum((o) => (o ? { ...o, lesson_id: id, aktif_adim: lobiyle ? null : (idler[0] ?? null), aktif_tur: turId } : o))
     await oyunuAc(oturumId, mod, grup)
+    tazeleGonder(oturumId, 'oyun', 'sinif')
     const grafik = mod !== null && GRAFIK_OYUNLAR.includes(mod) ? mod : null
     setZapootOyunu(grafik)
     try {
@@ -563,6 +588,7 @@ export default function Sahne() {
       if (degisiklik.teselli !== undefined) setTeselli(!degisiklik.teselli)
       return void bildir('Ayar kaydedilemedi. Bağlantını kontrol edip tekrar dene.')
     }
+    tazeleGonder(oturumId, 'oyun')
     const yeni = degisiklik.mod
     if (!yeni) return
     setLobi((l) => (l ? { ...l, mod: yeni } : l))
@@ -667,6 +693,7 @@ export default function Sahne() {
         const secilenQ = havuzSirasinaDiz(dengeliSec([{ ad: grup.ad, sorular: grup.sorular }], Math.min(i.adet ?? 20, grup.sorular.length), (s) => s.id, sonSorulanlar(oturum.course_id)), grup.sorular)
         turuKaydet(oturum.course_id, secilenQ.map((s) => s.id))
         await quizOlustur(oturum.course_id, grup.ad.slice(0, 200), i.sure, secilenQ.map((s) => s.id), false)
+        tazeleGonder(oturum.id, 'quiz')
         tekAc('quiz')
       }
     } catch {
@@ -742,6 +769,14 @@ export default function Sahne() {
     const a = haftali ?? akislar[0]
     return a ? { id: a.id, ad: a.ad } : null
   })()
+
+  // Kumandadaki "derse geç" ile aynı iş; yoklama kendiliğinden kapanmaz, ders kendiliğinden ilerlemez
+  const derseGec = async (yoklamayiBitir: boolean) => {
+    if (!dersegecHedefi) return
+    if (yoklamayiBitir) await yoklamaDurumu(false)
+    await akisSec(dersegecHedefi.id)
+  }
+  yoklamadanGec.current = oturum?.tur === 'ders' && oturum.lesson_id && dersegecHedefi ? () => void derseGec(false) : null
 
   if (oturum === undefined)
     return <main className="min-h-screen flex items-center justify-center text-slate-400">Yükleniyor…</main>
@@ -1020,7 +1055,7 @@ export default function Sahne() {
       ) : etkinlikMi && (lobi || quizLobi || etkinlikHazirlaniyor) ? null : (
         // Etkinlikte lobi açıkken altta yoklama bileşeni hiç kurulmaz
         <YoklamaSahnesi akisYok={akislar.length === 0}
-          dersegec={dersegecHedefi ? { ad: dersegecHedefi.ad, git: () => akisSec(dersegecHedefi.id) } : null}
+          dersegec={dersegecHedefi ? { ad: dersegecHedefi.ad, git: () => void derseGec(false), bitir: () => void derseGec(true) } : null}
           oturum={oturum}
           acik={acik}
           gelenler={gelenler}
@@ -1362,7 +1397,7 @@ function YoklamaSahnesi({
   akisYok = false,
 }: {
   akisYok?: boolean
-  dersegec: { ad: string; git: () => void } | null
+  dersegec: { ad: string; git: () => void; bitir: () => void } | null
   oturum: Oturum & { courses: Ders }
   acik: boolean
   gelenler: Gelen[]
@@ -1404,8 +1439,18 @@ function YoklamaSahnesi({
           </p>
         </div>
       )}
-      {dersegec && (
-        <button className="parlak-buton rounded-2xl px-6 py-3 text-lg font-extrabold self-center" onClick={dersegec.git} title="Yoklama ekranından çıkıp ders akışına geç; yoklama açık kalır, ⋯ menüsünden kapatırsın">
+      {dersegec && !etkinlik && acik && (
+        <div className="flex flex-wrap items-center justify-center gap-3" data-denetim="derse-gec">
+          <button className="parlak-buton rounded-2xl px-6 py-3 text-lg font-extrabold" onClick={dersegec.bitir} title={`${dersegec.ad}: yoklama kapanır ve ders açılır`}>
+            ▶ Yoklamayı bitir ve derse geç
+          </button>
+          <button className="ikincil-buton" onClick={dersegec.git} title="Ders açılır; geç gelenler karekodu okutabilir, yoklamayı ⋯ menüsünden kapatırsın">
+            Yoklama açık kalsın, derse geç
+          </button>
+        </div>
+      )}
+      {dersegec && (etkinlik || !acik) && (
+        <button className="parlak-buton rounded-2xl px-6 py-3 text-lg font-extrabold self-center" onClick={dersegec.git}>
           ▶ {etkinlik ? 'Etkinliğe geç' : 'Derse geç'}: {dersegec.ad.length > 40 ? `${dersegec.ad.slice(0, 39)}…` : dersegec.ad}
         </button>
       )}
@@ -1614,18 +1659,20 @@ function SoruSahnesi({
     }
   }, [oturumId, adimId, soruDurum])
 
-  // Gelen cevaplar sayılır (kimin ne seçtiği sonuçta açıklanır).
+  // Gelen cevaplar soru açıkken 2 saniyede bir sayılır (kimin ne seçtiği sonuçta açıklanır).
   useEffect(() => {
-    const kanal = supabase
-      .channel(`soru:${oturumId}:${adimId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'responses', filter: `session_id=eq.${oturumId}` }, (p) => {
-        if ((p.new as { step_id?: string }).step_id === adimId) setCevap((c) => c + 1)
-      })
-      .subscribe()
-    return () => {
-      supabase.removeChannel(kanal)
+    if (soruDurum !== 'acik') return
+    let iptal = false
+    const say = async () => {
+      const { count } = await supabase.from('responses').select('cihaz_id', { count: 'exact', head: true }).eq('session_id', oturumId).eq('step_id', adimId)
+      if (!iptal && typeof count === 'number') setCevap((c) => Math.max(c, count))
     }
-  }, [oturumId, adimId])
+    const t = setInterval(() => void say(), 2000)
+    return () => {
+      iptal = true
+      clearInterval(t)
+    }
+  }, [oturumId, adimId, soruDurum])
 
   useEffect(() => {
     const t = setInterval(() => setSimdi(Date.now()), 200)
@@ -1935,24 +1982,9 @@ function EtkinlikSahnesi({
   useEffect(() => {
     yenile()
     if (!tartisma) return
-    let bekleyen: ReturnType<typeof setTimeout> | null = null
-    const kanal = supabase
-      .channel(`etkinlik:${oturumId}:${adim.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'contributions', filter: `session_id=eq.${oturumId}` }, () => {
-        if (bekleyen) return
-        bekleyen = setTimeout(() => {
-          bekleyen = null
-          yenile()
-        }, 500)
-      })
-      .subscribe()
-    // Adım değişikliği veritabanına henüz yazılmadıysa ya da bağlantı koptuysa yedek yenileme
-    const t = setInterval(yenile, 4000)
-    return () => {
-      clearInterval(t)
-      if (bekleyen) clearTimeout(bekleyen)
-      supabase.removeChannel(kanal)
-    }
+    // Gelen fikirler 3 saniyede bir sorulur
+    const t = setInterval(yenile, 3000)
+    return () => clearInterval(t)
   }, [oturumId, adim.id, soruDurum, tartisma, yenile])
 
   async function durumDegistir(yeni: 'acik' | 'sonuc') {

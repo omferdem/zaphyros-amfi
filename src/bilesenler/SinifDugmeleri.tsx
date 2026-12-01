@@ -4,6 +4,7 @@ import { cihazKimligi, sakla } from '../lib/cihaz'
 import { takimBilgisi } from '../lib/takim'
 import UiGorsel, { TakimAmblemi } from './UiGorsel'
 import { ARALIK, dagit } from '../lib/yoklamaAraligi'
+import { useTazele } from '../lib/tazele'
 
 interface Durumum {
   el: boolean
@@ -94,8 +95,8 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
     // Mola sırasında çekilişin sonucu çabuk görünsün
     const t = setInterval(() => !document.hidden && void sor(), d?.mola || takimBekliyor ? ARALIK.sinifHizli : dagit(ARALIK.sinif))
     return () => clearInterval(t)
-    // `oyunda`: soru ekrana gelince takım bilgisi beklemeden sorulur
-  }, [sor, d?.mola, takimBekliyor, oyunda])
+  }, [sor, d?.mola, takimBekliyor])
+  useTazele('sinif', () => void sor())
 
   async function gonder(tur: string, m?: string): Promise<boolean> {
     setMesgul(true)

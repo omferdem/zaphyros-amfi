@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { ARALIK, dagit } from './yoklamaAraligi'
+import { tazeleGonder } from './tazele'
 
 export type OturumTuru = 'ders' | 'etkinlik'
 
@@ -78,6 +79,7 @@ export function useYoklamaOzeti(oturum: string, anahtar: string | null, etkin = 
   const kodAyarla = useCallback(
     async (dk: number) => {
       const { data, error } = await supabase.rpc('kod_yoklama_ayarla', { p_session: oturum, p_dk: dk, p_anahtar: anahtar })
+      tazeleGonder(oturum, 'bilgi')
       await sor()
       return !error && !(data as { hata?: string } | null)?.hata
     },

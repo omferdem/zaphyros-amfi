@@ -1,7 +1,6 @@
 import { zombiGoster } from '../lib/zombiGoster'
 import { EnerjiSaglayici, KarakterEnerjisi } from './KarakterEnerjisi'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { supabase } from '../lib/supabase'
 import { OYUN_OLAYI } from '../lib/oyun'
 import { KURTULMA_ORANI, zombiHesapla, type ZombiDurumu, type ZombiOyuncuDurumu, type ZombiOyuncusu, type ZombiSorusu } from '../lib/zombi'
 import Konfeti from './Konfeti'
@@ -19,6 +18,7 @@ import { OyunKapagi } from './UiGorsel'
 import { OYUNLAR } from '../lib/oyun'
 import { yuzdeIyelik } from '../lib/turkce'
 import KimlikRozeti from './KimlikRozeti'
+import { DURUM_OLAYI } from '../lib/oturumYazimi'
 
 const ANAHTAR = (oturum: string) => `amfi_zombi_${oturum}`
 const KARAKTERLER = ['🧑‍🎓', '👩‍🎓', '🧙', '🦸', '🥷', '🧑‍🚀', '👨‍🔬', '👩‍🎨', '🧝', '🕵️', '👩‍🚀', '🧑‍🍳', '🦹', '🤠', '👩‍🏫', '🧑‍🎤']
@@ -58,21 +58,19 @@ export default function ZombiPaneli({ oturum, anahtar, mod }: { oturum: string; 
   useEffect(() => {
     if (!acik) return
     yenile()
-    // Yedek yoklama; asıl güncelleme oturum satırı değişince (soru açıldı, sonuç açıldı, adım değişti) gelir
+    // Yedek yoklama; asıl güncelleme perdede soru ya da adım değişince gelir
     const t = setInterval(yenile, 6000)
     let gecikmeli: ReturnType<typeof setTimeout> | undefined
-    const kanal = supabase
-      .channel(`zombipaneli:${oturum}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'sessions', filter: `id=eq.${oturum}` }, () => {
-        void yenile()
-        clearTimeout(gecikmeli)
-        gecikmeli = setTimeout(() => void yenile(), 900)
-      })
-      .subscribe()
+    const hemen = () => {
+      void yenile()
+      clearTimeout(gecikmeli)
+      gecikmeli = setTimeout(() => void yenile(), 900)
+    }
+    window.addEventListener(DURUM_OLAYI, hemen)
     return () => {
       clearInterval(t)
       clearTimeout(gecikmeli)
-      supabase.removeChannel(kanal)
+      window.removeEventListener(DURUM_OLAYI, hemen)
     }
   }, [yenile, acik, oturum])
 

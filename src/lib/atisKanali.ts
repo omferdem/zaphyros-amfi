@@ -1,6 +1,8 @@
 // Atış aşaması: telefon oyun modunu sorar; hoca kumandadan ısınma turu açar ya da atışları durdurur.
 // Broadcast yalnız "yeniden sor" ve "ısınma" haberidir; durdurmanın kendisi veritabanındadır (0066), öğrenci taklit edemez.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useTazele } from './tazele'
+import { ARALIK } from './yoklamaAraligi'
 import { supabase } from './supabase'
 import { OYUNLAR, type OyunAnahtari } from './oyun'
 
@@ -29,15 +31,30 @@ export function useOyunDurumu(oturum: string, anahtar: string): OyunDurumu & { i
   const [bilinen, setBilinen] = useState(false)
   const [haber, setHaber] = useState(0)
   const [isinma, setIsinma] = useState(0)
+  // Her soruda bütün sınıf sormaz: oyun değişince hoca haber verir; haber kaçarsa bilgi en çok bir buçuk dakika eskir
+  const sonSoru = useRef({ an: 0, haber: -1, oturum: '' })
+  // Durdurma yalnız verildiği soru içindir: sunucu yeniden sorulmadan da sonraki soruda kalkar
+  const [durAdimi, setDurAdimi] = useState<string | null>(null)
+  useTazele('oyun', () => setHaber((h) => h + 1), 1500)
   useEffect(() => {
+    const s = sonSoru.current
+    const taze = s.oturum === oturum && s.haber === haber && Date.now() - s.an < ARALIK.oyun
+    if (taze) return
     let iptal = false
-    void oyunDurumuSor(oturum).then((v) => {
-      if (iptal) return
-      setBilinen(!!v)
-      if (v) setD(v)
-    })
+    const t = setTimeout(() => {
+      void oyunDurumuSor(oturum).then((v) => {
+        if (iptal) return
+        setBilinen(!!v)
+        if (!v) return
+        // Oyun yokken yanıt eski sayılır: oyun başlayınca ilk adımda yeniden sorulur
+        sonSoru.current = { an: v.mod ? Date.now() : 0, haber, oturum }
+        setD(v)
+        setDurAdimi(v.dur ? anahtar : null)
+      })
+    }, Math.random() * 1200)
     return () => {
       iptal = true
+      clearTimeout(t)
     }
   }, [oturum, anahtar, haber])
   useEffect(() => {
@@ -53,7 +70,7 @@ export function useOyunDurumu(oturum: string, anahtar: string): OyunDurumu & { i
       void supabase.removeChannel(kanal)
     }
   }, [oturum])
-  return { ...d, isinma, bilinen }
+  return { ...d, dur: d.dur && durAdimi === anahtar, isinma, bilinen }
 }
 
 export async function atisHaberi(oturum: string, olay: 'dur' | 'isinma') {

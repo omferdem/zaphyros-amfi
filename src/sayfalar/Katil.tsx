@@ -24,6 +24,7 @@ import AvatarSimgesi from '../bilesenler/Avatar'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { Rozetlerim } from '../bilesenler/Rozetler'
 import BeceriAnketi from '../bilesenler/BeceriAnketi'
+import { useTazele, useTazeleKanali } from '../lib/tazele'
 
 interface Bilet {
   bilet: string
@@ -404,6 +405,8 @@ function KodFormu({ gonder, kucuk = false }: { gonder: (kod: string) => Promise<
 /** Şubede açık quiz varsa derse girmiş öğrenciye tek dokunuşluk bant gösterir (kod ve numara sorulmaz). RPC yoksa sessizce görünmez. */
 function QuizBandi({ oturum }: { oturum: string }) {
   const [quiz, setQuiz] = useState<{ baslik: string; sure_dk: number; kimlik: boolean; bitti: boolean } | null>(null)
+  const [yeniden, setYeniden] = useState<(() => Promise<void>) | null>(null)
+  useTazele('quiz', () => void yeniden?.())
   useEffect(() => {
     let iptal = false
     async function sor() {
@@ -412,6 +415,7 @@ function QuizBandi({ oturum }: { oturum: string }) {
       setQuiz((data as { quiz?: typeof quiz })?.quiz ?? null)
     }
     sor()
+    setYeniden(() => sor)
     const t = setInterval(() => !document.hidden && void sor(), dagit(ARALIK.quiz))
     return () => {
       iptal = true
@@ -458,9 +462,11 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
   const [durum, setDurum] = useState<DersDurumu | null>(null)
   // Yoklama bu sayfadayken (yedek modda) yazılabilir
   const [yazilanAd, setYazilanAd] = useState<string | null>(null)
-  const [bilgi, bilgiYenile] = useOturumBilgisi(oturum, ilkAd === null && yazilanAd === null)
   const ad = ilkAd ?? yazilanAd
   const [takma, setTakma] = useState(() => oku(takmaAnahtari(oturum)))
+  const [bilgi, bilgiYenile] = useOturumBilgisi(oturum, ad === null && !takma)
+  useTazeleKanali(oturum)
+  useTazele('bilgi', bilgiYenile)
   // Hocanın "hâlâ buradayım" isteği: yayın geldiği an (her yeni istek pencereyi yeniden açar)
   const [buradaIstek, setBuradaIstek] = useState(0)
   const [elAcik, setElAcik] = useState(false)

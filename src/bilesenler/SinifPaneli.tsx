@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { sikildiSayisi, sikildiUyarisi, type SinifDurumu, type SinifKomutu, type SinifOlayi } from '../lib/sinif'
 import { useSahne } from '../lib/katmanlar'
+import { tazeleGonder } from '../lib/tazele'
 
 /**
  * Sınıf etkileşiminin hoca tarafı durumu. Sahne giriş yapmış hoca olarak anahtarsız çağırır ve veritabanı
@@ -23,24 +24,16 @@ export function useSinifDurumu(oturum: string, anahtar: string | null, etkin: bo
   useEffect(() => {
     if (!etkin) return
     yenile()
-    const t = setInterval(yenile, canli ? 15000 : 4000)
-    const kanal = canli
-      ? supabase
-          .channel(`sinif:${oturum}`)
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'sinif_olaylari', filter: `session_id=eq.${oturum}` }, () => yenile())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'sinif_durum', filter: `session_id=eq.${oturum}` }, () => yenile())
-          .subscribe()
-      : null
-    return () => {
-      clearInterval(t)
-      if (kanal) supabase.removeChannel(kanal)
-    }
+    // Veritabanını canlı dinlemek sunucuyu en çok yoran işti; parmak ve soru birkaç saniyede bir sorulur
+    const t = setInterval(yenile, canli ? 5000 : 4000)
+    return () => clearInterval(t)
   }, [oturum, etkin, canli, yenile])
 
   const komut = useCallback(
     async (k: SinifKomutu, id?: string): Promise<{ secilen?: string; hata?: string }> => {
       setHata(null)
       const { data, error } = await supabase.rpc('sinif_komut', { p_session: oturum, p_anahtar: anahtar, p_komut: k, p_id: id ?? null })
+      tazeleGonder(oturum, 'sinif')
       await yenile()
       const sonuc = (data ?? {}) as { secilen?: string; hata?: string }
       if (error || sonuc.hata === 'yetki_yok') setHata('Komut gönderilemedi.')

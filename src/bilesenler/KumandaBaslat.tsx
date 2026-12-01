@@ -4,6 +4,7 @@ import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { GRUPLU_OYUNLAR, grupSayilari } from '../lib/oyunAc'
 import { ZORLUKLAR, ZORLUK_OYUNLARI, type Zorluk } from '../lib/zorluk'
 import { adaGoreHafta, paketTuru } from '../lib/gecis'
+import { tazeleGonder } from '../lib/tazele'
 
 interface Paket {
   ad: string
@@ -53,6 +54,7 @@ export default function KumandaBaslat({ oturum, anahtar }: { oturum: string; ana
       setBilgi('Gönderilemedi. Bağlantını kontrol edip tekrar dene.')
       return
     }
+    tazeleGonder(oturum, 'perde')
     setBilgi(`${mesaj} Perde (sahne) ekranı açık olmalı.`)
     setBolum(null)
   }

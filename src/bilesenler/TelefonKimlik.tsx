@@ -42,7 +42,7 @@ export default function TelefonKimlik({ oturum, anahtar, adYedek }: { oturum: st
       if (!iptal && v && !v.hata) setD(v)
     }
     // Bütün sınıf aynı anda sormasın
-    const ilk = setTimeout(() => void cek(), Math.random() * 2500)
+    const ilk = setTimeout(() => void cek(), 500 + Math.random() * 4500)
     const t = setInterval(() => !document.hidden && void cek(), dagit(ARALIK.kimlik))
     return () => {
       iptal = true

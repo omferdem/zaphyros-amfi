@@ -9,6 +9,7 @@ import type { KaleOyuncusu } from '../lib/kaleHarita'
 import { TAKIM_SAYILARI, takimBilgisi, type HalatDurumu, type TakimDurumu } from '../lib/takim'
 import { halatTurHesapla, type TakimOzeti } from '../lib/takimOyunlari'
 import { TakimAmblemi } from './UiGorsel'
+import { tazeleGonder } from '../lib/tazele'
 
 /** Takım yarışması: hoca takım sayısını seçer, takımların üye başına ortalama puanı canlı görünür. */
 export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir = false, oyun = null }: { /** Süren oyun: takım sayısı seçenekleri ona göre daralır */ oyun?: string | null; oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda'; dugme?: boolean; /** Perdede enerji paneli açıkken düğme panelin soluna alınır */ kaydir?: boolean }) {
@@ -76,6 +77,7 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
   async function ayarla(sayi: number) {
     setHata(null)
     const { data, error } = await supabase.rpc('takim_ayarla', { p_session: oturum, p_anahtar: anahtar, p_sayi: sayi })
+    tazeleGonder(oturum, 'sinif')
     if (error || (data as { hata?: string })?.hata) setHata('Ayar yapılamadı.')
     setMenu(false)
     await yenile()

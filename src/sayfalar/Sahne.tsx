@@ -128,6 +128,8 @@ export default function Sahne() {
   const { oturumId = '' } = useParams()
   const [aramaParametreleri, setAramaParametreleri] = useSearchParams()
   const etkinlikKimligi = aramaParametreleri.get('etkinlik')
+  // Canlı prova çerçevesi: karekod ve ders kodu gösterilmez, üstte "PROVA" bandı ve Sıfırla durur
+  const [provaMi] = useState(() => aramaParametreleri.get('prova') === '1')
   const etkinlikBasladi = useRef(false)
   const [quizLobi, setQuizLobi] = useState<KumandaIstegi | null>(null)
   const [etkinlikHazirlaniyor, setEtkinlikHazirlaniyor] = useState(!!aramaParametreleri.get('etkinlik'))
@@ -276,7 +278,7 @@ export default function Sahne() {
   }, [oyunKilitli])
 
   const acik = !!oturum && oturum.yoklama_acik && !oturum.bitti
-  const kod = useDersKodu(oturumId, !!oturum && !oturum.bitti)
+  const kod = useDersKodu(oturumId, !!oturum && !oturum.bitti && !provaMi)
   const [yoklamaOzeti, kodYoklamaAyarla] = useYoklamaOzeti(oturumId, null, oturum?.tur === 'ders' && !oturum.bitti)
   const sinif = useSinifDurumu(oturumId, null, !!oturum && !oturum.bitti, true)
 
@@ -329,7 +331,15 @@ export default function Sahne() {
       .catch(() => setAdimlar([]))
   }, [akisId, aktifTur])
 
-  const { belgeler } = usePdfBelgeleri(oturum?.courses.subject_id, [...sunumlar.keys()])
+  // Provada adım başka dersin akışından gelir: slayt dosyaları o akışın içeriğindedir (prova dersi ona bağlanmaz)
+  const [provaIcerigi, setProvaIcerigi] = useState<string | null>(null)
+  useEffect(() => {
+    if (!provaMi || !akisId) return
+    akisGetir(akisId)
+      .then((a) => setProvaIcerigi(a?.subject_id ?? null))
+      .catch(() => setProvaIcerigi(null))
+  }, [provaMi, akisId])
+  const { belgeler } = usePdfBelgeleri(provaMi ? (provaIcerigi ?? undefined) : oturum?.courses.subject_id, [...sunumlar.keys()])
 
   // Gelenler listesi: ilk yüklemede ve her yeni kayıtta yeniden çekilir.
   const etkinlikOturumu = oturum?.tur === 'etkinlik'
@@ -929,7 +939,7 @@ export default function Sahne() {
             {muzikAcik ? '🎵 Yarışma müziği: açık' : '🎵 Yarışma müziği: kapalı'}
           </button>
           <button className="ikincil-buton text-left" onClick={() => tekAc('prova')}>
-            🧪 Oyun provası
+            🧪 Hızlı prova
           </button>
           <button className="ikincil-buton text-left" onClick={() => tekAc('rehber')}>
             ❓ Ders günü rehberi
@@ -978,6 +988,7 @@ export default function Sahne() {
 
   return (
     <>
+      {provaMi && <ProvaBandi oturum={oturum.id} />}
       <AracSeridi>{araclar}</AracSeridi>
       {kodSeridiGoster && !kumandaAcik && <KodSeridiKabugu oturumId={oturum.id} kod={kod} katilan={gelenler.length} acik={acik} qrGizli={!yoklamaKatmani || !!lobi} qrAc={setYoklamaKatmani} />}
       <div
@@ -1141,6 +1152,23 @@ export default function Sahne() {
       {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} />}
       {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
     </>
+  )
+}
+
+/** Prova sayfasına perdenin hazır olduğunu bildirir ve provayı sıfırlama düğmesini taşır */
+function ProvaBandi({ oturum }: { oturum: string }) {
+  useEffect(() => {
+    // Oturum yüklendikten kısa süre sonra: gerçek zamanlı abonelik de kurulmuş olur
+    const t = setTimeout(() => window.parent.postMessage({ tur: 'prova-hazir', oturum }, window.location.origin), 2500)
+    return () => clearTimeout(t)
+  }, [oturum])
+  return (
+    <div className="fixed left-2 bottom-2 z-[95] flex items-center gap-2 rounded-full bg-amber-400 text-slate-950 pl-3 pr-1 py-1 text-xs font-extrabold shadow-lg" data-denetim="prova-bandi">
+      PROVA
+      <button className="rounded-full bg-slate-950 text-amber-200 px-2 py-0.5" onClick={() => window.parent.postMessage({ tur: 'prova-sifirla' }, window.location.origin)}>
+        Sıfırla
+      </button>
+    </div>
   )
 }
 

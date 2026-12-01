@@ -14,7 +14,12 @@ let master: GainNode | null = null
 let cikis: DynamicsCompressorNode | null = null
 let gurultuTamponu: AudioBuffer | null = null
 
+// Canlı provada perde hocanın kendi ayarlarına dokunmadan sessiz başlar; prova sayfasındaki düğme açıp kapatır
+const provaPerdesi = typeof window !== 'undefined' && window.name === 'prova-perde'
+const provaAyari = new Map<string, boolean>()
+
 function oku(anahtar: string): boolean {
+  if (provaPerdesi) return provaAyari.get(anahtar) ?? false
   try {
     return localStorage.getItem(anahtar) !== '0'
   } catch {
@@ -23,11 +28,13 @@ function oku(anahtar: string): boolean {
 }
 
 function yaz(anahtar: string, acik: boolean): void {
-  try {
-    localStorage.setItem(anahtar, acik ? '1' : '0')
-  } catch {
-    // Depolama kapalıysa ayar yalnızca bu açılışta geçerli olmaz; ses açık kalır
-  }
+  if (provaPerdesi) provaAyari.set(anahtar, acik)
+  else
+    try {
+      localStorage.setItem(anahtar, acik ? '1' : '0')
+    } catch {
+      // Depolama kapalıysa ayar yalnızca bu açılışta geçerli olmaz; ses açık kalır
+    }
   window.dispatchEvent(new Event('amfi-ses-ayari'))
 }
 
@@ -35,6 +42,15 @@ export const sesAcikMi = () => oku(SES_ANAHTARI)
 export const sesAyarla = (acik: boolean) => yaz(SES_ANAHTARI, acik)
 export const muzikAcikMi = () => oku(MUZIK_ANAHTARI)
 export const muzikAyarla = (acik: boolean) => yaz(MUZIK_ANAHTARI, acik)
+
+// Prova sayfasından gelen ses düğmesi: yalnız prova çerçevelerinde dinlenir
+if (typeof window !== 'undefined' && (provaPerdesi || window.name.startsWith('amfi-prova-')))
+  window.addEventListener('message', (e: MessageEvent) => {
+    const v = e.data as { tur?: string; acik?: boolean } | null
+    if (e.origin !== window.location.origin || v?.tur !== 'prova-ses') return
+    sesAyarla(!!v.acik)
+    muzikAyarla(!!v.acik && provaPerdesi)
+  })
 
 /** Ses düzeyi 0-100 (varsayılan 80); hem efektleri hem müziği etkiler. */
 export function sesDuzeyi(): number {

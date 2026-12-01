@@ -1,0 +1,120 @@
+// Prova sanal öğrencileri: tek bir döngü ders durumunu sorar, botlar gerçek öğrencilerin kullandığı fonksiyonlarla
+// katılır, cevaplar ve atış yapar. Realtime kullanılmaz. scripts/bot.mjs ile aynı mantıktır.
+import { createClient } from '@supabase/supabase-js'
+import { ayarlar } from './ayarlar'
+import { HAMLELER } from './kavga'
+import { NISAN_BOY, NISAN_EN, NISAN_SURESI_MS, nisanHedefleri } from './nisan'
+
+const BASARI = 0.6
+const TUR = 1500
+const rastgele = (a: number, b: number) => a + Math.random() * (b - a)
+
+export interface BotDongusu {
+  durdur: () => void
+}
+
+export function provaBotlari(oturum: string, sayi: number, takim: number): BotDongusu {
+  if (sayi <= 0) return { durdur: () => {} }
+  const { supabaseUrl, supabaseKey } = ayarlar()
+  // Hoca oturumunu taşımayan ayrı istemci: botlar öğrenci gibi (anon) davranır
+  const sb = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'amfi-prova-bot' } })
+  const onek = Math.random().toString(36).slice(2, 8)
+  const botlar = Array.from({ length: sayi }, (_, i) => ({ ad: `Bot ${i + 1}`, cihaz: `bot-${onek}-${String(i + 1).padStart(4, '0')}`, takimda: false }))
+  let dur = false
+  let zamanlayici: ReturnType<typeof setTimeout>
+  const bekleyenler = new Set<ReturnType<typeof setTimeout>>()
+  const sonra = (ms: number, is: () => Promise<unknown>) => {
+    const t = setTimeout(() => {
+      bekleyenler.delete(t)
+      if (!dur) void is().catch(() => {})
+    }, ms)
+    bekleyenler.add(t)
+  }
+  const cevaplanan = new Set<string>()
+  const atilan = new Set<string>()
+
+  async function katil() {
+    for (let i = 0; i < botlar.length && !dur; i += 10) await Promise.all(botlar.slice(i, i + 10).map((b) => sb.rpc('takma_ad_al', { p_session: oturum, p_cihaz: b.cihaz, p_ad: b.ad })))
+  }
+
+  async function takimlar() {
+    if (!takim) return
+    const bekleyen = botlar.filter((b) => !b.takimda)
+    for (let i = 0; i < bekleyen.length && !dur; i += 10)
+      await Promise.all(
+        bekleyen.slice(i, i + 10).map(async (b) => {
+          const { data, error } = await sb.rpc('takim_sec', { p_session: oturum, p_cihaz: b.cihaz, p_takim: (botlar.indexOf(b) % takim) + 1 })
+          if (!error && !(data as { hata?: string } | null)?.hata) b.takimda = true
+        }),
+      )
+  }
+
+  async function atisYap(b: (typeof botlar)[number]) {
+    const p = { p_session: oturum, p_cihaz: b.cihaz }
+    const hedef = (await sb.rpc('hedef_baslat', p)).data as { hata?: string; atildi?: boolean; gecen_ms?: number } | null
+    if (hedef && !hedef.hata && !hedef.atildi) {
+      const basla = Date.now() - (hedef.gecen_ms ?? 0)
+      sonra(rastgele(600, 6000), async () => sb.rpc('hedef_at', { ...p, p_ms: Math.min(8000, Date.now() - basla) }))
+      return
+    }
+    const nisan = (await sb.rpc('nisan_baslat', p)).data as { hata?: string; bitti?: boolean; gecen_ms?: number; mermi?: number; tohum?: number } | null
+    if (nisan && !nisan.hata && !nisan.bitti && nisan.tohum !== undefined) {
+      const basla = Date.now() - (nisan.gecen_ms ?? 0)
+      const tohum = nisan.tohum
+      sonra(rastgele(1500, 5000), async () => {
+        const ms = Math.min(NISAN_SURESI_MS, Date.now() - basla)
+        const hedefler = nisanHedefleri(tohum, ms)
+        const liste = Array.from({ length: nisan.mermi ?? 1 }, () => {
+          const h = hedefler[Math.floor(Math.random() * hedefler.length)]
+          return { ms, x: Math.max(0, Math.min(NISAN_EN, (h?.x ?? 80) + rastgele(-12, 12))), y: Math.max(0, Math.min(NISAN_BOY, (h?.y ?? 45) + rastgele(-12, 12))), otomatik: false }
+        })
+        return sb.rpc('nisan_gonder', { ...p, p_atislar: liste })
+      })
+      return
+    }
+    const kavga = (await sb.rpc('kavga_baslat', p)).data as { hata?: string; atildi?: boolean; takim?: number; takim_sayisi?: number } | null
+    if (kavga && !kavga.hata && !kavga.atildi && kavga.takim && kavga.takim_sayisi) {
+      const rakipler = Array.from({ length: kavga.takim_sayisi }, (_, i) => i + 1).filter((t) => t !== kavga.takim)
+      sonra(rastgele(600, 6000), async () => sb.rpc('kavga_hamle', { ...p, p_hamle: HAMLELER[Math.floor(Math.random() * HAMLELER.length)], p_hedef: rakipler[Math.floor(Math.random() * rakipler.length)] }))
+    }
+  }
+
+  async function tur() {
+    if (dur) return
+    try {
+      const { data } = await sb.rpc('ders_durumu', { p_session: oturum })
+      const d = data as { bitti?: boolean; adim?: { id: string; tur: string; soru_durum?: string | null; secenekler?: string[]; elenen?: number[] } | null } | null
+      if (d?.bitti) return
+      await takimlar()
+      const adim = d?.adim
+      if (adim?.tur === 'soru' && adim.soru_durum === 'acik' && !cevaplanan.has(adim.id)) {
+        cevaplanan.add(adim.id)
+        const dogru = ((await sb.rpc('test_dogru_index', { p_session: oturum })).data as { dogru_index?: number } | null)?.dogru_index
+        const secenek = adim.secenekler?.length ?? 4
+        const elenen = new Set(adim.elenen ?? [])
+        for (const b of botlar) {
+          const yanlislar = Array.from({ length: secenek }, (_, i) => i).filter((i) => i !== dogru && !elenen.has(i))
+          const secim = typeof dogru === 'number' && Math.random() < BASARI ? dogru : (yanlislar[Math.floor(Math.random() * yanlislar.length)] ?? 0)
+          sonra(rastgele(1500, 9000), async () => sb.rpc('cevap_ver', { p_session: oturum, p_cihaz: b.cihaz, p_secim: secim }))
+        }
+      }
+      if (adim?.tur === 'soru' && adim.soru_durum === 'sonuc' && !atilan.has(adim.id)) {
+        atilan.add(adim.id)
+        for (const b of botlar) sonra(rastgele(200, 1200), () => atisYap(b))
+      }
+    } catch {
+      /* bağlantı aksarsa sonraki turda yeniden denenir */
+    }
+    if (!dur) zamanlayici = setTimeout(() => void tur(), TUR)
+  }
+
+  void katil().then(() => tur())
+  return {
+    durdur: () => {
+      dur = true
+      clearTimeout(zamanlayici)
+      bekleyenler.forEach(clearTimeout)
+      bekleyenler.clear()
+    },
+  }
+}

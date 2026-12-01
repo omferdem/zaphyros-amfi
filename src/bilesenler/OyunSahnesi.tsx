@@ -3,6 +3,7 @@ import type { Adim } from '../lib/tipler'
 import OyunOnizleme from './OyunOnizleme'
 import { AltSerit } from './PerdeKabugu'
 import NasilAnlatilir from './NasilAnlatilir'
+import DeneDugmesi from './DeneDugmesi'
 
 /**
  * Akıştaki "oyun" adımının perde görünümü: oyunun gerçek sahnesi, örnek oyuncularla kendi kendine oynar
@@ -29,6 +30,7 @@ export default function OyunSahnesi({ adim, ac, adlar }: { adim: Adim; ac: (oyun
           <button className="parlak-buton rounded-2xl px-7 py-3 text-lg font-bold" onClick={() => ac(anahtar)}>
             🚀 Oyunu başlat
           </button>
+          <DeneDugmesi oyun={anahtar} />
           <p className="text-[11px] text-slate-500">Paket, biçim ve soru sayısını seçersin.</p>
         </div>
       </div>

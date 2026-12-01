@@ -7,6 +7,7 @@ import { SIKLAR } from '../lib/yarisma'
 import { youtubeGomme } from '../lib/video'
 import { SlaytCizimi, usePdfBelgeleri } from '../bilesenler/Slayt'
 import OyunProvasi from '../bilesenler/OyunProvasi'
+import DeneDugmesi from '../bilesenler/DeneDugmesi'
 import OyunOnizleme from '../bilesenler/OyunOnizleme'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import { SimKontrol, SimPerde, SimTelefon, etkilesimli, ilkSim, simSuresi, useSimSayaci, type Sim } from './OnizlemeSimulasyonu'
@@ -124,9 +125,10 @@ export default function AkisOnizleme() {
           ← Düzenlemeye dön
         </Link>
         <h1 className="font-display font-extrabold text-lg flex-1 min-w-0 truncate">👁 Önizleme: {akis.ad}</h1>
-        <button className="ikincil-buton !py-1.5 text-sm" onClick={() => setProva(true)} title="Sahte öğrencilerle bir oyunu baştan sona izle">
-          🧪 Oyun provası
+        <button className="ikincil-buton !py-1.5 text-sm" onClick={() => setProva(true)} title="Sahte öğrencilerle bir oyunu baştan sona izle (sunucuya bağlanmaz)">
+          🧪 Hızlı prova
         </button>
+        {adim && adim.tur !== 'yoklama' && <DeneDugmesi akisId={akisId} adimId={adim.id} />}
         <div className="flex rounded-xl overflow-hidden border border-white/10" role="group" aria-label="Görünüm">
           {(
             [

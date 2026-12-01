@@ -1,6 +1,8 @@
 // Tek cihaz kuralı için tarayıcıda rastgele bir kimlik tutulur. Kişisel veri değildir:
 // cihaz hakkında hiçbir bilgi içermez, yalnızca "aynı tarayıcı mı" sorusuna cevap verir.
 // Kimlik hem localStorage'da hem çerezde saklanır: öğrenci yalnızca birini temizleyerek yeni kimlik alamaz.
+import { provaCercevesiMi } from './provaYalitim'
+
 const ANAHTAR = 'amfi_cihaz'
 
 function uret(): string {
@@ -29,6 +31,8 @@ function cerezYaz(id: string): void {
 }
 
 export function cihazKimligi(): string {
+  // Prova telefonu: kimlik çerçeve adından türer (yenilemede aynı öğrenci), hocanın çerezi okunmaz ve yazılmaz
+  if (provaCercevesiMi()) return window.name.replace(/^amfi-/, '').slice(0, 64)
   try {
     let id = localStorage.getItem(ANAHTAR) ?? cerezOku()
     if (!id) id = uret()

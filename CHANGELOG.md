@@ -1,5 +1,25 @@
 # Sürüm Geçmişi
 
+## v0.80.0 (1 Aralık 2026)
+`0067_puan_anahtari_prova_adimi.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, onayla uygulandı.
+
+**Canlı prova**
+- Her oyun kartında ve oyun seçiminde **Dene**, akış önizlemesinde **Bu adımı dene**. Yeni sekmede solda gerçek perde, sağda gerçek öğrenci telefonu, istenirse kumanda açılır; dar ekranda tek çerçeve ve geçiş düğmeleri.
+- Oturum gizli "TEST-BOT Prova" dersinde kurulur. Süren gerçek ders kapanmaz; yoklama, sınıf listesi, rozetler ve beceri özeti değişmez; ders koduyla katılınamaz.
+- Öğrenci telefonu hocadan yalıtılmıştır (ayrı kimlik, hoca oturumunu görmez) ve çerçeve yenilenince aynı öğrenci kalır.
+- Kalabalık testi: yok, 20 (varsayılan) ya da 40 sanal öğrenci. Ses kapalı başlar, her çerçevede ayrı açılır.
+- Perdede "PROVA" bandı ve Sıfırla; karekod ve ders kodu görünmez. İlk açılışta üç adımlık yardım.
+- Sunucuya bağlanmayan eski "Oyun provası"nın adı **Hızlı prova** oldu.
+- Puan tablosu oyuncu anahtarı verir: aynı adlı iki öğrencinin puanı kadro şeridinde karışmaz.
+
+**Yorumlar**
+- Soru adımı denenirken soru prova dersine kopyalanır; slayt, video ve tartışma adımları kendi akışından açılır, prova dersi gerçek içeriğe bağlanmaz.
+- Provada rozet yazılmaz; öğrencinin bitiş ekranında rozet görünmez.
+- Telefon çerçevesine ayrıca `sandbox` konmadı: aynı adresten çalışan çerçevede sandbox ya oturum yalıtımını bozuyor ya da hiçbir şey eklemiyor.
+- Prova oturumu ve verisi diğer etkinlikler gibi 24 saat sonra silinir.
+
+Test: `scripts/prova-testi.mjs`.
+
 ## v0.79.1 (1 Aralık 2026)
 Yeni veritabanı değişikliği yok.
 

@@ -12,6 +12,7 @@ import { useSahne } from '../lib/katmanlar'
 import { OyunKapagi } from './UiGorsel'
 import { bildir } from '../lib/pencere'
 import NasilAnlatilir from './NasilAnlatilir'
+import DeneDugmesi from './DeneDugmesi'
 
 export interface TurIstegi {
   ad: string
@@ -203,7 +204,12 @@ export function OyunSihirbazi({
                 </button>
               ))}
             </div>
-            <NasilAnlatilir key={oyun} oyun={oyun} />
+            <div className="flex flex-wrap items-start gap-2">
+              <div className="flex-1 min-w-52">
+                <NasilAnlatilir key={oyun} oyun={oyun} />
+              </div>
+              <DeneDugmesi oyun={oyun} />
+            </div>
             {ZORLUK_OYUNLARI.includes(oyun) && (
               <div className="space-y-1.5 pt-1">
                 <p className="text-xs font-bold text-slate-300">Zorluk</p>

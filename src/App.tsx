@@ -19,6 +19,7 @@ const DersDuzenle = lazy(() => import('./sayfalar/DersDuzenle'))
 const Hocalar = lazy(() => import('./sayfalar/Hocalar'))
 const BeceriOzeti = lazy(() => import('./sayfalar/BeceriOzeti'))
 const Sahne = lazy(() => import('./sayfalar/Sahne'))
+const Prova = lazy(() => import('./sayfalar/Prova'))
 const Kumanda = lazy(() => import('./sayfalar/Kumanda'))
 const Quiz = lazy(() => import('./sayfalar/Quiz'))
 
@@ -63,6 +64,7 @@ export default function App() {
         </Route>
         <Route element={<HocaAlani cercevesiz />}>
           <Route path="/sahne/:oturumId" element={<Sahne />} />
+          <Route path="/prova" element={<Prova />} />
         </Route>
         <Route path="/katil" element={<Katil />} />
         <Route path="/kumanda" element={<Kumanda />} />

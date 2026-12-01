@@ -7,7 +7,8 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
     maddeler: [
       'Derslerim sayfasında şubenin yanındaki “▶ Başlat” düğmesi sıradaki haftanın yoklamasını açar.',
       'Akışı önceden dene: akış sayfasında “👁 Önizle” perdeyi ve öğrenci telefonunu yan yana gösterir.',
-      'Oyunların nasıl göründüğünü görmek için “🧪 Oyun provası” sahte öğrencilerle baştan sona oynatır.',
+      'Bir oyunu gerçek perde ve gerçek telefonla denemek için oyun kartındaki “Dene”ye bas: önce oyunu seç ve Dene, telefonda bir kez cevap verip atış katmanını gör, perdede sonuca bakıp Sıfırla.',
+      '“🧪 Hızlı prova” sunucuya bağlanmadan, örnek öğrencilerle sahneyi baştan sona oynatır.',
       'Slayt notunu slayda tıklayıp yaz; telefondaki kumandada o slayt açıkken görünür.',
     ],
   },

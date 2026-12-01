@@ -1,0 +1,32 @@
+[
+  {
+    "ad": "20 saniye sonra karekod ekranı duruyor, yoklama açık",
+    "gecti": true,
+    "ayrinti": "{\"aktif_adim\":null,\"yoklama_acik\":true}"
+  },
+  {
+    "ad": "birincil düğme yoklamayı kapatır ve ilk adıma geçer",
+    "gecti": true,
+    "ayrinti": "{\"aktif_adim\":\"ad9961e1-7470-4526-9f9b-31c9c1f94552\",\"yoklama_acik\":false}"
+  },
+  {
+    "ad": "ikincil düğme yoklamayı açık bırakır ve kalınan adıma gider",
+    "gecti": true,
+    "ayrinti": "{\"aktif_adim\":\"5b2d9ea6-d743-4201-8a0b-1b2038afc782\",\"yoklama_acik\":true}"
+  },
+  {
+    "ad": "ok tuşu da kalınan adıma götürür, yoklama açık kalır",
+    "gecti": true,
+    "ayrinti": "{\"aktif_adim\":\"5b2d9ea6-d743-4201-8a0b-1b2038afc782\",\"yoklama_acik\":true}"
+  },
+  {
+    "ad": "kumandadan bitir ve geç: yoklama kapanır, kalınan adım açılır",
+    "gecti": true,
+    "ayrinti": "{\"aktif_adim\":\"5b2d9ea6-d743-4201-8a0b-1b2038afc782\",\"yoklama_acik\":false}"
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  }
+]

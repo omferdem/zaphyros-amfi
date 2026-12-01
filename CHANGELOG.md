@@ -1,5 +1,30 @@
 # Sürüm Geçmişi
 
+## v0.80.0 (1 Aralık 2026)
+`0068_durum_onbellek.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, onayla uygulandı. (Ücretsiz planda kalma kararı üzerine sunucuya giden iş azaltıldı; puan, enerji ve rozet hesapları değişmedi.)
+
+**Sunucu yükü**
+- Hoca nabzı: açık oturumda hoca ekranlarından biri 10 saniyede bir küçük bir yayın yollar. Nabzı duyan telefon ders durumunu 60 saniyede bir sorar; 25 saniye haber alamayan eski sık aralıklara döner ve kanalını yeniden kurar. Ölçüm: bekleyen telefon dakikada 5 istek (nabız kesilirse 17; v0.79.1'de 16-20, daha önce 50-75).
+- Geri çekilme: art arda iki hatada telefonun bütün yoklama aralıkları iki katına çıkar (en çok dört kat, 90 saniye), üç başarıda geri döner. Cevap gönderimi 1 ve 3 saniye sonra yeniden denenir. Gizli sekme sorgu yapmaz.
+- Perde artık veritabanı değişikliklerini canlı dinlemez (veritabanında en çok süre alan işti); oturum, yoklama ve cevap sayısı seyrek sorulur, telefonlara "yenile" haberi yayınla gider.
+- Ders durumu önbelleği: adımın değişmeyen kısmı adım değişince bir kez hesaplanır. Canlıda 24 oturumda ders durumu ortalama 2,11 ms yerine 0,36 ms (en çok 0,81 ms); 26 oturumda eski ve yeni çıktı birebir aynı çıktı. Ölçüm EXPLAIN ANALYZE ile değil, sunucu saatiyle yapıldı.
+- Sonuç açılınca telefon puanını ve enerjisini tek istekte, 0-2,5 saniyeye yayılarak sorar (`telefon_sonucum`).
+- Aynı tarayıcıdaki sekmeler enerji sorgusunu paylaşır: yalnız biri sorar, gizli sekme sormaz.
+- `responses` için yeni indeks gerekmedi (birincil anahtar yeterli).
+
+**Dersten gelen düzeltmeler**
+- Yoklama ekranı artık kendiliğinden kapanmaz; hoca "Yoklamayı bitir ve derse geç" ya da "Yoklama açık kalsın, derse geç" der (perde ve kumanda).
+- Etkinlikte telefonda her ekranda "Etkinlik kodun" kartı durur (dokununca kopyalanır). Giriş sayfasında "Etkinliğe geri dön" çıkar; aynı telefon aynı takma adla döner. Yoklama bileti sayfa kapansa da saklanır.
+- Perdede etkinlik sürerken küçük giriş karekodu ve tek dokunuşla büyük kod.
+- Soru süresinin yarısında cevaplar çevrimiçi telefonların yüzde 60'ının altındaysa perdede uyarı ve "Soruyu yeniden yayınla" düğmesi çıkar (en az 5 telefon varken). Uyarı kumandada yok. Yavaş düşünen sınıfta da görünebilir.
+
+- Kısa perdede (1280×720) yoklama ekranındaki karekod biraz küçülür; yeni düğmeler adres satırını ekran dışına itmez.
+- Kadro şeridinde çok dar kalan takım sütununun başlığı taşmaz (kişi sayısı yazılmaz).
+
+**Henüz yapılmayan:** varlık (presence) kanalının ölçümü ve 20/50/100 telefonluk kademeli yük testi; ikisi de canlıda çalıştığı için ders dışında, ayrıca onayla yapılacak.
+
+Test: `scripts/donus-testi.mjs`, `scripts/yoklama-gecis-testi.mjs`, `scripts/telefon-yuku-testi.mjs`, `supabase/test/0068_durum_onbellek_test.sql`; `yukKalkani`, `nabiz`, `ortakKaynak` (önder seçimi) ve `geride` birim testleri. Görsel denetim: 52 ekran, ihlal yok (`denetim/v0.80/`).
+
 ## v0.79.1 (1 Aralık 2026)
 Yeni veritabanı değişikliği yok.
 

@@ -1457,7 +1457,9 @@ function YoklamaSahnesi({
   }, [acik, kod])
   const oran = mevcut ? gelenler.length / mevcut : 0
   const metin = MOD_METINLERI[etkinlik ? 'etkinlik' : 'ders']
-
+
+  // "Derse geç" düğmeleri varken kısa perdede karekod küçülür; ders kodu ve adres ekranda kalır
+  const qrEni = dersegec ? 'max-w-[min(42vh,600px,max(240px,100vh_-_480px))]' : 'max-w-[min(42vh,600px)]'
   return (
     <main className="min-h-full flex flex-col p-5 lg:p-8 gap-5">
       <header className="flex items-center gap-4">
@@ -1496,14 +1498,14 @@ function YoklamaSahnesi({
           acik ? (
             <>
               <p className="text-xl lg:text-2xl font-display font-extrabold text-center">📲 Kamerayı aç, QR'ı okut, numaranı gir</p>
-              <div className="bg-white rounded-[2rem] p-3 w-full max-w-[min(42vh,600px)] aspect-square flex items-center justify-center shadow-[0_0_90px_rgba(124,92,255,0.6)] ring-8 ring-white/10">
+              <div className={`bg-white rounded-[2rem] p-3 w-full ${qrEni} aspect-square flex shrink-0 items-center justify-center shadow-[0_0_90px_rgba(124,92,255,0.6)] ring-8 ring-white/10`}>
                 {qr ? (
                   <img src={qr} alt="Yoklama QR kodu" className="w-full h-full [image-rendering:pixelated]" />
                 ) : (
                   <span className="text-slate-500 text-sm">{qrHata ? 'Sunucuya ulaşılamıyor, deneniyor…' : 'Hazırlanıyor…'}</span>
                 )}
               </div>
-              <div className="w-full max-w-[min(42vh,600px)] h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div className={`w-full ${qrEni} h-1.5 shrink-0 rounded-full bg-white/10 overflow-hidden`}>
                 <div className="h-full bg-linear-to-r from-pink-500 to-violet-500 transition-[width] duration-200 ease-linear" style={{ width: `${kalanOran * 100}%` }} />
               </div>
               {kod ? (

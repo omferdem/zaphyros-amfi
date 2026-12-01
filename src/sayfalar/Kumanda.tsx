@@ -35,6 +35,8 @@ interface KumandaDurumu extends DersDurumu {
   mevcut: number
   kod: { kod: string; kalan_ms: number } | null
   puanlar: PuanSatiri[]
+  /** Yoklama ekranından derse geçilecek adım (0068) */
+  hedef_adim?: string | null
   adimlar: { id: string; tur: AdimTuru; sunum: string | null; sayfa_no: number | null; ozet: string | null; not?: string | null }[]
 }
 
@@ -199,8 +201,8 @@ export default function Kumanda() {
   const adimlar = durum.adimlar
   const sira = durum.adim ? durum.adim.sira - 1 : -1
   const onceki = adimlar[sira - 1]
-  // Yoklama ekranından derse geçişte hedef: bu cihazda saklanan "kaldığın adım", yoksa ilk adım
-  const hedef = adimlar.find((a) => a.id === oku(hedefAdimAnahtari(oturum))) ?? adimlar[0]
+  // Yoklama ekranından derse geçişte hedef: bu cihazda saklanan "kaldığın adım"; başka cihazda sunucunun bildirdiği, yoksa ilk adım
+  const hedef = [oku(hedefAdimAnahtari(oturum)), durum.hedef_adim].map((id) => adimlar.find((a) => a.id === id)).find(Boolean) ?? adimlar[0]
   const sonraki = sira < 0 ? hedef : adimlar[sira + 1]
   const derseGec = async (yoklamayiBitir: boolean) => {
     if (!hedef) return

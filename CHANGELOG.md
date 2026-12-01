@@ -21,7 +21,7 @@
 - Kısa perdede (1280×720) yoklama ekranındaki karekod biraz küçülür; yeni düğmeler adres satırını ekran dışına itmez.
 - Kadro şeridinde çok dar kalan takım sütununun başlığı taşmaz (kişi sayısı yazılmaz).
 
-**Henüz yapılmayan:** varlık (presence) kanalının ölçümü ve 20/50/100 telefonluk kademeli yük testi; ikisi de canlıda çalıştığı için ders dışında, ayrıca onayla yapılacak.
+**Yük testi (yayından sonra, aynı gün):** 20, 50, 100 telefonda 15 soru geçişinin hepsinde bütün telefonlar soruyu 1 saniyede aldı; hata ve zaman aşımı 0. 100 telefonda bekleme 10,9, soru geçişleri 56 istek/sn. Varlık (presence) kanalı katılma anında 147,7 ileti/sn üretiyor; değiştirilip değiştirilmeyeceği karara bağlı. Ayrıntı `denetim/v0.80/KONTROL.md`.
 
 Test: `scripts/donus-testi.mjs`, `scripts/yoklama-gecis-testi.mjs`, `scripts/telefon-yuku-testi.mjs`, `supabase/test/0068_durum_onbellek_test.sql`; `yukKalkani`, `nabiz`, `ortakKaynak` (önder seçimi) ve `geride` birim testleri. Görsel denetim: 52 ekran, ihlal yok (`denetim/v0.80/`).
 

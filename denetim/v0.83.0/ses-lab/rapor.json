@@ -1,0 +1,176 @@
+{
+  "sonuclar": [
+    {
+      "ad": "15 efekt ve 10 müzik tarzı listelenir",
+      "gecti": true,
+      "not": "25"
+    },
+    {
+      "ad": "hiçbir ses sessiz değil",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "ad": "hiçbir ses patlamıyor (doruk 1 altında)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "ad": "her efekt en çok 3 saniye",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "ad": "müzik efektlerden kısık",
+      "gecti": true,
+      "not": "müzik ort. 0.122, efekt ort. 0.220"
+    },
+    {
+      "ad": "telefonda yatay taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "ad": "sayfa hatası yok",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "olcumler": [
+    {
+      "ad": "dogru",
+      "doruk": 0.184,
+      "sure": 0.7
+    },
+    {
+      "ad": "yanlis",
+      "doruk": 0.172,
+      "sure": 0.37
+    },
+    {
+      "ad": "geri",
+      "doruk": 0.141,
+      "sure": 0.26
+    },
+    {
+      "ad": "sure_bitti",
+      "doruk": 0.185,
+      "sure": 0.86
+    },
+    {
+      "ad": "baslat",
+      "doruk": 0.306,
+      "sure": 1.07
+    },
+    {
+      "ad": "zafer",
+      "doruk": 0.681,
+      "sure": 1.48
+    },
+    {
+      "ad": "yenilgi",
+      "doruk": 0.163,
+      "sure": 1.39
+    },
+    {
+      "ad": "alkis",
+      "doruk": 0.122,
+      "sure": 2.13
+    },
+    {
+      "ad": "tik",
+      "doruk": 0.182,
+      "sure": 0.07
+    },
+    {
+      "ad": "whoosh",
+      "doruk": 0.296,
+      "sure": 0.35
+    },
+    {
+      "ad": "vurus",
+      "doruk": 0.13,
+      "sure": 0.15
+    },
+    {
+      "ad": "kukreme",
+      "doruk": 0.172,
+      "sure": 0.97
+    },
+    {
+      "ad": "kurt",
+      "doruk": 0.111,
+      "sure": 1.58
+    },
+    {
+      "ad": "roket",
+      "doruk": 0.121,
+      "sure": 1.37
+    },
+    {
+      "ad": "dusus",
+      "doruk": 0.341,
+      "sure": 0.84
+    },
+    {
+      "ad": "muzik:lobi",
+      "doruk": 0.049,
+      "sure": 10.75
+    },
+    {
+      "ad": "muzik:soru",
+      "doruk": 0.15,
+      "sure": 11.02
+    },
+    {
+      "ad": "muzik:yaris",
+      "doruk": 0.16,
+      "sure": 11.11
+    },
+    {
+      "ad": "muzik:orman",
+      "doruk": 0.095,
+      "sure": 11.04
+    },
+    {
+      "ad": "muzik:gerilim",
+      "doruk": 0.131,
+      "sure": 10.93
+    },
+    {
+      "ad": "muzik:savas",
+      "doruk": 0.136,
+      "sure": 11.09
+    },
+    {
+      "ad": "muzik:zirve",
+      "doruk": 0.131,
+      "sure": 11.11
+    },
+    {
+      "ad": "muzik:odak",
+      "doruk": 0.071,
+      "sure": 10.97
+    },
+    {
+      "ad": "muzik:macera",
+      "doruk": 0.13,
+      "sure": 11.02
+    },
+    {
+      "ad": "muzik:final",
+      "doruk": 0.164,
+      "sure": 10.95
+    },
+    {
+      "ad": "stinger:dogru",
+      "doruk": 0.14,
+      "sure": 0.63
+    },
+    {
+      "ad": "stinger:yanlis",
+      "doruk": 0.14,
+      "sure": 0.66
+    }
+  ]
+}

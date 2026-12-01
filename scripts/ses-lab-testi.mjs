@@ -12,7 +12,7 @@ const arg = (a, v) => {
   const i = process.argv.indexOf(`--${a}`)
   return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : v
 }
-const CIKTI = join(KOK, 'denetim', arg('etiket', 'v0.82.0'), 'ses-lab')
+const CIKTI = join(KOK, 'denetim', arg('etiket', 'v0.83.0'), 'ses-lab')
 mkdirSync(CIKTI, { recursive: true })
 const BASE = 'http://localhost:4197/'
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -46,27 +46,17 @@ try {
   const n = await satirlar.count()
   denetle('15 efekt ve 10 müzik tarzı listelenir', n === 25, String(n))
   for (let i = 0; i < 15; i++) {
-    await satirlar.nth(i).getByRole('button', { name: /Eski/ }).first().click()
-    await satirlar.nth(i).getByRole('button', { name: /Yeni/ }).first().click()
+    await satirlar.nth(i).getByRole('button', { name: '▶ Çal' }).click()
     await bekle(150)
   }
   for (let i = 15; i < n; i++) {
-    await satirlar.nth(i).getByRole('button', { name: '▶ Eski' }).click()
-    await bekle(700)
-    await satirlar.nth(i).getByRole('button', { name: '▶ Yeni' }).click()
-    await bekle(700)
+    await satirlar.nth(i).getByRole('button', { name: '▶ Çal' }).click()
+    await bekle(900)
   }
   await s.getByRole('button', { name: /son 5 saniyeyi dene/ }).click()
   await bekle(7500)
-  await satirlar.nth(n - 1).getByRole('button', { name: '⏹ Yeni' }).click()
+  await satirlar.nth(n - 1).getByRole('button', { name: '⏹ Durdur' }).click()
   await s.getByRole('button', { name: 'Sonuç vurgusu: çoğu bildi' }).click()
-  await satirlar.nth(0).getByLabel('Yeni olsun').check()
-  await satirlar.nth(1).getByLabel('Eski kalsın').check()
-  const metin = await s.getByLabel('Seçimlerin metni').inputValue()
-  denetle('seçimler metne yazılır', /Doğru cevap: yeni/.test(metin) && /Yanlış cevap: eski/.test(metin) && /Geri sayım: seçmedim/.test(metin))
-  await s.reload()
-  await s.getByRole('heading', { name: 'Ses laboratuvarı' }).waitFor()
-  denetle('seçim yenileyince durur', await satirlar.nth(0).getByLabel('Yeni olsun').isChecked())
   await s.getByRole('button', { name: /Sesleri ölç/ }).click()
   await s.locator('[data-olcum="stinger:yanlis"]').waitFor({ timeout: 120000 })
   olcumler = await s.locator('[data-olcum]').evaluateAll((l) => l.map((e) => ({ ad: e.dataset.olcum, doruk: Number(e.dataset.doruk), sure: Number(e.dataset.sure) })))

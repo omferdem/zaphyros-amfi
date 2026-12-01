@@ -1748,7 +1748,9 @@ function SoruSahnesi({
 
   const kalan = bitis === null ? null : Math.max(0, bitis - simdi)
   // Yarışma müziği, son 5 saniyede geri sayım tıkı, süre bitince zil, sonuçta çan
-  useSoruSesi(soruDurum, kalan === null ? null : Math.ceil(kalan / 1000))
+  const dagilimToplam = durum?.dagilim?.reduce((a, b) => a + b, 0) ?? 0
+  const cogunlukDogru = dagilimToplam > 0 && typeof durum?.dogru_index === 'number' ? (durum.dagilim?.[durum.dogru_index] ?? 0) / dagilimToplam >= 0.5 : undefined
+  useSoruSesi(soruDurum, kalan === null ? null : Math.ceil(kalan / 1000), cogunlukDogru)
 
   const sonucuGoster = useCallback(() => {
     kapatildi.current = adimId

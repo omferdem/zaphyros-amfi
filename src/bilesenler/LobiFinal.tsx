@@ -78,7 +78,7 @@ export function Lobi({
   }, [girisAdresi])
   const baslayabilirRef = useRef(false)
   // Etkinlikte Başlat'a basılana kadar ısınma müziği çalar (⋯ menüsündeki müzik ayarı ya da 🔊 ile kapatılır)
-  useMuzik(!!girisAdresi && sayim === null)
+  useMuzik(!!girisAdresi && sayim === null, undefined, 'lobi')
   const baslaRef = useRef(basla)
   baslaRef.current = basla
 
@@ -316,6 +316,8 @@ function OyunOzetKarti({ oturumId }: { oturumId: string }) {
 
 /** Final töreni: 3. sonra 2. sonra 1. davul sesiyle ve konfetiyle; altta tüm sıralama. Takım modunda önce kazanan takım. */
 export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasim, kapat }: { oturumId: string; takimli: boolean; /** Mahalle Kapışması: takım sıralaması kalan cana göre */ kavga?: boolean; /** Atışlı oyunlar: sıralama nişan puanına göre, takım puanı üye atışlarının toplamı */ beceri?: 'hedef' | 'nisan' | null; /** Ders dışı etkinlikte paylaşılabilir skor görselinin başlığı */ paylasim?: string; kapat: () => void }) {
+  // Final açıkken zafer müziği çalar (alttaki oyunun müziği örtülü olduğu için susar)
+  useMuzik(true, undefined, 'final')
   const finalKatmani = useSahne('final')
   const [puanlar, setPuanlar] = useState<PuanSatiri[] | null>(null)
   const [takimlar, setTakimlar] = useState<TakimSatiri[]>([])

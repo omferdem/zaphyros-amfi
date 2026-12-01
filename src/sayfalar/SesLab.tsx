@@ -1,9 +1,7 @@
-// Ses laboratuvarı (gizli sayfa, #/ses-lab): her efekt ve müzik tarzının eskisi ile yenisi yan yana dinlenir, hoca seçer.
-// Yeni sesler seçim yapılana kadar oyunlarda kullanılmaz. "Sesleri ölç" her yeni sesi çevrimdışı çizip denetler.
+// Ses laboratuvarı (gizli sayfa, #/ses-lab): oyunlarda çalan efektler ve müzik tarzları tek tek dinlenir. "Sesleri ölç" her
+// sesi çevrimdışı çizip denetler (sessiz mi, patlıyor mu, efekt kaç saniye).
 import { useEffect, useRef, useState } from 'react'
-import { oku, sakla } from '../lib/cihaz'
-import { type Ses, sesAcikMi, sesAyarla, sesCal, muzikAcikMi, muzikAyarla, useMuzik, useSesDuzeyi } from '../lib/ses'
-import type { OyunAnahtari } from '../lib/oyun'
+import { type Ses, useSesDuzeyi } from '../lib/ses'
 import { type Motor, motorKur } from '../lib/ses2/motor'
 import { yeniEfekt } from '../lib/ses2/efektler'
 import { type Calan, muzikAdimiCal, muzikCal, stinger } from '../lib/ses2/calar'
@@ -26,20 +24,10 @@ const EFEKT_ADLARI: [Ses, string][] = [
   ['roket', 'Roket'],
   ['dusus', 'Düşüş'],
 ]
-/** Eski müzik oyun adıyla seçilir; boş olan tarzlarda eskiden varsayılan döngü çalıyordu */
-const ESKI_OYUN: Partial<Record<TarzAdi, OyunAnahtari>> = { yaris: 'halat', orman: 'orman', gerilim: 'zombi', savas: 'kale', zirve: 'merdiven', odak: 'nisan', macera: 'ejderha' }
-const SECIM_ANAHTARI = 'amfi_ses_secim'
-
-type Secim = Record<string, 'eski' | 'yeni'>
 interface Olcum {
   ad: string
   doruk: number
   sure: number
-}
-
-function EskiMuzik({ oyun }: { oyun?: OyunAnahtari }) {
-  useMuzik(true, oyun)
-  return null
 }
 
 /** Sesi çevrimdışı çizer; en yüksek genliği ve duyulan son anı döndürür */
@@ -60,41 +48,21 @@ async function olc(ad: string, saniye: number, ciz: (m: Motor) => void): Promise
   return { ad, doruk: Math.round(doruk * 1000) / 1000, sure: Math.round((son / 44100) * 100) / 100 }
 }
 
-function Satir({ anahtar, etiket, secili, sec, eskiCal, yeniCal, calanEski, calanYeni }: { anahtar: string; etiket: string; secili?: 'eski' | 'yeni'; sec: (ad: string, v: 'eski' | 'yeni') => void; eskiCal: () => void; yeniCal: () => void; calanEski?: boolean; calanYeni?: boolean }) {
+function Satir({ anahtar, etiket, cal, calan }: { anahtar: string; etiket: string; cal: () => void; calan?: boolean }) {
   return (
-    <li className="glass-panel rounded-2xl p-3 flex flex-wrap items-center gap-2" data-ses={anahtar}>
-      <span className="flex-1 min-w-[9rem] font-bold text-sm">{etiket}</span>
-      <button className={calanEski ? 'parlak-buton rounded-xl px-3 py-2 text-sm font-bold' : 'ikincil-buton'} onClick={eskiCal}>
-        {calanEski ? '⏹ Eski' : '▶ Eski'}
+    <li className="glass-panel rounded-2xl p-3 flex items-center gap-2" data-ses={anahtar}>
+      <span className="flex-1 min-w-0 font-bold text-sm">{etiket}</span>
+      <button className={calan ? 'parlak-buton rounded-xl px-3 py-2 text-sm font-bold' : 'ikincil-buton'} onClick={cal}>
+        {calan ? '⏹ Durdur' : '▶ Çal'}
       </button>
-      <button className={calanYeni ? 'parlak-buton rounded-xl px-3 py-2 text-sm font-bold' : 'ikincil-buton'} onClick={yeniCal}>
-        {calanYeni ? '⏹ Yeni' : '▶ Yeni'}
-      </button>
-      <span className="flex items-center gap-2 text-xs" role="radiogroup" aria-label={`${etiket} seçimi`}>
-        {(['eski', 'yeni'] as const).map((v) => (
-          <label key={v} className="flex items-center gap-1 min-h-10 px-1">
-            <input type="radio" name={anahtar} checked={secili === v} onChange={() => sec(anahtar, v)} />
-            {v === 'eski' ? 'Eski kalsın' : 'Yeni olsun'}
-          </label>
-        ))}
-      </span>
     </li>
   )
 }
 
 export default function SesLab() {
   const [duzey, setDuzey] = useSesDuzeyi()
-  const [eski, setEski] = useState<TarzAdi | null>(null)
   const [yeni, setYeni] = useState<TarzAdi | null>(null)
   const [geriSayim, setGeriSayim] = useState<number | null>(null)
-  const [secim, setSecim] = useState<Secim>(() => {
-    try {
-      return JSON.parse(oku(SECIM_ANAHTARI) ?? '{}') as Secim
-    } catch {
-      return {}
-    }
-  })
-  const [kopyalandi, setKopyalandi] = useState(false)
   const [olcumler, setOlcumler] = useState<Olcum[] | null>(null)
   const [olculuyor, setOlculuyor] = useState(false)
   const motor = useRef<Motor | null>(null)
@@ -106,12 +74,6 @@ export default function SesLab() {
     return motor.current
   }
   useEffect(() => motor.current?.anaDuzey(duzey / 100), [duzey])
-  // Eski sesler ayardan kapalıysa dinlenemez
-  useEffect(() => {
-    if (!sesAcikMi()) sesAyarla(true)
-    if (!muzikAcikMi()) muzikAyarla(true)
-  }, [])
-
   function yeniDurdur() {
     calan.current?.durdur()
     calan.current = null
@@ -123,16 +85,12 @@ export default function SesLab() {
   }
   useEffect(() => () => yeniDurdur(), [])
 
-  function muzik(tarz: TarzAdi, hangisi: 'eski' | 'yeni') {
-    const calisiyor = hangisi === 'eski' ? eski === tarz : yeni === tarz
+  function muzik(tarz: TarzAdi) {
+    const calisiyor = yeni === tarz
     yeniDurdur()
-    setEski(null)
     if (calisiyor) return
-    if (hangisi === 'eski') setEski(tarz)
-    else {
-      calan.current = muzikCal(m(), TARZLAR[tarz])
-      setYeni(tarz)
-    }
+    calan.current = muzikCal(m(), TARZLAR[tarz])
+    setYeni(tarz)
   }
 
   // Son 5 saniye: tempo artar, geri sayım çalar, ardından zil ve sonuç vurgusu
@@ -154,18 +112,6 @@ export default function SesLab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geriSayim])
 
-  function sec(ad: string, v: 'eski' | 'yeni') {
-    const s = { ...secim, [ad]: v }
-    setSecim(s)
-    setKopyalandi(false)
-    sakla(SECIM_ANAHTARI, JSON.stringify(s))
-  }
-
-  const secimMetni = () => {
-    const l = [...EFEKT_ADLARI.map(([a, e]) => [a, e] as [string, string]), ...Object.values(TARZLAR).map((t) => [`muzik:${t.ad}`, `Müzik, ${t.etiket}`] as [string, string])]
-    return 'Ses seçimlerim:\n' + l.map(([a, e]) => `- ${e}: ${secim[a] ?? 'seçmedim'}`).join('\n')
-  }
-
   async function olcumYap() {
     setOlculuyor(true)
     const l: Olcum[] = []
@@ -185,10 +131,9 @@ export default function SesLab() {
 
   return (
     <main className="min-h-screen p-4 max-w-3xl mx-auto space-y-5">
-      {eski && <EskiMuzik key={eski} oyun={ESKI_OYUN[eski]} />}
       <header className="space-y-2">
         <h1 className="font-display font-extrabold text-2xl">Ses laboratuvarı</h1>
-        <p className="text-sm text-slate-300">Her sesin eskisini ve yenisini dinle, hangisini istediğini işaretle. Sonra “Seçimleri kopyala” de ve metni gönder. Yeni sesler oyunlara henüz bağlı değil.</p>
+        <p className="text-sm text-slate-300">Oyunlarda çalan sesler ve müzikler. Beğenmediğin sesi not al.</p>
         <label className="flex items-center gap-3 text-sm">
           Ses düzeyi
           <input type="range" min={0} max={100} value={duzey} onChange={(e) => setDuzey(Number(e.target.value))} className="flex-1" />
@@ -200,7 +145,7 @@ export default function SesLab() {
         <h2 className="font-bold text-lg">Efektler</h2>
         <ul className="space-y-2">
           {EFEKT_ADLARI.map(([ad, etiket]) => (
-            <Satir key={ad} anahtar={ad} etiket={etiket} secili={secim[ad]} sec={sec} eskiCal={() => sesCal(ad)} yeniCal={() => void yeniEfekt(m(), ad)} />
+            <Satir key={ad} anahtar={ad} etiket={etiket} cal={() => void yeniEfekt(m(), ad)} />
           ))}
         </ul>
       </section>
@@ -209,7 +154,7 @@ export default function SesLab() {
         <h2 className="font-bold text-lg">Müzik</h2>
         <div className="flex flex-wrap gap-2">
           <button className="ikincil-buton" disabled={!yeni || geriSayim !== null} onClick={() => setGeriSayim(5)}>
-            {geriSayim !== null ? `Son ${geriSayim} saniye` : '⏱ Yeni müzikte son 5 saniyeyi dene'}
+            {geriSayim !== null ? `Son ${geriSayim} saniye` : '⏱ Müzikte son 5 saniyeyi dene'}
           </button>
           <button className="ikincil-buton" onClick={() => stinger(m(), true)}>
             Sonuç vurgusu: çoğu bildi
@@ -220,19 +165,12 @@ export default function SesLab() {
         </div>
         <ul className="space-y-2">
           {Object.values(TARZLAR).map((t) => (
-            <Satir key={t.ad} anahtar={`muzik:${t.ad}`} etiket={t.etiket} secili={secim[`muzik:${t.ad}`]} sec={sec} calanEski={eski === t.ad} calanYeni={yeni === t.ad} eskiCal={() => muzik(t.ad, 'eski')} yeniCal={() => muzik(t.ad, 'yeni')} />
+            <Satir key={t.ad} anahtar={`muzik:${t.ad}`} etiket={t.etiket} calan={yeni === t.ad} cal={() => muzik(t.ad)} />
           ))}
         </ul>
       </section>
 
       <section className="space-y-2">
-        <button
-          className="parlak-buton rounded-2xl px-5 py-3 font-bold w-full"
-          onClick={() => void navigator.clipboard?.writeText(secimMetni()).then(() => setKopyalandi(true), () => {})}
-        >
-          {kopyalandi ? '✓ Kopyalandı' : 'Seçimleri kopyala'}
-        </button>
-        <textarea readOnly aria-label="Seçimlerin metni" className="ze-input w-full h-32 p-3 text-xs font-mono" value={secimMetni()} />
         <button className="ikincil-buton" disabled={olculuyor} onClick={() => void olcumYap()}>
           {olculuyor ? 'Ölçülüyor…' : 'Sesleri ölç (denetim)'}
         </button>

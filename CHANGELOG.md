@@ -1,5 +1,18 @@
 # Sürüm Geçmişi
 
+## v0.83.0 (1 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+**Yeni sesler oyunlarda** (ses laboratuvarında "hepsi yeni olsun" seçildi)
+- Bütün efektler katmanlı yeni sürümleriyle değişti: doğru (üç notalı çan), yanlış (alçalan buzzer), zafer (fanfar ve davul rulosu), yenilgi, alkış (kalabalık), vuruş, kükreme, kurt, roket, düşüş, geri sayım ve diğerleri.
+- Müzik oyuna göre tarz seçer: Zapoot ve quiz soru müziği, halat, hocayla yarış, roket ve dart yarış müziği, orman gece ambiyansı, zombi gerilim, kale, kule, arena ve kapışma marş, merdiven yükselen epik, okçuluk ve nişancı sakin odak, ejderha macera. Etkinlik lobisinde sakin bekleme müziği, finalde zafer müziği.
+- Soru süresinin son 5 saniyesinde müzik yüzde 12 hızlanır ve davul yoğunlaşır. Sonuç açılınca sınıfın çoğu bildiyse majör, bilemediyse minör kısa vurgu çalar (eskiden her zaman "doğru" çanı).
+- Müzik efektlerden 12 dB kısık; efekt çalarken biraz daha kısılır; aynı anda en çok 12 ses kaynağı.
+- Telefona ses eklenmedi (öğrenci telefonunda eskiden de ses yoktu).
+- Ses laboratuvarı (`#/ses-lab`) yalnız yeni sesleri çalar.
+
+Test: `scripts/ses-lab-testi.mjs`, `scripts/hedef-testi.mjs`, `scripts/kadro-testi.mjs`.
+
 ## v0.82.0 (1 Aralık 2026)
 Yeni veritabanı değişikliği yok. Derslerdeki ve oyunlardaki sesler **değişmedi**.
 

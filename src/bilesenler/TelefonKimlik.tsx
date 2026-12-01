@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { cihazKimligi } from '../lib/cihaz'
 import { enerjiHesapla, type OyuncuSonucu } from '../lib/oyunMotoru'
 import { takimBilgisi } from '../lib/takim'
+import { ARALIK, PUANIM_OLAYI, dagit } from '../lib/yoklamaAraligi'
 import AvatarSimgesi from './Avatar'
 import { TakimAmblemi } from './UiGorsel'
 
@@ -24,31 +25,43 @@ interface Puanim {
   sira: number | null
 }
 
-const YENILEME = 8000
 const renk = (e: number) => (e >= 60 ? 'bg-emerald-400' : e >= 30 ? 'bg-amber-400' : 'bg-rose-500')
 
 export default function TelefonKimlik({ oturum, anahtar, adYedek }: { oturum: string; /** Soru ya da sonuç değiştikçe hemen yeniden sorulur */ anahtar: string; adYedek: string | null }) {
   const [d, setD] = useState<Enerjim | null>(null)
   const [puan, setPuan] = useState<Puanim | null>(null)
+  // Yük: enerji yalnız sonuç açılınca ve ilk açılışta (arada seyrek) sorulur. Puan bütün sıralamayı hesaplattığı için
+  // yalnız ilk açılışta istenir; sonrakiler soru ekranının zaten aldığı sonuçtan gelir.
+  const sonucAni = anahtar.endsWith('-sonuc') ? anahtar : ''
   useEffect(() => {
     let iptal = false
     async function cek() {
-      const p = { p_session: oturum, p_cihaz: cihazKimligi() }
-      const [e, s] = await Promise.all([supabase.rpc('benim_enerjim', p), supabase.rpc('benim_sonucum', p)])
-      if (iptal) return
+      const { data } = await supabase.rpc('benim_enerjim', { p_session: oturum, p_cihaz: cihazKimligi() })
       // Yanıt gelmezse son bilinen değerler ekranda kalır
-      const v = e.data as (Enerjim & { hata?: string }) | null
-      if (v && !v.hata) setD(v)
-      const x = s.data as Puanim | null
-      if (x && typeof x.toplam === 'number') setPuan(x)
+      const v = data as (Enerjim & { hata?: string }) | null
+      if (!iptal && v && !v.hata) setD(v)
     }
-    void cek()
-    const t = setInterval(() => !document.hidden && void cek(), YENILEME)
+    // Bütün sınıf aynı anda sormasın
+    const ilk = setTimeout(() => void cek(), Math.random() * 2500)
+    const t = setInterval(() => !document.hidden && void cek(), dagit(ARALIK.kimlik))
     return () => {
       iptal = true
+      clearTimeout(ilk)
       clearInterval(t)
     }
-  }, [oturum, anahtar])
+  }, [oturum, sonucAni])
+  useEffect(() => {
+    let iptal = false
+    const yaz = (x: Puanim | null | undefined) => !iptal && x && typeof x.toplam === 'number' && setPuan(x)
+    const dinle = (e: Event) => yaz((e as CustomEvent<Puanim>).detail)
+    window.addEventListener(PUANIM_OLAYI, dinle)
+    const ilk = setTimeout(() => void supabase.rpc('benim_sonucum', { p_session: oturum, p_cihaz: cihazKimligi() }).then(({ data }) => yaz(data as Puanim | null)), Math.random() * 4000)
+    return () => {
+      iptal = true
+      clearTimeout(ilk)
+      window.removeEventListener(PUANIM_OLAYI, dinle)
+    }
+  }, [oturum])
 
   const ad = d?.ad ?? adYedek
   if (!d?.ben || !ad) return null

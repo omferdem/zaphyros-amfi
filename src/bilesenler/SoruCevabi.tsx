@@ -13,6 +13,7 @@ import FazSeridi from './FazSeridi'
 import IsinmaKarti, { isinmaGoruldu } from './IsinmaKarti'
 import type { OyunAnahtari } from '../lib/oyun'
 import { titret } from '../lib/titresim'
+import { PUANIM_OLAYI } from '../lib/yoklamaAraligi'
 
 type SoruAdimi = NonNullable<DersDurumu['adim']>
 
@@ -36,6 +37,8 @@ const HATALAR: Record<string, string> = {
   cihaz_gecersiz: 'Tarayıcın tanınamadı. Sayfayı yenile.',
 }
 
+const acilsin = (atis: { mod: OyunAnahtari | null; bilinen: boolean } | undefined, modlar: OyunAnahtari[]) => !atis?.bilinen || (!!atis.mod && modlar.includes(atis.mod))
+
 function takmaAdAnahtari(oturum: string) {
   return `amfi_takma_${oturum}`
 }
@@ -47,7 +50,7 @@ function cevapAnahtari(adim: string) {
  * Öğrenci telefonunda bilgi yarışması sorusu. Yoklaması alınan öğrenci adıyla yarışır;
  * yoklamasız derste önce takma ad sorulur.
  */
-export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, atis }: { oturum: string; adim: SoruAdimi; yoklamali: boolean; /** Ders oturumu (ders dışı etkinlik değil): kodla giren öğrenci numarasını yazar, yalnızca kimlik içindir, yoklama yazmaz */ numarali?: boolean; /** Perdedeki oyunun atış ya da hamle aşaması (yoksa mod null) */ atis?: { mod: OyunAnahtari | null; dur: boolean } }) {
+export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, atis }: { oturum: string; adim: SoruAdimi; yoklamali: boolean; /** Ders oturumu (ders dışı etkinlik değil): kodla giren öğrenci numarasını yazar, yalnızca kimlik içindir, yoklama yazmaz */ numarali?: boolean; /** Perdedeki oyunun atış ya da hamle aşaması (yoksa mod null) */ atis?: { mod: OyunAnahtari | null; dur: boolean; bilinen: boolean } }) {
   const [takmaAd, setTakmaAd] = useState(() => oku(takmaAdAnahtari(oturum)))
   const [secim, setSecim] = useState<number | null>(() => {
     const k = oku(cevapAnahtari(adim.id))
@@ -77,7 +80,10 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
   useEffect(() => {
     if (adim.soru_durum !== 'sonuc') return
     supabase.rpc('benim_sonucum', { p_session: oturum, p_cihaz: cihazKimligi() }).then(({ data }) => {
-      if (data) setSonucum(data as Sonucum)
+      if (!data) return
+      setSonucum(data as Sonucum)
+      // Üstteki kimlik şeridi puanı buradan alır; aynı soruyu sunucuya iki kez sormaz
+      window.dispatchEvent(new CustomEvent(PUANIM_OLAYI, { detail: data }))
     })
   }, [oturum, adim.id, adim.soru_durum])
 
@@ -209,9 +215,10 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
           cevaplamayan öğrenci de Keskin Nişancı'da atabilir */}
       {sonucta && sonucum && (
         <HakAni goster={!!atis?.mod && sonucum.dogru === true && !atis.dur} hamle={atis?.mod === 'kavga'}>
-          {sonucum.cevapladi && <HedefAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />}
-          <NisanAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.cevapladi && sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />
-          {sonucum.cevapladi && <KavgaHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur} />}
+          {/* Yalnız oynanan oyunun atış ekranı sunucuya sorar; oyun bilinemiyorsa üçü de sorar */}
+          {sonucum.cevapladi && acilsin(atis, ['okculuk', 'dart']) && <HedefAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />}
+          {acilsin(atis, ['nisan']) && <NisanAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.cevapladi && sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />}
+          {sonucum.cevapladi && acilsin(atis, ['kavga']) && <KavgaHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur} />}
         </HakAni>
       )}
 

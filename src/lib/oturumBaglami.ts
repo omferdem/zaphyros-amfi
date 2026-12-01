@@ -2,6 +2,7 @@
 // moda göre değişen bütün sözcükler burada durur, ekranlar kendi koşulunu kurmaz.
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { ARALIK, dagit } from './yoklamaAraligi'
 
 export type OturumTuru = 'ders' | 'etkinlik'
 
@@ -27,8 +28,8 @@ export interface OturumBilgisi {
   kod_yoklama: boolean
 }
 
-/** Öğrenci sayfası için modun ve yoklamanın durumu; 5 saniyede bir yenilenir. */
-export function useOturumBilgisi(oturum: string): [OturumBilgisi | null, () => void] {
+/** Öğrenci sayfası için modun ve yoklamanın durumu. `bekliyor`: yoklama henüz yazılmadı, daha sık sorulur. */
+export function useOturumBilgisi(oturum: string, bekliyor = false): [OturumBilgisi | null, () => void] {
   const [bilgi, setBilgi] = useState<OturumBilgisi | null>(null)
   const sor = useCallback(async () => {
     const { data } = await supabase.rpc('oturum_bilgisi', { p_session: oturum })
@@ -37,9 +38,14 @@ export function useOturumBilgisi(oturum: string): [OturumBilgisi | null, () => v
   }, [oturum])
   useEffect(() => {
     void sor()
-    const t = setInterval(() => void sor(), 5000)
-    return () => clearInterval(t)
-  }, [sor])
+    const t = setInterval(() => !document.hidden && void sor(), dagit(bekliyor ? ARALIK.oturumBilgisiBekleyen : ARALIK.oturumBilgisi))
+    const gorunur = () => !document.hidden && void sor()
+    document.addEventListener('visibilitychange', gorunur)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', gorunur)
+    }
+  }, [sor, bekliyor])
   return [bilgi, () => void sor()]
 }
 

@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { cihazKimligi, sakla } from '../lib/cihaz'
 import { takimBilgisi } from '../lib/takim'
 import UiGorsel, { TakimAmblemi } from './UiGorsel'
+import { ARALIK, dagit } from '../lib/yoklamaAraligi'
 
 interface Durumum {
   el: boolean
@@ -85,14 +86,16 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
     })
   }, [oyunda, takim.sayi, takim.takim, oturum, sor])
 
-  // Takımlı oyunda henüz takımı olmayan öğrenci sık sorulur: otomatik yerleştirme gecikmesin
-  const takimBekliyor = takim.sayi > 0 && takim.takim === null
+  // Oyun sürerken henüz takımı olmayan öğrenci sık sorulur: otomatik yerleştirme gecikmesin. Lobide bütün sınıf
+  // takımsız olabildiği için orada olağan aralık korunur (sunucu yükü)
+  const takimBekliyor = !!oyunda && takim.sayi > 0 && takim.takim === null
   useEffect(() => {
     sor()
     // Mola sırasında çekilişin sonucu çabuk görünsün
-    const t = setInterval(sor, d?.mola || takimBekliyor ? 3000 : 8000)
+    const t = setInterval(() => !document.hidden && void sor(), d?.mola || takimBekliyor ? ARALIK.sinifHizli : dagit(ARALIK.sinif))
     return () => clearInterval(t)
-  }, [sor, d?.mola, takimBekliyor])
+    // `oyunda`: soru ekrana gelince takım bilgisi beklemeden sorulur
+  }, [sor, d?.mola, takimBekliyor, oyunda])
 
   async function gonder(tur: string, m?: string): Promise<boolean> {
     setMesgul(true)

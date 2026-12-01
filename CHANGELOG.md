@@ -1,5 +1,19 @@
 # Sürüm Geçmişi
 
+## v0.79.1 (1 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+**Neden:** 1 Aralık'ta iki derste (10:33 ve 12:23) oyun kilitlendi: veritabanı yaklaşık 6-14 dakika yanıt veremedi ("statement timeout", bağlantı havuzu doldu). Her telefon dakikada 50-75 istek yolluyordu ve v0.79.0 buna yenilerini eklemişti. İlk derste aynı anda canlı veritabanında koşan testler de yük bindirdi; ikincisinde yük yalnız dersindi.
+
+- Bekleyen telefon artık dakikada yaklaşık 16 istek yollar (yoklaması yazılmamışsa 20). Ders durumu yayınla anında gelir; yedek sorgular seyreldi ve rastgele dağıtıldı; ekran kapalıyken sorulmaz.
+- Soru sonucunda her telefon yalnız oynanan oyunun atış ekranını sorar (önceden üç oyunu da soruyordu).
+- Kimlik şeridi puanı soru ekranından alır; enerjiyi yalnız sonuç açılınca sorar.
+- Perdede panel, kadro şeridi ve sahne aynı enerji sorgusunu paylaşır; puan 6 saniyede bir sorulur.
+- Sunucu yanıt vermezse istek 15 saniyede bırakılır. Perdede soru geçişi üç kez denenir; yine olmazsa uyarı çıkar (önceden perde ilerleyip telefonlar eski soruda kalabiliyordu).
+- Bedeli: yoklama, quiz bandı, takım ve parmak durumu telefonda en geç 20 saniyede güncellenir (yoklaması yazılmamış telefonda yoklama bilgisi 8 saniyede).
+
+Test: `scripts/telefon-yuku-testi.mjs` (bekleyen telefonun dakikadaki isteği), `ortakKaynak` ve `yoklamaAraligi` birim testleri.
+
 ## v0.79.0 (1 Aralık 2026)
 `0065_oyuncu_anahtari_prova.sql` ve `0066_oyun_kurali.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, onayla uygulandı.
 

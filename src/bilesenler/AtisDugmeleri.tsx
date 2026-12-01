@@ -8,7 +8,7 @@ export default function AtisDugmeleri({ oturum, anahtar, soruDurumu }: { oturum:
   const [mesaj, setMesaj] = useState<string | null>(null)
   useEffect(() => {
     let iptal = false
-    const sor = () => void oyunDurumuSor(oturum).then((v) => !iptal && setD(v))
+    const sor = () => void oyunDurumuSor(oturum).then((v) => !iptal && v && setD(v))
     sor()
     const t = setInterval(sor, 5000)
     return () => {

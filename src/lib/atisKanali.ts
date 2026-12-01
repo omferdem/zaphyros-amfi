@@ -13,21 +13,29 @@ export interface OyunDurumu {
   dur: boolean
 }
 
-export async function oyunDurumuSor(oturum: string): Promise<OyunDurumu> {
+/** Sunucu yanıt vermezse null döner (önceki bilgi korunur) */
+export async function oyunDurumuSor(oturum: string): Promise<OyunDurumu | null> {
   const { data, error } = await supabase.rpc('oyun_kurali', { p_session: oturum })
-  const v = data as { mod?: string; dur?: boolean } | null
-  const mod = !error && v?.mod && v.mod in OYUNLAR && OYUNLAR[v.mod as OyunAnahtari].beceri ? (v.mod as OyunAnahtari) : null
-  return { mod, dur: !!mod && !!v?.dur }
+  if (error || !data) return null
+  const v = data as { mod?: string; dur?: boolean }
+  const mod = v.mod && v.mod in OYUNLAR && OYUNLAR[v.mod as OyunAnahtari].beceri ? (v.mod as OyunAnahtari) : null
+  return { mod, dur: !!mod && !!v.dur }
 }
 
-/** `anahtar` (soru ve sonucu) değişince ya da hocadan haber gelince yeniden sorar; `isinma` ısınma çağrısında artar */
-export function useOyunDurumu(oturum: string, anahtar: string): OyunDurumu & { isinma: number } {
+/** `anahtar` (adım) değişince ya da hocadan haber gelince yeniden sorar; `isinma` ısınma çağrısında artar. `bilinen`:
+ * sunucudan en az bir yanıt alındı */
+export function useOyunDurumu(oturum: string, anahtar: string): OyunDurumu & { isinma: number; bilinen: boolean } {
   const [d, setD] = useState<OyunDurumu>({ mod: null, dur: false })
+  const [bilinen, setBilinen] = useState(false)
   const [haber, setHaber] = useState(0)
   const [isinma, setIsinma] = useState(0)
   useEffect(() => {
     let iptal = false
-    void oyunDurumuSor(oturum).then((v) => !iptal && setD(v))
+    void oyunDurumuSor(oturum).then((v) => {
+      if (iptal) return
+      setBilinen(!!v)
+      if (v) setD(v)
+    })
     return () => {
       iptal = true
     }
@@ -45,7 +53,7 @@ export function useOyunDurumu(oturum: string, anahtar: string): OyunDurumu & { i
       void supabase.removeChannel(kanal)
     }
   }, [oturum])
-  return { ...d, isinma }
+  return { ...d, isinma, bilinen }
 }
 
 export async function atisHaberi(oturum: string, olay: 'dur' | 'isinma') {

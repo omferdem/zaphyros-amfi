@@ -2,7 +2,7 @@ import { zombiGoster } from '../lib/zombiGoster'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { oku, sakla } from '../lib/cihaz'
 import { takimEnerjileri, type EnerjiliOyuncu, type TakimEnerjisi } from '../lib/takimEnerjisi'
-import { sonrakiAralik, uyariVar } from '../lib/yenidenDene'
+import { ortakKaynak, type KaynakDurumu } from '../lib/ortakKaynak'
 import { takimBilgisi } from '../lib/takim'
 import { kaleHaritaVerisi } from './KaleHaritasi'
 import { usePerdeDegiskeni } from './PerdeKabugu'
@@ -20,39 +20,31 @@ export interface Enerjiler {
   baglantiSorunu: boolean
 }
 
+interface EnerjiVerisi {
+  sayi: number
+  uyeler: { ad: string; k?: string; takim: number }[]
+  sonuclar: { ad: string; k?: string; sonuc: OyuncuSonucu[]; hizli?: (1 | 0)[] }[]
+}
+
 /** Oyun sürerken bütün oyuncuların enerjisini (ve takım toplamlarını) getirir. */
 export function useEnerjiler(oturum: string, anahtar: string | null): Enerjiler {
-  const [veri, setVeri] = useState<{ sayi: number; uyeler: { ad: string; k?: string; takim: number }[]; sonuclar: { ad: string; k?: string; sonuc: OyuncuSonucu[]; hizli?: (1 | 0)[] }[] }>({ sayi: 0, uyeler: [], sonuclar: [] })
-  const [sorun, setSorun] = useState(false)
+  const [durum, setDurum] = useState<KaynakDurumu<EnerjiVerisi>>({ veri: null, sorun: false })
   useEffect(() => {
-    let iptal = false
-    let t: number | undefined
-    let hata = 0
-    async function cek() {
-      let tamam = false
-      try {
+    setDurum({ veri: null, sorun: false })
+    return ortakKaynak<EnerjiVerisi>(
+      `enerji|${oturum}|${anahtar ?? ''}`,
+      async (onceki) => {
         const [takim, { data }] = await Promise.all([kaleHaritaVerisi(oturum, anahtar), zombiGoster(oturum, anahtar)])
-        if (iptal) return
-        const sonuclar = (data as { oyuncular?: { ad: string; k?: string; sonuc: OyuncuSonucu[]; hizli?: (1 | 0)[] }[] } | null)?.oyuncular
+        const sonuclar = (data as { oyuncular?: EnerjiVerisi['sonuclar'] } | null)?.oyuncular
         // Takım bilgisi gelmediyse önceki takımlar korunur; yoksa panel bir anlığına bireysel görünüme düşer
-        if (sonuclar) setVeri((v) => ({ sayi: takim ? takim.takimSayisi : v.sayi, uyeler: takim ? takim.oyuncular : v.uyeler, sonuclar }))
-        tamam = !!takim && !!sonuclar
-      } catch {
-        if (iptal) return
-      }
-      hata = tamam ? 0 : hata + 1
-      setSorun(uyariVar(hata))
-      // İstek bitmeden yenisi başlamaz (yavaş ağda istekler üst üste binmez)
-      t = window.setTimeout(() => void cek(), sonrakiAralik(hata))
-    }
-    void cek()
-    return () => {
-      iptal = true
-      clearTimeout(t)
-    }
+        const veri = sonuclar ? { sayi: takim ? takim.takimSayisi : (onceki?.sayi ?? 0), uyeler: takim ? takim.oyuncular : (onceki?.uyeler ?? []), sonuclar } : null
+        return { veri, tamam: !!takim && !!sonuclar }
+      },
+      setDurum,
+    )
   }, [oturum, anahtar])
-  const enerjiler = useMemo(() => takimEnerjileri(veri.sonuclar, veri.uyeler, veri.sayi), [veri])
-  return { ...enerjiler, baglantiSorunu: sorun }
+  const enerjiler = useMemo(() => takimEnerjileri(durum.veri?.sonuclar ?? [], durum.veri?.uyeler ?? [], durum.veri?.sayi ?? 0), [durum.veri])
+  return { ...enerjiler, baglantiSorunu: durum.sorun }
 }
 
 const renk = (e: number) => (e >= 60 ? 'bg-emerald-400' : e >= 30 ? 'bg-amber-400' : 'bg-rose-500')

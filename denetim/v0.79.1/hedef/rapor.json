@@ -1,0 +1,292 @@
+[
+  {
+    "ad": "okculuk: telefon, kadro ve panel aynı kimlik, enerji ve takım toplamı",
+    "gecti": true,
+    "ayrinti": "{\"t\":{\"kimlik\":\"16.3.0\",\"enerji\":\"50\",\"takim\":\"1\",\"toplam\":\"250\"},\"p\":{\"kimlik\":\"16.3.0\",\"panel\":\"16.3.0\",\"enerji\":\"50\",\"takim\":\"1\",\"toplam\":\"250\"}}"
+  },
+  {
+    "ad": "okculuk: soru açıkken telefonda \"Soru\" aşaması ve slogan",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: ilk soruda puansız ısınma kartı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: perdede soru boyunca tek satır kural",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: atıştan önce \"Doğru bildin\" bilgisi",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 1: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: atış ekranında \"Atış\" aşaması, ısınma kartı yok, süre baştan başlar",
+    "gecti": true,
+    "ayrinti": "✏️ Soru 🎯 Atış Okunu at 8s Rüzgâr: ➤ hafif 1 2 3 4 5 6 7 8 9 AT!"
+  },
+  {
+    "ad": "okculuk: nişan ekranı tam ekran, AT düğmesinin üstü açık",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 1: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 5 puanlık halka Soru +950 · Atış +75 Toplam nişan puanın: 75 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk: tek sonuç satırı \"Soru +… · Atış +…\"",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 2: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: küçük telefonda AT düğmesi ekranda",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 2: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 Iska Soru +979 · Atış +0 Toplam nişan puanın: 75 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk soru 3: nişan ekranı açılmaz (hak yok)",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 3: atışı olmayana tek kalıp yazı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 4: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 4: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 3 puanlık halka Soru +979 · Atış +15 Toplam nişan puanın: 90 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk soru 5: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk soru 5: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 Iska Soru +981 · Atış +0 Toplam nişan puanın: 90 Titreşimi kapat"
+  },
+  {
+    "ad": "okculuk: finalde Nişancı ödülü ve kazanan takım",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: telefonda enerji satırı ve takım toplamı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: telefon finalinde nişan puanı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: 49/49 atış tamamlandı, puanlar formüle uyuyor",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: zor soruda çarpan uygulandı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: süre dolunca otomatik atış",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: teselli atışı yok",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "okculuk: 3 takım, takım puanı üye atışlarının toplamı",
+    "gecti": true,
+    "ayrinti": "1915 / 1915"
+  },
+  {
+    "ad": "okculuk: sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: lobide biçim değiştirilir",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: lobide teselli açılınca tura yazılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: telefon, kadro ve panel aynı kimlik, enerji ve takım toplamı",
+    "gecti": true,
+    "ayrinti": "{\"t\":{\"kimlik\":\"16.3.0\",\"enerji\":\"50\",\"takim\":\"1\",\"toplam\":\"250\"},\"p\":{\"kimlik\":\"16.3.0\",\"panel\":\"16.3.0\",\"enerji\":\"50\",\"takim\":\"1\",\"toplam\":\"250\"}}"
+  },
+  {
+    "ad": "dart: soru açıkken telefonda \"Soru\" aşaması ve slogan",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: ilk soruda puansız ısınma kartı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: perdede soru boyunca tek satır kural",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: atıştan önce \"Doğru bildin\" bilgisi",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 1: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: atış ekranında \"Atış\" aşaması, ısınma kartı yok, süre baştan başlar",
+    "gecti": true,
+    "ayrinti": "✏️ Soru 🎯 Atış Dartını at 8s 1 2 3 4 5 6 7 8 9 AT!"
+  },
+  {
+    "ad": "dart: nişan ekranı tam ekran, AT düğmesinin üstü açık",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 1: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 4 puanlık halka Soru +951 · Atış +60 Toplam nişan puanın: 60 Titreşimi kapat"
+  },
+  {
+    "ad": "dart: tek sonuç satırı \"Soru +… · Atış +…\"",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 2: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: küçük telefonda AT düğmesi ekranda",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 2: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 Iska Soru +979 · Atış +0 Toplam nişan puanın: 60 Titreşimi kapat"
+  },
+  {
+    "ad": "dart soru 3: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 3: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 3 puanlık halka Soru +0 · Atış +8 Toplam nişan puanın: 68 Titreşimi kapat"
+  },
+  {
+    "ad": "dart soru 4: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 4: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 Tam isabet! Soru +979 · Atış +50 Süre doldu: otomatik atış, puanı yarım. Toplam nişan puanın: 118 Titreşimi kapat"
+  },
+  {
+    "ad": "dart soru 5: nişan ekranı açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart soru 5: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "1 2 3 4 5 6 7 8 9 6 puanlık halka Soru +979 · Atış +60 Toplam nişan puanın: 178 Titreşimi kapat"
+  },
+  {
+    "ad": "dart: finalde Nişancı ödülü ve kazanan takım",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: telefonda enerji satırı ve takım toplamı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: telefon finalinde nişan puanı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: 65/65 atış tamamlandı, puanlar formüle uyuyor",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: zor soruda çarpan uygulandı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: süre dolunca otomatik atış",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: teselli atışı var",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: 3 takım, takım puanı üye atışlarının toplamı",
+    "gecti": true,
+    "ayrinti": "1929 / 1929"
+  },
+  {
+    "ad": "dart: sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  }
+]

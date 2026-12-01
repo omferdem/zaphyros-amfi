@@ -11,6 +11,7 @@ import type { DersDurumu } from '../lib/tipler'
 import SoruCevabi from '../bilesenler/SoruCevabi'
 import IsinmaKarti from '../bilesenler/IsinmaKarti'
 import { useOyunDurumu } from '../lib/atisKanali'
+import { ARALIK, dagit } from '../lib/yoklamaAraligi'
 import { EtkinlikCevabi } from '../bilesenler/Etkinlik'
 import { useSlaytGorseli } from '../lib/gorsel'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
@@ -411,7 +412,7 @@ function QuizBandi({ oturum }: { oturum: string }) {
       setQuiz((data as { quiz?: typeof quiz })?.quiz ?? null)
     }
     sor()
-    const t = setInterval(sor, 10000)
+    const t = setInterval(() => !document.hidden && void sor(), dagit(ARALIK.quiz))
     return () => {
       iptal = true
       clearInterval(t)
@@ -455,9 +456,9 @@ function dosyaAdi(ders: string, baslik: string | null | undefined, slayt: number
 
 function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | null; ders: string }) {
   const [durum, setDurum] = useState<DersDurumu | null>(null)
-  const [bilgi, bilgiYenile] = useOturumBilgisi(oturum)
   // Yoklama bu sayfadayken (yedek modda) yazılabilir
   const [yazilanAd, setYazilanAd] = useState<string | null>(null)
+  const [bilgi, bilgiYenile] = useOturumBilgisi(oturum, ilkAd === null && yazilanAd === null)
   const ad = ilkAd ?? yazilanAd
   const [takma, setTakma] = useState(() => oku(takmaAnahtari(oturum)))
   // Hocanın "hâlâ buradayım" isteği: yayın geldiği an (her yeni istek pencereyi yeniden açar)
@@ -471,6 +472,16 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
       if (!iptal && data && !(data as { hata?: string }).hata) setDurum(data as DersDurumu)
     }
     sor()
+    // Yayın bağlıyken ders durumu seyrek sorulur; yayın kopuksa sık
+    let yayinVar = false
+    let zamanlayici: ReturnType<typeof setTimeout>
+    const sirala = () => {
+      zamanlayici = setTimeout(async () => {
+        if (!document.hidden) await sor()
+        if (!iptal) sirala()
+      }, dagit(yayinVar ? ARALIK.durumYayinVar : ARALIK.durumYayinYok))
+    }
+    sirala()
     const kanal = supabase
       .channel(`oturum:${oturum}`)
       .on('broadcast', { event: 'durum' }, ({ payload }) => {
@@ -478,8 +489,9 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
         else sor()
       })
       .on('broadcast', { event: 'burada' }, () => setBuradaIstek(Date.now()))
-      .subscribe()
-    const t = setInterval(sor, 5000)
+      .subscribe((durum) => {
+        yayinVar = durum === 'SUBSCRIBED'
+      })
     const gorunur = () => {
       if (document.visibilityState === 'visible') sor()
     }
@@ -487,7 +499,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
     return () => {
       document.removeEventListener('visibilitychange', gorunur)
       iptal = true
-      clearInterval(t)
+      clearTimeout(zamanlayici)
       supabase.removeChannel(kanal)
     }
   }, [oturum])
@@ -530,7 +542,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
     bilgiYenile()
   }
   const adim = durum?.adim
-  const atis = useOyunDurumu(oturum, `${adim?.id ?? ''}-${adim?.soru_durum ?? ''}`)
+  const atis = useOyunDurumu(oturum, adim?.id ?? '')
   // Hocanın açtığı ısınma turu: kart 15 saniye görünür, soru açılırsa kaybolur
   const [kapanan, setKapanan] = useState(0)
   const isinmaTuru = atis.isinma > kapanan && !!atis.mod && !durum?.bitti && adim?.soru_durum !== 'acik'

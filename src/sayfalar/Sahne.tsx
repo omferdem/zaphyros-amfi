@@ -418,7 +418,13 @@ export default function Sahne() {
     async (adim: Adim | undefined) => {
       if (!adim) return
       setOturum((o) => (o ? { ...o, aktif_adim: adim.id } : o))
-      await supabase.from('sessions').update({ aktif_adim: adim.id }).eq('id', oturumId)
+      // Sunucu yoğunsa birkaç kez denenir; sessizce kalırsa perde ileri gider ama telefonlar eski soruda kalırdı
+      for (const bekleme of [0, 1500, 3000]) {
+        await new Promise((r) => setTimeout(r, bekleme))
+        const { error } = await supabase.from('sessions').update({ aktif_adim: adim.id }).eq('id', oturumId)
+        if (!error) return
+      }
+      void bildir('Soru telefonlara gönderilemedi: sunucu yanıt vermiyor. Birkaç saniye bekleyip yeniden “Sonraki”ye bas.')
     },
     [oturumId],
   )

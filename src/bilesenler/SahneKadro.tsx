@@ -20,6 +20,7 @@ export interface KadroPuani {
 }
 
 const SAYFA_SURESI = 5000
+const PUAN_ARALIGI = 6000
 const renk = (e: number) => (e >= 60 ? 'bg-emerald-400' : e >= 30 ? 'bg-amber-400' : 'bg-rose-500')
 
 function useKadroPuanlari(oturum: string): KadroPuani[] {
@@ -39,7 +40,8 @@ function useKadroPuanlari(oturum: string): KadroPuani[] {
       const tamam = Array.isArray(veri)
       if (tamam) setPuanlar(veri as KadroPuani[])
       hata = tamam ? 0 : hata + 1
-      t = window.setTimeout(() => void cek(), sonrakiAralik(hata))
+      // Puan yalnız sonuç açılınca değişir: enerjiden seyrek sorulur
+      t = window.setTimeout(() => void cek(), Math.max(PUAN_ARALIGI, sonrakiAralik(hata)))
     }
     void cek()
     return () => {

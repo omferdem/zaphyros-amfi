@@ -1,5 +1,10 @@
 # Sürüm Geçmişi
 
+## v0.87.1 (1 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+- Ana sayfadaki "Beceri denemesi özeti" bağlantısı kaldırıldı; özet artık yalnız Etkinlikler > Oyunlar sayfasındaki Beceri denemesi kartından açılıyor (`/panel/beceri-ozeti` adresi aynı).
+
 ## v0.87.0 (1 Aralık 2026)
 Yeni veritabanı değişikliği yok.
 

@@ -146,11 +146,6 @@ export default function Panel() {
           </Link>
         ))}
       </div>
-      <p className="text-right -mt-3">
-        <Link to="/panel/beceri-ozeti" className="text-xs text-slate-400 underline hover:text-white" title="Hedefi Vur, Keskin Nişancı ve Mahalle Kapışması beceri aşamasının ölçümü">
-          Beceri denemesi özeti
-        </Link>
-      </p>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="w-full text-center text-3xl font-extrabold rounded-2xl border border-white/10 px-6 py-6 [text-shadow:0_2px_10px_rgba(2,6,23,0.8)]" style={{ backgroundImage: `linear-gradient(rgba(2,6,23,0.15), rgba(2,6,23,0.15)), url("${gorselAdresi('ui-arka-panel.webp')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
           Derslerim

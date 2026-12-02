@@ -141,9 +141,11 @@ async function main() {
           })
           const p = await perde.evaluate(() => {
             const h = document.querySelector('[data-kadro-hucre][title^="Telefoncu"]')
-            const li = [...document.querySelectorAll('[data-denetim="enerji"] li')].find((x) => x.querySelector('span.truncate')?.textContent === 'Telefoncu')
-            const sutun = h?.closest('[data-kadro-sutun]')
-            return { kimlik: h?.querySelector('[data-kimlik]')?.getAttribute('data-kimlik'), panel: li?.querySelector('[data-kimlik]')?.getAttribute('data-kimlik'), enerji: h?.getAttribute('data-enerji'), takim: sutun?.getAttribute('data-kadro-sutun') ?? null, toplam: sutun?.getAttribute('data-toplam') ?? null }
+            // v0.86 düzeni: sağdaki sıralama kutusunda satırlar [data-siralama-satir], takım toplamı takım bloğunda; şeritteki hücre takımı taşır
+            const li = [...document.querySelectorAll('[data-denetim="enerji"] [data-siralama-satir]')].find((x) => x.querySelector('[data-siralama-ad]')?.textContent === 'Telefoncu')
+            const takim = h?.getAttribute('data-takim') ?? null
+            const blok = takim ? document.querySelector(`[data-denetim="enerji"] section[data-takim="${takim}"]`) : null
+            return { kimlik: h?.querySelector('[data-kimlik]')?.getAttribute('data-kimlik'), panel: li?.querySelector('[data-kimlik]')?.getAttribute('data-kimlik'), enerji: h?.getAttribute('data-enerji'), takim, toplam: blok?.getAttribute('data-takim-enerji') ?? null }
           })
           denetle(`${mod}: telefon, kadro ve panel aynı kimlik, enerji ve takım toplamı`, !!t.kimlik && t.kimlik === p.kimlik && t.kimlik === p.panel && t.enerji === p.enerji && (BIREYSEL || (t.takim === p.takim && t.toplam === p.toplam)), JSON.stringify({ t, p }))
         }

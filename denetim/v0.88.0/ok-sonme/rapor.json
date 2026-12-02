@@ -1,0 +1,32 @@
+[
+  {
+    "ad": "atış yapıldı ve oklar tahtada göründü",
+    "gecti": true,
+    "not": "en çok 12"
+  },
+  {
+    "ad": "hiçbir an 12 oktan fazla çizilmedi",
+    "gecti": true,
+    "not": "en çok 12"
+  },
+  {
+    "ad": "son okun üstünden 9 saniye sonra tahtada 0 ok var",
+    "gecti": true,
+    "not": "0"
+  },
+  {
+    "ad": "sayfa yenilenince en çok 3 ok görünür",
+    "gecti": true,
+    "not": "3"
+  },
+  {
+    "ad": "yenilemeden 3 sn sonra tahta boş",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "not": ""
+  }
+]

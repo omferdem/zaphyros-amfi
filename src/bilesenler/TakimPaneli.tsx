@@ -106,7 +106,7 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
   const perde = mod === 'perde'
 
   const secenekler = menu && (
-    <div className="cam-panel rounded-2xl p-3 space-y-2 pop">
+    <div className="menu-paneli rounded-2xl p-3 space-y-2 pop">
       <p className="text-xs text-slate-300">Kaç takım olsun? Öğrenciler telefonlarından takımını seçer.</p>
       <div className="flex flex-wrap gap-2">
         {(oyun === 'kavga' ? [2, 3] : oyun === 'halat' ? [2] : TAKIM_SAYILARI).map((n) => (
@@ -125,7 +125,7 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
   )
 
   const puanTablosu = acik && (
-    <ul className="cam-panel rounded-2xl p-3 space-y-1.5 min-w-52">
+    <ul className="menu-paneli rounded-2xl p-3 space-y-1.5 min-w-52">
       {d.takimlar.map((t) => {
         const b = takimBilgisi(t.takim)
         return (

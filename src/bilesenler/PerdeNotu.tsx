@@ -46,7 +46,7 @@ export default function PerdeNotu({ dersId, baglam, kapat }: { dersId: string; b
   return (
     <>
       {karart && <div className="fixed inset-0 z-[44] bg-black" aria-hidden />}
-      <div className="fixed right-4 bottom-4 z-[45] w-[min(28rem,92vw)] cam-panel rounded-2xl p-3 space-y-2 shadow-2xl">
+      <div className="fixed right-4 bottom-4 z-[45] w-[min(28rem,92vw)] menu-paneli rounded-2xl p-3 space-y-2 shadow-2xl">
         <div className="flex items-center gap-2">
           <b className="text-sm flex-1">📓 Not</b>
           <label className="text-xs flex items-center gap-1 text-slate-300">

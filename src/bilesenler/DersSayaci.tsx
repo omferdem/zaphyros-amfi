@@ -114,7 +114,7 @@ export default function DersSayaci({ oturum }: { oturum: string }) {
           {s.durum === 'durdu' && ' ⏸'}
         </button>
         {acik && (
-          <div className="absolute right-0 top-full mt-2 z-50 w-72 cam-panel rounded-2xl p-4 space-y-3 text-left pop">
+          <div className="absolute right-0 top-full mt-2 z-50 w-72 menu-paneli rounded-2xl p-4 space-y-3 text-left pop">
             <p className="text-sm font-bold">⏱ Ders sayacı</p>
             <div className="flex flex-wrap gap-1.5">
               {HAZIR_SURELER.map((d) => (

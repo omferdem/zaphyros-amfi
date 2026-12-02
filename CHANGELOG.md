@@ -1,5 +1,19 @@
 # Sürüm Geçmişi
 
+## v0.88.0 (2 Aralık 2026)
+`0069_sure_ayari.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, hocanın onayıyla uygulandı.
+
+**Süre uzatma düğmesi çalışıyor (+10 sn)**
+- Kök neden (Supabase'ten ve koddan doğrulandı): düğme yalnız `sessions.soru_basladi`yi ileri alıyordu, ama durum yayını (`ozel.durum_yayinla`) bu alanı dinlemiyordu. Telefonlara hiçbir şey gitmiyor, telefondaki geri sayım eski bitişe göre akıp soruyu kapatıyordu. İstemci ayrıca önce okuyup sonra yazıyordu (iki basışta yarış) ve hatayı görmüyordu.
+- Çözüm: yayın artık soru açıkken `soru_basladi` değişince de gider (soru açılırken çift yayın olmaz). Yeni `soru_suresi_uzat(p_session, p_sn, p_anahtar)`: yalnız hoca (ya da kumanda anahtarı), 1-300 sn, tek UPDATE, yeni kalan süreyi döndürür. Perde dönen kalan süreyle sayacını hemen düzeltir, başarıda "+10 sn" etiketi, hatada kırmızı etiket çıkar (yeni `HocaToast`, genel kural: hoca eylemlerinde sessiz hata yok). Önbellek tetikleyicisi `soru_basladi`ye bağlı olmaktan çıkarıldı (her uzatmada boşuna çalışıyordu).
+- Kanıt: sql-test (uzatma, yetki, kapalı soru, 0/301/null sn, yayının gitmesi ve çift gitmemesi, eski bitişten sonra gelen cevabın uzatılmış sürede kabulü); `scripts/sure-uzatma-testi.mjs`: Zapoot ve ejderhada 12. saniyede +10, telefon geri sayımı 0,3-0,4 sn içinde yeni süreyi gösterdi (6 sn kalmıştı, 16 sn oldu), ikinci telefon da, soru eski bitişten 2 sn sonra hâlâ açıktı. Kırmızı hata etiketi tarayıcıda denenmedi (sonuç açılınca düğme zaten gizli); hata yolu sunucu tarafında sql-test'te.
+
+**Menü ve açılır paneller okunuyor:** yeni opak `.menu-paneli` (zemin #0f1333, blur yok, belirgin kenar ve gölge) ⋯ menüsüne, ders sayacı paneline, perde notuna, çizim çubuğuna, takım ve hocayla yarış açılır panellerine uygulandı. Kanıt (`scripts/menu-testi.mjs`): beyaz bir katmanın üstünde ⋯ menüsü ve sayaç paneli, arka plan alfası 1, en düşük metin kontrastı 12,2:1 (hedef en az 7:1). Ortada duran modal kartlara dokunulmadı.
+
+**Dart ve oklar ekranda kalmıyor:** ok ya da dart saplandıktan sonra 5 sn tam görünür, sonraki 3 sn'de sönerek kaybolur; aynı anda en çok 12 ok çizilir; sayfa yeni açılınca ya da yeniden bağlanınca en çok son 3 atış 3 sn gösterilir (önceden 40 ok hiç silinmeden birikiyordu, en eskisi bile %25 görünüyordu). Hoca ⋯ menüsünden "Oklar tahtada" kısa (5 sn) / orta (8 sn, varsayılan) / uzun (20 sn) / hep seçer (yerel ayar). Puan, sıralama ve isim balonları etkilenmedi. Keskin Nişancı perdesi kontrol edildi: isabetler yalnız son atış olarak 2,6 sn gösteriliyor, birikmiyor; değişiklik gerekmedi. Kanıt (`scripts/ok-sonme-testi.mjs`, 20 bot): en çok 12 ok, son okun 9 sn sonrasında 0 ok, yenilemede 3 ok.
+
+Test: `okSonmesi` birim testleri (273 test), sql-test 0069, `sure-uzatma-testi`, `menu-testi`, `ok-sonme-testi`.
+
 ## v0.87.1 (1 Aralık 2026)
 Yeni veritabanı değişikliği yok.
 

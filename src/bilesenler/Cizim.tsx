@@ -266,7 +266,7 @@ export default function Cizim({ oturum, anahtar, mod, kapat, bitti, ac, kodDegis
           />
         )}
       </div>
-      <div className="fixed left-1/2 -translate-x-1/2 z-[71] cam-panel rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2 text-sm shadow-2xl" style={{ top: 'calc(var(--perde-ust, 0px) + 8px)' }}>
+      <div className="fixed left-1/2 -translate-x-1/2 z-[71] menu-paneli rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2 text-sm shadow-2xl" style={{ top: 'calc(var(--perde-ust, 0px) + 8px)' }}>
         <b>{mod === 'tahta' ? '🖍️ Tahta' : mod === 'kalem' ? '✏️ Kalem' : '🔴 Lazer (yalnızca işaret)'}</b>
         {mod !== 'lazer' && <>
         {KALEM_RENKLERI.map((r) => (

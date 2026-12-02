@@ -8,6 +8,7 @@ import HedefTahtasi from './HedefTahtasi'
 import Konfeti from './Konfeti'
 import { useSahne } from '../lib/katmanlar'
 import { TakimAmblemi } from './UiGorsel'
+import { OK_TUTMA_MS, gorunenOklar, ilkAcilisGorulmesi, useOkTutma } from '../lib/okSonmesi'
 
 /** Bireysel oyunda her öğrencinin kendi rengi (takım paletinin ilk sekizi) */
 function renk(a: { ad: string; takim: number | null }): string {
@@ -24,7 +25,7 @@ function Ok({ a, bicim, soluk, gorselYok, gorselHatasi }: { a: HedefAtisi; bicim
   const r = renk(a)
   const o = OK_OLCUSU[bicim]
   return (
-    <g transform={`translate(${a.x * 100} ${a.y * 100})`} opacity={soluk}>
+    <g transform={`translate(${a.x * 100} ${a.y * 100})`} opacity={soluk} data-ok>
       <circle r="2.6" fill={r} stroke="#0f172a" strokeWidth="1" />
       {gorselYok ? (
         <>
@@ -49,11 +50,22 @@ export default function HedefSahnesi({ d, soru, toplam, kucult }: { d: HedefDuru
   const gorulen = useRef<Set<string> | null>(null)
   const [balonlar, setBalonlar] = useState<HedefAtisi[]>([])
   const [kutlama, setKutlama] = useState<HedefAtisi | null>(null)
+  // Oklar görüldükleri andan itibaren söner (okSonmesi): görülme anları burada tutulur
+  const [tutma] = useOkTutma()
+  const tutmaMs = OK_TUTMA_MS[tutma]
+  const gorulme = useRef<Map<string, number>>(new Map())
+  const [simdi, setSimdi] = useState(() => Date.now())
   useEffect(() => {
+    const an = Date.now()
     if (!gorulen.current) {
       gorulen.current = new Set(d.atislar.map(anahtari))
+      // İlk açılışta eski atışlar tahtaya yığılmaz: yalnız son 3 atış 3 sn gösterilir
+      gorulme.current = ilkAcilisGorulmesi(d.atislar.map(anahtari), an, tutmaMs)
+      setSimdi(an)
       return
     }
+    for (const a of d.atislar) if (!gorulme.current.has(anahtari(a))) gorulme.current.set(anahtari(a), an)
+    setSimdi(an)
     const yeni = d.atislar.filter((a) => !gorulen.current!.has(anahtari(a)))
     if (yeni.length === 0) return
     yeni.forEach((a) => gorulen.current!.add(anahtari(a)))
@@ -62,6 +74,13 @@ export default function HedefSahnesi({ d, soru, toplam, kucult }: { d: HedefDuru
     if (tam) setKutlama(tam)
     sesCal(tam ? 'alkis' : 'vurus')
   }, [d.atislar])
+  const oklar = gorunenOklar(d.atislar.map((a) => ({ anahtar: anahtari(a), a })), gorulme.current, simdi, tutmaMs)
+  // Sönme akıcı görünsün diye görünür ok varken yarım saniyede bir yenilenir
+  useEffect(() => {
+    if (oklar.length === 0 || !Number.isFinite(tutmaMs)) return
+    const t = setInterval(() => setSimdi(Date.now()), 400)
+    return () => clearInterval(t)
+  }, [oklar.length, tutmaMs])
   useEffect(() => {
     if (balonlar.length === 0) return
     const t = setTimeout(() => setBalonlar([]), 2600)
@@ -101,8 +120,8 @@ export default function HedefSahnesi({ d, soru, toplam, kucult }: { d: HedefDuru
               <image href={gorselAdresi(olcu.dosya)} x={-olcu.en} y={-olcu.boy / 2} width={olcu.en} height={olcu.boy} style={{ filter: 'brightness(1.5) contrast(4)' }} />
             </mask>
             {kutlama && <image key={anahtari(kutlama)} href={gorselAdresi('ok-isabet.webp')} x={kutlama.x * 100 - 38} y={kutlama.y * 100 - 38} width="76" height="76" opacity="0.9" className="hedef-patlama" />}
-            {d.atislar.map((a, i) => (
-              <Ok key={anahtari(a)} a={a} bicim={d.bicim} soluk={Math.max(0.25, 1 - (n - 1 - i) * 0.025)} gorselYok={gorselYok} gorselHatasi={() => setGorselYok(true)} />
+            {oklar.map((o) => (
+              <Ok key={o.anahtar} a={o.a} bicim={d.bicim} soluk={o.soluk} gorselYok={gorselYok} gorselHatasi={() => setGorselYok(true)} />
             ))}
             {balonlar.map((a, i) => (
               <g key={`balon-${anahtari(a)}`} transform={`translate(${Math.max(-95, Math.min(95, a.x * 100))} ${Math.max(-105, a.y * 100 - 12 - (i % 4) * 15)})`} className="animate-pop">

@@ -31,6 +31,9 @@ import { sinifYorumlari } from '../lib/yorum'
 import OyunProvasi from '../bilesenler/OyunProvasi'
 import Rehber from '../bilesenler/Rehber'
 import BaglantiUyarisi from '../bilesenler/BaglantiUyarisi'
+import HocaToast from '../bilesenler/HocaToast'
+import { OK_TUTMA_ADI, type OkTutma, useOkTutma } from '../lib/okSonmesi'
+import { toastGoster } from '../lib/hocaToast'
 import { useMuzikAyari, useSesAyari, useSesDuzeyi, useSoruSesi } from '../lib/ses'
 import { useVarlikSayisi } from '../lib/varlik'
 import { OYUNLAR, type OyunAnahtari, OYUN_OLAYI } from '../lib/oyun'
@@ -179,6 +182,7 @@ export default function Sahne() {
   const [rehberAcik, setRehberAcik] = useState(false)
   const [sesAcik, sesAyarla] = useSesAyari()
   const [muzikAcik, muzikAyarla] = useMuzikAyari()
+  const [okTutma, okTutmaAyarla] = useOkTutma()
   const [sesDuzeyi, sesDuzeyiAyarla] = useSesDuzeyi()
   const cevrimici = useVarlikSayisi(oturumId, true)
   const [otoGec, setOtoGecDurum] = useState(() => {
@@ -925,7 +929,7 @@ export default function Sahne() {
         <summary className="ikincil-buton cursor-pointer list-none select-none" title="Yoklama, kod, tam ekran ve diğer ayarlar">
           ⋯
         </summary>
-        <div className={`absolute right-0 top-full mt-1 ${SERIT_SINIFI.aracMenusu} w-64 max-h-[calc(100dvh-56px)] overflow-y-auto cam-panel rounded-2xl p-2 grid gap-1 text-sm [&_button]:!whitespace-normal [&_button]:!leading-snug`}>
+        <div className={`absolute right-0 top-full mt-1 ${SERIT_SINIFI.aracMenusu} w-64 max-h-[calc(100dvh-56px)] overflow-y-auto menu-paneli rounded-2xl p-2 grid gap-1 text-sm [&_button]:!whitespace-normal [&_button]:!leading-snug`}>
           {!etkinlikMi && yoklamaOzeti && <YedekYoklama ozet={yoklamaOzeti} ayarla={kodYoklamaAyarla} />}
           {!etkinlikMi && (
             <button className="ikincil-buton text-left" onClick={() => yoklamaDurumu(!acik)}>
@@ -973,6 +977,17 @@ export default function Sahne() {
             <span aria-hidden>🔈</span>
             <input type="range" min={0} max={100} step={5} value={sesDuzeyi} onChange={(e) => sesDuzeyiAyarla(Number(e.target.value))} className="flex-1 accent-fuchsia-500" aria-label="Ses düzeyi" />
             <span className="w-9 text-right tabular-nums">{sesDuzeyi}</span>
+          </label>
+          <label className="flex items-center gap-2 text-sm px-1" title="Hedefi Vur tahtasında okların ve dartların ne kadar kaldığı (bu bilgisayarda saklanır)">
+            <span aria-hidden>🎯</span>
+            <span className="shrink-0">Oklar tahtada</span>
+            <select className="giris-kutusu !py-1 !px-2 text-sm flex-1 min-w-0" value={okTutma} onChange={(e) => okTutmaAyarla(e.target.value as OkTutma)} aria-label="Okları tahtada tut">
+              {(Object.keys(OK_TUTMA_ADI) as OkTutma[]).map((k) => (
+                <option key={k} value={k}>
+                  {OK_TUTMA_ADI[k]}
+                </option>
+              ))}
+            </select>
           </label>
           <button className="ikincil-buton text-left" aria-pressed={muzikAcik} onClick={() => muzikAyarla(!muzikAcik)}>
             {muzikAcik ? '🎵 Yarışma müziği: açık' : '🎵 Yarışma müziği: kapalı'}
@@ -1085,6 +1100,7 @@ export default function Sahne() {
       </div>
       {kumandaAcik && <KumandaQr oturumId={oturum.id} kapat={() => setKumandaAcik(false)} />}
       <BaglantiUyarisi />
+      <HocaToast />
       {provaAcik && <OyunProvasi kapat={() => setProvaAcik(false)} />}
       {rehberAcik && <Rehber kapat={() => setRehberAcik(false)} />}
       {(kahootSecimi || oyunSecimi || kartOyunu) && icerikId && (
@@ -1757,17 +1773,20 @@ function SoruSahnesi({
     supabase.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', oturumId).eq('soru_durum', 'acik').then(() => {})
   }, [oturumId, adimId])
 
-  /** Soru açıkken süreyi uzatır: sorunun başlama anı ileri alınır; öğrenci telefonları yeni kalan süreyi yayından alır. */
+  /**
+   * Soru açıkken süreyi uzatır. Tek sunucu çağrısıdır (okuma yok, yarış yok); sunucu telefonlara yeni kalan süreyi yayınlar,
+   * perdedeki sayaç dönen kalan süreyle hemen düzelir. Hata sessiz geçmez.
+   */
   const sureUzat = useCallback(
     async (sn: number) => {
-      const { data } = await supabase.from('sessions').select('soru_basladi').eq('id', oturumId).single()
-      const basladi = (data as { soru_basladi: string | null } | null)?.soru_basladi
-      if (!basladi) return
-      await supabase
-        .from('sessions')
-        .update({ soru_basladi: new Date(new Date(basladi).getTime() + sn * 1000).toISOString() })
-        .eq('id', oturumId)
-        .eq('soru_durum', 'acik')
+      const { data, error } = await supabase.rpc('soru_suresi_uzat', { p_session: oturumId, p_sn: sn })
+      const v = data as { durum?: string; hata?: string; kalan_ms?: number } | null
+      if (error || !v || v.durum !== 'tamam') {
+        toastGoster(v?.hata === 'soru_acik_degil' ? 'Soru artık açık değil, süre uzatılamadı' : 'Süre uzatılamadı, tekrar dene', 'hata')
+        return
+      }
+      if (typeof v.kalan_ms === 'number') setBitis(bitisAni(v.kalan_ms))
+      toastGoster(`+${sn} sn`)
     },
     [oturumId],
   )

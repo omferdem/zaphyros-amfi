@@ -152,7 +152,7 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
       </div>}
 
       {!sahneAcik && y.son && (
-        <div className="relative z-50 cam-panel rounded-2xl px-4 py-2 text-sm pop">
+        <div className="relative z-50 menu-paneli rounded-2xl px-4 py-2 text-sm pop">
           Hoca: <b className={y.son.hoca_dogru ? 'text-emerald-300' : 'text-rose-300'}>{y.son.hoca_dogru ? '✔ doğru bildi' : '✘ yanıldı'}</b>
           {y.son.sinif_orani !== null && (
             <>
@@ -163,7 +163,7 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
       )}
 
       {soru?.acik && !y.son && (
-        <div className="relative z-50 cam-panel rounded-2xl px-4 py-2 space-y-2">
+        <div className="relative z-50 menu-paneli rounded-2xl px-4 py-2 space-y-2">
           {y.cevapladi && !acikPicker ? (
             <p className="text-sm text-emerald-300">
               ✓ Hoca cevabını verdi{benim && !perde ? `: ${benim}` : ''}{' '}

@@ -55,6 +55,8 @@ export interface Oturum {
   soru_durum: 'acik' | 'sonuc' | null
   telefon_modu: boolean
   ekran_goruntusu?: boolean
+  /** Hocanın toplu süre ayarı (sn); boşsa soruların kendi süresi */
+  sure_ezme?: number | null
   /** Oturumun ait olduğu yoklama haftası (boşsa ek ders ya da yoklamasız oturum) */
   hafta_no?: number | null
 }
@@ -156,6 +158,8 @@ export interface DersDurumu {
     sure_sn?: number
     soru_durum?: 'acik' | 'sonuc' | null
     kalan_ms?: number | null
+    /** Hocanın toplu süre ayarı (sn); yoksa sorunun kendi süresi geçerli */
+    sure_ezme?: number
     cevap_sayisi?: number
     /** Oyun turunun son 3 sorusu: doğru cevabın puanı iki katı */
     final_turu?: boolean

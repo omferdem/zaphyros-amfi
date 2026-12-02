@@ -13,6 +13,7 @@ import { OyunKapagi } from './UiGorsel'
 import { bildir } from '../lib/pencere'
 import NasilAnlatilir from './NasilAnlatilir'
 import DeneDugmesi from './DeneDugmesi'
+import { SURE_SECENEKLERI } from '../lib/sureEzme'
 
 export interface TurIstegi {
   ad: string
@@ -23,6 +24,8 @@ export interface TurIstegi {
   sureDk: number | null
   /** Oyun zorluğu (rakibi olan oyunlarda); verilmezse orta */
   zorluk?: Zorluk
+  /** Her sorunun süresi (sn); boşsa soruların kendi süresi (toplu süre ayarı) */
+  soruSure?: number | null
 }
 
 type Etiket = 'bireysel' | 'takim' | 'ikisi'
@@ -70,6 +73,7 @@ export function OyunSihirbazi({
   basla,
   kapat,
   baslangicOyun,
+  mevcutSure = null,
 }: {
   tur: 'zapoot' | 'oyun'
   oturumId: string
@@ -78,6 +82,8 @@ export function OyunSihirbazi({
   basla: (i: TurIstegi) => Promise<void>
   kapat: () => void
   baslangicOyun?: OyunAnahtari
+  /** Oturumdaki geçerli toplu süre ayarı (sn); sihirbaz bununla açılır */
+  mevcutSure?: number | null
 }) {
   const katman = useSahne('menu')
   const [sorular, setSorular] = useState<Soru[] | null>(null)
@@ -93,6 +99,7 @@ export function OyunSihirbazi({
   const [sureDk, setSureDk] = useState(10)
   const [mesgul, setMesgul] = useState(false)
   const [kolaydanZora, setKolaydanZora] = useState(false)
+  const [soruSure, setSoruSure] = useState<number | null>(mevcutSure)
   // null: soru sayısı kadar paketlerden otomatik çekilir; küme: yalnızca elle işaretlenen sorular
   const [secim, setSecim] = useState<Set<string> | null>(null)
 
@@ -149,6 +156,7 @@ export function OyunSihirbazi({
         grup: grupSayisi,
         sureDk: tur === 'oyun' && sureli ? sureDk : null,
         zorluk: tur === 'oyun' && ZORLUK_OYUNLARI.includes(oyun) ? zorluk : 'orta',
+        soruSure,
       })
     } catch {
       void bildir('Açılamadı. Bağlantını kontrol edip tekrar dene.')
@@ -331,6 +339,17 @@ export function OyunSihirbazi({
             <button onClick={() => setKolaydanZora(true)} className={dugme(kolaydanZora)} title="Sorular zorluk etiketine göre kolaydan zora sıralanır; etiketsizler ortada yer alır">
               📈 Kolaydan zora
             </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-1" aria-label="Soru süresi" data-denetim="sihirbaz-sure">
+            <span className="text-xs font-bold text-slate-300">⏱ Soru süresi</span>
+            <button onClick={() => setSoruSure(null)} className={dugme(soruSure === null)} title="Her sorunun kendi süresi">
+              Sorunun kendi süresi
+            </button>
+            {SURE_SECENEKLERI.map((s) => (
+              <button key={s} onClick={() => setSoruSure(s)} className={dugme(soruSure === s)}>
+                {s} sn
+              </button>
+            ))}
           </div>
         </div>
 

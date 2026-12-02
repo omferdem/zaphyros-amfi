@@ -1,5 +1,20 @@
 # Sürüm Geçmişi
 
+## v0.89.0 (2 Aralık 2026)
+`0070_sure_ezme.sql` PGlite testinden ve canlıda geri alınan denemeden geçti (8 fonksiyonda yama uygulandı), hocanın onayıyla uygulandı.
+
+**Toplu süre ezme (⏱ Süre)**
+- Hoca bir oturumdaki bütün soruların süresini tek ayarla değiştirir (15, 20, 30, 45, 60, 90 sn); sorunun kendi süresi dokunulmaz, "Sıfırla" ya da "Soruların kendi süresi" eskisine döner. Yeni `sessions.sure_ezme` (5-300 sn) ve `public.sure_ezme_ayarla(oturum, sn, simdiki, anahtar)` (yalnız hoca ya da kumanda anahtarı).
+- "Şimdiki soruya da uygula" (varsayılan açık): geçen süre korunur, kalan = yeni süre - geçen, en az 3 sn. Kapalıysa açık sorunun kalan süresi aynen sürer, ayar sonraki sorulardan başlar.
+- Geçerli süre tek yerden gelir (`ozel.etkin_sure`): ders durumu (sayaç ve telefon), `cevap_ver` (cevap penceresi ve puan ölçeği), `katki_gonder` (süreli beyin fırtınası ve oylama), hızlı bonusu ve "hızlı" rozeti (`benim_enerjim`, `zombi_goster`, `rozet_hesapla`). Atış pencereleri (hedef, nişan, kavga) ve "hâlâ buradayım" (20 sn) etkilenmez. Süresiz etkinlikler süresiz kalır.
+- Menüde ⋯ içinde "⏱ Süre" seçimi; araç çubuğunda ayar varken "⏱ 45 sn" etiketi, soru panelinde "Süre: 45 sn (hoca ayarı)" rozeti; oyun ve Zapoot sihirbazında "Soru süresi" satırı (oyun açılmadan uygulanır). Telefonda "Hocan süreyi 45 sn yaptı" satırı çıkar. Ayar yokken ders durumu çıktısı eskisiyle birebir aynıdır (0068 karşılaştırma testi geçti).
+- Ayar değişince durum yayını telefonlara gider (`durum_yayinla` sure_ezme değişimini de dinler); perde sayacı olay yoluyla anında yenilenir.
+
+**Kanıt**
+- `supabase/test/0070_sure_ezme_test.sql`: yetki (başka hoca, anon), 4 ve 301 sn reddi, 45 sn ve şimdiki soruya uygulama (kalan ~40 sn), 45 sn ölçeğinde puan, 30. saniyede cevap kabulü, 15 sn ile en az 3 sn kuralı, uygulamayarak kalan süre aynı, sıfırlama, kapalı soruda ayar, `zombi_goster` ve `benim_enerjim` çalışıyor. 278 vitest, lint, tsc ve tüm sql-test geçti.
+- `scripts/sure-ezme-testi.mjs` (canlı, 2 telefon): Zapoot ve ejderha oyununda menüden 45 sn seçilince telefon geri sayımı 0,3 sn içinde 36-37 sn gösterdi, telefonda bilgi satırı, araç çubuğu ve soru paneli rozeti göründü, soru 20. saniyede kapanmadı, Sıfırla ayarı kaldırdı, 4 sn ve girişsiz çağrı reddedildi (21/21 geçti). Eski testler: sure-uzatma 11/11, menü 4/4, atış düğmeleri 18/18, mod 19/19. Görsel denetim ihlalsiz. Kanıtlar `denetim/v0.89.0/`.
+- Yapılmadı: Quiz başlatma ekranında soru süresi seçimi (quiz kendi süre ayarını kullanır); gerçek telefonda canlı ders denemesi.
+
 ## v0.88.1 (2 Aralık 2026)
 Veritabanı değişikliği yok. Hocanın 5. tespiti: avatarın altında isim her zaman yazar.
 

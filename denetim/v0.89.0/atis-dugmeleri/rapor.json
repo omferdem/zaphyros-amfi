@@ -1,0 +1,92 @@
+[
+  {
+    "ad": "dart: soru açılmadan kumandada ısınma tuşu",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: telefonda ısınma turu açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: ısınma turu 15 saniyede kendiliğinden kapanır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: deneme sunucuya hiçbir atış yazmaz",
+    "gecti": true,
+    "ayrinti": "0"
+  },
+  {
+    "ad": "dart: \"Geç\" ısınma kartını kapatır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: atış ekranı kendiliğinden açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: kumandadan durdurunca telefondaki ekran kapanır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: sonraki soruda durdurma kalkar",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "dart: sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: soru açılmadan kumandada ısınma tuşu",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: telefonda ısınma turu açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: ısınma turu 15 saniyede kendiliğinden kapanır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: deneme sunucuya hiçbir atış yazmaz",
+    "gecti": true,
+    "ayrinti": "0"
+  },
+  {
+    "ad": "kavga: \"Geç\" ısınma kartını kapatır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: atış ekranı kendiliğinden açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: kumandadan durdurunca telefondaki ekran kapanır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: sonraki soruda durdurma kalkar",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kavga: sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  }
+]

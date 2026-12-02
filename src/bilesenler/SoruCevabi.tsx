@@ -181,6 +181,11 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
         </div>
       )}
       {atis?.mod && !sonucta && <FazSeridi mod={atis.mod} asama="soru" />}
+      {acik && adim.sure_ezme ? (
+        <p data-denetim="sure-bilgisi" className="text-xs text-center font-bold text-fuchsia-200">
+          Hocan süreyi {adim.sure_ezme} sn yaptı
+        </p>
+      ) : null}
       {/* Soru başlığı + geri sayım halkası */}
       <div className="glass-panel p-4 flex items-center gap-3.5">
         {acik && kalan !== null && (

@@ -130,7 +130,7 @@ export async function ogrencileriGetir(dersId: string): Promise<Ogrenci[]> {
 export async function oturumlariGetir(dersId: string): Promise<Oturum[]> {
   const { data, error } = await supabase
     .from('sessions')
-    .select('id, course_id, tur, baslik, yoklama_acik, basladi, bitti, lesson_id, aktif_adim, aktif_tur, soru_durum, telefon_modu, ekran_goruntusu, hafta_no')
+    .select('id, course_id, tur, baslik, yoklama_acik, basladi, bitti, lesson_id, aktif_adim, aktif_tur, soru_durum, telefon_modu, ekran_goruntusu, sure_ezme, hafta_no')
     .eq('course_id', dersId)
     .order('basladi', { ascending: false })
   if (error) throw error
@@ -140,14 +140,14 @@ export async function oturumlariGetir(dersId: string): Promise<Oturum[]> {
 export async function oturumGetir(id: string): Promise<(Oturum & { courses: Ders }) | null> {
   const { data, error } = await supabase
     .from('sessions')
-    .select('id, course_id, tur, baslik, yoklama_acik, basladi, bitti, lesson_id, aktif_adim, aktif_tur, soru_durum, telefon_modu, ekran_goruntusu, hafta_no, courses(id, subject_id, term_id, ad, kod, donem, sube, yoklama_sayisi, yoklama_birimi, olusturuldu)')
+    .select('id, course_id, tur, baslik, yoklama_acik, basladi, bitti, lesson_id, aktif_adim, aktif_tur, soru_durum, telefon_modu, ekran_goruntusu, sure_ezme, hafta_no, courses(id, subject_id, term_id, ad, kod, donem, sube, yoklama_sayisi, yoklama_birimi, olusturuldu)')
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
   return data as unknown as (Oturum & { courses: Ders }) | null
 }
 
-const OTURUM_ALANLARI = 'id, course_id, tur, baslik, yoklama_acik, basladi, bitti, lesson_id, aktif_adim, aktif_tur, soru_durum, telefon_modu, ekran_goruntusu, hafta_no'
+const OTURUM_ALANLARI = 'id, course_id, tur, baslik, yoklama_acik, basladi, bitti, lesson_id, aktif_adim, aktif_tur, soru_durum, telefon_modu, ekran_goruntusu, sure_ezme, hafta_no'
 
 /** Perdenin yoklaması: oturum satırının değişebilen alanları ve kumandadan gelen istek (yanıt yoksa null) */
 export async function oturumYokla(id: string): Promise<(Partial<Oturum> & { kumanda_istek?: unknown }) | null> {

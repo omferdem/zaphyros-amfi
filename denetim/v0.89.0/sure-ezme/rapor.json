@@ -1,0 +1,67 @@
+[
+  {
+    "ad": "sihirbazda \"Soru süresi\" satırı görünür",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "bireysel: \"Süre: 45 sn\" geri bildirimi görünür",
+    "gecti": true,
+    "not": "Süre: 45 sn"
+  },
+  {
+    "ad": "bireysel: telefon geri sayımı 3,5 sn içinde 45 sn ayarına geçer",
+    "gecti": true,
+    "not": "önce 12s, sonra 37s, 221 ms"
+  },
+  {
+    "ad": "bireysel: ikinci telefon da yeni süreyi gösterir",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "bireysel: telefonda \"Hocan süreyi 45 sn yaptı\" yazar",
+    "gecti": true,
+    "not": "Hocan süreyi 45 sn yaptı"
+  },
+  {
+    "ad": "bireysel: araç çubuğunda \"⏱ 45 sn\" rozeti",
+    "gecti": true,
+    "not": "⏱ 45 sn"
+  },
+  {
+    "ad": "bireysel: soru panelinde \"Süre: 45 sn (hoca ayarı)\" rozeti",
+    "gecti": true,
+    "not": "Süre: 45 sn (hoca ayarı)"
+  },
+  {
+    "ad": "bireysel: soru 20 sn bitişinde kapanmadı, sure_ezme=45",
+    "gecti": true,
+    "not": "{\"soru_durum\":\"acik\",\"sure_ezme\":45}"
+  },
+  {
+    "ad": "bireysel: Sıfırla ayarı kaldırır",
+    "gecti": true,
+    "not": "null"
+  },
+  {
+    "ad": "bireysel: telefonda bilgi satırı kalkar",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "bireysel: 4 sn reddedilir",
+    "gecti": true,
+    "not": "{\"hata\":\"sn_gecersiz\"}"
+  },
+  {
+    "ad": "bireysel: girişsiz kullanıcı ayar yapamaz",
+    "gecti": true,
+    "not": "{\"hata\":\"yetki_yok\"}"
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "not": ""
+  }
+]

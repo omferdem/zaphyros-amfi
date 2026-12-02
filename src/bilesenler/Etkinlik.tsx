@@ -283,6 +283,11 @@ function FikirFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
             Kalan: {String(Math.floor(kalanSn / 60)).padStart(2, '0')}:{String(kalanSn % 60).padStart(2, '0')}
           </span>
         )}
+        {acik && adim.sure_ezme ? (
+          <span data-denetim="sure-bilgisi" className="text-xs font-bold text-fuchsia-200">
+            Hocan süreyi {adim.sure_ezme} sn yaptı
+          </span>
+        ) : null}
       </div>
       <h1 className="font-display font-bold text-base leading-snug whitespace-pre-line">{adim.soru}</h1>
       {acik && !bitti && !sureDoldu && (

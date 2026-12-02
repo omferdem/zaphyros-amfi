@@ -9,6 +9,8 @@ import type { Adim, Ders, DersDurumu, Oturum, PuanSatiri, Sunum } from '../lib/t
 import { bitirOnayi, oturumGetir, oturumYokla, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
 import Konfeti from '../bilesenler/Konfeti'
 import Halka from '../bilesenler/Halka'
+import SureAyari from '../bilesenler/SureAyari'
+import { SURE_OLAYI, sureEzmeAyarla } from '../lib/sureEzme'
 import { adimlariGetir, adimlarEkle, akisGetir, akislariGetir, sorulariGetir, sunumlariGetirIdIle } from '../lib/akis'
 import { paketleriGrupla } from '../lib/paket'
 import { quizOlustur } from '../lib/quiz'
@@ -925,6 +927,11 @@ export default function Sahne() {
         📱
       </button>
       <span className="hidden @[1100px]:block"><DersSayaci oturum={oturum.id} /></span>
+      {oturum.sure_ezme ? (
+        <span data-denetim="sure-rozeti-arac" className="rounded-full bg-fuchsia-600/80 px-2 py-1 text-xs font-bold whitespace-nowrap" title={`Süre: ${oturum.sure_ezme} sn (hoca ayarı); ⋯ menüsünden değiştirilir`}>
+          ⏱ {oturum.sure_ezme} sn
+        </span>
+      ) : null}
       <details className="relative">
         <summary className="ikincil-buton cursor-pointer list-none select-none" title="Yoklama, kod, tam ekran ve diğer ayarlar">
           ⋯
@@ -989,6 +996,7 @@ export default function Sahne() {
               ))}
             </select>
           </label>
+          <SureAyari oturumId={oturum.id} deger={oturum.sure_ezme ?? null} degisti={(v) => setOturum((o) => (o ? { ...o, sure_ezme: v } : o))} />
           <button className="ikincil-buton text-left" aria-pressed={muzikAcik} onClick={() => muzikAyarla(!muzikAcik)}>
             {muzikAcik ? '🎵 Yarışma müziği: açık' : '🎵 Yarışma müziği: kapalı'}
           </button>
@@ -1110,7 +1118,12 @@ export default function Sahne() {
           oturumId={oturum.id}
           icerikId={icerikId}
           hafta={haftaNo}
-          basla={(i) => kahootaGit(i.ad, i.sorular, i.mod, i.grup, i)}
+          mevcutSure={oturum.sure_ezme ?? null}
+          basla={async (i) => {
+            // Sihirbazdaki soru süresi seçimi: değiştiyse oyun açılmadan önce uygulanır (açık soru yoktur)
+            if ((i.soruSure ?? null) !== (oturum.sure_ezme ?? null) && (await sureEzmeAyarla(oturum.id, i.soruSure ?? null, false))) setOturum((o) => (o ? { ...o, sure_ezme: i.soruSure ?? null } : o))
+            await kahootaGit(i.ad, i.sorular, i.mod, i.grup, i)
+          }}
           kapat={() => {
             setZapootSecimi(false)
             setOyunSecimi(false)
@@ -1502,7 +1515,8 @@ function YoklamaSahnesi({
   }, [acik, kod])
   const oran = mevcut ? gelenler.length / mevcut : 0
   const metin = MOD_METINLERI[etkinlik ? 'etkinlik' : 'ders']
-
+
+
   // "Derse geç" düğmeleri varken kısa perdede karekod küçülür; ders kodu ve adres ekranda kalır
   const qrEni = dersegec ? 'max-w-[min(42vh,600px,max(240px,100vh_-_480px))]' : 'max-w-[min(42vh,600px)]'
   return (
@@ -1742,6 +1756,20 @@ function SoruSahnesi({
     }
   }, [oturumId, adimId, soruDurum])
 
+  // Hoca süreyi değiştirince (menüden) yeni süre ve kalan hemen alınır
+  useEffect(() => {
+    const dinle = (e: Event) => {
+      const d = (e as CustomEvent<{ kalan_ms: number | null }>).detail
+      if (typeof d?.kalan_ms === 'number') setBitis(bitisAni(d.kalan_ms))
+      supabase.rpc('ders_durumu', { p_session: oturumId }).then(({ data }) => {
+        const v = data as DersDurumu | null
+        if (v?.adim?.id === adimId) setDurum(v.adim)
+      })
+    }
+    window.addEventListener(SURE_OLAYI, dinle)
+    return () => window.removeEventListener(SURE_OLAYI, dinle)
+  }, [oturumId, adimId])
+
   // Gelen cevaplar soru açıkken 2 saniyede bir sayılır (kimin ne seçtiği sonuçta açıklanır).
   useEffect(() => {
     if (soruDurum !== 'acik') return
@@ -1964,7 +1992,12 @@ function SoruSahnesi({
           {durum?.soru ?? 'Yükleniyor…'}
         </SiganMetin>
         {!sonuc && kalan !== null && (
-          <div className={Math.ceil(kalan / 1000) <= 5 ? 'acil-halka' : ''}>
+          <div className={`flex flex-col items-center gap-1 ${Math.ceil(kalan / 1000) <= 5 ? 'acil-halka' : ''}`}>
+            {durum?.sure_ezme && (
+              <span data-denetim="sure-rozeti" className="rounded-full bg-fuchsia-600/80 px-2 py-0.5 text-xs font-bold whitespace-nowrap">
+                Süre: {durum.sure_ezme} sn (hoca ayarı)
+              </span>
+            )}
             <Halka oran={kalan / ((durum?.sure_sn ?? 20) * 1000)} etiket={Math.ceil(kalan / 1000)} boyut={Math.max(52, Math.min(150, Math.round(Math.min(window.innerHeight * 0.16, window.innerWidth * 0.18))))} />
           </div>
         )}
@@ -2069,6 +2102,12 @@ function EtkinlikSahnesi({
     if (d?.adim?.id === adim.id) setDurum(d.adim)
   }, [oturumId, adim.id])
 
+  // Hoca süreyi menüden değiştirince yeni süre hemen alınır
+  useEffect(() => {
+    window.addEventListener(SURE_OLAYI, yenile)
+    return () => window.removeEventListener(SURE_OLAYI, yenile)
+  }, [yenile])
+
   // Adım değişikliği ya da sonuç açıklaması; gelen katkılar kısa bir bekleyişle toplu yenilenir.
   useEffect(() => {
     yenile()
@@ -2115,7 +2154,7 @@ function EtkinlikSahnesi({
             <h1 className="flex-1 text-3xl lg:text-5xl font-extrabold leading-tight whitespace-pre-line">{adim.ayar.soru}</h1>
             {acik && adim.ayar.sure_sn && kalanSn !== null && (
               <div className="shrink-0">
-                <Halka oran={kalanSn / adim.ayar.sure_sn} etiket={kalanSn} boyut={110} />
+                <Halka oran={kalanSn / (durum?.sure_sn ?? adim.ayar.sure_sn)} etiket={kalanSn} boyut={110} />
               </div>
             )}
             <div className="shrink-0 text-center">

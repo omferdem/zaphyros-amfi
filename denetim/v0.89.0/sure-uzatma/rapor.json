@@ -1,0 +1,57 @@
+[
+  {
+    "ad": "bireysel: \"+10 sn\" geri bildirimi görünür",
+    "gecti": true,
+    "not": "+10 sn"
+  },
+  {
+    "ad": "bireysel: telefon geri sayımı 3 sn içinde uzar",
+    "gecti": true,
+    "not": "önce 6s, sonra 16s, 295 ms"
+  },
+  {
+    "ad": "bireysel: ikinci telefon da uzar",
+    "gecti": true,
+    "not": "16s"
+  },
+  {
+    "ad": "bireysel: soru eski bitişte kapanmadı",
+    "gecti": true,
+    "not": "acik"
+  },
+  {
+    "ad": "bireysel: sonuçta süre düğmesi gizli",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "ejderha: \"+10 sn\" geri bildirimi görünür",
+    "gecti": true,
+    "not": "+10 sn"
+  },
+  {
+    "ad": "ejderha: telefon geri sayımı 3 sn içinde uzar",
+    "gecti": true,
+    "not": "önce 6s, sonra 16s, 303 ms"
+  },
+  {
+    "ad": "ejderha: ikinci telefon da uzar",
+    "gecti": true,
+    "not": "16s"
+  },
+  {
+    "ad": "ejderha: soru eski bitişte kapanmadı",
+    "gecti": true,
+    "not": "acik"
+  },
+  {
+    "ad": "ejderha: sonuçta süre düğmesi gizli",
+    "gecti": true,
+    "not": ""
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "not": ""
+  }
+]

@@ -1,0 +1,197 @@
+{
+  "surum": "v0.89.0",
+  "sonuclar": [
+    {
+      "durum": "yoklama",
+      "ekran": "projeksiyon",
+      "dosya": "yoklama__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "yoklama",
+      "ekran": "projeksiyon-tam",
+      "dosya": "yoklama__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "yoklama",
+      "ekran": "dar-laptop-1366",
+      "dosya": "yoklama__dar-laptop-1366.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "yoklama",
+      "ekran": "dar-laptop-1024",
+      "dosya": "yoklama__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "yoklama",
+      "ekran": "telefon-360",
+      "dosya": "yoklama__telefon-360.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "yoklama",
+      "ekran": "telefon-390",
+      "dosya": "yoklama__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "yoklama",
+      "ekran": "telefon-412",
+      "dosya": "yoklama__telefon-412.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "yoklama",
+      "ekran": "telefon-yatay",
+      "dosya": "yoklama__telefon-yatay.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "slayt-metinli",
+      "ekran": "projeksiyon",
+      "dosya": "slayt-metinli__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "slayt-metinli",
+      "ekran": "projeksiyon-tam",
+      "dosya": "slayt-metinli__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "slayt-metinli",
+      "ekran": "dar-laptop-1366",
+      "dosya": "slayt-metinli__dar-laptop-1366.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "slayt-metinli",
+      "ekran": "dar-laptop-1024",
+      "dosya": "slayt-metinli__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "slayt-metinli",
+      "ekran": "telefon-360",
+      "dosya": "slayt-metinli__telefon-360.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "slayt-metinli",
+      "ekran": "telefon-390",
+      "dosya": "slayt-metinli__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "slayt-metinli",
+      "ekran": "telefon-412",
+      "dosya": "slayt-metinli__telefon-412.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "slayt-metinli",
+      "ekran": "telefon-yatay",
+      "dosya": "slayt-metinli__telefon-yatay.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-soru",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-zombi-soru__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-soru",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-zombi-soru__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-soru",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-zombi-soru__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-soru",
+      "ekran": "telefon-390",
+      "dosya": "oyun-zombi-soru__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-sonuc",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-zombi-sonuc__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-sonuc",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-zombi-sonuc__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-sonuc",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-zombi-sonuc__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-sonuc",
+      "ekran": "telefon-390",
+      "dosya": "oyun-zombi-sonuc__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-dart-soru",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-dart-soru__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-dart-soru",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-dart-soru__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-dart-soru",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-dart-soru__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-dart-soru",
+      "ekran": "telefon-390",
+      "dosya": "oyun-dart-soru__telefon-390.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-dart-sonuc",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-dart-sonuc__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-dart-sonuc",
+      "ekran": "projeksiyon-tam",
+      "dosya": "oyun-dart-sonuc__projeksiyon-tam.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-dart-sonuc",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-dart-sonuc__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-dart-sonuc",
+      "ekran": "telefon-390",
+      "dosya": "oyun-dart-sonuc__telefon-390.png",
+      "ihlaller": []
+    }
+  ]
+}

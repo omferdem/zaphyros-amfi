@@ -1,0 +1,22 @@
+[
+  {
+    "ad": "⋯ menüsü arka planı opak",
+    "gecti": true,
+    "not": "{\"alfa\":1,\"blur\":false}"
+  },
+  {
+    "ad": "⋯ menüsündeki metinlerin kontrastı en az 7:1",
+    "gecti": true,
+    "not": "en düşük 12.18; "
+  },
+  {
+    "ad": "ders sayacı paneli opak ve okunur",
+    "gecti": true,
+    "not": "{\"alfa\":1,\"enDusuk\":12.18,\"kotu\":[]}"
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "not": ""
+  }
+]

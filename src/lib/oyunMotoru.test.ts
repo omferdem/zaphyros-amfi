@@ -38,13 +38,12 @@ describe('hızlı doğru', () => {
 })
 
 describe('kalabalık', () => {
-  it('80 oyuncuya kadar ölçek küçülür, 40 üstünde adlar yalnızca özel oyuncularda', () => {
-    expect(kalabalikAyari(10).isim).toBe('tam')
-    expect(kalabalikAyari(30).isim).toBe('ilk-ad')
-    expect(kalabalikAyari(80)).toEqual({ olcek: 0.5, isim: 'yalniz-uclar' })
-    expect(gorunenAd('Ayşe Yılmaz', kalabalikAyari(30), false)).toBe('Ayşe')
-    expect(gorunenAd('Ayşe Yılmaz', kalabalikAyari(80), false)).toBe('')
-    expect(gorunenAd('Ayşe Yılmaz', kalabalikAyari(80), true)).toBe('Ayşe')
+  it('ölçek kalabalıkta küçülür; adlar HİÇBİR kalabalıkta gizlenmez', () => {
+    expect(kalabalikAyari(10).olcek).toBe(1)
+    expect(kalabalikAyari(80)).toEqual({ olcek: 0.5, kisi: 80 })
+    expect(gorunenAd('Ayşe Yılmaz', kalabalikAyari(30), false)).toBe('Ayşe Yılmaz')
+    expect(gorunenAd('Ayşe Yılmaz', kalabalikAyari(80), false)).toBe('Ayşe')
+    for (const n of [5, 30, 60, 100]) expect(gorunenAd('Ayşe Yılmaz', kalabalikAyari(n), false)).not.toBe('')
   })
 })
 

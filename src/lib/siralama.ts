@@ -1,6 +1,7 @@
 // Oyun anındaki canlı sıralama: yalnız ilk 10 ve son 5 görünür, tamamı oyun sonu podyumunda. Avatar şeridi herkesi gösterir
-// ama yalnızca enerji çubuğuyla (isim ve puan yok).
+// ve altında adıyla, enerji çubuğuyla (puan yok); 73 kişiden sonra sayfalanır.
 import { kadroGruplari, kadroSirala, type KadroGrubu, type KadroOyuncusu } from './kadro'
+import { SAYFA_ESIGI, sabitSira, SAYFA_KISI, isimBicimi, sayfaSayisi, type IsimBicimi } from './isimKurali'
 import type { EnerjiliOyuncu, TakimEnerjisi } from './takimEnerjisi'
 
 export const ILK_SAYISI = 10
@@ -28,27 +29,36 @@ export const tumKadro = (veri: Veri, puanlar: Puan[]): KadroOyuncusu[] => kadroS
 export interface SeritYerlesimi {
   /** Hücre eni (px) */
   en: number
-  /** Hücre boyu: enerji çubuğu, avatar ve takım çizgisi */
+  /** Hücre boyu: enerji çubuğu, avatar, takım çizgisi ve isim */
   boy: number
   avatar: number
   sutun: number
   satir: number
+  /** İsim biçimi (isimKurali): 'tam' ya da 'ilk' ad, en çok karakter ve punto */
+  isim: IsimBicimi
+  /** 73 kişi ve üstü: şerit sayfalanır */
+  sayfali: boolean
+  /** Bir sayfada gösterilen kişi (sayfalı değilse hepsi) */
+  gorunen: number
+  sayfa: number
 }
 
-export const SERIT_EN_COK = 26
-export const SERIT_EN_AZ = 12
-const SERIT_SATIR = 2
+// Her avatarın altında her zaman ad yazar (CLAUDE.md değil, hocanın 2 Aralık kararı): hücre enini ad belirler
+const HUCRE_TAM = { en: 76, avatar: 26, ad: 15 }
+const HUCRE_ILK = { en: 56, avatar: 22, ad: 14 }
 
-/** Herkes mümkünse 2 satırda görünsün diye hücre eni, kişi sayısına göre 12 ile 26 px arasında seçilir (sağdaki kutuya yer kalsın) */
+/** Hücre ölçüsü isim kuralına göre sabittir; kalabalıkta satır sayısı artar, 73 ve üstünde şerit sayfalanır (sayfa başına 36 kişi) */
 export function seritYerlesimi(kisi: number, genislik: number): SeritYerlesimi {
-  const bos = { en: SERIT_EN_COK, boy: SERIT_EN_COK + 6, avatar: SERIT_EN_COK - 4, sutun: 1, satir: 0 }
+  const isim = isimBicimi(kisi)
+  const h = isim.kip === 'tam' ? HUCRE_TAM : HUCRE_ILK
+  const sayfali = kisi > SAYFA_ESIGI
+  const gorunen = sayfali ? SAYFA_KISI : kisi
+  const boy = h.avatar + 6 + h.ad
+  const bos = { en: h.en, boy, avatar: h.avatar, sutun: 1, satir: 0, isim, sayfali, gorunen, sayfa: sayfaSayisi(kisi) }
   if (kisi <= 0 || genislik <= 0) return bos
-  const istenen = Math.floor(genislik / Math.ceil(kisi / SERIT_SATIR))
-  const en = Math.max(SERIT_EN_AZ, Math.min(SERIT_EN_COK, istenen))
-  const sutun = Math.max(1, Math.floor(genislik / en))
-  const avatar = Math.max(8, en - 4)
-  return { en, boy: avatar + 10, avatar, sutun, satir: Math.ceil(kisi / sutun) }
+  const sutun = Math.max(1, Math.floor(genislik / h.en))
+  return { ...bos, sutun, satir: Math.ceil(gorunen / sutun) }
 }
 
-/** Şerit hücreleri: takım sırasıyla, her takımın içinde puana göre */
-export const seritSirasi = (gruplar: KadroGrubu[]): { o: KadroOyuncusu; anahtar: KadroGrubu['anahtar'] }[] => gruplar.flatMap((g) => g.oyuncular.map((o) => ({ o, anahtar: g.anahtar })))
+/** Şerit hücreleri: takım sırasıyla, her takımın içinde alfabetik (puan değişince yerler karışmasın) */
+export const seritSirasi = (gruplar: KadroGrubu[]): { o: KadroOyuncusu; anahtar: KadroGrubu['anahtar'] }[] => gruplar.flatMap((g) => sabitSira(g.oyuncular).map((o) => ({ o, anahtar: g.anahtar })))

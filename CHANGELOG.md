@@ -1,5 +1,24 @@
 # Sürüm Geçmişi
 
+## v0.88.1 (2 Aralık 2026)
+Veritabanı değişikliği yok. Hocanın 5. tespiti: avatarın altında isim her zaman yazar.
+
+**Tek isim kuralı (`src/lib/isimKurali.ts`)**
+- Eski kural 40 kişiden sonra adları gizliyordu (`kalabalikAyari` / `gorunenAd`, ZombiPaneli `<= 24`, GrafikOyunlari `n <= 40`, Kale `halka === 2`, kadro şeridinde hiç isim yoktu). Hepsi kaldırıldı; her sahne artık aynı kuralı kullanır:
+  - 1-40 kişi: tam ad, en çok 14 karakter, sığmazsa "Ayşe K." (şeritte tarayıcıda ölçülen genişliğe göre), 12 px.
+  - 41-72 kişi: yalnız ilk ad, en çok 8 karakter, 11 px.
+  - 73 ve üstü: şerit sayfalanır (sayfa başına 36 kişi, 8 sn'de bir otomatik geçiş, sayfa noktaları ve "sayfa 2/3", noktaya tıklayınca sabitlenir); sahnelerde 11 px ilk ad.
+- Kadro şeridinin sırası artık sabit: takım sırasıyla, her takımda alfabetik (puan değişince yerler karışmıyordu). Sağdaki "Sıralama" kutusu aynen kalır.
+- Şerit hücresi isimle birlikte: 1-40 kişide 76 px, sonrası 56 px; yükseklik 1-20 kişide 1-2 satır, 40 kişide 3 satır, 73+ kişide 2 satır ve nokta çubuğu.
+- Sahneler: Zombi (41+ kişide adlar dört kademeli iner, üst üste binmesin diye), Roket, Ejderha, Arena, Orman (patikadaki, eve varan ve kurdun yakaladıkları), Halat (60+ kişide 6 karakter), Kule ve Kale askerleri (`SahneKisisi` her zaman ilk ad yazar), Bilgi Merdiveni tırmanıcıları ve ekip. Kale haritasındaki küçük kamp adı okunmadığı için kaldırıldı, adlar alttaki asker sırasındadır.
+- Hızlı prova artık 5/20/40/60/100 sahte öğrenciyle ve kadro şeridiyle açılır (isim ve sayfalama gerçek öğrenci olmadan denenebilir); sahte adlar arasına uzun adlar eklendi.
+
+**Kanıt**
+- `src/lib/isimKurali.test.ts` (4) ve `siralama.test.ts`, `oyunMotoru.test.ts` güncellemeleri: toplam 278 test geçti, lint ve tsc temiz.
+- `scripts/isim-testi.mjs` (yeni): Hızlı prova ile 9 oyun x 20/40/60/100 sahte öğrenci x 1920x1080 ve 1366x768: sahnedeki avatar sayısı = dolu ad sayısı, en küçük punto 11 px, hiçbir ad hücreden taşmıyor, şeritte avatar sayısı = ad sayısı, 73+ kişide 36 kişi ve 3 nokta, 8 sn'de otomatik sayfa geçişi, noktayla sabitleme. Sonuç ve ekran görüntüleri `denetim/v0.88.1/isim/`.
+- `scripts/kadro-testi.mjs` (20 bot, canlı): dart, kale, kule, zombi geçti (şerit 100 px, 2 satır, adlar görünür).
+- Bu sürümün sınırı: 40-100 kişilik testler Hızlı prova (sahte öğrenci) ile yapıldı; canlıda 20'den fazla bot koşulmadı (ders saati ve Free plan kuralı).
+
 ## v0.88.0 (2 Aralık 2026)
 `0069_sure_ayari.sql` PGlite testinden ve canlıda geri alınan denemeden geçti, hocanın onayıyla uygulandı.
 

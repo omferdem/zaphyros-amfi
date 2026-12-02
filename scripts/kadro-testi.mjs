@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Oyun ekranı düzeni kabul testi (v0.86): her oyunda, 1280x720 perdede sağda tek sıralama kutusu (takım toplam ve ortalaması,
-// ilk 10, son 5) ve altta isimsiz avatar şeridi (herkes, üstünde enerji çubuğu) görünüyor mu?
+// ilk 10, son 5) ve altta avatar şeridi (herkes, üstünde enerji çubuğu, ALTINDA ADI; v0.88.1) görünüyor mu?
 // Denetlenenler: kutudaki satır sayısı ve sıra, kutunun taşmaması, şeritteki kişi sayısı ve satır sayısı, şeridin sahneyi
 // ezmemesi, takım toplamlarının şeritle tutması, örtülme, sayfa hatası.
 // Kullanım: node scripts/kadro-testi.mjs [--oyun kule,zombi] [--n 40,120] [--etiket v0.79.0] [--takimsiz 0]
@@ -86,6 +86,8 @@ const olc = () => {
     satir: Number(serit.getAttribute('data-kadro-satir')),
     seritBoy: Math.round(seritKutu.height),
     hucreSayisi: hucreler.length,
+    adSayisi: [...serit.querySelectorAll('[data-kadro-ad]')].filter((a) => a.textContent.trim().length > 0).length,
+    enKucukPunto: Math.min(...[...serit.querySelectorAll('[data-kadro-ad]')].map((a) => parseFloat(getComputedStyle(a).fontSize))),
     hucreler: hucreler.map((h) => ({ enerji: h.enerji, takim: h.takim })),
     panelTasiyor: panel.scrollHeight > panel.clientHeight + 1,
     panelGenislik: Math.round(panelKutu.width),
@@ -161,7 +163,9 @@ async function main() {
           const m = await s.evaluate(olc)
           eksik.push(...new Set(m.sorunlar))
           if (m.kisi !== n || m.hucreSayisi !== n) eksik.push(`şeritteki kişi ${m.hucreSayisi}/${m.kisi}, kayıtlı ${n}`)
-          if (m.satir > (n > 150 ? 4 : 2) || m.seritBoy > 120) eksik.push(`şerit çok yüksek: ${m.satir} satır, ${m.seritBoy}px`)
+          if (m.adSayisi !== m.hucreSayisi) eksik.push(`şeritte avatar ${m.hucreSayisi}, ad ${m.adSayisi}`)
+          if (m.enKucukPunto < 11) eksik.push(`şerit adı punto ${m.enKucukPunto}`)
+          if (m.satir > 4 || m.seritBoy > 200) eksik.push(`şerit çok yüksek: ${m.satir} satır, ${m.seritBoy}px`)
           const beklenenIlk = n > 15 ? 10 : n
           if (m.ilk.length !== beklenenIlk) eksik.push(`ilk bölüm ${m.ilk.length} satır, beklenen ${beklenenIlk}`)
           if (m.son.length !== (n > 15 ? 5 : 0)) eksik.push(`son bölüm ${m.son.length} satır`)

@@ -1,3 +1,4 @@
+import { isimYaz } from '../lib/isimKurali'
 import { kavgaHesapla, type KavgaOzeti } from '../lib/kavga'
 import KavgaSahnesi from './KavgaSahnesi'
 import type { NisanDurumu } from '../lib/nisan'
@@ -299,6 +300,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
           return (
             <div
               key={`${o.ad}-${i}`}
+              data-oyuncu
               ref={(el) => {
                 if (el) roketRef.current.set(i, el)
                 else roketRef.current.delete(i)
@@ -320,7 +322,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
                   💨
                 </span>
               )}
-              {n <= 40 && <span className="text-[10px] font-bold px-1 rounded bg-slate-950/70 whitespace-nowrap ml-1 max-w-24 truncate">{o.ad}</span>}
+              <span data-oyuncu-ad className={`${n <= 40 ? 'text-xs' : 'text-[11px]'} font-bold px-1 rounded bg-slate-950/70 whitespace-nowrap ml-1 max-w-24 overflow-hidden`}>{isimYaz(o.ad, n)}</span>
             </div>
           )
         })}
@@ -591,6 +593,7 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
               const dustu = h.dustu !== null
               return (
                 <li
+                  data-oyuncu
                   key={`${h.ad}-${i}`}
                   ref={(el) => {
                     if (el) kahramanRef.current.set(i, el)
@@ -601,7 +604,7 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
                   {!dustu && <span className="absolute -right-1 top-0 text-base sm:text-xl pointer-events-none" aria-hidden>{SILAHLAR[adIndeksi(h.ad, SILAHLAR.length) - 1]}</span>}
                   {!dustu && <KarakterEnerjisi ad={h.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-[min(100%,3.5rem)]" />}
                   <div className={`relative ${boy}`}><KimlikRozeti ad={h.ad} />{dustu ? '💤' : <Gorsel ad={`kahraman-${adIndeksi(h.ad, 8)}.webp`} poz={d.kazandi ? 'sevin' : 'vur'} emoji={karakter(h.ad, KAHRAMANLAR)} className={n > 60 ? 'w-9 h-9' : n > 40 ? 'w-11 h-11' : n > 20 ? 'w-16 h-16' : 'w-20 h-20'} emojiClass={boy} />}</div>
-                  {n <= 40 && <div className={`${adBoy} font-bold truncate mx-auto`}>{h.ad}</div>}
+                  <div data-oyuncu-ad className={`${n <= 40 ? adBoy : 'text-[11px] max-w-16'} font-bold whitespace-nowrap overflow-hidden mx-auto`}>{isimYaz(h.ad, n)}</div>
                   <div className={n > 40 ? "text-[9px] tracking-tighter" : "text-xs tracking-tighter"}>{'❤️'.repeat(Math.max(0, h.kalan)) + '🖤'.repeat(KAHRAMAN_CANI - Math.max(0, h.kalan))}</div>
                 </li>
               )
@@ -754,6 +757,7 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
           <ul className={`flex flex-wrap justify-center arena-platform rounded-[2rem] mx-auto max-w-6xl ${n > 40 ? 'gap-x-2 gap-y-3 p-3' : 'gap-x-5 gap-y-4 p-5'}`}>
             {ayaktakiler.map((o, i) => (
               <li
+                data-oyuncu
                 key={`${o.ad}-${i}`}
                 ref={(el) => {
                   if (el) savasciRef.current.set(i, el)
@@ -763,7 +767,7 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
               >
                 <KarakterEnerjisi ad={o.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-[min(100%,3.5rem)]" />
                 <div className={`relative ${boy}`}><KimlikRozeti ad={o.ad} /><Gorsel ad={`kahraman-${adIndeksi(o.ad, 8)}.webp`} poz="vur" emoji={karakter(o.ad, ARENA_KARAKTERLERI)} className={n > 60 ? 'w-12 h-12' : n > 40 ? 'w-14 h-14' : n > 20 ? 'w-16 h-16' : 'w-20 h-20'} emojiClass={boy} /></div>
-                {n <= 40 && <div className={`${adBoy} font-bold truncate mx-auto`}>{o.ad}</div>}
+                <div data-oyuncu-ad className={`${n <= 40 ? adBoy : 'text-[11px] max-w-16'} font-bold whitespace-nowrap overflow-hidden mx-auto`}>{isimYaz(o.ad, n)}</div>
                 <div className={n > 40 ? 'text-[10px] font-bold tabular-nums' : 'text-xs'}>{n > 40 ? `❤️ ${Math.max(0, o.kalan)}` : '❤️'.repeat(Math.max(0, o.kalan)) + '🖤'.repeat(d.can - Math.max(0, o.kalan))}</div>
               </li>
             ))}

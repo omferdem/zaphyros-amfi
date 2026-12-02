@@ -8,7 +8,7 @@ import { SahneIcinde, useSahne } from '../lib/katmanlar'
 const TOPLAM = 20
 const OYUNLAR_LISTESI: OyunAnahtari[] = ['orman', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan', 'kavga']
 
-const OYUNCU_SAYILARI = [5, 30, 80]
+const OYUNCU_SAYILARI = [5, 20, 40, 60, 100]
 const BASARILAR = [0.3, 0.6, 0.9]
 
 /**
@@ -56,7 +56,7 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
   }, [k, oyun])
 
   const sahne = useMemo(
-    () => oyunSahnesiUret({ oyun, oyuncular, k, toplam: TOPLAM, kapat, basari, cevapBekle }),
+    () => oyunSahnesiUret({ oyun, oyuncular, k, toplam: TOPLAM, kapat, basari, cevapBekle, kadroGoster: true }),
     [oyun, oyuncular, k, kapat, basari, cevapBekle],
   )
 

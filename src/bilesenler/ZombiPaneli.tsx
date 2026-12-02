@@ -1,3 +1,4 @@
+import { isimYaz } from '../lib/isimKurali'
 import { zombiGoster } from '../lib/zombiGoster'
 import { EnerjiSaglayici, KarakterEnerjisi } from './KarakterEnerjisi'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -230,9 +231,9 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
   }, [d.oyuncular])
   const kalabalik = d.oyuncular.length
   const boy = kalabalik > 90 ? 'text-lg' : kalabalik > 50 ? 'text-2xl' : kalabalik > 24 ? 'text-3xl' : 'text-4xl'
-  // Kalabalıkta sahnedeki adlar üst üste bindiği için yazılmaz; herkes alttaki kadro şeridindedir
-  const adYaz = kalabalik <= 24
-  const ad = 'text-[11px]'
+  // Her karakterin altında adı HER ZAMAN yazar (isimKurali: 40'a kadar tam ad, sonrası ilk ad; en küçük 11 px)
+  const adYaz = true
+  const ad = kalabalik <= 40 ? 'text-xs' : 'text-[11px]'
   const gBoy = kalabalik > 90 ? 'w-6 h-6' : kalabalik > 50 ? 'w-9 h-9' : kalabalik > 24 ? 'w-12 h-12' : 'w-16 h-16'
 
   return (
@@ -307,6 +308,7 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
             return (
               <div
                 key={`${o.ad}-${i}`}
+                data-oyuncu
                 ref={(el) => {
                   const gi = d.oyuncular.indexOf(o)
                   if (el) karakterRef.current.set(gi, el)
@@ -320,7 +322,7 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
                 {aktif && !zombi && o.durum === 'zirve' && o.bittigiSoru === d.oynanan && <Gorsel ad="efekt-kurtuldu.webp" emoji="✨" className="ej-patla absolute inset-0 m-auto w-24 h-24 pointer-events-none z-10" emojiClass="ej-patla absolute inset-0 text-4xl" />}
                 {!zombi && <KarakterEnerjisi ad={o.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-12" />}
                 <div className={`relative ${boy}`}><KimlikRozeti ad={o.ad} />{zombi ? <Gorsel ad={`zombi-${adIndeksi(o.ad, 3)}.webp`} emoji="🧟" className={gBoy} emojiClass={boy} /> : <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz="kos" emoji={karakter(o.ad)} className={gBoy} emojiClass={boy} />}</div>
-                {adYaz && <div className={`${ad} font-bold px-1 rounded bg-slate-950/70 whitespace-nowrap max-w-20 truncate ${zombi ? 'text-rose-300' : o.durum === 'zirve' ? 'text-amber-200' : 'text-white'}`}>{o.ad}</div>}
+                {adYaz && <div data-oyuncu-ad style={kalabalik > 40 ? { marginTop: (i % 4) * 11 } : undefined} className={`${ad} font-bold px-1 rounded bg-slate-950/70 whitespace-nowrap max-w-24 overflow-hidden ${zombi ? 'text-rose-300' : o.durum === 'zirve' ? 'text-amber-200' : 'text-white'}`}>{isimYaz(o.ad, kalabalik)}</div>}
               </div>
             )
           })

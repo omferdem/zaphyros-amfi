@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { KadroOyuncusu } from './kadro'
-import { ILK_SAYISI, SERIT_EN_AZ, SERIT_EN_COK, SON_SAYISI, seritYerlesimi, siralamaBolumleri, tumKadro } from './siralama'
+import { ILK_SAYISI, SON_SAYISI, seritYerlesimi, siralamaBolumleri, tumKadro } from './siralama'
 
 const oyuncu = (i: number): KadroOyuncusu => ({ ad: `Öğrenci ${i}`, k: `k${i}`, enerji: 50, oynadi: true, puan: 1000 - i, sira: i + 1 }) as KadroOyuncusu
 
@@ -24,15 +24,22 @@ describe('canlı sıralama', () => {
 })
 
 describe('avatar şeridi yerleşimi', () => {
-  it('az kişide hücre en geniş, çok kişide 2 satıra sığacak kadar dar olur', () => {
-    expect(seritYerlesimi(10, 1000)).toMatchObject({ en: SERIT_EN_COK, satir: 1 })
-    const y = seritYerlesimi(100, 1000)
+  it('40 kişiye kadar tam ad hücresi, sonrası ilk ad hücresi; hepsi görünür', () => {
+    const a = seritYerlesimi(10, 1000)
+    expect(a).toMatchObject({ en: 76, sayfali: false, gorunen: 10, satir: 1 })
+    expect(a.isim.punto).toBe(12)
+    const b = seritYerlesimi(40, 1000)
+    expect(b.sutun * b.satir).toBeGreaterThanOrEqual(40)
+    const c = seritYerlesimi(72, 1000)
+    expect(c).toMatchObject({ en: 56, sayfali: false, gorunen: 72 })
+    expect(c.isim.punto).toBe(11)
+    expect(c.sutun * c.satir).toBeGreaterThanOrEqual(72)
+  })
+  it('73 ve üstünde sayfalanır: 36 kişi, sayfa sayısı yukarı yuvarlanır, yükseklik sınırlı kalır', () => {
+    const y = seritYerlesimi(100, 1100)
+    expect(y).toMatchObject({ sayfali: true, gorunen: 36, sayfa: 3 })
     expect(y.satir).toBeLessThanOrEqual(2)
-    expect(y.en).toBeGreaterThanOrEqual(SERIT_EN_AZ)
-    expect(y.sutun * y.satir).toBeGreaterThanOrEqual(100)
-    const k = seritYerlesimi(250, 1000)
-    expect(k.en).toBe(SERIT_EN_AZ)
-    expect(k.sutun * k.satir).toBeGreaterThanOrEqual(250)
+    expect(seritYerlesimi(250, 1000).sayfa).toBe(7)
   })
   it('boş ya da genişliksiz durumda bozulmaz', () => {
     expect(seritYerlesimi(0, 800).satir).toBe(0)

@@ -1,0 +1,198 @@
+[
+  {
+    "ad": "merdiven 20 oyuncu 1920x1080",
+    "gecti": true,
+    "olcum": {
+      "serit": {
+        "kisi": 20,
+        "gorunen": 20,
+        "avatar": 20,
+        "ad": 20,
+        "enKucukPunto": 12,
+        "kirpik": 0,
+        "kirpikAd": [],
+        "sayfa": null,
+        "nokta": 0,
+        "boy": 53,
+        "ornek": [
+          "Ali",
+          "Ayşe",
+          "Burak",
+          "Can"
+        ]
+      },
+      "sahne": {
+        "avatar": 20,
+        "ad": 20,
+        "enKucukPunto": 16.346,
+        "kirpik": 0
+      }
+    },
+    "eksik": []
+  },
+  {
+    "ad": "merdiven 40 oyuncu 1920x1080",
+    "gecti": true,
+    "olcum": {
+      "serit": {
+        "kisi": 40,
+        "gorunen": 40,
+        "avatar": 40,
+        "ad": 40,
+        "enKucukPunto": 12,
+        "kirpik": 0,
+        "kirpikAd": [],
+        "sayfa": null,
+        "nokta": 0,
+        "boy": 100,
+        "ornek": [
+          "Ali",
+          "Ali 2",
+          "Ayşe",
+          "Ayşe 2"
+        ]
+      },
+      "sahne": {
+        "avatar": 40,
+        "ad": 40,
+        "enKucukPunto": 15.1922,
+        "kirpik": 0
+      }
+    },
+    "eksik": []
+  },
+  {
+    "ad": "merdiven 100 oyuncu 1920x1080",
+    "gecti": true,
+    "olcum": {
+      "serit": {
+        "kisi": 100,
+        "gorunen": 36,
+        "avatar": 36,
+        "ad": 36,
+        "enKucukPunto": 11,
+        "kirpik": 0,
+        "kirpikAd": [],
+        "sayfa": "1/3",
+        "nokta": 3,
+        "boy": 106,
+        "ornek": [
+          "Ali",
+          "Ali",
+          "Ali",
+          "Ali"
+        ]
+      },
+      "sahne": {
+        "avatar": 40,
+        "ad": 40,
+        "enKucukPunto": 15.0748,
+        "kirpik": 0
+      }
+    },
+    "eksik": []
+  },
+  {
+    "ad": "sayfa hatası yok 1920x1080",
+    "gecti": true,
+    "eksik": []
+  },
+  {
+    "ad": "merdiven 20 oyuncu 1366x768",
+    "gecti": true,
+    "olcum": {
+      "serit": {
+        "kisi": 20,
+        "gorunen": 20,
+        "avatar": 20,
+        "ad": 20,
+        "enKucukPunto": 12,
+        "kirpik": 0,
+        "kirpikAd": [],
+        "sayfa": null,
+        "nokta": 0,
+        "boy": 100,
+        "ornek": [
+          "Ali",
+          "Ayşe",
+          "Burak",
+          "Can"
+        ]
+      },
+      "sahne": {
+        "avatar": 20,
+        "ad": 20,
+        "enKucukPunto": 11,
+        "kirpik": 0
+      }
+    },
+    "eksik": []
+  },
+  {
+    "ad": "merdiven 40 oyuncu 1366x768",
+    "gecti": true,
+    "olcum": {
+      "serit": {
+        "kisi": 40,
+        "gorunen": 40,
+        "avatar": 40,
+        "ad": 40,
+        "enKucukPunto": 12,
+        "kirpik": 0,
+        "kirpikAd": [],
+        "sayfa": null,
+        "nokta": 0,
+        "boy": 147,
+        "ornek": [
+          "Ali",
+          "Ali 2",
+          "Ayşe",
+          "Ayşe 2"
+        ]
+      },
+      "sahne": {
+        "avatar": 40,
+        "ad": 40,
+        "enKucukPunto": 11,
+        "kirpik": 0
+      }
+    },
+    "eksik": []
+  },
+  {
+    "ad": "merdiven 100 oyuncu 1366x768",
+    "gecti": true,
+    "olcum": {
+      "serit": {
+        "kisi": 100,
+        "gorunen": 36,
+        "avatar": 36,
+        "ad": 36,
+        "enKucukPunto": 11,
+        "kirpik": 0,
+        "kirpikAd": [],
+        "sayfa": "1/3",
+        "nokta": 3,
+        "boy": 106,
+        "ornek": [
+          "Ali",
+          "Ali",
+          "Ali",
+          "Ali"
+        ]
+      },
+      "sahne": {
+        "avatar": 40,
+        "ad": 40,
+        "enKucukPunto": 11,
+        "kirpik": 0
+      }
+    },
+    "eksik": []
+  },
+  {
+    "ad": "sayfa hatası yok 1366x768",
+    "gecti": true,
+    "eksik": []
+  }
+]

@@ -1,6 +1,7 @@
 // Ortak oyun motoru: bütün oyunların kullandığı enerji, seri ve kalabalık kuralları (saf fonksiyonlar, birim testli).
 // Oyuncu sonucu: 1 doğru, 0 yanlış, -1 cevapsız, null henüz açılmamış soru.
 export type OyuncuSonucu = 1 | 0 | -1 | null
+import { ilkAdi, isimYaz } from './isimKurali'
 
 export const ENERJI_BASLANGIC = 50
 export const ENERJI_DOGRU = 15
@@ -60,30 +61,26 @@ export function enerjiHesapla(girdi: OyuncuSonucu[] | null, hizli: (1 | 0)[] | n
   return { enerji, seri, enSeri, son, sonDegisim }
 }
 
-export type IsimModu = 'tam' | 'ilk-ad' | 'yalniz-uclar'
 export interface KalabalikAyari {
   /** Karakter ölçeği: 1 normal, küçüldükçe sığar */
   olcek: number
-  isim: IsimModu
+  /** Oyuncu sayısı: ad biçimini isimKurali belirler (herkesin adı her zaman yazılır) */
+  kisi: number
 }
 
-/** 80 oyuncuya kadar perdede okunur kalması için karakter ölçeği ve isim gösterimi. */
+/** 100 oyuncuya kadar perdede okunur kalması için karakter ölçeği; adlar isimKurali ile her zaman görünür. */
 export function kalabalikAyari(oyuncu: number): KalabalikAyari {
-  if (oyuncu <= 20) return { olcek: 1, isim: 'tam' }
-  if (oyuncu <= 40) return { olcek: 0.75, isim: 'ilk-ad' }
-  if (oyuncu <= 60) return { olcek: 0.6, isim: 'yalniz-uclar' }
-  return { olcek: 0.5, isim: 'yalniz-uclar' }
+  if (oyuncu <= 20) return { olcek: 1, kisi: oyuncu }
+  if (oyuncu <= 40) return { olcek: 0.75, kisi: oyuncu }
+  if (oyuncu <= 60) return { olcek: 0.6, kisi: oyuncu }
+  return { olcek: 0.5, kisi: oyuncu }
 }
 
-export function ilkAd(ad: string): string {
-  return ad.trim().split(/\s+/)[0] ?? ad
-}
+export const ilkAd = ilkAdi
 
-/** Perdede gösterilecek ad: kalabalıkta yalnızca ilk ad; 40'ın üstünde yalnızca lider ve son durumdakiler adla görünür. */
-export function gorunenAd(ad: string, ayar: KalabalikAyari, ozel: boolean): string {
-  if (ayar.isim === 'tam') return ad
-  if (ayar.isim === 'ilk-ad') return ilkAd(ad)
-  return ozel ? ilkAd(ad) : ''
+/** Perdede gösterilecek ad: 40'a kadar tam ad, sonrası ilk ad. Hiçbir oyuncunun adı gizlenmez (`ozel` eski imzadan kalır). */
+export function gorunenAd(ad: string, ayar: KalabalikAyari, _ozel?: boolean): string {
+  return isimYaz(ad, ayar.kisi)
 }
 
 /** Prova için tekrarlanabilir sahte rastgelelik. */
@@ -98,7 +95,7 @@ export function tohumluRastgele(n: number): () => number {
 /** Prova oyuncuları: verilen sayıda öğrenci, verilen ortalama başarı (0-1) çevresinde; her oyuncunun başarısı biraz farklıdır. */
 export function sahteOyuncular(sayi: number, basari: number, soru: number, tohum = 42): { ad: string; sonuc: (1 | 0 | -1)[] }[] {
   const r = tohumluRastgele(tohum)
-  const isimler = ['Ayşe', 'Mehmet', 'Zeynep', 'Ali', 'Elif', 'Can', 'Selin', 'Burak', 'Deniz', 'Ece', 'Emre', 'Hira', 'Kaan', 'Mina', 'Ozan', 'Pınar', 'Yusuf', 'Rabia', 'Tuğba', 'Eren']
+  const isimler = ['Ayşe', 'Mehmet', 'Zeynep', 'Ali', 'Elif', 'Can', 'Selin', 'Burak', 'Deniz', 'Ece', 'Emre', 'Hira', 'Kaan', 'Mina', 'Ozan', 'Pınar', 'Yusuf', 'Rabia', 'Tuğba', 'Eren', 'Muhammed Ali Yıldırım', 'Zeynep Nur Aydın', 'İbrahim Halil Özkaya', 'Büşra Kaya', 'Ömer Faruk Demir', 'Şeyma Nur Çelik']
   return Array.from({ length: sayi }, (_, i) => {
     const kisi = Math.min(0.98, Math.max(0.05, basari + (r() - 0.5) * 0.3))
     return {

@@ -91,7 +91,6 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult, askerler = [] }: { h
   const katman = useSahne('oyun')
   useOyunSesi(h.oynanan, h.bitti, true, 'kale')
   const sirali = [...h.takimlar].sort((a, b) => b.ic - a.ic || b.toplam - a.toplam)
-  const kalabalik = h.hucreler.filter((c) => c.takim !== null).length > 24
   const kalinlik = (R_DIS - R_IC) / HALKA_SAYISI
   return (
     <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-4 gap-2">
@@ -165,8 +164,8 @@ export function KaleHaritaSahnesi({ h, takimSayisi, kucult, askerler = [] }: { h
               .filter((c) => c.takim !== null && c.sahip)
               .map((c) => {
                 const p = merkez(c.halka, c.dilim)
-                const ilk = (c.sahip ?? '').trim().split(/\s+/)[0] ?? ''
-                const ad = kalabalik && c.halka === 2 ? '' : ilk.slice(0, 7)
+                // Kamp adı sahnedeki SVG ölçeğiyle küçüldüğü için okunmaz; adlar alttaki asker sırasında yazar
+                const ad = ''
                 return <KampCizimi key={`k-${c.halka}-${c.dilim}`} x={p.x} y={p.y} renk={RENKLER[((c.takim ?? 1) - 1) % RENKLER.length]} olcek={[1, 0.92, 0.78][c.halka] ?? 0.8} ad={ad} takim={((c.takim ?? 1) - 1) % RENKLER.length} />
               })}
             <KaleCizimi bayrak={h.kusatan !== null ? RENKLER[(h.kusatan - 1) % RENKLER.length] : '#e5e7eb'} />

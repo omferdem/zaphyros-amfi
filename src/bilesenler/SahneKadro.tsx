@@ -1,12 +1,14 @@
-// Sahnenin altındaki avatar şeridi: oyundaki her öğrencinin avatarı ve üstünde enerji çubuğu. İsim ve puan yoktur (canlı
-// puan sıralaması sağdaki kutuda, ilk 10 ve son 5; tamamı oyun sonu podyumunda). Takım rengi avatarın altındaki çizgidir.
-import { useEffect, useState } from 'react'
+// Sahnenin altındaki avatar şeridi: oyundaki her öğrencinin avatarı, üstünde enerji çubuğu, ALTINDA ADI (isimKurali: 40'a kadar
+// tam ad, 72'ye kadar ilk ad, üstünde sayfalı şerit). Puan yoktur (canlı sıralama sağdaki kutuda). Sıra sabittir (takım, alfabe).
+// Takım rengi avatarın altındaki çizgidir.
+import { useContext, useEffect, useMemo, useState } from 'react'
 import { kadroGruplari } from '../lib/kadro'
 import { seritSirasi, seritYerlesimi } from '../lib/siralama'
+import { SAYFA_SURESI_MS, genislikOlcer, isimYaz, sayfadakiler } from '../lib/isimKurali'
 import { useKadroPuanlari, type KadroPuani } from '../lib/kadroPuanlari'
 import type { EnerjiliOyuncu, TakimEnerjisi } from '../lib/takimEnerjisi'
 import { takimBilgisi } from '../lib/takim'
-import { KATMAN, useUstKatman } from '../lib/katmanlar'
+import { KATMAN, SahneIcinde, useUstKatman } from '../lib/katmanlar'
 import { useEnerjiler } from './EnerjiPaneli'
 import { usePerdeDegiskeni } from './PerdeKabugu'
 import AvatarSimgesi from './Avatar'
@@ -23,7 +25,10 @@ export default function SahneKadro({ oturum }: { oturum: string }) {
 
 /** Şeridin kendisi; canlı oyunda sunucu verisiyle, oyun önizlemesinde örnek veriyle çizilir. */
 export function KadroSeridi({ veri, puanlar }: { veri: { oyuncular: EnerjiliOyuncu[]; takimlar: TakimEnerjisi[]; takimsiz: EnerjiliOyuncu[] }; puanlar: KadroPuani[] }) {
-  const ortulu = useUstKatman() >= KATMAN.menu
+  // Provada (SahneIcinde) kendi katmanı şeridi örter sayılmaz: şerit prova sahnesinin parçasıdır
+  const provada = useContext(SahneIcinde)
+  const ust = useUstKatman()
+  const ortulu = !provada && ust >= KATMAN.menu
   const [genislik, setGenislik] = useState(() => window.innerWidth)
   const [sagPay, setSagPay] = useState(0)
   useEffect(() => {
@@ -40,10 +45,21 @@ export function KadroSeridi({ veri, puanlar }: { veri: { oyuncular: EnerjiliOyun
     }
   }, [])
 
+  const [sayfa, setSayfa] = useState(0)
+  const [sabit, setSabit] = useState(false)
   const gorunur = !ortulu && veri.oyuncular.length > 0
-  const hucreler = seritSirasi(kadroGruplari(veri, puanlar))
-  const y = seritYerlesimi(hucreler.length, Math.max(0, genislik - sagPay - 8))
-  const boy = y.satir * y.boy + 6
+  const tum = seritSirasi(kadroGruplari(veri, puanlar))
+  const y = seritYerlesimi(tum.length, Math.max(0, genislik - sagPay - 8))
+  const hucreler = sayfadakiler(tum, sayfa)
+  const olc = useMemo(() => genislikOlcer(y.isim.punto), [y.isim.punto])
+  const siginca = (s: string) => olc(s) <= y.en - 4
+  const sayfaAdet = y.sayfali ? y.sayfa : 1
+  useEffect(() => {
+    if (!y.sayfali || sabit) return
+    const t = setInterval(() => setSayfa((s) => (s + 1) % sayfaAdet), SAYFA_SURESI_MS)
+    return () => clearInterval(t)
+  }, [y.sayfali, sabit, sayfaAdet])
+  const boy = y.satir * y.boy + 6 + (y.sayfali ? 16 : 0)
   usePerdeDegiskeni('--kadro-alt', gorunur ? `${boy}px` : '0px')
   useEffect(() => {
     if (!gorunur) return
@@ -56,7 +72,9 @@ export function KadroSeridi({ veri, puanlar }: { veri: { oyuncular: EnerjiliOyun
   return (
     <section
       data-denetim="kadro"
-      data-kadro-kisi={hucreler.length}
+      data-kadro-kisi={tum.length}
+      data-kadro-gorunen={hucreler.length}
+      data-kadro-sayfa={y.sayfali ? `${(sayfa % sayfaAdet) + 1}/${sayfaAdet}` : undefined}
       data-kadro-satir={y.satir}
       aria-label="Kadro"
       className="fixed z-[42] left-0 bg-slate-950 border-t border-white/15 pt-1 px-1 overflow-hidden"
@@ -84,10 +102,33 @@ export function KadroSeridi({ veri, puanlar }: { veri: { oyuncular: EnerjiliOyun
               <span className={`mt-[2px] block rounded-[3px] ${dusuk ? 'ring-1 ring-rose-400/80' : ''}`} style={{ width: y.avatar, height: y.avatar, borderBottom: `2px solid ${t?.hex ?? 'transparent'}` }}>
                 <AvatarSimgesi ad={o.ad} className="w-full h-full text-[8px]" />
               </span>
+              <span data-kadro-ad className="block w-full text-center text-slate-100 font-semibold leading-tight whitespace-nowrap overflow-hidden" style={{ fontSize: y.isim.punto, height: y.isim.punto + 3 }}>
+                {isimYaz(o.ad, tum.length, siginca)}
+              </span>
             </li>
           )
         })}
       </ol>
+      {y.sayfali && (
+        <div className="flex items-center justify-center gap-1.5 h-4" data-kadro-sayfalar>
+          {Array.from({ length: sayfaAdet }, (_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`Sayfa ${i + 1}`}
+              onClick={() => {
+                setSayfa(i)
+                setSabit(true)
+              }}
+              className={`h-2 rounded-full ${i === sayfa % sayfaAdet ? 'w-4 bg-ze-lime' : 'w-2 bg-white/30'}`}
+            />
+          ))}
+          <span className="text-[11px] text-slate-300 ml-1">
+            sayfa {(sayfa % sayfaAdet) + 1}/{sayfaAdet}
+            {sabit ? ' (sabit)' : ''}
+          </span>
+        </div>
+      )}
     </section>
   )
 }

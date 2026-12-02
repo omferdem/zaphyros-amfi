@@ -1,3 +1,4 @@
+import { isimYaz } from '../lib/isimKurali'
 import { useEffect, useMemo, useRef } from 'react'
 import { ORMAN_KALBI, type OrmanOyuncusu, type OrmanSonucu } from '../lib/orman'
 import { tohumluRastgele } from '../lib/oyunMotoru'
@@ -297,6 +298,7 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
             return (
               <div
                 key={`${o.ad}-${i}`}
+                data-oyuncu
                 className="absolute flex flex-col items-center leading-none"
                 style={{ left: `${x}%`, top: `${y / DIKEY}%`, width: `${boy}%`, transform: 'translate(-50%, -88%)', zIndex: Math.round(y) }}
                 title={`${o.ad}: ${o.adim} adım, ${o.kalp} kalp`}
@@ -313,6 +315,9 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
                 )}
                 <span style={{ fontSize: `${Math.max(0.9, boy * 0.26)}cqw` }} aria-hidden>
                   {'❤️'.repeat(Math.max(0, o.kalp))}
+                </span>
+                <span data-oyuncu-ad className="whitespace-nowrap font-bold text-white px-1 rounded bg-slate-950/70" style={{ fontSize: n <= 40 ? 12 : 11 }}>
+                  {isimYaz(o.ad, n)}
                 </span>
               </div>
             )
@@ -352,9 +357,12 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
 
           {/* Eve varanlar evin önünde toplanır */}
           {eveVaran.map((o, i) => (
-            <div key={`ev-${o.ad}-${i}`} className="absolute" style={{ left: `${81 + (i % 5) * 3.6}%`, top: `${(17 + Math.floor(i / 5) * 4.4) / DIKEY}%`, width: `${Math.min(boy, 4.2)}%`, transform: 'translate(-50%, -50%)' }} title={`${o.ad}: eve vardı`}>
+            <div key={`ev-${o.ad}-${i}`} data-oyuncu className="absolute" style={{ left: `${81 + (i % 5) * 3.6}%`, top: `${(17 + Math.floor(i / 5) * 4.4) / DIKEY}%`, width: `${Math.min(boy, 4.2)}%`, transform: 'translate(-50%, -50%)' }} title={`${o.ad}: eve vardı`}>
               <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} emoji="🧒" poz="kos" className="w-full aspect-square" emojiClass="text-2xl" />
               <KimlikRozeti ad={o.ad} />
+              <span data-oyuncu-ad className="absolute left-1/2 -translate-x-1/2 top-full whitespace-nowrap font-bold text-white px-0.5 rounded bg-slate-950/70" style={{ fontSize: 11 }}>
+                {isimYaz(o.ad, 41)}
+              </span>
             </div>
           ))}
           {evde.length > eveVaran.length && (
@@ -372,10 +380,13 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
               {yakalanan.slice(0, n > 40 ? 24 : 16).map((o, i) => {
                 const yeni = o.bittigiSoru === d.oynanan
                 return (
-                  <span key={`k-${o.ad}-${i}`} className="inline-flex items-center gap-[0.3cqw] text-slate-200" style={{ fontSize: '1.05cqw', animation: yeni ? 'orman-gel 2.4s ease-out both' : undefined }}>
+                  <span key={`k-${o.ad}-${i}`} data-oyuncu className="inline-flex items-center gap-[0.3cqw] text-slate-200" style={{ fontSize: '1.05cqw', animation: yeni ? 'orman-gel 2.4s ease-out both' : undefined }}>
                     <span className="relative block shrink-0">
                       <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} emoji="😰" poz="dus" className="w-[2.3cqw] h-[2.3cqw] grayscale opacity-80" emojiClass="text-sm" />
                       <KimlikRozeti ad={o.ad} />
+                    </span>
+                    <span data-oyuncu-ad className="whitespace-nowrap" style={{ fontSize: 'max(11px, 1.05cqw)' }}>
+                      {isimYaz(o.ad, 41)}
                     </span>
                   </span>
                 )

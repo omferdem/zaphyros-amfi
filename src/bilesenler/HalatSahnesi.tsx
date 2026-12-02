@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { useOyunSesi } from '../lib/ses'
 import type { KaleOyuncusu } from '../lib/kaleHarita'
-import { enerjiHesapla, gorunenAd, kalabalikAyari } from '../lib/oyunMotoru'
+import { ilkAdi, isimYaz, kisaAd } from '../lib/isimKurali'
+import { enerjiHesapla, kalabalikAyari } from '../lib/oyunMotoru'
 import { takimBilgisi } from '../lib/takim'
 import Gorsel, { adIndeksi, arkaPlan } from './Gorsel'
 import Konfeti from './Konfeti'
@@ -102,10 +103,12 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
                 : sinif === 'halat-zorla'
                   ? `halat-zorla ${0.45 + (i % 4) * 0.07}s ease-in-out infinite`
                   : undefined
-          const ad = gorunenAd(k.ad, ayar, k.ozel)
+          // Halatta karolar dardır: 60'tan çok oyuncuda ilk ad en çok 6 karakter (en az 11 px)
+          const ad = ayar.kisi > 60 ? kisaAd(ilkAdi(k.ad), 6) : isimYaz(k.ad, Math.max(ayar.kisi, 41))
           return (
             <div
               key={`${k.ad}-${i}`}
+              data-oyuncu
               className={`relative flex flex-col items-center ${k === onder ? 'z-10 [scale:1.22]' : ''}`}
               data-onder={k === onder ? '' : undefined}
               style={{ width: boy, ['--egim' as string]: `${yon * -8}deg`, transformOrigin: '50% 100%', animation: hareket, transform: sinif ? undefined : `rotate(${yon * -8}deg)` }}
@@ -128,7 +131,7 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
                 <KimlikRozeti ad={k.ad} />
               </span>
               {ad && (
-                <span className="text-center font-bold text-white drop-shadow leading-none truncate max-w-full" style={{ fontSize: `max(10px, calc(${boy} * 0.17))` }}>
+                <span data-oyuncu-ad className="text-center font-bold text-white drop-shadow leading-none whitespace-nowrap overflow-hidden max-w-full" style={{ fontSize: `max(11px, min(13px, calc(${boy} * 0.17)))` }}>
                   {ad}
                 </span>
               )}

@@ -169,15 +169,16 @@ export function KaleHaritaSahnesi({
     if (savunanlar.length > 0) setKalkanAktif(new Set(savunanlar.map((k) => k.takim)))
 
     const haberTimer = setTimeout(() => setHaber(null), 4000)
-    const kalkanTimer = setTimeout(() => setKalkanAktif(new Set()), 2800)
+    const kalkanTimer = setTimeout(() => setKalkanAktif(new Set()), 4500)
 
     void (async () => {
       // 1) Kalkan ve sur onarımı
       for (const k of savunanlar) {
         const p = merkez(kaleRef.current.get(k.takim))
-        if (p && k.sonOnarim > 0) {
-          void s.yazi({ x: p.x, y: p.y - 46 }, `🛡️ +${k.sonOnarim} SUR`, { boyut: 26, renk: '#7dd3fc', sure: 1500 })
-        }
+        if (!p) continue
+        void s.patlama(p, { resim: 'efekt-kalkan.webp', emoji: '🛡️', boyut: 118, sure: 820 })
+        const metin = k.sonOnarim > 0 ? `🛡️ KALKAN · +${k.sonOnarim} SUR` : `🛡️ KALKAN %${Math.round(k.sonKalkan * 100)}`
+        void s.yazi({ x: p.x, y: p.y - 52 }, metin, { boyut: 28, renk: '#7dd3fc', sure: 1750 })
       }
 
       // 2) Asker hücumları: gerçek asker mangaları kaleler arasında koşup çarpışır
@@ -205,15 +206,26 @@ export function KaleHaritaSahnesi({
             })
             .then(() => {
               if (s.durdu) return
-              void s.patlama(hedefNokta, { resim: 'efekt-darbe.webp', emoji: '⚔️', boyut: 78, sure: 440 })
-              s.sars(kaleRef.current.get(o.hedef), { siddet: o.baskin ? 11 : 7, sure: 420 })
+              void s.patlama(hedefNokta, {
+                resim: o.kalkanKesildi ? 'efekt-kalkan.webp' : 'efekt-darbe.webp',
+                emoji: o.kalkanKesildi ? '🛡️' : '⚔️',
+                boyut: o.kalkanKesildi ? 96 : 78,
+                sure: 500,
+              })
+              s.sars(kaleRef.current.get(o.hedef), { siddet: o.baskin ? 11 : o.kalkanKesildi ? 4 : 7, sure: 420 })
               if (i === 0) {
                 sesCal('tik')
-                const etiket = o.baskin ? `⚔️ BASKIN −${o.hasar}` : o.kalkanKesildi ? `🛡️ −${o.hasar}` : `⚔️ −${o.hasar}`
+                const etiket = o.baskin
+                  ? `⚔️ BASKIN −${o.hasar}`
+                  : o.kalkanKesildi
+                    ? `🛡️ KALKAN KESTİ! −${o.hasar}`
+                    : o.kritik
+                      ? `🔥 KAPI YARILDI −${o.hasar}`
+                      : `⚔️ −${o.hasar}`
                 void s.yazi({ x: b.x, y: b.y - 34 }, etiket, {
-                  boyut: o.baskin ? 34 : 28,
-                  renk: o.baskin ? '#fbbf24' : '#fda4af',
-                  sure: 1450,
+                  boyut: o.baskin || o.kritik ? 34 : 28,
+                  renk: o.kalkanKesildi ? '#7dd3fc' : o.baskin || o.kritik ? '#fbbf24' : '#fda4af',
+                  sure: 1550,
                 })
               }
             })
@@ -248,21 +260,25 @@ export function KaleHaritaSahnesi({
             .then(() => {
               if (s.durdu) return
               void s.patlama(hedefNokta, {
-                resim: o.kritik ? 'efekt-ates.webp' : 'efekt-darbe.webp',
-                emoji: '💥',
-                boyut: o.kritik ? 116 : 86,
-                sure: 560,
+                resim: o.kalkanKesildi ? 'efekt-kalkan.webp' : o.kritik ? 'efekt-ates.webp' : 'efekt-darbe.webp',
+                emoji: o.kalkanKesildi ? '🛡️' : '💥',
+                boyut: o.kritik ? 116 : 92,
+                sure: 580,
               })
-              s.sars(kaleRef.current.get(o.hedef), { siddet: o.kritik ? 15 : 9, sure: 580 })
+              s.sars(kaleRef.current.get(o.hedef), { siddet: o.kalkanKesildi ? 5 : o.kritik ? 15 : 9, sure: 580 })
               if (i === 0) {
                 if (!sesCalindi) {
                   sesCalindi = true
                   sesCal(yeniFetih ? 'fetih' : yeniGedik ? 'gedik' : 'vurus')
                 }
-                const metin = o.kritik ? `🔥 KRİTİK −${o.hasar}!` : `🪨 −${o.hasar}`
+                const metin = o.kalkanKesildi
+                  ? `🛡️ KALKAN KESTİ! −${o.hasar}`
+                  : o.kritik
+                    ? `🔥 KRİTİK −${o.hasar}!`
+                    : `🪨 −${o.hasar}`
                 void s.yazi({ x: b.x, y: b.y - 48 }, metin, {
-                  boyut: o.kritik ? 40 : 30,
-                  renk: o.kritik ? '#fde047' : '#fda4af',
+                  boyut: o.kritik && !o.kalkanKesildi ? 40 : 30,
+                  renk: o.kalkanKesildi ? '#7dd3fc' : o.kritik ? '#fde047' : '#fda4af',
                   sure: 1650,
                 })
               }
@@ -394,12 +410,24 @@ export function KaleHaritaSahnesi({
               >
                 {/* Kale gövdesi + dış sur halkası + kalkan kubbesi */}
                 <div className={`relative w-[clamp(6.8rem,15.5cqh,10.5rem)] h-[clamp(6.8rem,15.5cqh,10.5rem)] flex items-center justify-center ${k.dustu ? 'grayscale opacity-70' : ''}`}>
-                  {/* Savunma kalkan kubbesi */}
+                  {/* Savunma kalkan kubbesi + efekt görseli + üst etiket */}
                   {kalkanli && !k.dustu && (
-                    <div
-                      className="absolute -inset-2 rounded-full border-2 border-sky-300/90 bg-sky-400/20 shadow-[0_0_28px_rgba(56,189,248,0.6)] animate-pulse pointer-events-none"
-                      aria-hidden
-                    />
+                    <>
+                      <div
+                        className="absolute -inset-3 rounded-full border-[3px] border-sky-300 bg-sky-400/25 shadow-[0_0_36px_rgba(56,189,248,0.8)] animate-pulse pointer-events-none"
+                        aria-hidden
+                      />
+                      <img
+                        src={gorselAdresi('efekt-kalkan.webp')}
+                        alt=""
+                        className="absolute inset-0 w-full h-full object-contain opacity-65 pointer-events-none"
+                        onError={(e) => (e.currentTarget.hidden = true)}
+                      />
+                      <span className="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-sky-400 text-slate-950 font-extrabold text-[11px] px-2.5 py-0.5 shadow-lg pointer-events-none">
+                        🛡️ KALKAN %{Math.max(20, Math.round(k.sonKalkan * 100))}
+                        {k.sonOnarim > 0 ? ` · +${k.sonOnarim}` : ''}
+                      </span>
+                    </>
                   )}
                   {/* Dış sur çemberi */}
                   <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 120 120" aria-hidden>

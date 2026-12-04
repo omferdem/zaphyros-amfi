@@ -54,6 +54,21 @@ export function mancinikDerecesi(guc: number): { etiket: string; carpan: number;
   return { etiket: '❌ ISKA', carpan: 0.2, kritik: false, iska: true }
 }
 
+/** Kılıçlı hücum beceri gücünden (0..100) vuruş sınıfı ve hasar çarpanı. */
+export function hucumDerecesi(guc: number): { etiket: string; carpan: number; kritik: boolean } {
+  if (guc >= 85) return { etiket: '🔥 KAPI YARILDI!', carpan: 1.35, kritik: true }
+  if (guc >= 55) return { etiket: '⚔️ GÜÇLÜ HÜCUM!', carpan: 1.0, kritik: false }
+  if (guc >= 30) return { etiket: '💨 HAFİF HÜCUM', carpan: 0.7, kritik: false }
+  return { etiket: '❌ ZAYIF HÜCUM', carpan: 0.45, kritik: false }
+}
+
+/** Savunma şarj gücünden (0..100) kalkan sınıfı ve etki çarpanı. */
+export function savunmaDerecesi(guc: number): { etiket: string; carpan: number } {
+  if (guc >= 85) return { etiket: '🛡️ TAM KALKAN!', carpan: 1.15 }
+  if (guc >= 55) return { etiket: '🛡️ GÜÇLÜ KALKAN', carpan: 1.0 }
+  return { etiket: '🛡️ HAFİF KALKAN', carpan: 0.7 }
+}
+
 export interface KaleHamleOzeti {
   takim: number
   hamle: KaleHamleTuru
@@ -232,9 +247,12 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
       }
       const savunmaGucu = takimHamleleri
         .filter((h) => h.hamle === 'savunma')
-        .reduce((a, h) => a + h.sayi * (h.otomatik ? 0.5 : 1) * (h.teselli ? 0.3 : 1), 0) / payda
+        .reduce(
+          (a, h) => a + h.sayi * savunmaDerecesi(h.guc_ort).carpan * (h.otomatik ? 0.5 : 1) * (h.teselli ? 0.3 : 1),
+          0,
+        ) / payda
       if (savunmaGucu > 0) {
-        k.sonKalkan = Math.min(0.6, savunmaGucu * 0.65)
+        k.sonKalkan = Math.min(0.65, savunmaGucu * 0.6)
         const onarim = Math.min(SUR_TAM - k.sur, Math.round(savunmaGucu * 11))
         if (onarim > 0) {
           k.sur += onarim
@@ -272,15 +290,17 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
           ham = 24 * pay * der.carpan * surCarpani
           kritik = h.kritik > 0 || der.kritik
         } else {
-          // Kılıçlı Hücum = Kale Fethedici & Baskıncı:
+          // Kılıçlı Hücum = Kale Fethedici & Baskıncı + Kapı Yarma becerisi:
           // - Sur yıkılmışsa iç kaleye ×1,8 bitirici hasar
           // - Rakip o tur mancınık kuruyorsa kampa ×1,4 baskın
           // - Sur sağlam ve rakip mancınık kurmuyorsa duvara takılır (×0,5)
+          const hDer = hucumDerecesi(h.guc_ort)
           const surYikik = hedefBastaSur === 0
           const kampBaskini = hedefBaskin === 'mancinik'
           baskinVurdu = kampBaskini
+          kritik = hDer.kritik
           const carpan = surYikik ? (kampBaskini ? 2.1 : 1.8) : kampBaskini ? 1.4 : 0.5
-          ham = 22 * pay * carpan
+          ham = 20 * pay * carpan * hDer.carpan
         }
 
         const anahtar = `${hedefNo}:${h.hamle}`

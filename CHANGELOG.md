@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.91.3 (5 Aralık 2026)
+Yeni veritabanı değişikliği yok (mevcut `0072_kale_kusatma.sql` `p_guc` alanı kullanıldı).
+
+**Kale Kuşatması: 3 hamlede beceri, belirgin kalkan efekti ve yanlış alarm düzeltmesi**
+- **⚔️ Kılıçlı Hücum becerisi ([KaleHamlesi.tsx](src/bilesenler/KaleHamlesi.tsx), [kaleKusatma.ts](src/lib/kaleKusatma.ts)):** Kale kapısında sırayla beliren 3 zayıf noktaya hızla vurarak kapıyı yarma mini-oyunu eklendi (3/3 vuruş = `🔥 KAPI YARILDI! ×1,35`).
+- **🛡️ Savunma şarjı ve belirgin perde kalkanı ([KaleHamlesi.tsx](src/bilesenler/KaleHamlesi.tsx), [KaleHaritasi.tsx](src/bilesenler/KaleHaritasi.tsx)):** Telefonda 4 hızlı dokunuşla kalkan %100'e şarj edilir; perdede savunan kalenin üstünde `efekt-kalkan.webp` + ışıklı mavi kubbe + `🛡️ KALKAN %XX` etiketi belirir, saldırı çarptığında `🛡️ KALKAN KESTİ!` patlaması oynar.
+- **Geride kalan telefon uyarısı ([geride.ts](src/lib/geride.ts)):** Normal düşünme süresinde yanlış alarm vermemesi için eşik, sürenin yarısı / %60 yerine son %35 süre / %35 cevap olarak dengelendi.
+
+**Kanıt**
+- `vitest run`: 59/59 dosya, 286/286 test geçti; `npm run lint`: 0 hata; `npm run build` temiz.
+
 ## v0.91.2 (5 Aralık 2026)
 Yeni veritabanı değişikliği yok (`0072_kale_kusatma.sql` v0.91.0'da eklendi).
 

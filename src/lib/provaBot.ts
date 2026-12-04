@@ -68,14 +68,16 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
       // Geçen süre istek sırası geldiğinde hesaplanır (sırada bekleme atışın zamanını bozmaz)
       sonra(rastgele(600, 6000), async () => sira.sirayla(() => sb.rpc('hedef_at', { ...p, p_ms: Math.min(8000, Date.now() - basla) })))
     } else if (mod === 'nisan') {
-      const nisan = (await rpc('nisan_baslat', p)).data as { hata?: string; bitti?: boolean; gecen_ms?: number; mermi?: number; tohum?: number } | null
+      const nisan = (await rpc('nisan_baslat', p)).data as { hata?: string; bitti?: boolean; gecen_ms?: number; mermi?: number; tohum?: number; zorluk?: string; sure_ms?: number } | null
       if (!nisan || nisan.hata || nisan.bitti || nisan.tohum === undefined) return
       const basla = Date.now() - (nisan.gecen_ms ?? 0)
       const tohum = nisan.tohum
+      const zorluk = nisan.zorluk ?? 'orta'
+      const sureMs = typeof nisan.sure_ms === 'number' && nisan.sure_ms > 0 ? nisan.sure_ms : NISAN_SURESI_MS
       sonra(rastgele(1500, 5000), async () =>
         sira.sirayla(() => {
-          const ms = Math.min(NISAN_SURESI_MS, Date.now() - basla)
-          const hedefler = nisanHedefleri(tohum, ms)
+          const ms = Math.min(sureMs, Date.now() - basla)
+          const hedefler = nisanHedefleri(tohum, ms, zorluk)
           const liste = Array.from({ length: nisan.mermi ?? 1 }, () => {
             const h = hedefler[Math.floor(Math.random() * hedefler.length)]
             return { ms, x: Math.max(0, Math.min(NISAN_EN, (h?.x ?? 80) + rastgele(-12, 12))), y: Math.max(0, Math.min(NISAN_BOY, (h?.y ?? 45) + rastgele(-12, 12))), otomatik: false }

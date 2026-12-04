@@ -561,7 +561,8 @@ export default function Sahne() {
       .single()
     if (turHatasi || !tur) throw turHatasi ?? new Error('tur')
     const turId = tur.id as string
-    zorlukYaz(oturumId, lobiyle?.zorluk ?? zorlukBekleyenAl() ?? 'orta')
+    const secilenZorluk = lobiyle?.zorluk ?? zorlukBekleyenAl() ?? 'orta'
+    zorlukYaz(oturumId, secilenZorluk)
     setFinalAcik(false)
     const idler = await adimlarEkle(id, 0, sorular.map((s) => ({ tur: 'soru' as const, question_id: s.id, ayar: {}, tur_id: turId })))
     if (!kahootAkisi) {
@@ -576,6 +577,8 @@ export default function Sahne() {
     }
     const { error } = await supabase.from('sessions').update({ lesson_id: id, aktif_adim: lobiyle ? null : (idler[0] ?? null), aktif_tur: turId }).eq('id', oturumId)
     if (error) throw error
+    // 0071_nisan_zorluk: sunucuda oyun_zorluk sütunu varsa günceller (eski şemada ana akışı bozmaz)
+    void supabase.from('sessions').update({ oyun_zorluk: secilenZorluk }).eq('id', oturumId)
     setOturum((o) => (o ? { ...o, lesson_id: id, aktif_adim: lobiyle ? null : (idler[0] ?? null), aktif_tur: turId } : o))
     await oyunuAc(oturumId, mod, grup)
     tazeleGonder(oturumId, 'oyun', 'sinif')

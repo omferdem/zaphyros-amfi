@@ -11,7 +11,7 @@ export const ZORLUKLAR: { anahtar: Zorluk; ad: string }[] = [
 ]
 
 /** Zorluk seçilebilen oyunlar (rakibi ya da engeli olanlar). */
-export const ZORLUK_OYUNLARI: OyunAnahtari[] = ['zombi', 'roket', 'arena', 'ejderha', 'orman', 'merdiven']
+export const ZORLUK_OYUNLARI: OyunAnahtari[] = ['zombi', 'roket', 'arena', 'ejderha', 'orman', 'merdiven', 'nisan']
 
 export const ZORLUK_ACIKLAMASI: Partial<Record<OyunAnahtari, Record<Zorluk, string>>> = {
   zombi: { kolay: 'Zombiler her 4 soruda bir kat çıkar', orta: 'Zombiler her 3 soruda bir kat çıkar', zor: 'Zombiler her 2 soruda bir kat çıkar' },
@@ -20,6 +20,7 @@ export const ZORLUK_ACIKLAMASI: Partial<Record<OyunAnahtari, Record<Zorluk, stri
   ejderha: { kolay: 'Ejderha daha az canlı', orta: 'Ejderhanın canı orta', zor: 'Ejderha çok daha dayanıklı' },
   orman: { kolay: 'Kısa patika', orta: 'Orta patika', zor: 'Uzun patika' },
   merdiven: { kolay: 'Kamp çıkmak için %50 gerekir', orta: 'Kamp çıkmak için %60 gerekir', zor: 'Kamp çıkmak için %70 gerekir' },
+  nisan: { kolay: 'Büyük ve yavaş hedefler, 12 sn süre', orta: 'Dengeli hedefler, 10 sn süre', zor: 'Küçük ve hızlı hedefler, 8 sn süre' },
 }
 
 export const ZORLUK = {

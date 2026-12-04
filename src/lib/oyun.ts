@@ -68,7 +68,7 @@ export const OYUNLAR: Record<OyunAnahtari, OyunBilgisi> = {
   nisan: {
     ad: 'Keskin Nişancı',
     emoji: '🔭',
-    nasil: 'Her doğru cevap bir atış (mantar mermi) kazandırır, en çok 3 birikir. Öğrenci 8 saniye içinde telefonundaki dürbünle yürüyen balon, teneke ve dronları vurur; küçük ve hızlı hedef daha çok puan getirir. Aynı hedefi ilk vuran tam, sonrakiler yarım puan alır.',
+    nasil: 'Her doğru cevap bir atış (mantar mermi) kazandırır, en çok 3 birikir. Öğrenci zorluğa göre 8-12 saniye içinde telefonundaki dürbünle yürüyen balon, teneke ve dronları vurur; küçük ve hızlı hedef daha çok puan getirir. Aynı hedefi ilk vuran tam, sonrakiler %70 puan alır.',
     kural: 'Doğru bil, atış kazan: atışların birikir, istediğin soruda dürbünle hedef vurursun.',
     beceri: true,
     baslat: 'Nişan alanını perdede açar.',

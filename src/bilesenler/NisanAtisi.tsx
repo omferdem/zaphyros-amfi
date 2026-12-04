@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cihazKimligi } from '../lib/cihaz'
 import { supabase } from '../lib/supabase'
-import { NEFES_MS, NISAN_BOY, NISAN_EN, NISAN_SURESI_MS, nisanHedefleri, nisanIsabeti, nisanSallantisi } from '../lib/nisan'
+import { NEFES_MS, NISAN_BOY, NISAN_EN, nisanHedefleri, nisanIsabeti, nisanSallantisi, nisanSuresi, nisanZorlugu, type NisanZorlugu } from '../lib/nisan'
 import { titresimAcikMi, titresimAyarla, titret } from '../lib/titresim'
 import NisanHedefiCizimi from './NisanHedefiCizimi'
 import FazSeridi from './FazSeridi'
@@ -27,6 +27,8 @@ interface Hak {
   mermi?: number
   teselli?: boolean
   gecen_ms?: number
+  zorluk?: string
+  sure_ms?: number
   bitti?: boolean
   atislar?: Sonuc[]
 }
@@ -34,7 +36,7 @@ interface Hak {
 type Durum =
   | { asama: 'yok' }
   | { asama: 'hak_yok' }
-  | { asama: 'nisan'; tohum: number; mermi: number; teselli: boolean; sifir: number }
+  | { asama: 'nisan'; tohum: number; mermi: number; teselli: boolean; sifir: number; zorluk: NisanZorlugu; sureMs: number }
   | { asama: 'sonuc'; atislar: Sonuc[]; mermi: number; toplam: number | null }
 
 /** Dürbünde görünen karenin kenarı (dünya birimi) */
@@ -87,7 +89,9 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
         void sonucuGoster(v.atislar ?? [], v.mermi)
         return
       }
-      setD({ asama: 'nisan', tohum: v.tohum, mermi: v.mermi, teselli: !!v.teselli, sifir: performance.now() - (v.gecen_ms ?? 0) })
+      const zorluk = nisanZorlugu(v.zorluk)
+      const sureMs = typeof v.sure_ms === 'number' && v.sure_ms > 0 ? v.sure_ms : nisanSuresi(zorluk)
+      setD({ asama: 'nisan', tohum: v.tohum, mermi: v.mermi, teselli: !!v.teselli, sifir: performance.now() - (v.gecen_ms ?? 0), zorluk, sureMs })
     })
     return () => {
       iptal = true
@@ -119,12 +123,12 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
   const ates = useCallback(
     (otomatik: boolean) => {
       if (!acik || bitti.current) return
-      const gecen = Math.min(NISAN_SURESI_MS, Math.round(performance.now() - acik.sifir))
-      const s = nisanSallantisi(gecen, tutus.current ? performance.now() - tutus.current.an : 0)
+      const gecen = Math.min(acik.sureMs, Math.round(performance.now() - acik.sifir))
+      const s = nisanSallantisi(gecen, tutus.current ? performance.now() - tutus.current.an : 0, acik.zorluk)
       const x = Math.round(sinirla(konum.current.x + s.x, NISAN_EN) * 100) / 100
       const y = Math.round(sinirla(konum.current.y + s.y, NISAN_BOY) * 100) / 100
       const vurulan = atislar.current.flatMap((a) => (a.hedef === null ? [] : [a.hedef]))
-      const isabet = nisanIsabeti(acik.tohum, gecen, x, y, vurulan)
+      const isabet = nisanIsabeti(acik.tohum, gecen, x, y, vurulan, acik.zorluk)
       atislar.current = [...atislar.current, { ms: gecen, x, y, otomatik, hedef: isabet?.no ?? null }]
       setAtilan(atislar.current)
       titret(isabet ? 90 : 30)
@@ -143,13 +147,13 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
     const don = () => {
       if (bitti.current) return
       const gecen = performance.now() - acik.sifir
-      if (gecen >= NISAN_SURESI_MS) {
+      if (gecen >= acik.sureMs) {
         if (atislar.current.length === 0) ates(true)
         if (!bitti.current) {
           bitti.current = true
           void gonder(acik.mermi)
         }
-        setMs(NISAN_SURESI_MS)
+        setMs(acik.sureMs)
         return
       }
       setMs(gecen)
@@ -203,7 +207,7 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
         {atilan.some((a) => a.otomatik) && <p className="text-xs text-slate-400">Süre doldu: otomatik atış, puanı yarım.</p>}
         <p className="text-xs text-slate-300">
           {kalan > 0 ? `${kalan} mermin sonraki soruya kaldı. ` : ''}
-          {isabet > 0 ? 'Aynı hedefi senden önce vuran olduysa puan yarıya iner.' : ''}
+          {isabet > 0 ? 'Aynı hedefi senden önce vuran olduysa puan %70 olur.' : ''}
         </p>
         {d.toplam !== null && <p className="text-xs text-slate-300">Toplam nişan puanın: {d.toplam}</p>}
         <button
@@ -221,12 +225,12 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
   }
 
   const tutulan = tutus.current ? performance.now() - tutus.current.an : 0
-  const s = nisanSallantisi(ms, tutulan)
+  const s = nisanSallantisi(ms, tutulan, d.zorluk)
   const mx = sinirla(nisan.x + s.x, NISAN_EN)
   const my = sinirla(nisan.y + s.y, NISAN_BOY)
   const vurulan = new Set(atilan.map((a) => a.hedef))
-  const hedefler = nisanHedefleri(d.tohum, ms).filter((h) => !vurulan.has(h.no))
-  const kalan = Math.max(0, NISAN_SURESI_MS - ms)
+  const hedefler = nisanHedefleri(d.tohum, ms, d.zorluk).filter((h) => !vurulan.has(h.no))
+  const kalan = Math.max(0, d.sureMs - ms)
   const nefes = tutulan === 0 ? 1 : Math.max(0, 1 - tutulan / NEFES_MS)
   return createPortal(
     <div onPointerDownCapture={ilkDokunma} className="fixed inset-0 z-[80] bg-slate-950 text-white flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2 select-none touch-none" data-denetim="nisan" role="dialog" aria-label="Nişan al">
@@ -239,7 +243,7 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
         <p className="font-mono font-extrabold text-xl tabular-nums">{Math.ceil(kalan / 1000)}s</p>
       </div>
       <div className="h-2 rounded-full bg-white/10 overflow-hidden" aria-hidden>
-        <div className={`h-full ${kalan < 3000 ? 'bg-ze-danger' : 'bg-ze-cyan'}`} style={{ width: `${(kalan / NISAN_SURESI_MS) * 100}%` }} />
+        <div className={`h-full ${kalan < 3000 ? 'bg-ze-danger' : 'bg-ze-cyan'}`} style={{ width: `${(kalan / d.sureMs) * 100}%` }} />
       </div>
       {/* Küçük harita: hedefler ve dürbünün yeri */}
       <svg viewBox={`0 0 ${NISAN_EN} ${NISAN_BOY}`} className="w-full max-h-[16vh] rounded-xl bg-sky-950 border border-white/10" aria-hidden>

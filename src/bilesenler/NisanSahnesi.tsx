@@ -1,6 +1,6 @@
 // "Keskin Nişancı" perde sahnesi: geniş manzarada yürüyen hedefler, takım renginde patlamalar, "kim vurdu" ve skor.
-import { useEffect, useRef, useState } from 'react'
-import { NISAN_BOY, NISAN_EN, NISAN_SURESI_MS, etiketYerleri, nisanHedefleri, type NisanAtisi, type NisanDurumu } from '../lib/nisan'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { NISAN_BOY, NISAN_EN, etiketYerleri, nisanHedefleri, nisanSuresi, nisanZorlugu, type NisanAtisi, type NisanDurumu } from '../lib/nisan'
 import { useOyunSesi, sesCal } from '../lib/ses'
 import { takimBilgisi } from '../lib/takim'
 import { useSahne } from '../lib/katmanlar'
@@ -16,18 +16,26 @@ const anahtari = (a: NisanAtisi) => `${a.adim}|${a.ad}|${a.x}|${a.y}`
 export default function NisanSahnesi({ d, soru, toplam, kucult }: { d: NisanDurumu; soru?: number; toplam?: number; kucult: () => void }) {
   const katman = useSahne('oyun')
   useOyunSesi(soru ?? 0, false, true, 'okculuk')
-  // Hedefler perdede de aynı yolda yürür (telefonlardaki 8 saniyelik tur sürekli yinelenir)
-  const [ms, setMs] = useState(0)
+  const zorluk = nisanZorlugu(d.zorluk)
+  const sureMs = nisanSuresi(zorluk)
+  const hedefRef = useRef<Map<number, SVGGElement>>(new Map())
+
+  // Hedefler perdede de aynı yolda yürür; konumlar React yeniden çizimi olmadan doğrudan SVG transform ile 60 FPS güncellenir
   useEffect(() => {
+    if (d.tohum === null) return
+    const tohum = d.tohum
     const basla = performance.now()
     let kare = 0
     const don = () => {
-      setMs((performance.now() - basla) % NISAN_SURESI_MS)
+      const ms = (performance.now() - basla) % sureMs
+      for (const h of nisanHedefleri(tohum, ms, zorluk)) {
+        hedefRef.current.get(h.no)?.setAttribute('transform', `translate(${h.x} ${h.y})`)
+      }
       kare = requestAnimationFrame(don)
     }
     kare = requestAnimationFrame(don)
     return () => cancelAnimationFrame(kare)
-  }, [d.tohum])
+  }, [d.tohum, zorluk, sureMs])
 
   const gorulen = useRef<Set<string> | null>(null)
   const [patlama, setPatlama] = useState<NisanAtisi[]>([])
@@ -60,7 +68,8 @@ export default function NisanSahnesi({ d, soru, toplam, kucult }: { d: NisanDuru
   // Ad yalnız isabette yazılır; ıskalar küçük bir iz bırakır
   const isabetler = patlama.filter((a) => a.hedef !== null)
   const yerler = etiketYerleri(isabetler)
-  const hedefler = d.tohum === null ? [] : nisanHedefleri(d.tohum, ms).filter((h) => !vurulan.has(h.no))
+  const temelHedefler = useMemo(() => (d.tohum === null ? [] : nisanHedefleri(d.tohum, 0, zorluk)), [d.tohum, zorluk])
+  const hedefler = temelHedefler.filter((h) => !vurulan.has(h.no))
   const takimli = d.takimlar.length > 0
   const enYuksek = Math.max(1, ...d.takimlar.map((t) => t.puan))
   const kac = takimli ? 6 : 12
@@ -86,7 +95,16 @@ export default function NisanSahnesi({ d, soru, toplam, kucult }: { d: NisanDuru
         <div className="relative flex-1 min-h-0 min-w-0 rounded-3xl overflow-hidden border border-white/10" style={arkaPlan('arka-nisan-manzara.webp', 'linear-gradient(180deg, #0c4a6e, #14532d)')}>
           <svg viewBox={`0 0 ${NISAN_EN} ${NISAN_BOY}`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" role="img" aria-label={`Nişan alanı, ${d.atislar.length} atış`}>
             {hedefler.map((h) => (
-              <NisanHedefiCizimi key={h.no} h={h} />
+              <g
+                key={h.no}
+                ref={(el) => {
+                  if (el) hedefRef.current.set(h.no, el)
+                  else hedefRef.current.delete(h.no)
+                }}
+                transform={`translate(${h.x} ${h.y})`}
+              >
+                <NisanHedefiCizimi h={{ ...h, x: 0, y: 0 }} />
+              </g>
             ))}
             {patlama.map((a) => (
               <g key={anahtari(a)} transform={`translate(${a.x} ${a.y})`}>

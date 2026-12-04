@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.90.1 (5 Aralık 2026)
+Yeni veritabanı değişikliği yok (`0071_nisan_zorluk.sql` v0.90.0'da eklendi).
+
+**Keskin Nişancı `0071` istemci bağlantısı ve 60 FPS perde sahnesi**
+- [zorluk.ts](src/lib/zorluk.ts) ve [Sahne.tsx](src/sayfalar/Sahne.tsx): `nisan` zorluk seçilebilen oyunlara eklendi (`kolay`: 12 sn büyük/yavaş, `orta`: 10 sn, `zor`: 8 sn küçük/hızlı); oyun başlarken seçilen zorluk `sessions.oyun_zorluk` alanına da yazılır (eski şemada ana akışı bozmaz).
+- [NisanAtisi.tsx](src/bilesenler/NisanAtisi.tsx) ve [provaBot.ts](src/lib/provaBot.ts): `nisan_baslat` yanıtındaki `zorluk` ve `sure_ms` değerleri dürbün süresi, hedef hareketi, sallantı ve isabet hesabına bağlandı; tekrar isabet metni %70 olarak güncellendi.
+- [NisanSahnesi.tsx](src/bilesenler/NisanSahnesi.tsx): perde sahnesi `d.zorluk` değerini kullanır; ayrıca hedefler her karede React yeniden çizimi (`setMs`) yapmak yerine doğrudan SVG `ref` transform'u ile 60 FPS taşınır.
+- [oyun.ts](src/lib/oyun.ts): Keskin Nişancı açıklaması yeni süre (8-12 sn) ve %70 puan kuralıyla uyumlu hâle getirildi.
+
+**Kanıt**
+- `vitest run`: 58/58 dosya, 280/280 test geçti; `npm run lint`: 0 hata; `npm run build` (`tsc -b && vite build`) temiz.
+
 ## v0.90.0 (4 Aralık 2026)
 `0071_nisan_zorluk.sql` PGlite testinden geçti (`npm run sql-test`, `supabase/kurulum.sql` güncellendi); canlı Supabase'e Actions > Supabase işlemleri > `sql-dosyasi` (`supabase/migrations/0071_nisan_zorluk.sql`) ile uygulanabilir.
 

@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { ayarlar } from './ayarlar'
 import { hizSiniri } from './hizSiniri'
 import { HAMLELER } from './kavga'
+import { KALE_HAMLELERI } from './kaleKusatma'
 import { NISAN_BOY, NISAN_EN, NISAN_SURESI_MS, nisanHedefleri } from './nisan'
 
 const BASARI = 0.6
@@ -90,6 +91,14 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
       if (!kavga || kavga.hata || kavga.atildi || !kavga.takim || !kavga.takim_sayisi) return
       const rakipler = Array.from({ length: kavga.takim_sayisi }, (_, i) => i + 1).filter((t) => t !== kavga.takim)
       sonra(rastgele(600, 6000), async () => rpc('kavga_hamle', { ...p, p_hamle: HAMLELER[Math.floor(Math.random() * HAMLELER.length)], p_hedef: rakipler[Math.floor(Math.random() * rakipler.length)] }))
+    } else if (mod === 'kale') {
+      const kale = (await rpc('kale_baslat', p)).data as { hata?: string; atildi?: boolean; takim?: number; takim_sayisi?: number } | null
+      if (!kale || kale.hata || kale.atildi || !kale.takim || !kale.takim_sayisi) return
+      const rakipler = Array.from({ length: kale.takim_sayisi }, (_, i) => i + 1).filter((t) => t !== kale.takim)
+      const hamle = KALE_HAMLELERI[Math.floor(Math.random() * KALE_HAMLELERI.length)]
+      const hedef = hamle === 'savunma' ? kale.takim : rakipler[Math.floor(Math.random() * rakipler.length)]
+      const guc = hamle === 'mancinik' ? Math.round(rastgele(40, 100)) : 100
+      sonra(rastgele(800, 6500), async () => rpc('kale_hamle', { ...p, p_hamle: hamle, p_hedef: hedef, p_guc: guc }))
     }
   }
 

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { oku, sakla } from '../lib/cihaz'
 import { hedefKonumu } from '../lib/hedef'
 import { HAMLELER, HAMLE_BILGISI } from '../lib/kavga'
+import { KALE_HAMLELERI, KALE_HAMLE_BILGISI } from '../lib/kaleKusatma'
 import HedefTahtasi from './HedefTahtasi'
 
 export const isinmaAnahtari = (mod: string) => `amfi_isinma_${mod}`
@@ -13,7 +14,7 @@ const TOHUM = 4242
 
 export default function IsinmaKarti({ mod, sureMs, kapat }: { mod: string; /** Hoca açtıysa kart bu süre sonunda kendiliğinden kapanır */ sureMs?: number; kapat?: () => void }) {
   const [asama, setAsama] = useState<'davet' | 'deneme' | 'bitti' | 'kapali'>('davet')
-  const hamle = mod === 'kavga'
+  const hamle = mod === 'kavga' || mod === 'kale'
   function bitir() {
     sakla(isinmaAnahtari(mod), '1')
     setAsama('kapali')
@@ -42,7 +43,18 @@ export default function IsinmaKarti({ mod, sureMs, kapat }: { mod: string; /** H
         </button>
       </div>
       {asama === 'deneme' &&
-        (hamle ? (
+        (mod === 'kale' ? (
+          <div className="grid grid-cols-3 gap-2">
+            {KALE_HAMLELERI.map((h) => (
+              <button key={h} className="rounded-2xl border border-white/15 bg-white/10 py-3 font-bold" onClick={() => setAsama('bitti')}>
+                <span className="block text-3xl" aria-hidden>
+                  {KALE_HAMLE_BILGISI[h].emoji}
+                </span>
+                {KALE_HAMLE_BILGISI[h].kisa}
+              </button>
+            ))}
+          </div>
+        ) : hamle ? (
           <div className="grid grid-cols-3 gap-2">
             {HAMLELER.map((h) => (
               <button key={h} className="rounded-2xl border border-white/15 bg-white/10 py-3 font-bold" onClick={() => setAsama('bitti')}>

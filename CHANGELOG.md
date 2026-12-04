@@ -1,5 +1,19 @@
 # Sürüm Geçmişi
 
+## v0.91.0 (5 Aralık 2026)
+`0072_kale_kusatma.sql` PGlite testinden geçti (`npm run sql-test`, `supabase/kurulum.sql` güncellendi); canlı Supabase'e Actions > Supabase işlemleri > `sql-dosyasi` (`supabase/migrations/0072_kale_kusatma.sql`) ile uygulanabilir (uygulanana kadar perde eski veriye yedek düşerek kırılmadan çalışır).
+
+**Kale kuşatması 2.0: strateji + beceri + canlı savaş meydanı**
+- **Telefonda komuta ve mancınık becerisi (`KaleHamlesi.tsx`):** Doğru bilen öğrenciye 10 saniyelik tam ekran komuta ekranı açılır. 3+ takımda saldırılacak rakip kaleyi kendi seçer ve 3 stratejiden birini uygular:
+  - **🪨 Mancınık Atışı (Beceri):** 60 FPS salınan zamanlama barında yeşil merkezde ateşleyince **🔥 KRİTİK (×1,45)** vurur; dış sura ×1,25 etkilidir.
+  - **⚔️ Hücum Emri:** Seçilen kaleye asker mangası yollar; dış suru yıkılmış iç kaleye ×1,5, mancınık kuran rakip kampa ×1,35 baskın vurur.
+  - **🛡️ Kalkan & Onarım:** Gelen saldırıları %60'a kadar keser, dış suru onarır; 3+ takımda düşmüş kaleyi direnişle kurtarır.
+- **Veritabanı (`0072_kale_kusatma.sql`):** `kale_hamleleri` tablosu (RLS korumalı) ve `kale_baslat`, `kale_hamle`, `kale_goster` RPC'leri eklendi; `provaBot.ts` canlı prova botları hamle ve güç atışlarıyla bağlandı.
+- **Canlı perde sahnesi (`KaleHaritasi.tsx`):** Statik kesik çizgiler kaldırıldı. 3 aşamalı canlı savaş koreografisi (parlayan kalkan kubbesi + sur onarımı, kaleler arasında koşup çarpışan asker mangaları, kritik alevli mancınık kayaları, tur spiker başlığı) eklendi.
+
+**Kanıt**
+- `vitest run`: 59/59 dosya, 285/285 test geçti (`kaleKusatma.test.ts` 5 yeni test); `npm run sql-test`: `0001`-`0072` tüm migration ve SQL testleri geçti; `npm run lint`: 0 hata; `npm run build` temiz; `gorsel-denetim --durum oyun-kale`: 0 ihlal.
+
 ## v0.90.1 (5 Aralık 2026)
 Yeni veritabanı değişikliği yok (`0071_nisan_zorluk.sql` v0.90.0'da eklendi).
 

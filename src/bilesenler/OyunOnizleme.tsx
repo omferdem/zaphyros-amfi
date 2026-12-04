@@ -8,7 +8,7 @@ import { roketHesapla } from '../lib/roket'
 import { ormanHesapla } from '../lib/orman'
 import { ejderhaHesapla } from '../lib/ejderha'
 import { arenaHesapla } from '../lib/arena'
-import { kaleHaritasiHesapla } from '../lib/kaleHarita'
+import { KALE_HAMLELERI, kaleKusatmaHesapla, type KaleKusatmaOzeti } from '../lib/kaleKusatma'
 import { merdivenHesapla, type MerdivenSorusu } from '../lib/merdiven'
 import { halatTurHesapla, kuleTurHesapla, type TakimOzeti } from '../lib/takimOyunlari'
 import type { OyunAnahtari } from '../lib/oyun'
@@ -196,13 +196,41 @@ export function oyunSahnesiUret({
     )
   }
   if (oyun === 'kale') {
-    const kale = oyuncular.map((x, i) => ({ ad: x.ad, takim: (i % ts) + 1, sonuc: x.sonuc.map((s, q) => (q < k ? s : null)) }))
-    const d = kaleHaritasiHesapla(kale, ts, toplam)
+    const uyeler: Record<string, number> = {}
+    oyuncular.forEach((_, i) => {
+      const t = (i % ts) + 1
+      uyeler[t] = (uyeler[t] ?? 0) + 1
+    })
+    const sorular: KaleKusatmaOzeti['sorular'] = Array.from({ length: k }, (_, q) => {
+      const dogru: Record<string, number> = {}
+      const hamleler: KaleKusatmaOzeti['sorular'][number]['hamleler'] = []
+      for (let t = 1; t <= ts; t++) {
+        const n = oyuncular.filter((o, i) => (i % ts) + 1 === t && o.sonuc[q] === 1).length
+        dogru[t] = n
+        if (n <= 0) continue
+        const r = tohumluRastgele(q * 53 + t * 17)
+        const hamle = KALE_HAMLELERI[Math.floor(r() * 3)]
+        const hedef = hamle === 'savunma' ? t : (t % ts) + 1
+        const guc = hamle === 'mancinik' ? Math.round(50 + r() * 50) : 100
+        hamleler.push({
+          takim: t,
+          hamle,
+          hedef,
+          guc_ort: guc,
+          kritik: hamle === 'mancinik' && guc >= 85 ? Math.max(1, Math.floor(n / 2)) : 0,
+          otomatik: false,
+          teselli: false,
+          sayi: n,
+        })
+      }
+      return { adim: `p${q}`, dogru, hamleler }
+    })
+    const d = kaleKusatmaHesapla({ takim_sayisi: ts, toplam_soru: toplam, uyeler, bekleyen: 0, aktif: null, sorular })
     if (!d) return null
     const kadro = ornekKadro(oyuncular, k, ts)
     return (
       <>
-        <KaleHaritaSahnesi h={d} takimSayisi={ts} kucult={kapat} askerler={kadro.oyuncular} />
+        <KaleHaritaSahnesi d={d} takimSayisi={ts} kucult={kapat} askerler={kadro.oyuncular} />
         {kadroGoster && <KadroSeridi veri={kadro} puanlar={[]} />}
       </>
     )

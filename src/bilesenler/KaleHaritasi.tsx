@@ -1,23 +1,48 @@
-import { useEffect, useRef } from 'react'
-import { arkaPlan, gorselAdresi } from './Gorsel'
-import { TAKIMLAR, takimBilgisi } from '../lib/takim'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { sesCal, useOyunSesi } from '../lib/ses'
+import { takimBilgisi } from '../lib/takim'
+import { OYUNLAR } from '../lib/oyun'
 import {
+  KALE_HAMLE_BILGISI,
   KALE_TAM,
   SUR_TAM,
-  kaleHaritasiHesapla,
-  type KaleDurumKarti,
-  type KaleHaritasi,
-  type KaleOyuncusu,
-} from '../lib/kaleHarita'
-import Konfeti from './Konfeti'
-import { BuyukVurgu, HavaiFisek } from './FinalEfekti'
-import { useSahne } from '../lib/katmanlar'
-import SahneKisisi from './SahneKisisi'
+  kaleKusatmaHesapla,
+  type KaleKusatmaDurumu,
+  type KaleKusatmaOzeti,
+  type KaleTakimDurumu,
+} from '../lib/kaleKusatma'
+import { kaleHaritasiHesapla, type KaleOyuncusu } from '../lib/kaleHarita'
 import type { EnerjiliOyuncu } from '../lib/takimEnerjisi'
+import { useSahne } from '../lib/katmanlar'
+import { sesCal, useOyunSesi } from '../lib/ses'
+import Gorsel, { adIndeksi, arkaPlan, gorselAdresi } from './Gorsel'
+import { Sinema, merkez, rastgele } from './Sinema'
+import Konfeti from './Konfeti'
+import { HavaiFisek } from './FinalEfekti'
 import { OyunKapagi, TakimAmblemi } from './UiGorsel'
-import { OYUNLAR } from '../lib/oyun'
+import SahneKisisi from './SahneKisisi'
+
+const W = 1200
+const H = 620
+
+/** Takım kalelerinin harita üzerindeki koordinatları (W x H). */
+function kaleKonumu(index: number, toplam: number): { x: number; y: number } {
+  if (toplam === 2) {
+    return index === 0 ? { x: 255, y: 295 } : { x: 945, y: 295 }
+  }
+  if (toplam === 3) {
+    return [
+      { x: 265, y: 185 },
+      { x: 935, y: 185 },
+      { x: 600, y: 395 },
+    ][index]
+  }
+  const aci = -Math.PI / 2 + (index * 2 * Math.PI) / toplam
+  return {
+    x: Math.round(W / 2 + Math.cos(aci) * 390),
+    y: Math.round(H / 2 - 10 + Math.sin(aci) * 165),
+  }
+}
 
 export interface KaleHaritaGirdisi {
   takimSayisi: number
@@ -25,525 +50,478 @@ export interface KaleHaritaGirdisi {
   oyuncular: KaleOyuncusu[]
 }
 
-/** takim_oyuncu_sonuclari (0041) çıktısını çeker. */
+/** Sunucudan takım oyuncu sonuçlarını çeker (EnerjiPaneli ve TakimPaneli de kullanır). */
 export async function kaleHaritaVerisi(oturum: string, anahtar: string | null): Promise<KaleHaritaGirdisi | null> {
   const { data } = await supabase.rpc('takim_oyuncu_sonuclari', { p_session: oturum, p_anahtar: anahtar })
   const v = data as { sayi?: number; sorular?: unknown[]; oyuncular?: KaleOyuncusu[]; hata?: string } | null
-  if (!v || v.hata || !v.sorular || !v.oyuncular) return null
-  return { takimSayisi: v.sayi ?? 0, toplamSoru: v.sorular.length, oyuncular: v.oyuncular }
+  if (!v || v.hata || !v.oyuncular || !v.sayi || !v.sorular) return null
+  return { takimSayisi: v.sayi, toplamSoru: v.sorular.length, oyuncular: v.oyuncular }
 }
 
-export const kaleHaritaHesapla = (g: KaleHaritaGirdisi): KaleHaritasi | null =>
-  kaleHaritasiHesapla(g.oyuncular, g.takimSayisi, g.toplamSoru)
-
-const RENKLER = TAKIMLAR.map((t) => t.hex)
-
-const KALE_STIL = `
-@keyframes kale-bayrak { 0%,100% { transform: skewY(0deg) scaleX(1) } 50% { transform: skewY(-9deg) scaleX(.88) } }
-@keyframes kale-sarsil { 0%,100% { transform: translate(0,0) } 20% { transform: translate(-1.2px, 0.6px) } 40% { transform: translate(1.2px, -0.6px) } 60% { transform: translate(-0.9px, -0.4px) } 80% { transform: translate(0.9px, 0.4px) } }
-`
-
-function takimRengi(takim: number): string {
-  return RENKLER[(takim - 1) % RENKLER.length]
-}
-
-/** Takım sayısına göre kalelerin harita üzerindeki (160x84 viewBox) merkez koordinatları. */
-function kaleMerkezi(sira: number, toplam: number): { x: number; y: number } {
-  if (toplam === 2) {
-    return sira === 0 ? { x: 25, y: 43 } : { x: 135, y: 43 }
+/** Sunucudan kale_goster (0072) verisini çeker; 0072 henüz uygulanmadıysa eski takim_oyuncu_sonuclari'na yedek düşer. */
+export async function kaleKusatmaVerisi(oturum: string, anahtar: string | null): Promise<KaleKusatmaDurumu | null> {
+  const { data, error } = await supabase.rpc('kale_goster', { p_session: oturum })
+  const v = data as (KaleKusatmaOzeti & { hata?: string }) | null
+  if (!error && v && !v.hata && Array.isArray(v.sorular)) {
+    return kaleKusatmaHesapla(v)
   }
-  if (toplam === 3) {
-    return [
-      { x: 30, y: 27 },
-      { x: 130, y: 27 },
-      { x: 80, y: 64 },
-    ][sira]
-  }
-  const aci = -Math.PI / 2 + (sira * 2 * Math.PI) / toplam
-  return { x: 80 + 56 * Math.cos(aci), y: 43 + 27 * Math.sin(aci) }
-}
-
-/** Saldıran takımın ordusunun / mancınık kampının harita üzerindeki yeri. */
-function orduNoktasi(
-  saldiran: number,
-  hedef: number,
-  ilerlemeOrani: number,
-  toplam: number,
-): { x: number; y: number; solaBakar: boolean } {
-  const a = kaleMerkezi(saldiran - 1, toplam)
-  const b = kaleMerkezi(hedef - 1, toplam)
-  if (toplam === 2) {
-    // 2 takımda üst şerit 1 -> 2, alt şerit 2 -> 1 (ordular birbirinin üstüne binmez)
-    const y = saldiran === 1 ? 29 : 57
-    const bas = saldiran === 1 ? a.x + 15 : a.x - 15
-    const bit = saldiran === 1 ? b.x - 22 : b.x + 22
-    const x = bas + (bit - bas) * Math.max(0.08, ilerlemeOrani)
-    return { x, y, solaBakar: bit < bas }
-  }
-  const dx = b.x - a.x
-  const dy = b.y - a.y
-  // Çoklu takımda kamp kendi kalesinden hedef kaleye giden hattın %28..%62'sine yerleşir; yan kaymayla çakışma önlenir
-  const boy = Math.hypot(dx, dy) || 1
-  const nx = -dy / boy
-  const ny = dx / boy
-  const oran = 0.24 + 0.38 * Math.max(0.08, ilerlemeOrani)
-  const yanKayma = 4.2
+  // Yedek yol: 0072 migration henüz canlı DB'ye uygulanmadıysa mevcut oyun kırılmaz
+  const e = await kaleHaritaVerisi(oturum, anahtar)
+  if (!e) return null
+  const h = kaleHaritasiHesapla(e.oyuncular, e.takimSayisi, e.toplamSoru)
+  if (!h) return null
   return {
-    x: a.x + dx * oran + nx * yanKayma,
-    y: a.y + dy * oran + ny * yanKayma,
-    solaBakar: dx < 0,
+    oynanan: h.oynanan,
+    toplamSoru: h.toplamSoru,
+    bekleyen: 0,
+    kaleler: h.kaleler.map((k) => ({
+      takim: k.takim,
+      uye: k.uye,
+      sur: k.sur,
+      icKale: k.icKale,
+      kalanCan: k.kalanCan,
+      gedikAcildi: k.gedikAcildi,
+      dustu: k.dustu,
+      fetheden: k.fetheden,
+      verilenHasar: k.verilenHasar,
+      fetih: k.fetih,
+      sonHamle: k.sonVurus > 0 ? 'mancinik' : k.sonKalkan > 0 ? 'savunma' : null,
+      sonVurus: k.sonVurus,
+      sonHedef: k.sonHedef,
+      sonKritik: false,
+      sonAlinan: k.sonAlinan,
+      sonKalkan: k.sonKalkan,
+      sonOnarim: k.sonOnarim,
+      kurtardi: k.kurtardi,
+      yeniGedik: false,
+      yeniDustu: false,
+      sira: k.sira,
+    })),
+    siralama: [],
+    sonOlaylar: h.sonAtislar.map((a) => ({
+      saldiran: a.saldiran,
+      hedef: a.hedef,
+      hamle: 'mancinik',
+      hasar: a.hasar,
+      kritik: false,
+      baskin: false,
+      kalkanKesildi: false,
+      adet: a.tasSayisi,
+    })),
+    turOzeti: null,
+    kusatan: h.kusatan,
+    bitti: h.bitti,
+    kazanan: h.kazanan,
   }
 }
 
-function KaleCizimi({
-  k,
-  x,
-  y,
-  olcek,
-  raundAnahtari,
-}: {
-  k: KaleDurumKarti
-  x: number
-  y: number
-  olcek: number
-  raundAnahtari: number
-}) {
-  const renk = takimRengi(k.takim)
-  const bayrakRengi = k.dustu && k.fetheden ? takimRengi(k.fetheden) : renk
-  const surCevresi = 2 * Math.PI * 13.5
-  const surDolu = (k.sur / SUR_TAM) * surCevresi
-  const sarsiliyor = k.sonAlinan > 0 && raundAnahtari > 0
+export const kaleKusatmaDurumu = (v: KaleKusatmaDurumu) => v
 
-  return (
-    <g transform={`translate(${x} ${y}) scale(${olcek})`}>
-      <g
-        key={`sars-${raundAnahtari}-${k.sonAlinan}`}
-        style={sarsiliyor ? { animation: 'kale-sarsil 0.36s ease-in-out 1.05s 3' } : undefined}
-      >
-        {/* Hendek ve zemin gölgesi */}
-        <ellipse cx="0" cy="3.5" rx="14.5" ry="9.5" fill="rgba(2,6,23,0.55)" />
-
-        {/* Dış sur halkası: sur sağlamken mavi/taş zırh, gedik açıldığında kırık kırmızı halka */}
-        <circle r="13.5" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1.3" />
-        {k.sur > 0 ? (
-          <circle
-            r="13.5"
-            fill="none"
-            stroke="#38bdf8"
-            strokeWidth="1.5"
-            strokeDasharray={`${surDolu} ${surCevresi}`}
-            strokeLinecap="round"
-            transform="rotate(-90)"
-          />
-        ) : !k.dustu ? (
-          <circle r="13.5" fill="none" stroke="#fb7185" strokeWidth="1.2" strokeDasharray="2.2 1.8" />
-        ) : null}
-
-        {/* Savunma kalkanı kubbesi */}
-        {k.sonKalkan > 0 && !k.dustu && (
-          <circle r="15" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" strokeWidth="0.7" />
-        )}
-
-        {/* Kale gövdesi */}
-        <g opacity={k.dustu ? 0.52 : 1}>
-          <image
-            href={gorselAdresi('kale-merkez.webp')}
-            x="-12.5"
-            y="-11.5"
-            width="25"
-            height="22"
-            preserveAspectRatio="xMidYMid meet"
-          />
-        </g>
-
-        {/* Gedik ateşi veya fetih dumanı */}
-        {(k.gedikAcildi || k.dustu) && (
-          <image href={gorselAdresi('efekt-ates.webp')} x="-5" y="1" width="10" height="10" opacity={k.dustu ? 0.85 : 0.7} />
-        )}
-
-        {/* Kale burcundaki bayrak (kale düştüyse fetheden takımın bayrağı çekilir) */}
-        <line x1="0" y1="-5.5" x2="0" y2="-13.2" stroke="#e2e8f0" strokeWidth="0.45" />
-        <polygon
-          points="0,-13.2 6.4,-11.2 0,-9.2"
-          fill={bayrakRengi}
-          stroke="#ffffff"
-          strokeWidth="0.3"
-          style={{ transformOrigin: '0px -11.2px', animation: 'kale-bayrak 1.6s ease-in-out infinite' }}
-        />
-
-        {/* Kale altı takım etiketi */}
-        <rect x="-13" y="10.2" width="26" height="4.8" rx="2.4" fill="#090d24" stroke={renk} strokeWidth="0.45" />
-        <text x="0" y="13.5" fontSize="2.7" fontWeight="800" textAnchor="middle" fill="#f8fafc">
-          {takimBilgisi(k.takim).ad} · {k.kalanCan}
-        </text>
-      </g>
-    </g>
-  )
-}
-
-function KusatmaBirligi({
-  k,
-  toplam,
-}: {
-  k: KaleDurumKarti
-  toplam: number
-}) {
-  if (k.dustu || (k.hazirlik <= 0 && !k.kampKuruldu)) return null
-  const p = orduNoktasi(k.takim, k.hedefTakim, k.ilerlemeOrani, toplam)
-  const renk = takimRengi(k.takim)
-  const filtre = `url(#kale-boya-${(k.takim - 1) % RENKLER.length})`
-  const olcek = toplam <= 3 ? 1 : toplam <= 5 ? 0.82 : 0.68
-  const yon = p.solaBakar ? -1 : 1
-
-  return (
-    <g transform={`translate(${p.x} ${p.y}) scale(${olcek})`}>
-      <ellipse cx="0" cy="3.2" rx="6.8" ry="2" fill="rgba(2,6,23,0.48)" />
-      {k.kampKuruldu ? (
-        <>
-          <image href={gorselAdresi('kale-cadir.webp')} x="-6.8" y="-4.4" width="7.2" height="6.4" filter={filtre} />
-          <g transform={`scale(${yon} 1)`}>
-            <image href={gorselAdresi('kale-mancinik.webp')} x="-0.5" y="-4.8" width="7.8" height="7.4" />
-          </g>
-          <image href={gorselAdresi('kale-asker.webp')} x="-8.6" y="-2.8" width="4.2" height="6.2" filter={filtre} />
-        </>
-      ) : (
-        <g transform={`scale(${yon} 1)`}>
-          <image href={gorselAdresi('kale-asker.webp')} x="-4.4" y="-4.6" width="4.8" height="7" filter={filtre} />
-          <image href={gorselAdresi('kale-asker.webp')} x="0.2" y="-3.8" width="4.4" height="6.4" filter={filtre} />
-        </g>
-      )}
-      <line x1="0" y1="-4" x2="0" y2="-8.6" stroke="#f8fafc" strokeWidth="0.35" />
-      <polygon points="0,-8.6 4,-7.4 0,-6.2" fill={renk} stroke="#fff" strokeWidth="0.2" />
-    </g>
-  )
-}
-
-function durumSatiri(k: KaleDurumKarti): string {
-  if (k.dustu) return k.fetheden ? `🚩 ${takimBilgisi(k.fetheden).ad} fethetti` : '🚩 Kale düştü'
-  if (k.kurtardi) return '⚔️ Direnişle kaleyi kurtardı!'
-  const parcalar: string[] = []
-  if (!k.kampKuruldu) {
-    parcalar.push(`🏕️ Yürüyüş %${Math.round(k.ilerlemeOrani * 100)}`)
-  } else if (k.sonVurus > 0 && k.sonHedef) {
-    parcalar.push(`🪨 ${takimBilgisi(k.sonHedef).ad} −${k.sonVurus}`)
-  } else {
-    parcalar.push(`🪨 Hedef: ${takimBilgisi(k.hedefTakim).ad}`)
+function kartDurumMetni(k: KaleTakimDurumu): string {
+  if (k.dustu) return k.fetheden ? `🚩 ${takimBilgisi(k.fetheden).ad} kuşattı` : '🚩 Kale düştü'
+  if (k.kurtardi) return '⚔️ Direnişle kurtuldu!'
+  if (k.sonVurus > 0 && k.sonHedef !== null) {
+    const hedefAd = takimBilgisi(k.sonHedef).ad
+    const on = k.sonKritik ? '🔥' : k.sonHamle === 'hucum' ? '⚔️' : '🪨'
+    return `${on} ${hedefAd} −${k.sonVurus}${k.sonKalkan > 0 ? ' · 🛡️' : ''}`
   }
-  if (k.sonKalkan > 0) parcalar.push(`🛡️ Kalkan`)
-  if (k.sonOnarim > 0) parcalar.push(`+${k.sonOnarim} sur`)
-  if (k.gedikAcildi) parcalar.push('💥 Gedik!')
-  return parcalar.join(' · ')
+  if (k.sonOnarim > 0) return `🛡️ Kalkan · +${k.sonOnarim} sur`
+  if (k.sonKalkan > 0) return '🛡️ Savunma kalkanı'
+  if (k.gedikAcildi) return '🔥 Dış sur yıkıldı!'
+  return '⚔️ Komuta bekliyor'
 }
 
-/** Karşılıklı kale kuşatması sahnesi: her takım kendi kalesini savunur, doğru cevaplarla mancınık kurup rakip kaleyi kuşatır. */
 export function KaleHaritaSahnesi({
-  h,
+  d,
   takimSayisi,
   kucult,
   askerler = [],
 }: {
-  h: KaleHaritasi
-  takimSayisi: number
+  d: KaleKusatmaDurumu
+  takimSayisi?: number
   kucult: () => void
   askerler?: EnerjiliOyuncu[]
 }) {
   const katman = useSahne('oyun')
-  useOyunSesi(h.oynanan, h.bitti, true, 'kale')
-  const sonSesOynanan = useRef(h.oynanan)
-  const bilinenGedikler = useRef<Set<number>>(new Set(h.kaleler.filter((k) => k.gedikAcildi || k.dustu).map((k) => k.takim)))
-  const bilinenDusenler = useRef<Set<number>>(new Set(h.kaleler.filter((k) => k.dustu).map((k) => k.takim)))
+  useOyunSesi(d.oynanan, d.bitti, true, 'kale')
+  const n = takimSayisi ?? d.kaleler.length
+  const kaleRef = useRef<Map<number, HTMLElement>>(new Map())
+  const [haber, setHaber] = useState<string | null>(null)
+  const [kalkanAktif, setKalkanAktif] = useState<Set<number>>(new Set())
+
+  // Tur imzası: yeni soru ya da yeni hamleler geldikçe 3 aşamalı canlı savaş koreografisi oynar
+  const imza = `${d.oynanan}|${d.sonOlaylar.map((o) => `${o.saldiran}-${o.hedef}-${o.hamle}-${o.hasar}`).join(',')}|${d.kaleler.map((k) => `${k.sur}-${k.icKale}-${k.sonOnarim}`).join(',')}`
+  const sonImza = useRef(imza)
 
   useEffect(() => {
-    const guncelGedikler = new Set(h.kaleler.filter((k) => k.gedikAcildi || k.dustu).map((k) => k.takim))
-    const guncelDusenler = new Set(h.kaleler.filter((k) => k.dustu).map((k) => k.takim))
-    const yeniFetih = [...guncelDusenler].some((t) => !bilinenDusenler.current.has(t))
-    const yeniGedik = [...guncelGedikler].some((t) => !bilinenGedikler.current.has(t))
-    bilinenGedikler.current = guncelGedikler
-    bilinenDusenler.current = guncelDusenler
+    if (imza === sonImza.current) return
+    sonImza.current = imza
+    if (d.oynanan === 0) return
 
-    if (h.oynanan > sonSesOynanan.current && (yeniFetih || yeniGedik || h.sonAtislar.length > 0)) {
-      const efekt = yeniFetih ? 'fetih' : yeniGedik ? 'gedik' : 'vurus'
-      const t = setTimeout(() => sesCal(efekt), 1050)
-      sonSesOynanan.current = h.oynanan
-      return () => clearTimeout(t)
+    const s = new Sinema()
+    const savunanlar = d.kaleler.filter((k) => !k.dustu && (k.sonKalkan > 0 || k.sonOnarim > 0))
+    const hucumlar = d.sonOlaylar.filter((o) => o.hamle === 'hucum')
+    const manciniklar = d.sonOlaylar.filter((o) => o.hamle === 'mancinik')
+    const yeniFetih = d.kaleler.some((k) => k.yeniDustu)
+    const yeniGedik = d.kaleler.some((k) => k.yeniGedik)
+
+    if (d.turOzeti) setHaber(d.turOzeti)
+    if (savunanlar.length > 0) setKalkanAktif(new Set(savunanlar.map((k) => k.takim)))
+
+    const haberTimer = setTimeout(() => setHaber(null), 4000)
+    const kalkanTimer = setTimeout(() => setKalkanAktif(new Set()), 2800)
+
+    void (async () => {
+      // 1) Kalkan ve sur onarımı
+      for (const k of savunanlar) {
+        const p = merkez(kaleRef.current.get(k.takim))
+        if (p && k.sonOnarim > 0) {
+          void s.yazi({ x: p.x, y: p.y - 46 }, `🛡️ +${k.sonOnarim} SUR`, { boyut: 26, renk: '#7dd3fc', sure: 1500 })
+        }
+      }
+
+      // 2) Asker hücumları: gerçek asker mangaları kaleler arasında koşup çarpışır
+      hucumlar.forEach((o, idx) => {
+        const a = merkez(kaleRef.current.get(o.saldiran))
+        const b = merkez(kaleRef.current.get(o.hedef))
+        if (!a || !b) return
+        const askerSayisi = Math.min(3, Math.max(1, o.adet))
+        for (let i = 0; i < askerSayisi; i++) {
+          const gecik = 180 + idx * 200 + i * 130
+          const hedefNokta = { x: b.x + rastgele(-26, 26), y: b.y + rastgele(-18, 18) }
+          void s
+            .ucur({
+              from: { x: a.x + rastgele(-16, 16), y: a.y + rastgele(-12, 12) },
+              to: hedefNokta,
+              resim: 'kale-asker.webp',
+              emoji: '⚔️',
+              boyut: 46,
+              sure: 780,
+              gecik,
+              yay: 32,
+              don: 0,
+              iz: '💨',
+              olcek: 1.05,
+            })
+            .then(() => {
+              if (s.durdu) return
+              void s.patlama(hedefNokta, { resim: 'efekt-darbe.webp', emoji: '⚔️', boyut: 78, sure: 440 })
+              s.sars(kaleRef.current.get(o.hedef), { siddet: o.baskin ? 11 : 7, sure: 420 })
+              if (i === 0) {
+                sesCal('tik')
+                const etiket = o.baskin ? `⚔️ BASKIN −${o.hasar}` : o.kalkanKesildi ? `🛡️ −${o.hasar}` : `⚔️ −${o.hasar}`
+                void s.yazi({ x: b.x, y: b.y - 34 }, etiket, {
+                  boyut: o.baskin ? 34 : 28,
+                  renk: o.baskin ? '#fbbf24' : '#fda4af',
+                  sure: 1450,
+                })
+              }
+            })
+        }
+      })
+
+      // 3) Mancınık yaylım ateşi: kritik atışlar alevli kaya olarak düşer
+      const mancinikBasla = hucumlar.length > 0 ? 680 : 120
+      let sesCalindi = false
+      manciniklar.forEach((o, idx) => {
+        const a = merkez(kaleRef.current.get(o.saldiran))
+        const b = merkez(kaleRef.current.get(o.hedef))
+        if (!a || !b) return
+        const tasAdedi = Math.min(3, Math.max(1, o.adet))
+        for (let i = 0; i < tasAdedi; i++) {
+          const gecik = mancinikBasla + idx * 220 + i * 190
+          const hedefNokta = { x: b.x + rastgele(-22, 22), y: b.y + rastgele(-16, 16) }
+          void s
+            .ucur({
+              from: a,
+              to: hedefNokta,
+              resim: o.kritik ? 'efekt-ates.webp' : undefined,
+              emoji: o.kritik ? '🔥' : '🪨',
+              boyut: o.kritik ? 58 : 42,
+              sure: 920,
+              gecik,
+              yay: o.kritik ? 185 : 145,
+              don: 360,
+              iz: o.kritik ? '🔥' : '💨',
+              olcek: o.kritik ? 1.35 : 1.1,
+            })
+            .then(() => {
+              if (s.durdu) return
+              void s.patlama(hedefNokta, {
+                resim: o.kritik ? 'efekt-ates.webp' : 'efekt-darbe.webp',
+                emoji: '💥',
+                boyut: o.kritik ? 116 : 86,
+                sure: 560,
+              })
+              s.sars(kaleRef.current.get(o.hedef), { siddet: o.kritik ? 15 : 9, sure: 580 })
+              if (i === 0) {
+                if (!sesCalindi) {
+                  sesCalindi = true
+                  sesCal(yeniFetih ? 'fetih' : yeniGedik ? 'gedik' : 'vurus')
+                }
+                const metin = o.kritik ? `🔥 KRİTİK −${o.hasar}!` : `🪨 −${o.hasar}`
+                void s.yazi({ x: b.x, y: b.y - 48 }, metin, {
+                  boyut: o.kritik ? 40 : 30,
+                  renk: o.kritik ? '#fde047' : '#fda4af',
+                  sure: 1650,
+                })
+              }
+            })
+        }
+      })
+    })()
+
+    return () => {
+      clearTimeout(haberTimer)
+      clearTimeout(kalkanTimer)
+      s.durdur()
     }
-    sonSesOynanan.current = h.oynanan
-  }, [h.oynanan, h.kaleler, h.sonAtislar.length])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imza])
 
-  const n = Math.max(2, takimSayisi || h.kaleler.length)
-  const kaleOlcegi = n === 2 ? 1.15 : n === 3 ? 0.96 : n <= 5 ? 0.8 : 0.64
-  const askerLimiti = n > 4 ? 4 : 6
+  const sutunSayisi = n <= 4 ? n : Math.ceil(n / 2)
+  const askerLimiti = n <= 4 ? 6 : 4
+  const kazananBilgi = d.kazanan ? takimBilgisi(d.kazanan) : null
 
   return (
     <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-4 gap-2">
-      <style>{KALE_STIL}</style>
-      {h.bitti && h.kazanan !== null && (
+      {d.bitti && (
         <>
           <Konfeti />
-          <HavaiFisek />
-          <BuyukVurgu emoji="🏰" alt="Kale kuşatması tamamlandı!" konum="ust" />
+          <HavaiFisek patlama={6} />
         </>
       )}
 
       {/* Üst başlık */}
       <div className="flex items-center gap-3 flex-wrap">
-        <h2 className="text-xl sm:text-2xl font-display font-extrabold">
-          <OyunKapagi oyun="kale" boyut={38} className="mr-2" />
+        <h2 className="text-xl sm:text-3xl font-display font-extrabold kule-baslik">
+          <OyunKapagi oyun="kale" boyut={36} className="mr-2" />
           {OYUNLAR.kale.ad}
         </h2>
-        <span className="text-xs sm:text-sm text-slate-300 tabular-nums">
-          Biten soru {h.oynanan} / {h.toplamSoru}
+        <span className="text-sm text-slate-300 tabular-nums">
+          Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
-        <span className="sahne-aciklama text-xs text-slate-400 hidden xl:inline">
-          Doğru cevaplar ordunu sur önüne taşır, mancınıklarla dış suru yıkıp iç kaleyi düşürür; doğru bilen savunmacı kalkan açar.
-        </span>
+        {d.bekleyen > 0 && (
+          <span className="text-xs sm:text-sm font-bold text-amber-300 bg-amber-500/15 border border-amber-400/40 rounded-full px-3 py-0.5 animate-pulse">
+            ⏳ {d.bekleyen} komutan hamle seçiyor…
+          </span>
+        )}
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
           Küçült
         </button>
       </div>
 
-      {/* Takım kale dayanıklılık kartları (Sur + İç Kale) */}
-      <ul
-        className="grid gap-1.5 sm:gap-2.5"
-        style={{ gridTemplateColumns: `repeat(${Math.min(n, n <= 4 ? n : 5)}, minmax(0, 1fr))` }}
-        aria-label="Kale durumları"
+      {/* Takım kale dayanıklılık kartları (HUD) */}
+      <div
+        className="grid gap-1.5 shrink-0"
+        style={{ gridTemplateColumns: `repeat(${sutunSayisi}, minmax(0, 1fr))` }}
       >
-        {h.kaleler.map((k) => {
-          const b = takimBilgisi(k.takim)
-          const renk = takimRengi(k.takim)
+        {d.kaleler.map((k) => {
+          const t = takimBilgisi(k.takim)
+          const lider = k.sira === 1 && !k.dustu && (k.verilenHasar > 0 || k.sonOnarim > 0)
           return (
-            <li
+            <div
               key={k.takim}
-              className={`cam-panel rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 space-y-1 ${k.dustu ? 'opacity-65' : ''}`}
-              data-kale={k.takim}
+              className={`rounded-2xl border px-2.5 py-1.5 bg-slate-900/80 transition-all ${
+                k.dustu
+                  ? 'border-rose-500/40 opacity-65'
+                  : kalkanAktif.has(k.takim)
+                    ? 'border-sky-300/80 shadow-[0_0_16px_rgba(56,189,248,0.3)]'
+                    : k.gedikAcildi
+                      ? 'border-amber-400/50'
+                      : 'border-white/10'
+              }`}
             >
-              <div className="flex items-center justify-between gap-1 text-xs sm:text-base font-display font-extrabold">
-                <span className={`truncate ${b.yazi}`}>
-                  <TakimAmblemi no={k.takim} boyut="1.15em" /> {b.ad}
+              <div className="flex items-center justify-between gap-1 text-xs sm:text-sm">
+                <span className={`font-bold truncate ${t.yazi}`}>
+                  {lider && <span className="mr-1" aria-hidden>👑</span>}
+                  <TakimAmblemi no={k.takim} boyut={18} /> {t.ad}
                 </span>
-                <span className="font-mono text-xs sm:text-sm tabular-nums whitespace-nowrap text-slate-100">
-                  🛡️{k.sur} · 🏰{k.icKale}
+                <span className="font-mono font-bold tabular-nums text-[11px] sm:text-xs text-slate-200 whitespace-nowrap">
+                  🛡️ {k.sur} · 🏰 {k.icKale}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-1 h-2">
-                <div className="rounded-full bg-white/10 overflow-hidden" title={`Dış sur: ${k.sur}/${SUR_TAM}`}>
+              <div className="mt-1 grid grid-cols-2 gap-1 h-2" aria-hidden>
+                <div className="rounded-full bg-white/10 overflow-hidden">
                   <div
                     className="h-full bg-sky-400 transition-[width] duration-700"
                     style={{ width: `${(k.sur / SUR_TAM) * 100}%` }}
                   />
                 </div>
-                <div className="rounded-full bg-white/10 overflow-hidden" title={`İç kale: ${k.icKale}/${KALE_TAM}`}>
+                <div className="rounded-full bg-white/10 overflow-hidden">
                   <div
                     className="h-full transition-[width] duration-700"
-                    style={{ width: `${(k.icKale / KALE_TAM) * 100}%`, background: renk }}
+                    style={{ width: `${(k.icKale / KALE_TAM) * 100}%`, background: t.hex }}
                   />
                 </div>
               </div>
-              <p className="text-[11px] text-slate-300 truncate leading-tight">{durumSatiri(k)}</p>
-            </li>
+              <p className="mt-0.5 text-[11px] text-slate-300 truncate">{kartDurumMetni(k)}</p>
+            </div>
           )
         })}
-      </ul>
+      </div>
 
-      {/* Kuşatma meydanı */}
+      {/* Canlı Savaş Meydanı (kesik çizgi yok, gerçek hareket ve efektler) */}
       <div
-        className="relative flex-1 min-h-0 rounded-3xl overflow-hidden border border-white/10 flex flex-col justify-between"
-        style={{
-          containerType: 'size',
-          ...arkaPlan('arka-kale-harita.webp', 'radial-gradient(circle at 50% 45%, #1e293b 0%, #090d24 88%)'),
-        }}
+        className="relative flex-1 min-h-0 rounded-3xl overflow-hidden border border-white/10 flex flex-col"
+        style={{ containerType: 'size', ...arkaPlan('arka-kale-harita.webp') }}
       >
-        <svg
-          viewBox="0 0 160 84"
-          className="flex-1 min-h-0 w-full h-full"
-          preserveAspectRatio="xMidYMid meet"
-          role="img"
-          aria-label="Karşılıklı kale kuşatması haritası"
-        >
-          <defs>
-            {RENKLER.map((hex, i) => {
-              const [r, g, b] = [1, 3, 5].map(( c ) =>
-                (0.25 + 0.75 * (parseInt(hex.slice(c, c + 2), 16) / 255)).toFixed(3),
-              )
-              return (
-                <filter key={hex} id={`kale-boya-${i}`} colorInterpolationFilters="sRGB">
-                  <feColorMatrix type="matrix" values={`${r} 0 0 0 0  0 ${g} 0 0 0  0 0 ${b} 0 0  0 0 0 1 0`} />
-                </filter>
-              )
-            })}
-          </defs>
+        {haber && (
+          <div className="absolute left-1/2 -translate-x-1/2 top-2 z-20 rounded-full bg-slate-950/90 border border-amber-300/50 px-4 py-1 text-xs sm:text-base font-display font-extrabold text-amber-200 shadow-xl whitespace-nowrap animate-pop">
+            {haber}
+          </div>
+        )}
 
-          {/* Kuşatma yolları */}
-          {h.kaleler.map((k) => {
-            const a = kaleMerkezi(k.takim - 1, n)
-            const b = kaleMerkezi(k.hedefTakim - 1, n)
-            const kamp = orduNoktasi(k.takim, k.hedefTakim, 1, n)
-            const renk = takimRengi(k.takim)
-            const yol =
-              n === 2
-                ? `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${k.takim === 1 ? 21 : 65} ${b.x} ${b.y}`
-                : `M ${a.x} ${a.y} Q ${kamp.x} ${kamp.y} ${b.x} ${b.y}`
+        <div className="relative flex-1 min-h-0">
+          {d.kaleler.map((k, idx) => {
+            const pos = kaleKonumu(idx, n)
+            const t = takimBilgisi(k.takim)
+            const kalkanli = kalkanAktif.has(k.takim) || (k.sonKalkan > 0 && !k.dustu)
+            const leftPct = (pos.x / W) * 100
+            const topPct = (pos.y / H) * 100
+            const surOran = k.sur / SUR_TAM
+            const cevre = 2 * Math.PI * 52
+
             return (
-              <path
-                key={`yol-${k.takim}`}
-                d={yol}
-                fill="none"
-                stroke={k.kampKuruldu && !k.dustu ? renk : 'rgba(226,232,240,0.28)'}
-                strokeWidth={k.kampKuruldu && !k.dustu ? 0.9 : 0.55}
-                strokeDasharray={k.kampKuruldu ? '2.2 1.4' : '1.2 1.6'}
-                opacity={k.dustu ? 0.2 : 0.8}
-              />
+              <div
+                key={`kale-${k.takim}`}
+                ref={(el) => {
+                  if (el) kaleRef.current.set(k.takim, el)
+                  else kaleRef.current.delete(k.takim)
+                }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
+                style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+              >
+                {/* Kale gövdesi + dış sur halkası + kalkan kubbesi */}
+                <div className={`relative w-[clamp(6.8rem,15.5cqh,10.5rem)] h-[clamp(6.8rem,15.5cqh,10.5rem)] flex items-center justify-center ${k.dustu ? 'grayscale opacity-70' : ''}`}>
+                  {/* Savunma kalkan kubbesi */}
+                  {kalkanli && !k.dustu && (
+                    <div
+                      className="absolute -inset-2 rounded-full border-2 border-sky-300/90 bg-sky-400/20 shadow-[0_0_28px_rgba(56,189,248,0.6)] animate-pulse pointer-events-none"
+                      aria-hidden
+                    />
+                  )}
+                  {/* Dış sur çemberi */}
+                  <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 120 120" aria-hidden>
+                    <circle cx="60" cy="60" r="52" fill="rgba(15,23,42,0.45)" stroke="rgba(255,255,255,0.14)" strokeWidth="6" />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="52"
+                      fill="none"
+                      stroke={k.gedikAcildi ? '#f59e0b' : '#38bdf8'}
+                      strokeWidth="6"
+                      strokeDasharray={cevre}
+                      strokeDashoffset={cevre * (1 - surOran)}
+                      strokeLinecap="round"
+                      style={{ transition: 'stroke-dashoffset 700ms ease' }}
+                    />
+                  </svg>
+                  {/* Kale görseli */}
+                  <Gorsel
+                    ad="kale-merkez.webp"
+                    emoji="🏰"
+                    className="w-[78%] h-[78%] object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.65)]"
+                    emojiClass="text-6xl"
+                  />
+                  {/* Takım sancağı (sağ üst) */}
+                  <span
+                    className="absolute -top-1 -right-1 rounded-full bg-slate-950/90 border-2 p-1 shadow-lg"
+                    style={{ borderColor: k.dustu && k.fetheden ? takimBilgisi(k.fetheden).hex : t.hex }}
+                  >
+                    <TakimAmblemi no={k.dustu && k.fetheden ? k.fetheden : k.takim} boyut={22} />
+                  </span>
+                  {/* Gedik alevi */}
+                  {k.gedikAcildi && !k.dustu && (
+                    <img
+                      src={gorselAdresi('efekt-ates.webp')}
+                      alt=""
+                      className="absolute -bottom-1 left-1 w-9 h-9 object-contain pointer-events-none animate-pulse"
+                      onError={(e) => (e.currentTarget.hidden = true)}
+                    />
+                  )}
+                  {/* Son tur strateji simgesi (sol üst) */}
+                  {k.sonHamle && !k.dustu && (
+                    <span
+                      className="absolute -top-1 -left-1 rounded-full bg-slate-950/90 border border-white/25 px-1.5 py-0.5 text-sm shadow-lg"
+                      title={KALE_HAMLE_BILGISI[k.sonHamle].ad}
+                    >
+                      {KALE_HAMLE_BILGISI[k.sonHamle].emoji}
+                    </span>
+                  )}
+                </div>
+
+                {/* Kale alt etiketi */}
+                <span
+                  className="mt-1 rounded-full bg-slate-950/90 border px-2.5 py-0.5 text-xs font-extrabold whitespace-nowrap shadow-md"
+                  style={{ borderColor: t.hex, color: '#fff' }}
+                >
+                  {t.ad} · {k.dustu ? 'Düştü' : k.kalanCan}
+                </span>
+              </div>
             )
           })}
+        </div>
 
-          {/* Kaleler */}
-          {h.kaleler.map((k, i) => {
-            const p = kaleMerkezi(i, n)
-            return <KaleCizimi key={`kale-${k.takim}`} k={k} x={p.x} y={p.y} olcek={kaleOlcegi} raundAnahtari={h.oynanan} />
-          })}
-
-          {/* Kuşatma kampları ve yürüyen birlikler */}
-          {h.kaleler.map((k) => (
-            <KusatmaBirligi key={`birlik-${k.takim}`} k={k} toplam={n} />
-          ))}
-
-          {/* Son sorudaki mancınık atışları ve darbe patlamaları */}
-          {h.oynanan > 0 &&
-            h.sonAtislar.map((atis, idx) => {
-              const kaynak = orduNoktasi(atis.saldiran, atis.hedef, 1, n)
-              const hedef = kaleMerkezi(atis.hedef - 1, n)
-              const mx = (kaynak.x + hedef.x) / 2
-              const my = Math.min(kaynak.y, hedef.y) - 18
-              return (
-                <g key={`atis-${h.oynanan}-${atis.saldiran}-${atis.hedef}-${idx}`}>
-                  {Array.from({ length: atis.tasSayisi }, (_, ti) => {
-                    const basla = `${(idx * 0.18 + ti * 0.22).toFixed(2)}s`
-                    return (
-                      <g key={ti}>
-                        <circle r="1.7" fill="#f97316" stroke="#fde047" strokeWidth="0.45" opacity="0">
-                          <animateMotion
-                            path={`M ${kaynak.x} ${kaynak.y - 2} Q ${mx} ${my} ${hedef.x} ${hedef.y - 2}`}
-                            dur="0.95s"
-                            begin={basla}
-                            fill="freeze"
-                          />
-                          <animate
-                            attributeName="opacity"
-                            values="0;1;1;0"
-                            keyTimes="0;0.1;0.88;1"
-                            dur="0.95s"
-                            begin={basla}
-                            fill="freeze"
-                          />
-                        </circle>
-                      </g>
-                    )
-                  })}
-                  <g transform={`translate(${hedef.x} ${hedef.y - 2})`} opacity="0">
-                    <image href={gorselAdresi('efekt-darbe.webp')} x="-6" y="-6" width="12" height="12" />
-                    <animate
-                      attributeName="opacity"
-                      values="0;1;0"
-                      keyTimes="0;0.25;1"
-                      dur="0.65s"
-                      begin={`${(0.9 + idx * 0.18).toFixed(2)}s`}
-                      fill="freeze"
-                    />
-                  </g>
-                </g>
-              )
-            })}
-
-          {/* Son soruda hasar alan kalelerin üstünde uçan hasar etiketi */}
-          {h.oynanan > 0 &&
-            h.kaleler
-              .filter((k) => k.sonAlinan > 0)
-              .map((k) => {
-                const p = kaleMerkezi(k.takim - 1, n)
-                return (
-                  <g key={`hasar-${h.oynanan}-${k.takim}`} opacity="0">
-                    <text
-                      x={p.x}
-                      y={p.y - 14 * kaleOlcegi}
-                      fontSize="4.6"
-                      fontWeight="900"
-                      textAnchor="middle"
-                      fill="#fda4af"
-                      stroke="#090d24"
-                      strokeWidth="0.8"
-                      paintOrder="stroke"
-                    >
-                      −{k.sonAlinan}
-                    </text>
-                    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.75;1" dur="1.8s" begin="0.95s" fill="freeze" />
-                  </g>
-                )
-              })}
-        </svg>
-
-        {/* Alt asker dizilimi (öğrenci karakterleri ve isimleri) */}
+        {/* Altta takımlara göre dizilmiş askerler (isimler her zaman görünür) */}
         {askerler.length > 0 && (
-          <div
-            className="shrink-0 w-full flex justify-around items-end gap-2 px-2 pt-[0.6cqh] pb-1 bg-slate-950/60 border-t border-white/5"
-            data-denetim="askerler"
-          >
-            {Array.from({ length: n }, (_, t) => {
-              const ordu = askerler.filter((o) => o.takim === t + 1).sort((a, b) => b.enerji - a.enerji)
-              const gorunen = ordu.slice(0, askerLimiti)
+          <div className="relative z-10 flex items-end justify-around gap-2 px-3 py-1.5 bg-slate-950/55 border-t border-white/10">
+            {d.kaleler.map((k) => {
+              const t = takimBilgisi(k.takim)
+              const kisiler = askerler.filter((o) => o.takim === k.takim).slice(0, askerLimiti)
               return (
-                <div key={t} className="flex flex-col items-center min-w-0 flex-1">
-                  <ul className="flex flex-wrap items-end justify-center gap-x-1 w-full" aria-label={`${takimBilgisi(t + 1).ad} ordusu`}>
-                    {gorunen.map((o, i) => (
-                      <SahneKisisi
-                        key={`${o.ad}-${i}`}
-                        o={o}
-                        raund={h.oynanan}
-                        genislik="clamp(50px, 7.4cqh, 68px)"
-                        dogruSinifi="kisi-ilerle"
-                        yanlisSinifi="kisi-dur"
-                        gorsel={
-                          <svg viewBox="0 0 36 54" className="h-[5.6cqh] min-h-[24px] w-auto" aria-hidden>
-                            <image
-                              href={gorselAdresi('kale-asker.webp')}
-                              width="36"
-                              height="54"
-                              filter={`url(#kale-boya-${t % RENKLER.length})`}
-                            />
-                          </svg>
-                        }
-                      />
-                    ))}
-                  </ul>
-                  {ordu.length > askerLimiti && (
-                    <span className="text-[11px] font-bold text-slate-200">+{ordu.length - askerLimiti} asker</span>
-                  )}
+                <div key={k.takim} className="flex items-end justify-center gap-1.5 flex-wrap">
+                  {kisiler.map((o, i) => (
+                    <SahneKisisi
+                      key={`${o.ad}-${i}`}
+                      o={o}
+                      raund={d.oynanan}
+                      gorsel={
+                        <Gorsel
+                          ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`}
+                          poz={k.dustu ? 'dus' : o.son === 'arti' ? 'sevin' : o.son === 'eksi' ? 'dus' : 'kos'}
+                          emoji="🛡️"
+                          className="w-full aspect-square rounded-full border-2 object-cover"
+                          emojiClass="text-2xl"
+                        />
+                      }
+                      dogruSinifi="kule-sevin"
+                      yanlisSinifi="kule-of"
+                      dogruSimgesi={
+                        <span className="text-[11px] font-bold" style={{ color: t.hex }}>
+                          ⚔️
+                        </span>
+                      }
+                      genislik="clamp(50px, 7.4cqh, 68px)"
+                    />
+                  ))}
                 </div>
               )
             })}
           </div>
         )}
 
-        {/* Oyun sonu katmanı */}
-        {h.bitti && (
+        {/* Final ekranı */}
+        {d.bitti && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] z-20">
-            <div className="cam-panel rounded-[2rem] p-6 sm:p-8 text-center space-y-2 girdi max-w-xl mx-4">
-              <p className="text-6xl sm:text-7xl">{h.kazanan !== null ? '🏆' : '🏰'}</p>
+            <div className="cam-panel rounded-[2rem] p-7 text-center space-y-2 girdi max-w-lg">
+              <p className="text-6xl">{kazananBilgi ? '🏆' : '⚔️'}</p>
               <p className="text-3xl sm:text-4xl font-display font-extrabold">
-                {h.kazanan !== null ? (
+                {kazananBilgi ? (
                   <>
-                    <TakimAmblemi no={h.kazanan} /> {takimBilgisi(h.kazanan).ad} takım{' '}
-                    {h.kusatan === h.kazanan ? 'rakip kaleleri fethetti!' : 'kuşatmayı kazandı!'}
+                    <TakimAmblemi no={d.kazanan!} /> {kazananBilgi.ad} kaleyi fethetti!
                   </>
                 ) : (
-                  'Kaleler direndi, yenişemediler'
+                  'Kuşatma berabere bitti'
                 )}
               </p>
-              {h.kazanan !== null && (
-                <p className="text-sm text-slate-300">
-                  Toplam kuşatma hasarı: {h.kaleler.find((x) => x.takim === h.kazanan)?.verilenHasar ?? 0} · Kalan kale dayanıklılığı:{' '}
-                  {h.kaleler.find((x) => x.takim === h.kazanan)?.kalanCan ?? 0}
-                </p>
-              )}
+              <p className="text-sm text-slate-300">
+                {d.kusatan
+                  ? 'Sahada ayakta kalan tek kale zaferi aldı.'
+                  : d.siralama
+                      .map((k) => `${takimBilgisi(k.takim).ad}: ${k.dustu ? 'düştü' : `${k.kalanCan} can`}`)
+                      .join(' · ')}
+              </p>
             </div>
           </div>
         )}

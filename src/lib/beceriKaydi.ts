@@ -6,7 +6,7 @@ import { supabase } from './supabase'
 import { cihazKimligi } from './cihaz'
 import { tarayiciAilesi } from './beceriOzeti'
 
-export type BeceriOyunu = 'hedef' | 'nisan' | 'kavga'
+export type BeceriOyunu = 'hedef' | 'nisan' | 'kavga' | 'kale'
 
 /**
  * `sifir`: beceri ekranının açıldığı an (performance.now ölçeğinde), ekran açık değilse null. `bitti` true olunca kayıt

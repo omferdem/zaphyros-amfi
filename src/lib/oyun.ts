@@ -54,9 +54,10 @@ export const OYUNLAR: Record<OyunAnahtari, OyunBilgisi> = {
   kale: {
     ad: 'Kale kuşatması',
     emoji: '🏰',
-    nasil: 'Her takım kendi kalesini savunur ve rakip kaleyi kuşatır. Doğru cevaplar ordunu sur önüne taşır, mancınıklarla dış suru yıkıp iç kaleyi düşürür; savunan takım da doğru bildikçe kalkan açar.',
-    kural: 'Doğru cevaplar mancınık kurup rakip surları yıkar ve kaleyi kuşatır.',
-    baslat: 'Takımlı modu ve karşılıklı kale kuşatması sahnesini açar.',
+    nasil: 'Her takımın kendi kalesi vardır. Doğru bilen öğrenci 10 saniye içinde telefonundan hedef kaleyi seçer ve mancınık zamanlama atışı, asker hücumu ya da kalkan-onarım hamlesi yapar. Dış suru yıkıp iç kaleyi düşüren kazanır.',
+    kural: 'Doğru bil, komuta ver: mancınıkla nişan al, askerle hücum et ya da kalkan aç.',
+    beceri: true,
+    baslat: 'Takımlı modu ve stratejik kale kuşatması sahnesini açar.',
   },
   orman: {
     ad: "Orman'dan eve dönüş",
@@ -139,7 +140,7 @@ export const OYUN_ANLATIMI: Record<OyunAnahtari, string> = {
   takim: TAKIMLI_ANLATIM,
   halat: TAKIMLI_ANLATIM,
   kule: TAKIMLI_ANLATIM,
-  kale: TAKIMLI_ANLATIM,
+  kale: 'Soruyu doğru bilen 10 saniye içinde hedef kaleyi seçer; mancınık zamanlama atışı, asker hücumu ya da kalkan-onarım komutu verir.',
   ejderha: TAKIMLI_ANLATIM,
   merdiven: TAKIMLI_ANLATIM,
   hoca: TAKIMLI_ANLATIM,

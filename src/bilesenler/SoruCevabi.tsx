@@ -1,4 +1,5 @@
 import KavgaHamlesi from './KavgaHamlesi'
+import KaleHamlesi from './KaleHamlesi'
 import NisanAtisi from './NisanAtisi'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -289,11 +290,12 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
       {/* Beceri aşaması olan oyunlarda nişan ekranı; öteki oyunlarda hiçbir şey çizmez. Mermi biriktiği için bu soruyu
           cevaplamayan öğrenci de Keskin Nişancı'da atabilir */}
       {sonucta && sonucum && (
-        <HakAni goster={!!atis?.mod && sonucum.dogru === true && !atis.dur} hamle={atis?.mod === 'kavga'}>
-          {/* Yalnız oynanan oyunun atış ekranı sunucuya sorar; oyun bilinemiyorsa üçü de sorar */}
+        <HakAni goster={!!atis?.mod && sonucum.dogru === true && !atis.dur} hamle={atis?.mod === 'kavga' || atis?.mod === 'kale'}>
+          {/* Yalnız oynanan oyunun atış ekranı sunucuya sorar; oyun bilinemiyorsa hepsi sorar */}
           {sonucum.cevapladi && acilsin(atis, ['okculuk', 'dart']) && <HedefAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />}
           {acilsin(atis, ['nisan']) && <NisanAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.cevapladi && sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />}
           {sonucum.cevapladi && acilsin(atis, ['kavga']) && <KavgaHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur} />}
+          {sonucum.cevapladi && acilsin(atis, ['kale']) && <KaleHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur} />}
         </HakAni>
       )}
 

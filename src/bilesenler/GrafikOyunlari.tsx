@@ -12,11 +12,11 @@ import { roketHesapla, type RoketDurumu } from '../lib/roket'
 import { arenaHesapla, type ArenaDurumu } from '../lib/arena'
 import { type KuleDurumu } from '../lib/kule'
 import { kuleTurHesapla, type TakimOzeti } from '../lib/takimOyunlari'
-import { type KaleHaritasi } from '../lib/kaleHarita'
+import { type KaleKusatmaDurumu } from '../lib/kaleKusatma'
 import { OrmanSahnesi } from './OrmanSahnesi'
 import { KuleSantiyesi } from './KuleSantiyesi'
 import { ormanHesapla, type OrmanSonucu } from '../lib/orman'
-import { KaleHaritaSahnesi, kaleHaritaHesapla, kaleHaritaVerisi, type KaleHaritaGirdisi } from './KaleHaritasi'
+import { KaleHaritaSahnesi, kaleKusatmaDurumu, kaleKusatmaVerisi } from './KaleHaritasi'
 import Gorsel, { adIndeksi, arkaPlan } from './Gorsel'
 import { SILAHLAR, useRaund } from './Hareket'
 import { Sinema, merkez, rastgele } from './Sinema'
@@ -948,14 +948,14 @@ export function KuleSahnesi({ d, kucult, uyeler }: { d: KuleDurumu; kucult: () =
   return <KuleSantiyesi d={d} kucult={kucult} uyeler={uyeler} />
 }
 
-function KaleSahnesiAdli({ oturum, anahtar, d, kucult }: { oturum: string; anahtar: string | null; d: KaleHaritasi; kucult: () => void }) {
+function KaleSahnesiAdli({ oturum, anahtar, d, kucult }: { oturum: string; anahtar: string | null; d: KaleKusatmaDurumu; kucult: () => void }) {
   const { oyuncular } = useEnerjiler(oturum, anahtar)
-  return <KaleHaritaSahnesi h={d} takimSayisi={d.kaleler.length} kucult={kucult} askerler={oyuncular} />
+  return <KaleHaritaSahnesi d={d} takimSayisi={d.kaleler.length} kucult={kucult} askerler={oyuncular} />
 }
 
 // -------------------------------------------------------------------------------------------------- Kale kuşatması
 
-function kaleTelefonOzetiUret(d: KaleHaritasi): KaleTelefonOzeti {
+function kaleTelefonOzetiUret(d: KaleKusatmaDurumu): KaleTelefonOzeti {
   return {
     oynanan: d.oynanan,
     kaleler: d.kaleler.map((k) => ({
@@ -965,8 +965,8 @@ function kaleTelefonOzetiUret(d: KaleHaritasi): KaleTelefonOzeti {
       gedikAcildi: k.gedikAcildi,
       dustu: k.dustu,
       fetheden: k.fetheden,
-      kampKuruldu: k.kampKuruldu,
-      ilerlemeYuzde: Math.round(k.ilerlemeOrani * 100),
+      kampKuruldu: true,
+      ilerlemeYuzde: 100,
       sonVurus: k.sonVurus,
       sonHedef: k.sonHedef,
       sonAlinan: k.sonAlinan,
@@ -978,7 +978,7 @@ function kaleTelefonOzetiUret(d: KaleHaritasi): KaleTelefonOzeti {
 }
 
 /** Perdedeki kale durumunu her yeni soruda mevcut `atis:` kanalı üzerinden öğrenci telefonlarına duyurur (0 ek DB yükü). */
-function KaleTelefonYayini({ oturum, d }: { oturum: string; d: KaleHaritasi }) {
+function KaleTelefonYayini({ oturum, d }: { oturum: string; d: KaleKusatmaDurumu }) {
   const ozet = useMemo(() => kaleTelefonOzetiUret(d), [d])
   const damga = useMemo(
     () => `${ozet.oynanan}:${ozet.kaleler.map((k) => `${k.takim}-${k.sur}-${k.icKale}-${Number(k.dustu)}`).join(',')}`,
@@ -1002,28 +1002,30 @@ function KaleTelefonYayini({ oturum, d }: { oturum: string; d: KaleHaritasi }) {
 
 export function KalePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
   return (
-    <OyunKabugu<KaleHaritasi, KaleHaritaGirdisi>
+    <OyunKabugu<KaleKusatmaDurumu, KaleKusatmaDurumu>
       oyun="kale"
       baslik={`${OYUNLAR.kale.emoji} ${OYUNLAR.kale.ad}`}
       oturum={oturum}
       anahtar={anahtar}
       mod={mod}
-      getir={kaleHaritaVerisi}
-      hesapla={kaleHaritaHesapla}
+      getir={kaleKusatmaVerisi}
+      hesapla={kaleKusatmaDurumu}
       konum="bottom-28"
+      aralik={1500}
       perdeEtkisi={(d) => <KaleTelefonYayini oturum={oturum} d={d} />}
       ozet={(d) => {
         const en = d.siralama[0]
         return (
           <p className="text-sm">
             Biten soru {d.oynanan} / {d.toplamSoru} · önde{' '}
-            {en && (en.verilenHasar > 0 || en.hazirlik > 0) ? (
+            {en && (en.verilenHasar > 0 || en.sonOnarim > 0) ? (
               <>
                 <TakimAmblemi no={en.takim} /> {takimBilgisi(en.takim).ad} (kale {en.kalanCan})
               </>
             ) : (
               '-'
             )}
+            {d.bekleyen > 0 ? ` · ${d.bekleyen} kişi hamle seçiyor` : ''}
           </p>
         )
       }}

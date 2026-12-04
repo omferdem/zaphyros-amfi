@@ -60,19 +60,58 @@ describe('kale kuşatması strateji + beceri motoru', () => {
     expect(baskin.kaleler[1].sonAlinan).toBeGreaterThan(25)
   })
 
+  it('mancınık sağlam sura ağır vurur, hücum sağlam sura takılır ama yıkık surda iç kaleye ağır vurur', () => {
+    const suraMancinik = kaleKusatmaHesapla(
+      bazOzet([
+        {
+          adim: 's1',
+          dogru: { '1': 10, '2': 0 },
+          hamleler: [{ takim: 1, hamle: 'mancinik', hedef: 2, guc_ort: 75, kritik: 0, otomatik: false, teselli: false, sayi: 10 }],
+        },
+      ], 2),
+    )!
+    const suraHucum = kaleKusatmaHesapla(
+      bazOzet([
+        {
+          adim: 's1',
+          dogru: { '1': 10, '2': 0 },
+          hamleler: [{ takim: 1, hamle: 'hucum', hedef: 2, guc_ort: 100, kritik: 0, otomatik: false, teselli: false, sayi: 10 }],
+        },
+      ], 2),
+    )!
+    expect(suraMancinik.kaleler[1].sonAlinan).toBeGreaterThan(suraHucum.kaleler[1].sonAlinan * 2)
+
+    // Önce suru yık, sonra hücumla iç kaleye gir
+    const yikikSuraHucum = kaleKusatmaHesapla(
+      bazOzet([
+        {
+          adim: 's1',
+          dogru: { '1': 10, '2': 0 },
+          hamleler: [{ takim: 1, hamle: 'mancinik', hedef: 2, guc_ort: 95, kritik: 10, otomatik: false, teselli: false, sayi: 10 }],
+        },
+        {
+          adim: 's2',
+          dogru: { '1': 10, '2': 0 },
+          hamleler: [{ takim: 1, hamle: 'hucum', hedef: 2, guc_ort: 100, kritik: 0, otomatik: false, teselli: false, sayi: 10 }],
+        },
+      ], 2),
+    )!
+    expect(yikikSuraHucum.kaleler[1].sonAlinan).toBeGreaterThan(35)
+  })
+
   it('3 takımda düşmüş kale direnişle kurtulabilir ve tek ayakta kalan erken fetih kazanır', () => {
-    const tur = (adim: string, guc = 95) => ({
+    const tur = (adim: string, hamle: 'mancinik' | 'hucum') => ({
       adim,
       dogru: { '1': 10, '2': 0, '3': 0 },
       hamleler: [
-        { takim: 1, hamle: 'mancinik' as const, hedef: 2, guc_ort: guc, kritik: 10, otomatik: false, teselli: false, sayi: 10 },
+        { takim: 1, hamle, hedef: 2, guc_ort: 95, kritik: hamle === 'mancinik' ? 10 : 0, otomatik: false, teselli: false, sayi: 10 },
       ],
     })
     const d = kaleKusatmaHesapla(
       bazOzet([
-        tur('s1'),
-        tur('s2'),
-        tur('s3'), // 2. kale düşer
+        tur('s1', 'mancinik'), // dış sur sıfırlanır
+        tur('s2', 'hucum'), // iç kale 40 düşer
+        tur('s3', 'hucum'), // 2. kale düşer
         {
           adim: 's4',
           dogru: { '1': 0, '2': 5, '3': 0 },

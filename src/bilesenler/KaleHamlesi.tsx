@@ -373,10 +373,24 @@ export default function KaleHamlesi({
             </div>
           )}
 
-          {/* 3 Stratejik Hamle */}
+          {/* 3 Stratejik Hamle + hedefe göre canlı taktik ipucu */}
           <div className="flex-1 min-h-0 grid grid-rows-3 gap-2">
             {KALE_HAMLELERI.map((h) => {
               const info = KALE_HAMLE_BILGISI[h]
+              const hedefSur = secili ? surOf(secili) : 50
+              const benimSur = surOf(aktif.takim)
+              const ipucu =
+                h === 'mancinik'
+                  ? hedefSur > 0
+                    ? { yazi: '⭐ Sur sağlam: ×1,5', sinif: 'bg-amber-400/25 text-amber-200 border-amber-300/50' }
+                    : { yazi: 'İç kaleye zayıf (×0,6)', sinif: 'bg-white/10 text-slate-300 border-white/15' }
+                  : h === 'hucum'
+                    ? hedefSur === 0
+                      ? { yazi: '🔥 Sur yıkık: İç kaleye ×1,8!', sinif: 'bg-rose-400/30 text-rose-100 border-rose-300/60' }
+                      : { yazi: 'Mancınık kuranı basar ×1,4', sinif: 'bg-white/10 text-slate-300 border-white/15' }
+                    : benimSur <= 20
+                      ? { yazi: '⚠️ Surun zayıf: +10 onar!', sinif: 'bg-sky-400/30 text-sky-100 border-sky-300/60' }
+                      : { yazi: 'Gelen hasarı %60 keser', sinif: 'bg-white/10 text-slate-300 border-white/15' }
               return (
                 <button
                   key={h}
@@ -401,8 +415,11 @@ export default function KaleHamlesi({
                   <span className="text-4xl shrink-0" aria-hidden>
                     {info.emoji}
                   </span>
-                  <span className="min-w-0">
-                    <span className="block font-display font-extrabold text-xl leading-tight">{info.ad}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="font-display font-extrabold text-lg sm:text-xl leading-tight truncate">{info.ad}</span>
+                      <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${ipucu.sinif}`}>{ipucu.yazi}</span>
+                    </span>
                     <span className="block text-xs text-slate-200/90 leading-snug mt-0.5">{info.kural}</span>
                   </span>
                 </button>

@@ -1,5 +1,18 @@
 # Sürüm Geçmişi
 
+## v0.91.2 (5 Aralık 2026)
+Yeni veritabanı değişikliği yok (`0072_kale_kusatma.sql` v0.91.0'da eklendi).
+
+**Kale Kuşatması: keskin komutan rolleri ve canlı taktik ipuçları**
+- [kaleKusatma.ts](src/lib/kaleKusatma.ts): Mancınık, Kılıçlı Hücum ve Savunma rolleri net biçimde ayrıştırıldı:
+  - **🪨 Mancınık (Sur Yıkıcı):** Sağlam dış sura `×1,5` ağır hasar (KRİTİK `×1,45`), sursuz iç kaleye `×0,6` zayıf hasar.
+  - **⚔️ Kılıçlı Hücum (Fetih & Baskın):** Sağlam sura takılır (`×0,5`), sur yıkıkken iç kaleye `×1,8` bitirici hasar vurur; o tur mancınık kuran rakip kampa `×1,4` baskın atar.
+  - **🛡️ Kalkan & Sur Onarımı:** Gelen hasarı `%60` keser, suru `+10` onarır.
+- [KaleHamlesi.tsx](src/bilesenler/KaleHamlesi.tsx): Seçili hedef kalenin sur durumuna ve kendi kalesinin canına göre her hamle kartında canlı taktik ipucu rozeti (`⭐ Sur sağlam: ×1,5`, `🔥 Sur yıkık: İç kaleye ×1,8!`, `⚠️ Surun zayıf: +10 onar!`) gösterilir.
+
+**Kanıt**
+- `vitest run`: 59/59 dosya, 286/286 test geçti; `npm run lint`: 0 hata; `npm run build` temiz.
+
 ## v0.91.1 (5 Aralık 2026)
 Yeni veritabanı değişikliği yok.
 

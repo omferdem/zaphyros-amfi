@@ -14,22 +14,22 @@ export const TOPLAM_DAYANIKLILIK = SUR_TAM + KALE_TAM
 
 export const KALE_HAMLE_BILGISI: Record<KaleHamleTuru, { ad: string; emoji: string; kisa: string; kural: string }> = {
   mancinik: {
-    ad: 'Mancınık Atışı',
+    ad: 'Mancınık (Sur Yıkıcı)',
     emoji: '🪨',
     kisa: 'Mancınık',
-    kural: 'Zamanlama barıyla nişan al! Dış sura ×1,25, tam isabette KRİTİK ×1,45 vurur.',
+    kural: 'Zamanlama barıyla at! Dış sura ×1,5 vurur (KRİTİK ×1,45), iç kaleye zayıf kalır.',
   },
   hucum: {
-    ad: 'Hücum Emri',
+    ad: 'Kılıçlı Hücum (Fetih)',
     emoji: '⚔️',
     kisa: 'Hücum',
-    kural: 'Askerlerini kaleye yolla! Kırık surda iç kaleye ×1,5, mancınık kampına baskın vurur.',
+    kural: 'Yıkık surda iç kaleye ×1,8 vurur, mancınık kuranı basar (×1,4). Sağlam sura takılır.',
   },
   savunma: {
-    ad: 'Kalkan & Onarım',
+    ad: 'Kalkan & Sur Onarımı',
     emoji: '🛡️',
     kisa: 'Savunma',
-    kural: 'Gelen taş ve hücumları %60 keser, dış suru onarır. Düşmüş kaleyi direnişle kurtarır.',
+    kural: 'Gelen taş ve hücumu %60 keser, dış surunu +10 onarır. Düşen kaleyi kurtarır.',
   },
 }
 
@@ -266,16 +266,21 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
         let kritik = false
         let baskinVurdu = false
         if (h.hamle === 'mancinik') {
+          // Mancınık = Sur Yıkıcı: dış sura ×1,5, sursuz iç kaleye ×0,6
           const der = mancinikDerecesi(h.guc_ort)
-          const surBonusu = hedefBastaSur > 0 ? 1.25 : 1
-          ham = 26 * pay * der.carpan * surBonusu
+          const surCarpani = hedefBastaSur > 0 ? 1.5 : 0.6
+          ham = 24 * pay * der.carpan * surCarpani
           kritik = h.kritik > 0 || der.kritik
         } else {
-          // Hücum: kırık surda iç kaleye ×1.5, mancınık kuran rakibe ×1.35 baskın!
-          const icKaleBonusu = hedefBastaSur === 0 ? 1.5 : 1
-          const kampBaskini = hedefBaskin === 'mancinik' ? 1.35 : 1
-          baskinVurdu = kampBaskini > 1
-          ham = 22 * pay * icKaleBonusu * kampBaskini
+          // Kılıçlı Hücum = Kale Fethedici & Baskıncı:
+          // - Sur yıkılmışsa iç kaleye ×1,8 bitirici hasar
+          // - Rakip o tur mancınık kuruyorsa kampa ×1,4 baskın
+          // - Sur sağlam ve rakip mancınık kurmuyorsa duvara takılır (×0,5)
+          const surYikik = hedefBastaSur === 0
+          const kampBaskini = hedefBaskin === 'mancinik'
+          baskinVurdu = kampBaskini
+          const carpan = surYikik ? (kampBaskini ? 2.1 : 1.8) : kampBaskini ? 1.4 : 0.5
+          ham = 22 * pay * carpan
         }
 
         const anahtar = `${hedefNo}:${h.hamle}`

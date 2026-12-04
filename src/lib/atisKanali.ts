@@ -16,6 +16,28 @@ export interface OyunDurumu {
   dur: boolean
 }
 
+export interface KaleTelefonSatiri {
+  takim: number
+  sur: number
+  icKale: number
+  gedikAcildi: boolean
+  dustu: boolean
+  fetheden: number | null
+  kampKuruldu: boolean
+  ilerlemeYuzde: number
+  sonVurus: number
+  sonHedef: number | null
+  sonAlinan: number
+  sonKalkan: boolean
+  sonOnarim: number
+  kurtardi: boolean
+}
+
+export interface KaleTelefonOzeti {
+  oynanan: number
+  kaleler: KaleTelefonSatiri[]
+}
+
 /** Sunucu yanıt vermezse null döner (önceki bilgi korunur) */
 export async function oyunDurumuSor(oturum: string): Promise<OyunDurumu | null> {
   const { data, error } = await supabase.rpc('oyun_kurali', { p_session: oturum })
@@ -27,11 +49,15 @@ export async function oyunDurumuSor(oturum: string): Promise<OyunDurumu | null> 
 
 /** `anahtar` (adım) değişince ya da hocadan haber gelince yeniden sorar; `isinma` ısınma çağrısında artar. `bilinen`:
  * sunucudan en az bir yanıt alındı */
-export function useOyunDurumu(oturum: string, anahtar: string): OyunDurumu & { isinma: number; bilinen: boolean } {
+export function useOyunDurumu(
+  oturum: string,
+  anahtar: string,
+): OyunDurumu & { isinma: number; bilinen: boolean; kale: KaleTelefonOzeti | null } {
   const [d, setD] = useState<OyunDurumu>({ mod: null, dur: false })
   const [bilinen, setBilinen] = useState(false)
   const [haber, setHaber] = useState(0)
   const [isinma, setIsinma] = useState(0)
+  const [kale, setKale] = useState<KaleTelefonOzeti | null>(null)
   // Her soruda bütün sınıf sormaz: oyun değişince hoca haber verir; haber kaçarsa bilgi en çok bir buçuk dakika eskir
   const sonSoru = useRef({ an: 0, haber: -1, oturum: '' })
   // Durdurma yalnız verildiği soru içindir: sunucu yeniden sorulmadan da sonraki soruda kalkar
@@ -59,6 +85,7 @@ export function useOyunDurumu(oturum: string, anahtar: string): OyunDurumu & { i
     }
   }, [oturum, anahtar, haber])
   useEffect(() => {
+    setKale(null)
     const kanal = supabase
       .channel(kanalAdi(oturum))
       .on('broadcast', { event: 'dur' }, () => setHaber((h) => h + 1))
@@ -66,12 +93,19 @@ export function useOyunDurumu(oturum: string, anahtar: string): OyunDurumu & { i
         setHaber((h) => h + 1)
         setIsinma((n) => n + 1)
       })
+      .on('broadcast', { event: 'kale' }, ({ payload }) => {
+        const v = payload as KaleTelefonOzeti | null
+        setKale(v && Array.isArray(v.kaleler) && v.kaleler.length > 0 && v.oynanan > 0 ? v : null)
+      })
       .subscribe()
     return () => {
       void supabase.removeChannel(kanal)
     }
   }, [oturum])
-  return { ...d, dur: d.dur && durAdimi === anahtar, isinma, bilinen }
+  return { ...d, dur: d.dur && durAdimi === anahtar, isinma, bilinen, kale }
 }
 
 export const atisHaberi = (oturum: string, olay: 'dur' | 'isinma') => yayinGonder(kanalAdi(oturum), olay, { t: Date.now() })
+
+export const kaleDurumuYayinla = (oturum: string, ozet: KaleTelefonOzeti) =>
+  yayinGonder(kanalAdi(oturum), 'kale', ozet as unknown as Record<string, unknown>)

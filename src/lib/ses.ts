@@ -9,7 +9,7 @@ import { type Calan, muzikCal, stinger } from './ses2/calar'
 import { OYUN_MUZIGI, TARZLAR, type TarzAdi } from './ses2/muzik'
 import { KATMAN, useUstKatman } from './katmanlar'
 
-export type Ses = 'tik' | 'dogru' | 'yanlis' | 'zafer' | 'yenilgi' | 'geri' | 'sure_bitti' | 'whoosh' | 'alkis' | 'baslat' | 'vurus' | 'kukreme' | 'kurt' | 'roket' | 'dusus'
+export type Ses = 'tik' | 'dogru' | 'yanlis' | 'zafer' | 'yenilgi' | 'geri' | 'sure_bitti' | 'whoosh' | 'alkis' | 'baslat' | 'vurus' | 'kukreme' | 'kurt' | 'roket' | 'dusus' | 'gedik' | 'fetih'
 
 const SES_ANAHTARI = 'amfi_ses'
 const MUZIK_ANAHTARI = 'amfi_muzik'
@@ -89,7 +89,7 @@ export function sesCal(ad: Ses): void {
   try {
     yeniEfekt(hazirla(), ad)
     // Büyük darbelerde perde sarsılır
-    if (ad === 'vurus') ekranSars()
+    if (ad === 'vurus' || ad === 'gedik' || ad === 'fetih') ekranSars()
     if (ad === 'dusus') setTimeout(ekranSars, 620)
   } catch {
     // Ses desteklenmiyorsa oyun yine çalışır

@@ -1,0 +1,117 @@
+[
+  {
+    "ad": "kumanda nişan oyununu isteyebilir",
+    "gecti": true,
+    "ayrinti": "{\"durum\":\"tamam\"}"
+  },
+  {
+    "ad": "lobide teselli açılınca tura yazılır",
+    "gecti": true,
+    "ayrinti": "{\"teselli\":true,\"mod\":\"nisan\"}"
+  },
+  {
+    "ad": "soru 1: dürbün açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "ilk doğru cevap bir mermi verir",
+    "gecti": true,
+    "ayrinti": "1"
+  },
+  {
+    "ad": "kısa dokunuş atış sayılmaz",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "küçük telefonda dürbün ve açıklama ekrana sığar",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "soru 1: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "Iska Soru +983 · Atış +0 Toplam nişan puanın: 0 Titreşimi kapat"
+  },
+  {
+    "ad": "soru 2: dürbün açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "soru 2: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "Iska Soru +979 · Atış +0 Süre doldu: otomatik atış, puanı yarım. Toplam nişan puanın: 0 Titreşimi kapat"
+  },
+  {
+    "ad": "soru 4: dürbün açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "kullanılmayan mermi birikir",
+    "gecti": true,
+    "ayrinti": "2"
+  },
+  {
+    "ad": "soru 4: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "Iska Soru +984 · Atış +0 Toplam nişan puanın: 0 Titreşimi kapat"
+  },
+  {
+    "ad": "soru 5: dürbün açılır",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "yanlış cevaba teselli mermisi",
+    "gecti": true,
+    "ayrinti": "1"
+  },
+  {
+    "ad": "soru 5: telefonda atış sonucu",
+    "gecti": true,
+    "ayrinti": "Iska Soru +0 · Atış +0 Toplam nişan puanın: 0 Titreşimi kapat"
+  },
+  {
+    "ad": "finalde Nişancı ödülü ve kazanan takım",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "telefon finalinde nişan puanı",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "65 atış, puanlar formüle uyuyor",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "isabet eden atış var",
+    "gecti": true,
+    "ayrinti": "24"
+  },
+  {
+    "ad": "süre dolunca otomatik atış",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "harcanan mermi hakkı geçmez",
+    "gecti": true,
+    "ayrinti": ""
+  },
+  {
+    "ad": "3 takım, takım puanı üye atışlarının toplamı",
+    "gecti": true,
+    "ayrinti": "539 / 539"
+  },
+  {
+    "ad": "sayfa hatası yok",
+    "gecti": true,
+    "ayrinti": ""
+  }
+]

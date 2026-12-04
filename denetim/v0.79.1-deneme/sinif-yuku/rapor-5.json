@@ -1,0 +1,105 @@
+{
+  "n": 5,
+  "adres": "https://zapedu.app/",
+  "basladi": "2026-12-01T12:15:01.934Z",
+  "oyunlar": [
+    {
+      "oyun": "dart",
+      "sonuc": "bitti",
+      "soru": "3/3",
+      "sureDk": 1.6,
+      "soruGorme": "15/15",
+      "cevap": 15,
+      "atis": 12,
+      "ulasmaP50": 96,
+      "ulasmaP95": 568,
+      "istekDakika": 441,
+      "telefonBasiDakika": 37,
+      "hata": 0,
+      "yanitP50": 92,
+      "yanitP95": 139,
+      "enYavas": [
+        [
+          "rpc/cevap_ver",
+          451,
+          15
+        ],
+        [
+          "rpc/rozetler_goster",
+          437,
+          1
+        ],
+        [
+          "oyun_turlari",
+          377,
+          1
+        ],
+        [
+          "session_players",
+          229,
+          9
+        ],
+        [
+          "rpc/oyun_kurali",
+          214,
+          15
+        ],
+        [
+          "rpc/sinif_durumum",
+          205,
+          25
+        ]
+      ]
+    },
+    {
+      "oyun": "nisan",
+      "sonuc": "bitti",
+      "soru": "3/3",
+      "sureDk": 1.6,
+      "soruGorme": "15/15",
+      "cevap": 15,
+      "atis": 11,
+      "ulasmaP50": 62,
+      "ulasmaP95": 593,
+      "istekDakika": 434,
+      "telefonBasiDakika": 37,
+      "hata": 0,
+      "yanitP50": 92,
+      "yanitP95": 128,
+      "enYavas": [
+        [
+          "rpc/oyun_kurali",
+          226,
+          15
+        ],
+        [
+          "session_players",
+          224,
+          9
+        ],
+        [
+          "rpc/nisan_gonder",
+          197,
+          11
+        ],
+        [
+          "rpc/nisan_benim",
+          181,
+          16
+        ],
+        [
+          "sessions",
+          169,
+          13
+        ],
+        [
+          "rpc/nisan_baslat",
+          163,
+          15
+        ]
+      ]
+    }
+  ],
+  "durduruldu": null,
+  "sayfaHatalari": []
+}

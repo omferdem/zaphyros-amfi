@@ -48,7 +48,7 @@ end $$;
 reset role;
 update public.sessions set soru_durum = 'sonuc' where id = current_setting('t60.sid')::uuid;
 
--- Birinci ve ikinci öğrenci aynı hedefi vurur: önce atan tam, sonraki yarım
+-- Birinci ve ikinci öğrenci aynı hedefi vurur: önce atan tam, sonraki yarım (0071 sonrası %70)
 select set_config('t60.x', h.x::text, false), set_config('t60.y', h.y::text, false), set_config('t60.p', h.puan::text, false)
 from ozel.nisan_hedefleri(ozel.nisan_tohumu(current_setting('t60.a0')::uuid), 100) h
 where h.x between 0 and 160 order by h.puan desc, h.no limit 1;
@@ -72,7 +72,7 @@ begin
   perform nisan_baslat(sid, 'nisan-ikinci0');
   perform nisan_gonder(sid, 'nisan-ikinci0', jsonb_build_array(at));
   assert (nisan_benim(sid, 'nisan-birinci') ->> 'puan')::int = current_setting('t60.p')::int, 'HATA: ilk tam';
-  assert (nisan_benim(sid, 'nisan-ikinci0') ->> 'puan')::int = round(current_setting('t60.p')::int / 2.0), 'HATA: sonraki yarim ' || nisan_benim(sid, 'nisan-ikinci0')::text;
+  assert (nisan_benim(sid, 'nisan-ikinci0') ->> 'puan')::int = round(current_setting('t60.p')::int * 0.7), 'HATA: sonraki yuzde 70 (0071) ' || nisan_benim(sid, 'nisan-ikinci0')::text;
   assert nisan_goster(sid) ->> 'hata' = 'yetki_yok', 'HATA: ogrenci perdeyi okudu';
 end $$;
 reset role;

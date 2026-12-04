@@ -1,5 +1,22 @@
 # Sürüm Geçmişi
 
+## v0.90.0 (4 Aralık 2026)
+`0071_nisan_zorluk.sql` PGlite testinden geçti (`npm run sql-test`, `supabase/kurulum.sql` güncellendi); canlı Supabase'e Actions > Supabase işlemleri > `sql-dosyasi` (`supabase/migrations/0071_nisan_zorluk.sql`) ile uygulanabilir.
+
+**Kale kuşatması: karşılıklı kale kuşatma motoru**
+- Eski tek merkez kale ve 36 dilimli düzen kaldırıldı; her takımın kendi kalesi (`50` dış sur + `50` iç kale = `100`) ve kuşatma ordusu var (`src/lib/kaleHarita.ts`).
+- İki aşamalı oyun döngüsü: doğru cevap oranıyla önce rakip sur önüne yürüyüp mancınık kampı kurulur, ardından mancınıklar dış suru yıkar ve iç kaleyi kuşatır. Hesap üye başına doğru oranıyla (`dogru / uye`) yapılır; kalabalık takım avantaj sağlamaz.
+- Savunma ve geri dönüş: %50 ve üzeri doğru bilen takım kalkan açarak gelen hasarı %40'a kadar azaltır, %80 ve üzeri bilirse surlarını +5 onarır. 3 ve daha fazla takımda düşen bir kale %60 doğruyla direniş başlatıp 25 iç kaleyle kurtulabilir. Sahada tek kale ayakta kalırsa oyun erken fetihle biter.
+- Perde sahnesi (`src/bilesenler/KaleHaritasi.tsx`): tam ekran harita, üstte her takımın sur/iç kale HUD kartları, parabolik mancınık taşları, gedik ateşi, kale sarsıntısı ve altta takımlarına göre dizilmiş asker sırası.
+- Öğrenci telefonu (`SoruCevabi.tsx`, `atisKanali.ts`, `GrafikOyunlari.tsx`): soru sonuç ekranında mevcut `atis:` Broadcast kanalı üzerinden sıfır ek veritabanı yüküyle `Kalen: 🛡️35 · 🏰50` ve son tur durumu gösterilir.
+- Sesler (`ses.ts`, `efektler.ts`): dış sur yıkılışında `gedik`, kale fethinde `fetih` ses efekti eklendi; eski ölü `kale.ts`, `kale.test.ts` ve `KaleSahnesi` kaldırıldı.
+
+**Keskin Nişancı zorluk ve denge (`0071_nisan_zorluk.sql`)**
+- `sessions.oyun_zorluk` ve `nisan_haklari.zorluk` (`kolay | orta | zor`) ile hedef yarıçapı (1,5 / 1,3 / 1,0), hedef hızı (0,6 / 0,75 / 1,0) ve atış süresi (12 / 10 / 8 sn) dengelendi; altın hedef hızı 42'den 30'a indi, aynı hedefi sonradan vuranın puanı %70 oldu (`src/lib/nisan.ts`, `src/lib/nisan.test.ts`, `supabase/test/0071_nisan_zorluk_test.sql`, `scripts/nisan-simulasyon.mjs`).
+
+**Kanıt**
+- `vitest run`: 58 dosya, 280 test geçti; `npm run lint`: 0 hata; `npm run build` temiz; `npm run sql-test`: 0001-0071 tüm migration ve SQL testleri geçti; `gorsel-denetim --durum oyun-kale` ve `isim-testi --oyun kale`: 0 ihlal.
+
 ## v0.89.0 (2 Aralık 2026)
 `0070_sure_ezme.sql` PGlite testinden ve canlıda geri alınan denemeden geçti (8 fonksiyonda yama uygulandı), hocanın onayıyla uygulandı.
 

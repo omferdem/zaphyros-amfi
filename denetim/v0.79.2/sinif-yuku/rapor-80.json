@@ -1,0 +1,56 @@
+{
+  "n": 80,
+  "adres": "http://localhost:4200/",
+  "basladi": "2026-12-01T13:30:13.586Z",
+  "oyunlar": [
+    {
+      "oyun": "dart",
+      "sonuc": "bitti",
+      "soru": "6/6",
+      "sureDk": 3.1,
+      "soruGorme": "480/480",
+      "cevap": 480,
+      "atis": 339,
+      "ulasmaP50": 332,
+      "ulasmaP95": 626,
+      "istekDakika": 1807,
+      "telefonBasiDakika": 19,
+      "hata": 0,
+      "yanitP50": 89,
+      "yanitP95": 636,
+      "enYavas": [
+        [
+          "rpc/benim_sonucum",
+          1727,
+          560
+        ],
+        [
+          "session_players",
+          1553,
+          12
+        ],
+        [
+          "responses",
+          1356,
+          35
+        ],
+        [
+          "rpc/hedef_baslat",
+          777,
+          480
+        ],
+        [
+          "rpc/oturum_bilgisi",
+          479,
+          286
+        ],
+        [
+          "rpc/hedef_benim",
+          446,
+          419
+        ]
+      ]
+    }
+  ],
+  "durduruldu": null
+}

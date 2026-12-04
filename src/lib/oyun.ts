@@ -54,9 +54,9 @@ export const OYUNLAR: Record<OyunAnahtari, OyunBilgisi> = {
   kale: {
     ad: 'Kale kuşatması',
     emoji: '🏰',
-    nasil: 'Ortada hedef kale, etrafında toprak hücreleri var. Her öğrenci 2 doğruda 1 hücre alır; boş toprak bitince rakibin komşu hücresi ele geçirilir. İç halkayı tamamen tutan takım kaleyi kuşatır.',
-    kural: 'Her iki doğru bir toprak hücresi kazandırır; iç halkayı tutan kaleyi kuşatır.',
-    baslat: 'Takımlı modu ve kale kuşatması haritasını açar.',
+    nasil: 'Her takım kendi kalesini savunur ve rakip kaleyi kuşatır. Doğru cevaplar ordunu sur önüne taşır, mancınıklarla dış suru yıkıp iç kaleyi düşürür; savunan takım da doğru bildikçe kalkan açar.',
+    kural: 'Doğru cevaplar mancınık kurup rakip surları yıkar ve kaleyi kuşatır.',
+    baslat: 'Takımlı modu ve karşılıklı kale kuşatması sahnesini açar.',
   },
   orman: {
     ad: "Orman'dan eve dönüş",

@@ -121,6 +121,30 @@ export const YENI_EFEKTLER: Record<Ses, (m: Motor, t: number) => number> = {
     m.gurultu(t, { t: 0.55, sure: 0.7, seviye: 0.06, suzgec: 'highpass', f: 6000, yanki: 0.5 })
     return 1.5
   },
+  gedik: (m, t) => {
+    // Ağır taş sur çöküşü + kırılma çatırtısı + uyarı borusu
+    m.ton(t, { f: 145, son: 34, sure: 0.48, seviye: 0.42, atak: 0.002 })
+    m.gurultu(t, { sure: 0.55, seviye: 0.28, suzgec: 'lowpass', f: 1800, son: 180, atak: 0.003, yanki: 0.45 })
+    for (let i = 0; i < 4; i++) {
+      m.gurultu(t, { t: 0.08 + i * 0.09, sure: 0.07, seviye: 0.14, suzgec: 'bandpass', f: 1400 - i * 220, q: 2.2, atak: 0.002 })
+    }
+    m.ton(t, { t: 0.18, tur: 'sawtooth', f: 220, son: 174.61, sure: 0.75, seviye: 0.11, atak: 0.04, suzgec: 950, titrek: [6, 0.01], yanki: 0.45 })
+    return 1.15
+  },
+  fetih: (m, t) => {
+    // Kale fethi: savaş davulu vuruşu ve yükselen kuşatma borusu (C4 -> G4 -> C5)
+    m.ton(t, { f: 130, son: 38, sure: 0.38, seviye: 0.38, atak: 0.002 })
+    m.gurultu(t, { sure: 0.22, seviye: 0.2, suzgec: 'lowpass', f: 1500, son: 240, atak: 0.002, yanki: 0.35 })
+    ;[
+      [C4, 0.04, 0.24],
+      [G4, 0.26, 0.26],
+      [C5, 0.5, 0.85],
+    ].forEach(([f, g, s], i) => {
+      m.ton(t, { t: g, tur: 'sawtooth', f, sure: s, seviye: 0.11, atak: 0.02, suzgec: 2400, titrek: i === 2 ? [5.5, 0.007] : undefined, yanki: 0.45 })
+      m.ton(t, { t: g, tur: 'triangle', f: f * 0.5, sure: s, seviye: 0.08, atak: 0.02 })
+    })
+    return 1.5
+  },
 }
 
 /** Efekti çalar ve süresince müziği kısar */

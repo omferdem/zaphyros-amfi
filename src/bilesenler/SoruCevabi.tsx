@@ -6,12 +6,14 @@ import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu, PuanSatiri } from '../lib/tipler'
 import { ZE_SIKLAR, bitisAni } from '../lib/yarisma'
 import Konfeti from './Konfeti'
-import UiGorsel from './UiGorsel'
+import UiGorsel, { TakimAmblemi } from './UiGorsel'
 import HedefAtisi from './HedefAtisi'
 import HakAni from './HakAni'
 import FazSeridi from './FazSeridi'
 import IsinmaKarti, { isinmaGoruldu } from './IsinmaKarti'
 import type { OyunAnahtari } from '../lib/oyun'
+import type { KaleTelefonOzeti, KaleTelefonSatiri } from '../lib/atisKanali'
+import { takimBilgisi } from '../lib/takim'
 import { titret } from '../lib/titresim'
 import { PUANIM_OLAYI } from '../lib/yoklamaAraligi'
 import { ENERJIM_OLAYI, SONUC_YAYILIMI, telefonSonucu } from '../lib/telefonSonucu'
@@ -47,11 +49,25 @@ function cevapAnahtari(adim: string) {
   return `amfi_cevap_${adim}`
 }
 
+function kaleDurumMetni(k: KaleTelefonSatiri): { metin: string; sinif: string } {
+  if (k.dustu) return { metin: k.fetheden ? `🚩 ${takimBilgisi(k.fetheden).ad} kuşattı!` : '🚩 Kalen kuşatıldı!', sinif: 'text-rose-300' }
+  if (k.kurtardi) return { metin: '⚔️ Kalen kurtarıldı!', sinif: 'text-emerald-300' }
+  if (k.gedikAcildi && k.sonAlinan > 0) return { metin: '💥 Dış sur yıkıldı!', sinif: 'text-amber-300' }
+  if (k.sonVurus > 0 && k.sonHedef !== null) {
+    return { metin: `🪨 ${takimBilgisi(k.sonHedef).ad} −${k.sonVurus}${k.sonKalkan ? ' · 🛡️ Kalkan' : ''}`, sinif: 'text-emerald-300' }
+  }
+  if (k.sonOnarim > 0) return { metin: `🔧 Sur +${k.sonOnarim} onarıldı`, sinif: 'text-sky-300' }
+  if (k.sonKalkan) return { metin: '🛡️ Savunma kalkanı', sinif: 'text-sky-300' }
+  if (!k.kampKuruldu) return { metin: `🏕️ Yürüyüş %${k.ilerlemeYuzde}`, sinif: 'text-amber-200' }
+  if (k.sonAlinan > 0) return { metin: `🔥 Kalene −${k.sonAlinan}`, sinif: 'text-rose-300' }
+  return { metin: '⚔️ Mancınık hazır', sinif: 'text-slate-300' }
+}
+
 /**
  * Öğrenci telefonunda bilgi yarışması sorusu. Yoklaması alınan öğrenci adıyla yarışır;
  * yoklamasız derste önce takma ad sorulur.
  */
-export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, atis }: { oturum: string; adim: SoruAdimi; yoklamali: boolean; /** Ders oturumu (ders dışı etkinlik değil): kodla giren öğrenci numarasını yazar, yalnızca kimlik içindir, yoklama yazmaz */ numarali?: boolean; /** Perdedeki oyunun atış ya da hamle aşaması (yoksa mod null) */ atis?: { mod: OyunAnahtari | null; dur: boolean; bilinen: boolean } }) {
+export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, atis }: { oturum: string; adim: SoruAdimi; yoklamali: boolean; /** Ders oturumu (ders dışı etkinlik değil): kodla giren öğrenci numarasını yazar, yalnızca kimlik içindir, yoklama yazmaz */ numarali?: boolean; /** Perdedeki oyunun atış ya da hamle aşaması (yoksa mod null) ve kale özeti */ atis?: { mod: OyunAnahtari | null; dur: boolean; bilinen: boolean; kale?: KaleTelefonOzeti | null } }) {
   const [takmaAd, setTakmaAd] = useState(() => oku(takmaAdAnahtari(oturum)))
   const [secim, setSecim] = useState<number | null>(() => {
     const k = oku(cevapAnahtari(adim.id))
@@ -60,8 +76,22 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
   const [hata, setHata] = useState<string | null>(null)
   const [adSor, setAdSor] = useState(false)
   const [sonucum, setSonucum] = useState<Sonucum | null>(null)
+  const [takim, setTakim] = useState<number | null>(() => {
+    if (typeof document === 'undefined') return null
+    const t = Number(document.querySelector('[data-denetim="telefon-enerji"]')?.getAttribute('data-takim'))
+    return Number.isFinite(t) && t > 0 ? t : null
+  })
   const [bitis, setBitis] = useState(() => bitisAni(adim.kalan_ms))
   const [simdi, setSimdi] = useState(Date.now())
+
+  useEffect(() => {
+    const dinle = (e: Event) => {
+      const t = (e as CustomEvent<{ takim?: number | null } | null>).detail?.takim
+      if (typeof t === 'number' && t > 0) setTakim(t)
+    }
+    window.addEventListener(ENERJIM_OLAYI, dinle)
+    return () => window.removeEventListener(ENERJIM_OLAYI, dinle)
+  }, [])
 
   // Sunucudan her yeni kalan süre geldiğinde (soru yeniden açıldıysa da) sayaç düzeltilir.
   useEffect(() => {
@@ -86,6 +116,8 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
         const s = v?.sonucum as (Sonucum & { hata?: string }) | null | undefined
         if (iptal || !s || s.hata) return
         setSonucum(s)
+        const enerjiTakim = (v?.enerji as { takim?: number | null } | null | undefined)?.takim
+        if (typeof enerjiTakim === 'number' && enerjiTakim > 0) setTakim(enerjiTakim)
         // Üstteki kimlik şeridi puanı ve enerjiyi buradan alır; aynı şeyi sunucuya iki kez sormaz
         window.dispatchEvent(new CustomEvent(PUANIM_OLAYI, { detail: s }))
         window.dispatchEvent(new CustomEvent(ENERJIM_OLAYI, { detail: v?.enerji }))
@@ -231,6 +263,27 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
           </div>
         </div>
       )}
+      {sonucta && takim !== null && atis?.kale && atis.kale.oynanan > 0 && (() => {
+        const benimKalem = atis.kale.kaleler.find((x) => x.takim === takim)
+        if (!benimKalem) return null
+        const durum = kaleDurumMetni(benimKalem)
+        return (
+          <div
+            data-denetim="telefon-kale"
+            className={`glass-panel px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs ${
+              benimKalem.dustu ? 'border-rose-400/40 bg-rose-500/10' : benimKalem.gedikAcildi ? 'border-amber-400/40 bg-amber-500/10' : ''
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <TakimAmblemi no={benimKalem.takim} boyut={20} />
+              <span className="font-bold text-white whitespace-nowrap tabular-nums">
+                Kalen: 🛡️{benimKalem.sur} · 🏰{benimKalem.icKale}
+              </span>
+            </div>
+            <span className={`font-bold truncate ${durum.sinif}`}>{durum.metin}</span>
+          </div>
+        )
+      })()}
       {sonucta && sonucum === null && <p className="text-slate-400 text-sm text-center">Sonuç geliyor…</p>}
       {sonucta && sonucum?.dogru && <Konfeti adet={36} />}
       {/* Beceri aşaması olan oyunlarda nişan ekranı; öteki oyunlarda hiçbir şey çizmez. Mermi biriktiği için bu soruyu

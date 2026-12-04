@@ -1,0 +1,105 @@
+{
+  "n": 80,
+  "adres": "https://zapedu.app/",
+  "basladi": "2026-12-01T12:19:19.862Z",
+  "oyunlar": [
+    {
+      "oyun": "dart",
+      "sonuc": "bitti",
+      "soru": "6/6",
+      "sureDk": 3,
+      "soruGorme": "480/480",
+      "cevap": 480,
+      "atis": 368,
+      "ulasmaP50": 357,
+      "ulasmaP95": 651,
+      "istekDakika": 3141,
+      "telefonBasiDakika": 36,
+      "hata": 0,
+      "yanitP50": 97,
+      "yanitP95": 1516,
+      "enYavas": [
+        [
+          "rpc/oyun_kurali",
+          8192,
+          480
+        ],
+        [
+          "rpc/takim_durumum",
+          7648,
+          755
+        ],
+        [
+          "rpc/sinif_durumum",
+          7566,
+          755
+        ],
+        [
+          "session_players",
+          6910,
+          12
+        ],
+        [
+          "rpc/cevap_ver",
+          4890,
+          480
+        ],
+        [
+          "rpc/oturum_quizi",
+          2877,
+          641
+        ]
+      ]
+    },
+    {
+      "oyun": "nisan",
+      "sonuc": "durduruldu",
+      "soru": "2/6",
+      "sureDk": 3.7,
+      "soruGorme": "240/160",
+      "cevap": 240,
+      "atis": 80,
+      "ulasmaP50": 322,
+      "ulasmaP95": 575,
+      "istekDakika": 2017,
+      "telefonBasiDakika": 22,
+      "hata": 3844,
+      "yanitP50": 0,
+      "yanitP95": 7179,
+      "enYavas": [
+        [
+          "rpc/sinif_goster",
+          13480,
+          14
+        ],
+        [
+          "rpc/benim_sonucum",
+          8712,
+          160
+        ],
+        [
+          "rpc/benim_enerjim",
+          8465,
+          470
+        ],
+        [
+          "rpc/hoca_yaris_goster",
+          7822,
+          68
+        ],
+        [
+          "rpc/takim_goster",
+          7548,
+          41
+        ],
+        [
+          "students",
+          7429,
+          4
+        ]
+      ]
+    }
+  ],
+  "durduruldu": "sunucu hata veriyor: son 30 saniyede 906 isteğin 894 tanesi",
+  "sayfaHatalari": []
+}

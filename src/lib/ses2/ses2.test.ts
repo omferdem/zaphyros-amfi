@@ -3,6 +3,7 @@ import { OYUNLAR, type OyunAnahtari } from '../oyun'
 import { MUZIK_SINIRI, SES_SINIRI, sesNobeti } from './nobet'
 import { OYUN_MUZIGI, TARZLAR, akor, davulVuruslari, olcuEzgisi, tempo } from './muzik'
 import { MUZIK_KAZANCI, type Motor, rastgelePerde } from './motor'
+import { YENI_EFEKTLER, yeniEfekt } from './efektler'
 import { muzikCal } from './calar'
 
 const tarzlar = Object.values(TARZLAR)
@@ -95,5 +96,21 @@ describe('müzik zamanlayıcısı', () => {
     expect(ton.mock.calls.length).toBeGreaterThan(500)
     c.durdur()
     expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
+describe('ses efektleri (gedik ve fetih dahil)', () => {
+  it('tüm efektler 3 saniyeyi aşmaz ve ses katmanlarını tetikler', () => {
+    for (const ad of Object.keys(YENI_EFEKTLER) as (keyof typeof YENI_EFEKTLER)[]) {
+      const ton = vi.fn()
+      const gurultu = vi.fn()
+      const kis = vi.fn()
+      const motor = { ctx: { currentTime: 0 }, ton, gurultu, kis, muzikYolu: {} } as unknown as Motor
+      const sure = yeniEfekt(motor, ad)
+      expect(sure, ad).toBeGreaterThan(0)
+      expect(sure, ad).toBeLessThanOrEqual(3)
+      expect(ton.mock.calls.length + gurultu.mock.calls.length, ad).toBeGreaterThan(0)
+      expect(kis).toHaveBeenCalledWith(0.02, sure)
+    }
   })
 })

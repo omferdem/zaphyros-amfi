@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.91.1 (5 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+**Hafifletme ve akıcılık paketi**
+- **Görsel ön yükleme ([Gorsel.tsx](src/bilesenler/Gorsel.tsx)):** `gorselOnYukle` ve `useOyunOnYukle` eklendi; oyun açıldığında o oyunun `.webp` arka plan, karakter poz ve efekt varlıkları bir kez önbelleğe alınır, ilk tur titremesi biter.
+- **Depo hafifletme ([.gitignore](.gitignore)):** `denetim/**/*.png` ve `denetim/**/*.webp` hariç tutuldu; repoda yalnız denetim raporları (`.json` / `.md`) tutulur.
+- **Kod tekrarı temizliği ([ZombiPaneli.tsx](src/bilesenler/ZombiPaneli.tsx), [GrafikOyunlari.tsx](src/bilesenler/GrafikOyunlari.tsx)):** `ZombiPaneli` içindeki ~120 satırlık kopya yoklama/panel kabuğu ortak `OyunKabugu` bileşenine taşındı.
+- **Halat Çekme isim kuralı uyumu ([HalatSahnesi.tsx](src/bilesenler/HalatSahnesi.tsx)):** Eski `kalabalikAyari` bağımlılığı kaldırılıp doğrudan `isimKurali.ts` standardına bağlandı.
+
+**Kanıt**
+- `vitest run`: 59/59 dosya, 285/285 test geçti; `npm run lint`: 0 hata; `npm run build` (`tsc -b && vite build`) temiz.
+
 ## v0.91.0 (5 Aralık 2026)
 `0072_kale_kusatma.sql` PGlite testinden geçti (`npm run sql-test`, `supabase/kurulum.sql` güncellendi); canlı Supabase'e Actions > Supabase işlemleri > `sql-dosyasi` (`supabase/migrations/0072_kale_kusatma.sql`) ile uygulanabilir (uygulanana kadar perde eski veriye yedek düşerek kırılmadan çalışır).
 

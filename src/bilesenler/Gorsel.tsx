@@ -1,9 +1,53 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { kimlikSirasi } from '../lib/kimlik'
+import type { OyunAnahtari } from '../lib/oyun'
 
 /** public/gorseller altındaki bir görselin adresi (site alt klasörde yayınlansa da doğru çalışır). */
 export function gorselAdresi(ad: string): string {
   return `${import.meta.env.BASE_URL}gorseller/${ad}`
+}
+
+const onYuklendi = new Set<string>()
+
+/** Verilen görselleri tarayıcı önbelleğine önceden alır; her dosya oturum boyunca en çok bir kez istenir. */
+export function gorselOnYukle(adlar: readonly string[]): void {
+  if (typeof Image === 'undefined') return
+  for (const ad of adlar) {
+    if (onYuklendi.has(ad)) continue
+    onYuklendi.add(ad)
+    const img = new Image()
+    img.src = gorselAdresi(ad)
+  }
+}
+
+const OYUN_GORSELLERI: Partial<Record<OyunAnahtari, readonly string[]>> = {
+  kale: ['arka-kale-harita.webp', 'kale-merkez.webp', 'kale-asker.webp', 'efekt-ates.webp', 'efekt-darbe.webp', 'efekt-kalkan.webp'],
+  kavga: [
+    'arka-sokak.webp',
+    'kavga-yildiz.webp',
+    'kavga-1-bekle.webp', 'kavga-1-yumruk.webp', 'kavga-1-tekme.webp', 'kavga-1-salto.webp', 'kavga-1-yere.webp', 'kavga-1-zafer.webp',
+    'kavga-2-bekle.webp', 'kavga-2-yumruk.webp', 'kavga-2-tekme.webp', 'kavga-2-salto.webp', 'kavga-2-yere.webp', 'kavga-2-zafer.webp',
+    'kavga-3-bekle.webp', 'kavga-3-yumruk.webp', 'kavga-3-tekme.webp', 'kavga-3-salto.webp', 'kavga-3-yere.webp', 'kavga-3-zafer.webp',
+  ],
+  ejderha: ['arka-ejderha.webp', 'ejderha.webp', 'ejderha-yaralandi.webp', 'ejderha-oldu.webp', 'efekt-ates.webp', 'efekt-darbe.webp'],
+  roket: ['arka-roket-yatay.webp', 'efekt-turbo.webp', 'efekt-darbe.webp'],
+  arena: ['arka-arena.webp', 'efekt-darbe.webp'],
+  zombi: ['arka-zombi.webp', 'zombi-1.webp', 'zombi-2.webp', 'zombi-3.webp', 'efekt-yakalandi.webp'],
+  orman: ['arka-orman.webp', 'orman-ev.webp', 'orman-fener.webp', 'orman-kurt.webp'],
+  kule: ['arka-kule.webp', 'arka-kule-gok.webp', 'blok-1.webp', 'blok-2.webp', 'blok-3.webp', 'blok-4.webp', 'blok-5.webp', 'blok-6.webp'],
+  halat: ['arka-halat.webp', 'ogrenci-1-cek.webp', 'ogrenci-1-sevin.webp', 'ogrenci-1-dus.webp', 'ogrenci-2-cek.webp', 'ogrenci-2-sevin.webp', 'ogrenci-2-dus.webp'],
+  nisan: ['arka-nisan-manzara.webp', 'nisan-patlama.webp', 'nisan-balon-kirmizi.webp', 'nisan-balon-mavi.webp', 'nisan-balon-yesil.webp', 'nisan-balon-altin.webp', 'nisan-teneke.webp', 'nisan-ufo-drone.webp'],
+  okculuk: ['arka-ok-alan.webp', 'ok-hedef-tahta.webp', 'ok-ok.webp'],
+  dart: ['arka-ok-alan.webp', 'ok-dart-tahta.webp', 'ok-dart.webp'],
+}
+
+/** Oyun açıldığında o oyunun poz ve efekt görsellerini önceden yükleyip ilk tur titremesini önler. */
+export function useOyunOnYukle(oyun: OyunAnahtari | null, etkin = true): void {
+  useEffect(() => {
+    if (!etkin || !oyun) return
+    const liste = OYUN_GORSELLERI[oyun]
+    if (liste) gorselOnYukle(liste)
+  }, [oyun, etkin])
 }
 
 /** Arka plan görselli CSS stili; dosya yoksa yalnızca verilen yedek zemin görünür. */

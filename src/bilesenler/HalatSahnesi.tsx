@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 import { useOyunSesi } from '../lib/ses'
 import type { KaleOyuncusu } from '../lib/kaleHarita'
 import { ilkAdi, isimYaz, kisaAd } from '../lib/isimKurali'
-import { enerjiHesapla, kalabalikAyari } from '../lib/oyunMotoru'
+import { enerjiHesapla } from '../lib/oyunMotoru'
 import { takimBilgisi } from '../lib/takim'
-import Gorsel, { adIndeksi, arkaPlan } from './Gorsel'
+import Gorsel, { adIndeksi, arkaPlan, useOyunOnYukle } from './Gorsel'
 import Konfeti from './Konfeti'
 import { CamurSicrama, HavaiFisek } from './FinalEfekti'
 import { useSahne } from '../lib/katmanlar'
@@ -24,7 +24,6 @@ interface Kisi {
   enerji: number
   son: 'arti' | 'eksi' | 'bos' | null
   seri: number
-  ozel: boolean
 }
 
 const STIL = `
@@ -60,23 +59,19 @@ function takimDizilimi(n: number): { sutun: number; satir: number } {
 export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSahneDurumu; oyuncular: KaleOyuncusu[]; zorlaniyor: boolean; kucult: () => void }) {
   const katman = useSahne('oyun')
   useOyunSesi(h.oynanan, h.kazanan !== null, true, 'halat')
-  const kisiler = useMemo(() => {
-    const hepsi: Kisi[] = oyuncular
-      .filter((o) => o.takim === 1 || o.takim === 2)
-      .map((o) => {
-        const e = enerjiHesapla(o.sonuc)
-        return { ad: o.ad, takim: o.takim as 1 | 2, enerji: e.enerji, son: e.son, seri: e.seri, ozel: false }
-      })
-    // Kalabalıkta yalnızca her takımın en güçlü ve en bitkin iki oyuncusu adla görünür
-    for (const t of [1, 2]) {
-      const s = hepsi.filter((k) => k.takim === t).sort((a, b) => b.enerji - a.enerji)
-      s.slice(0, 2).forEach((k) => (k.ozel = true))
-      s.slice(-2).forEach((k) => (k.ozel = true))
-    }
-    return hepsi
-  }, [oyuncular])
+  useOyunOnYukle('halat')
+  const kisiler = useMemo<Kisi[]>(
+    () =>
+      oyuncular
+        .filter((o) => o.takim === 1 || o.takim === 2)
+        .map((o) => {
+          const e = enerjiHesapla(o.sonuc)
+          return { ad: o.ad, takim: o.takim as 1 | 2, enerji: e.enerji, son: e.son, seri: e.seri }
+        }),
+    [oyuncular],
+  )
 
-  const ayar = kalabalikAyari(Math.max(kisiler.filter((k) => k.takim === 1).length, kisiler.filter((k) => k.takim === 2).length) * 2)
+  const toplamKisi = Math.max(kisiler.filter((k) => k.takim === 1).length, kisiler.filter((k) => k.takim === 2).length) * 2
   const a = takimBilgisi(1)
   const b = takimBilgisi(2)
   const kaybeden = h.kazanan === 1 ? 2 : h.kazanan === 2 ? 1 : null
@@ -104,7 +99,7 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
                   ? `halat-zorla ${0.45 + (i % 4) * 0.07}s ease-in-out infinite`
                   : undefined
           // Halatta karolar dardır: 60'tan çok oyuncuda ilk ad en çok 6 karakter (en az 11 px)
-          const ad = ayar.kisi > 60 ? kisaAd(ilkAdi(k.ad), 6) : isimYaz(k.ad, Math.max(ayar.kisi, 41))
+          const ad = toplamKisi > 60 ? kisaAd(ilkAdi(k.ad), 6) : isimYaz(k.ad, Math.max(toplamKisi, 41))
           return (
             <div
               key={`${k.ad}-${i}`}

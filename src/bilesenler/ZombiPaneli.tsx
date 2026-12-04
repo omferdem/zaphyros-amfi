@@ -1,27 +1,21 @@
 import { isimYaz } from '../lib/isimKurali'
-import { zombiGoster } from '../lib/zombiGoster'
-import { EnerjiSaglayici, KarakterEnerjisi } from './KarakterEnerjisi'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { OYUN_OLAYI } from '../lib/oyun'
-import { KURTULMA_ORANI, zombiHesapla, type ZombiDurumu, type ZombiOyuncuDurumu, type ZombiOyuncusu, type ZombiSorusu } from '../lib/zombi'
+import { KarakterEnerjisi } from './KarakterEnerjisi'
+import { useEffect, useMemo, useRef } from 'react'
+import { KURTULMA_ORANI, zombiHesapla, type ZombiDurumu, type ZombiOyuncuDurumu } from '../lib/zombi'
 import Konfeti from './Konfeti'
 import { HavaiFisek, Helikopter } from './FinalEfekti'
-import { useOyunSesi } from '../lib/ses'
+import { sesCal, useOyunSesi } from '../lib/ses'
 import Gorsel, { adIndeksi, arkaPlan } from './Gorsel'
 import { useRaund } from './Hareket'
 import { Sinema, merkez, rastgele } from './Sinema'
-import { sesCal } from '../lib/ses'
-import { yorumYayinla } from './YorumBandi'
 import { zorlukOku } from '../lib/zorluk'
-import { oyuncuYorumlari } from '../lib/yorum'
 import { useSahne } from '../lib/katmanlar'
 import { OyunKapagi } from './UiGorsel'
 import { OYUNLAR } from '../lib/oyun'
 import { yuzdeIyelik } from '../lib/turkce'
 import KimlikRozeti from './KimlikRozeti'
-import { DURUM_OLAYI } from '../lib/oturumYazimi'
+import { OyunKabugu } from './GrafikOyunlari'
 
-const ANAHTAR = (oturum: string) => `amfi_zombi_${oturum}`
 const KARAKTERLER = ['🧑‍🎓', '👩‍🎓', '🧙', '🦸', '🥷', '🧑‍🚀', '👨‍🔬', '👩‍🎨', '🧝', '🕵️', '👩‍🚀', '🧑‍🍳', '🦹', '🤠', '👩‍🏫', '🧑‍🎤']
 
 function karakter(ad: string): string {
@@ -30,147 +24,35 @@ function karakter(ad: string): string {
   return KARAKTERLER[h % KARAKTERLER.length]
 }
 
-function oku(oturum: string): boolean {
-  try {
-    return localStorage.getItem(ANAHTAR(oturum)) === '1'
-  } catch {
-    return false
-  }
-}
-
 /**
  * Zombi Kaçışı: sınıf piramidin zirvesine çıkmaya çalışır. Doğru cevap bir kat yükseltir; zombiler her soruda biraz
  * yaklaşır ve altında kalanı yakalar. Oyun sonunda sınıfın %60'ı yakalanmadan kalırsa sınıf kurtulur. Her öğrenci ilk adıyla
  * ayrı bir karakter olarak perdede görünür. Soru çözülürken kimsenin cevabı belli olmaz; sonuç açılınca karakterler yürür.
  */
 export default function ZombiPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
-  const [acik, setAcik] = useState(() => oku(oturum))
-  // Perdede büyük sahne varsayılan açıktır (sayfa yenilense de boş perde kalmaz)
-  const [buyuk, setBuyuk] = useState(() => mod === 'perde')
-  const [veri, setVeri] = useState<{ sorular: ZombiSorusu[]; oyuncular: ZombiOyuncusu[] } | null>(null)
-
-  const yenile = useCallback(async () => {
-    const { data } = await zombiGoster(oturum, anahtar)
-    const v = data as { sorular?: ZombiSorusu[]; oyuncular?: ZombiOyuncusu[]; hata?: string } | null
-    if (v?.sorular && v.oyuncular) setVeri({ sorular: v.sorular, oyuncular: v.oyuncular })
-  }, [oturum, anahtar])
-
-  // Oyun açık değilken sunucuya sorulmaz
-  useEffect(() => {
-    if (!acik) return
-    yenile()
-    // Yedek yoklama; asıl güncelleme perdede soru ya da adım değişince gelir
-    const t = setInterval(yenile, 6000)
-    let gecikmeli: ReturnType<typeof setTimeout> | undefined
-    const hemen = () => {
-      void yenile()
-      clearTimeout(gecikmeli)
-      gecikmeli = setTimeout(() => void yenile(), 900)
-    }
-    window.addEventListener(DURUM_OLAYI, hemen)
-    return () => {
-      clearInterval(t)
-      clearTimeout(gecikmeli)
-      window.removeEventListener(DURUM_OLAYI, hemen)
-    }
-  }, [yenile, acik, oturum])
-
-  const oyuncuSayisi = veri?.oyuncular.length ?? 0
-
-  // Oyun erken bitince (herkes zirvede) ortak final açılsın diye duyurulur
-  const bittiBildirildi = useRef(false)
-  useEffect(() => {
-    const bitti = !!veri && zombiHesapla(veri.sorular, veri.oyuncular, zorlukOku(oturum))?.bitti === true
-    if (bitti && !bittiBildirildi.current) window.dispatchEvent(new Event('amfi-oyun-bitti'))
-    bittiBildirildi.current = bitti
-  }, [veri, oturum])
-
-  // Yorumcu bandı: her yeni sonuçta doğru serisi lideri anılır
-  const oncekiOynanan = useRef<number | null>(null)
-  useEffect(() => {
-    if (!veri) return
-    const oynanan = veri.sorular.filter((s) => s.acildi).length
-    const onceki = oncekiOynanan.current
-    oncekiOynanan.current = oynanan
-    if (onceki === null || oynanan <= onceki) return
-    yorumYayinla(oyuncuYorumlari(veri.oyuncular, oynanan))
-  }, [veri])
-
-  function ac(a: boolean) {
-    setAcik(a)
-    try {
-      localStorage.setItem(ANAHTAR(oturum), a ? '1' : '0')
-    } catch {
-      // Depolama kapalıysa durum yalnızca bu açılışta tutulur
-    }
-  }
-
-  useEffect(() => {
-    function dinle(e: Event) {
-      if ((e as CustomEvent<{ oyun: string }>).detail?.oyun === 'zombi') {
-        ac(true)
-        setBuyuk(true)
-      } else {
-        // Başka bir oyun seçildi ya da bireysele dönüldü: zombi kapanır
-        ac(false)
-        setBuyuk(false)
-      }
-    }
-    window.addEventListener(OYUN_OLAYI, dinle)
-    return () => window.removeEventListener(OYUN_OLAYI, dinle)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [oturum])
-
-  const d = useMemo(() => (veri ? zombiHesapla(veri.sorular, veri.oyuncular, zorlukOku(oturum)) : null), [veri, oturum])
-  const perde = mod === 'perde'
-  if (!d) return null
-
-  if (!acik) return null
-
-  if (!perde) return <Ozet d={d} kapat={() => ac(false)} />
-
   return (
-    <>
-      {!buyuk && (
-        <div className="fixed bottom-28 z-30 w-[min(22rem,90vw)]" style={{ right: 'calc(var(--perde-sag, 0px) + 16px)', marginBottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))' }}>
-          <div className="cam-panel rounded-2xl p-3 space-y-2">
-            <Ozet d={d} kapat={() => ac(false)} />
-            <button className="parlak-buton rounded-xl px-3 py-1.5 text-sm font-bold w-full" onClick={() => setBuyuk(true)}>
-              ⛶ Piramidi büyüt
-            </button>
+    <OyunKabugu<ZombiDurumu>
+      oyun="zombi"
+      baslik={`${OYUNLAR.zombi.emoji} ${OYUNLAR.zombi.ad}`}
+      oturum={oturum}
+      anahtar={anahtar}
+      mod={mod}
+      hesapla={(v) => zombiHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
+      konum="bottom-28"
+      buyutMetni="⛶ Piramidi büyüt"
+      ozet={(d) => (
+        <div className="space-y-1.5 text-sm">
+          <p>
+            Biten soru {d.oynanan} / {d.toplamSoru} · zirvede <b className="text-emerald-300">{d.zirvede}</b> · yakalanan <b className="text-rose-300">{d.yakalanan}</b> · kurtulan %{Math.round(d.kurtulanOrani * 100)} (hedef %{Math.round(KURTULMA_ORANI * 100)})
+          </p>
+          <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+            <div className="h-full bg-linear-to-r from-emerald-400 to-teal-300 transition-[width] duration-700" style={{ width: `${Math.round(d.kurtulanOrani * 100)}%` }} />
           </div>
+          {d.bitti && <p className={d.kazandi ? 'text-emerald-300 font-bold' : 'text-rose-300 font-bold'}>{d.kazandi ? '🏆 Sınıf kurtuldu!' : '☠ Zombiler kazandı'}</p>}
         </div>
       )}
-      {buyuk && oyuncuSayisi >= 250 && <p className="fixed left-1/2 -translate-x-1/2 top-16 z-[57] rounded-full bg-amber-400 text-slate-950 px-4 py-1 text-sm font-bold">250 oyuncu sınırına ulaşıldı; fazlası perdede çizilmiyor</p>}
-      {buyuk && (
-        <EnerjiSaglayici oyuncular={veri?.oyuncular}>
-          <ZombiSahnesi d={d} kapat={() => setBuyuk(false)} />
-        </EnerjiSaglayici>
-      )}
-    </>
-  )
-}
-
-function Ozet({ d, kapat }: { d: ZombiDurumu; kapat: () => void }) {
-  return (
-    <div className="space-y-1.5 text-sm">
-      <div className="flex items-center gap-2">
-        <b>🧟 Zombi kaçışı</b>
-        <span className="text-xs text-slate-400">
-          biten soru {d.oynanan} / {d.toplamSoru}
-        </span>
-        <button className="ml-auto text-xs text-slate-500 hover:text-white" onClick={kapat} title="Zombi kaçışını gizle">
-          ✕
-        </button>
-      </div>
-      <p>
-        Zirvede <b className="text-emerald-300">{d.zirvede}</b> · yakalanan <b className="text-rose-300">{d.yakalanan}</b> · kurtulan %{Math.round(d.kurtulanOrani * 100)} (hedef %{Math.round(KURTULMA_ORANI * 100)})
-      </p>
-      <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-        <div className="h-full bg-linear-to-r from-emerald-400 to-teal-300 transition-[width] duration-700" style={{ width: `${Math.round(d.kurtulanOrani * 100)}%` }} />
-      </div>
-      {d.bitti && <p className={d.kazandi ? 'text-emerald-300 font-bold' : 'text-rose-300 font-bold'}>{d.kazandi ? '🏆 Sınıf kurtuldu!' : '☠ Zombiler kazandı'}</p>}
-    </div>
+      sahne={(d, kucult) => <ZombiSahnesi d={d} kapat={kucult} />}
+    />
   )
 }
 

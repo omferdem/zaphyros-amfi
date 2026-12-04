@@ -17,7 +17,7 @@ import { OrmanSahnesi } from './OrmanSahnesi'
 import { KuleSantiyesi } from './KuleSantiyesi'
 import { ormanHesapla, type OrmanSonucu } from '../lib/orman'
 import { KaleHaritaSahnesi, kaleKusatmaDurumu, kaleKusatmaVerisi } from './KaleHaritasi'
-import Gorsel, { adIndeksi, arkaPlan } from './Gorsel'
+import Gorsel, { adIndeksi, arkaPlan, useOyunOnYukle } from './Gorsel'
 import { SILAHLAR, useRaund } from './Hareket'
 import { Sinema, merkez, rastgele } from './Sinema'
 import { takimBilgisi } from '../lib/takim'
@@ -54,7 +54,7 @@ function karakter(ad: string, liste: string[]): string {
  * Ortak kabuk: oyunun açık/kapalı durumunu saklar, oyun olayını dinler, oyuncu verisini (zombi_goster) çeker ve
  * perdede küçük özet + büyük sahne arasında geçiş sağlar. Oyuna özgü kurallar ve görünüm dışarıdan verilir.
  */
-function OyunKabugu<D, V = Veri>({
+export function OyunKabugu<D, V = Veri>({
   oyun,
   baslik,
   oturum,
@@ -67,6 +67,7 @@ function OyunKabugu<D, V = Veri>({
   perdeEtkisi,
   konum,
   aralik = 6000,
+  buyutMetni = '⛶ Sahneyi büyüt',
 }: {
   oyun: OyunAnahtari
   baslik: string
@@ -84,6 +85,8 @@ function OyunKabugu<D, V = Veri>({
   konum: string
   /** Yedek yoklama aralığı (ms); veri oturum güncellemesi olmadan değişiyorsa kısaltılır */
   aralik?: number
+  /** Küçültülmüş paneldeki büyüt düğmesi metni */
+  buyutMetni?: string
 }) {
   const kayit = `amfi_${oyun}_${oturum}`
   const [acik, setAcik] = useState(() => {
@@ -96,6 +99,7 @@ function OyunKabugu<D, V = Veri>({
   // Perdede büyük sahne varsayılan açıktır (sayfa yenilense de boş perde kalmaz); hoca küçültebilir
   const [buyuk, setBuyuk] = useState(() => mod === 'perde')
   const [veri, setVeri] = useState<V | null>(null)
+  useOyunOnYukle(oyun, acik && mod === 'perde')
 
   const yenile = useCallback(async () => {
     if (getir) {
@@ -199,7 +203,7 @@ function OyunKabugu<D, V = Veri>({
             </div>
             {ozet(d)}
             <button className="parlak-buton rounded-xl px-3 py-1.5 text-sm font-bold w-full" onClick={() => setBuyuk(true)}>
-              ⛶ Sahneyi büyüt
+              {buyutMetni}
             </button>
           </div>
         </div>

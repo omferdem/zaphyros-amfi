@@ -2,6 +2,7 @@
 // kalan kahraman bir can kaybeder, canı bitenler savaş dışı kalır. Saf kurallar (ekran ve veritabanı bilmez).
 import type { ZombiOyuncusu, ZombiSorusu } from './zombi'
 import { ZORLUK, type Zorluk } from './zorluk'
+import { ejderhaCarpani, type EjderhaBolgesi } from './ejderhaVurus'
 
 export const KAHRAMAN_CANI = 3
 /** Ejderhanın canı: oyuncu sayısı × soru sayısı × bu oran. Yani sınıf ortalamada yarıdan azını bilse bile kazanabilir. */
@@ -15,6 +16,12 @@ export interface Kahraman {
   vurus: number
   /** Son oynanan sorudaki sonucu (1 doğru, 0 yanlış, -1 cevapsız); sonuç yoksa null. Perde animasyonları bunu kullanır. */
   son: 1 | 0 | -1 | null
+  /** Son soruda okunun saplandığı bölge (atış yoksa null); perde oku oraya uçurur */
+  sonBolge: EjderhaBolgesi | null
+  /** Son sorudaki hasar çarpanı (atış yoksa 1) */
+  sonCarpan: number
+  /** Son sorudaki atış süre dolunca kendiliğinden mi yapıldı */
+  sonOtomatik: boolean
 }
 
 export interface EjderhaDurumu {
@@ -35,11 +42,17 @@ export function ejderhaHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[
   if (toplamSoru === 0 || oyuncular.length === 0) return null
   const enCok = Math.max(1, Math.ceil(oyuncular.length * toplamSoru * ZORLUK.ejderhaOrani[zorluk]))
   const acik = sorular.map((s, i) => (s.acildi ? i : -1)).filter((i) => i >= 0)
-  const kahramanlar: Kahraman[] = oyuncular.map((o) => ({ ad: o.ad, kalan: KAHRAMAN_CANI, dustu: null, vurus: 0, son: null }))
+  const kahramanlar: Kahraman[] = oyuncular.map((o) => ({ ad: o.ad, kalan: KAHRAMAN_CANI, dustu: null, vurus: 0, son: null, sonBolge: null, sonCarpan: 1, sonOtomatik: false }))
   const hasarlar: number[] = []
   const sonIdx = acik[acik.length - 1]
   oyuncular.forEach((o, j) => {
     kahramanlar[j].son = sonIdx === undefined ? null : (o.sonuc[sonIdx] ?? null)
+    const a = sonIdx === undefined ? null : (o.atis?.[sonIdx] ?? null)
+    if (a && kahramanlar[j].son === 1) {
+      kahramanlar[j].sonBolge = (a.b as EjderhaBolgesi | null | undefined) ?? 'iska'
+      kahramanlar[j].sonCarpan = ejderhaCarpani(a)
+      kahramanlar[j].sonOtomatik = a.o
+    }
   })
   let toplamHasar = 0
   let bittigiSoru: number | null = null
@@ -50,19 +63,21 @@ export function ejderhaHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[
       const h = kahramanlar[j]
       if (h.dustu !== null) return
       if (o.sonuc[idx] === 1) {
-        hasar++
+        // Kayıtlı atışın bölge çarpanı hasarı belirler; atış yoksa 1 (eski davranış)
+        hasar += ejderhaCarpani(o.atis?.[idx])
         h.vurus++
       } else {
         h.kalan--
         if (h.kalan <= 0) h.dustu = k + 1
       }
     })
-    toplamHasar += hasar
+    hasar = Math.round(hasar * 100) / 100
+    toplamHasar = Math.round((toplamHasar + hasar) * 100) / 100
     hasarlar.push(hasar)
     if (toplamHasar >= enCok) bittigiSoru = k + 1
   })
-  const can = Math.max(0, enCok - toplamHasar)
-  const kazandi = can === 0
+  const can = Math.max(0, Math.ceil(enCok - toplamHasar - 1e-9))
+  const kazandi = toplamHasar >= enCok
   return {
     enCok,
     can,

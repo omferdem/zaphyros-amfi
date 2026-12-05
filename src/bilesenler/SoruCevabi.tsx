@@ -1,5 +1,7 @@
 import KavgaHamlesi from './KavgaHamlesi'
 import KaleHamlesi from './KaleHamlesi'
+import EjderhaAtisi from './EjderhaAtisi'
+import RoketTurbo from './RoketTurbo'
 import NisanAtisi from './NisanAtisi'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -296,6 +298,8 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
           {acilsin(atis, ['nisan']) && <NisanAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.cevapladi && sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />}
           {sonucum.cevapladi && acilsin(atis, ['kavga']) && <KavgaHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur} />}
           {sonucum.cevapladi && acilsin(atis, ['kale']) && <KaleHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur} />}
+          {sonucum.cevapladi && acilsin(atis, ['ejderha']) && <EjderhaAtisi oturum={oturum} durduruldu={!!atis?.dur} />}
+          {sonucum.cevapladi && acilsin(atis, ['roket']) && <RoketTurbo oturum={oturum} durduruldu={!!atis?.dur} />}
         </HakAni>
       )}
 

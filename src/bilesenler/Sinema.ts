@@ -37,6 +37,8 @@ interface UcusSecenekleri {
   iz?: string
   /** Varışta ulaşacağı ölçek (1 = aynı) */
   olcek?: number
+  /** Sabit başlangıç dönüşü (derece): ok gibi yönü olan nesneler için */
+  aci?: number
 }
 
 export class Sinema {
@@ -111,14 +113,15 @@ export class Sinema {
     const yay = o.yay ?? 60
     const don = o.don ?? 0
     const olcek = o.olcek ?? 1
+    const aci = o.aci ?? 0
     const el = this.eleman(boyut, o.resim, o.emoji)
     const orta = { x: (o.from.x + o.to.x) / 2, y: (o.from.y + o.to.y) / 2 - yay }
     const a = el.animate(
       [
-        { transform: `translate(${o.from.x}px, ${o.from.y}px) rotate(0deg) scale(0.6)`, opacity: 0, offset: 0 },
-        { transform: `translate(${o.from.x + (orta.x - o.from.x) * 0.12}px, ${o.from.y + (orta.y - o.from.y) * 0.12}px) rotate(${don * 0.1}deg) scale(0.9)`, opacity: 1, offset: 0.08 },
-        { transform: `translate(${orta.x}px, ${orta.y}px) rotate(${don * 0.5}deg) scale(1.15)`, opacity: 1, offset: 0.5 },
-        { transform: `translate(${o.to.x}px, ${o.to.y}px) rotate(${don}deg) scale(${olcek})`, opacity: 1, offset: 1 },
+        { transform: `translate(${o.from.x}px, ${o.from.y}px) rotate(${aci}deg) scale(0.6)`, opacity: 0, offset: 0 },
+        { transform: `translate(${o.from.x + (orta.x - o.from.x) * 0.12}px, ${o.from.y + (orta.y - o.from.y) * 0.12}px) rotate(${aci + don * 0.1}deg) scale(0.9)`, opacity: 1, offset: 0.08 },
+        { transform: `translate(${orta.x}px, ${orta.y}px) rotate(${aci + don * 0.5}deg) scale(1.15)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(${o.to.x}px, ${o.to.y}px) rotate(${aci + don}deg) scale(${olcek})`, opacity: 1, offset: 1 },
       ],
       { duration: sure, delay: gecik, easing: 'cubic-bezier(0.35, 0.05, 0.6, 1)', fill: 'both' },
     )

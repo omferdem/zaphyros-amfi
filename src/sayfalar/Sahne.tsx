@@ -1222,7 +1222,8 @@ export default function Sahne() {
       <NisanPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <KavgaPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} />}
-      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
+      {/* Ejderha, arena, zombi ve roket her oyuncuyu enerji barıyla zaten sahnede gösterir; altta ikinci bir kadro şeridi açılmaz */}
+      {oyunKilitli && zapootOyunu && !['ejderha', 'arena', 'zombi', 'roket'].includes(zapootOyunu) && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
     </>
   )
 }

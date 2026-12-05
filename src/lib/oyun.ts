@@ -101,15 +101,17 @@ export const OYUNLAR: Record<OyunAnahtari, OyunBilgisi> = {
   roket: {
     ad: 'Roket yarışı',
     emoji: '🚀',
-    nasil: 'Her öğrenci perdede ilk adıyla bir roket olur. Doğru cevap roketi ileri iter; yanlıştan sonra motor arızası yapar. Bitiş çizgisine ilk varanlar podyuma çıkar. Bireysel hız ve bilgi yarışıdır.',
-    kural: 'Doğru cevap roketini ileri iter; bitişe ilk varan kazanır.',
+    nasil: 'Her öğrenci perdede ilk adıyla bir roket olur. Doğru cevap roketi ileri iter ve telefonda turbo ibresini yeşilde durdurarak ek itki kazandırır; yanlışta motor arızası olur. Bitiş çizgisine ilk varanlar podyuma çıkar.',
+    kural: 'Doğru bil, turbo ibresini yeşilde durdur ve roketini ileri fırlat.',
+    beceri: true,
     baslat: 'Roket yarışı sahnesini perdede açar.',
   },
   ejderha: {
     ad: 'Ejderha savaşı',
     emoji: '🐉',
-    nasil: 'Bütün sınıf birlikte bir ejderhaya karşı savaşır. Doğru cevaplar ejderhaya vurur; yanlış ya da cevapsız kalan kahraman bir can kaybeder. Sınıf ejderhayı yenerse kazanır.',
-    kural: 'Doğru cevap ejderhaya vurur, yanlış cevap bir can götürür.',
+    nasil: 'Bütün sınıf birlikte bir ejderhaya karşı savaşır. Doğru bilen öğrenci telefonundan gezinen nişanla ejderhanın göz, kalp, kafa ya da gövdesine ok atar; zayıf noktalar kat kat fazla hasar verir. Yanlış bilen bir can kaybeder.',
+    kural: 'Doğru bil, ejderhanın zayıf noktasına ok at; yanlış cevap bir can götürür.',
+    beceri: true,
     baslat: 'Ejderha savaşı sahnesini perdede açar.',
   },
   zombi: {
@@ -141,12 +143,12 @@ export const OYUN_ANLATIMI: Record<OyunAnahtari, string> = {
   halat: TAKIMLI_ANLATIM,
   kule: TAKIMLI_ANLATIM,
   kale: 'Soruyu doğru bilen 10 saniye içinde hedef kaleyi seçer; mancınık zamanlama atışı, asker hücumu ya da kalkan-onarım komutu verir.',
-  ejderha: TAKIMLI_ANLATIM,
+  ejderha: 'Soruyu doğru bilen telefonundan ejderhanın göz, kalp ya da kafasına nişan alıp ok atar; zayıf noktalar çok daha fazla hasar verir.',
   merdiven: TAKIMLI_ANLATIM,
   hoca: TAKIMLI_ANLATIM,
   arena: BIREYSEL_ANLATIM,
   orman: BIREYSEL_ANLATIM,
-  roket: BIREYSEL_ANLATIM,
+  roket: 'Soruyu doğru bilen roketini ilerletir, ardından telefonunda turbo ibresini yeşilde durdurup ek itki kazanır.',
   zombi: BIREYSEL_ANLATIM,
 }
 

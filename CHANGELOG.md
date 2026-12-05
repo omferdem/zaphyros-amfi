@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.93.0 (5 Aralık 2026)
+Veritabanı değişikliği: [0073_beceri_atislari.sql](supabase/migrations/0073_beceri_atislari.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). Canlı Supabase'te bu dosya çalıştırılana kadar ejderha ve roket oyunları eski kurallarla kesintisiz çalışmaya devam eder.
+
+**Ejderha ok atışı, Roket turbo becerisi ve gereksiz alt enerji şeridi temizliği**
+- **🐉 Ejderha Savaşı: Zayıf nokta ok atışı ([EjderhaAtisi.tsx](src/bilesenler/EjderhaAtisi.tsx), [ejderhaVurus.ts](src/lib/ejderhaVurus.ts), [ejderha.ts](src/lib/ejderha.ts), [GrafikOyunlari.tsx](src/bilesenler/GrafikOyunlari.tsx)):** Doğru bilen öğrenci 12 saniye içinde telefonunda ejderha üzerinde gezinen nişanı durdurup ok atar (`👁️ Göz ×3`, `💎 Kalp ×2,5`, `🎯 Kafa ×2`, `Gövde ×1,25`, `Kanat ×1`, `Kuyruk ×0,75`, `Iska ×0,4`). Perdede kahramanların okları (`ok-ok.webp`) tam vurulan bölgeye uçar, saplanan yerlerde parlayan izler ve çarpan yazıları çıkar.
+- **🚀 Roket Yarışı: Turbo zamanlama göstergesi ([RoketTurbo.tsx](src/bilesenler/RoketTurbo.tsx), [roket.ts](src/lib/roket.ts), [GrafikOyunlari.tsx](src/bilesenler/GrafikOyunlari.tsx)):** Doğru bilen öğrenci telefonunda 60 FPS gidip gelen turbo ibresini yeşil merkezde durdurur (`🔥 MÜKEMMEL +0,75`, `⚡ İYİ +0,5`, `💨 HAFİF +0,25` ek itki). Perdede büyük turbo patlaması ve ek itki etiketi oynar.
+- **Gereksiz çift enerji barı kaldırıldı ([Sahne.tsx](src/sayfalar/Sahne.tsx)):** Her oyuncuyu kendi karakteri, enerji barı ve adıyla zaten sahne içinde gösteren `ejderha`, `arena`, `zombi` ve `roket` oyunlarında en alttaki ikinci kadro/enerji şeridi (`SahneKadro`) gizlendi; sahnelere daha geniş dikey alan açıldı.
+
+**Kanıt**
+- `vitest run`: 60/60 dosya, 295/295 test geçti; `npm run lint`: 0 hata; `npm run build` (`tsc -b && vite build`) temiz.
+
 ## v0.92.0 (5 Aralık 2026)
 Yeni veritabanı değişikliği yok (mevcut `0072_kale_kusatma.sql` ve `0044` hızlı cevap verileri kullanıldı).
 

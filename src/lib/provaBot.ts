@@ -99,6 +99,13 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
       const hedef = hamle === 'savunma' ? kale.takim : rakipler[Math.floor(Math.random() * rakipler.length)]
       const guc = hamle === 'mancinik' ? Math.round(rastgele(40, 100)) : 100
       sonra(rastgele(800, 6500), async () => rpc('kale_hamle', { ...p, p_hamle: hamle, p_hedef: hedef, p_guc: guc }))
+    } else if (mod === 'ejderha' || mod === 'roket') {
+      const b = (await rpc('beceri_baslat', p)).data as { hata?: string; atildi?: boolean } | null
+      if (!b || b.hata || b.atildi) return
+      const bolgeler = ['goz', 'kalp', 'kafa', 'govde', 'kanat', 'kuyruk', 'iska']
+      const bolge = mod === 'ejderha' ? bolgeler[Math.floor(Math.random() * bolgeler.length)] : null
+      const guc = Math.round(rastgele(35, 100))
+      sonra(rastgele(800, 5500), async () => rpc('beceri_at', { ...p, p_bolge: bolge, p_guc: guc, p_otomatik: false }))
     }
   }
 

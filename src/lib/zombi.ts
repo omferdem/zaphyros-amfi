@@ -2,6 +2,8 @@
 // Saf kurallar (ekran ve veritabanı bilmez); zombi_goster (0023) sonuçlarından durum hesaplanır.
 
 import { ZORLUK, type Zorluk } from './zorluk'
+import type { VurusKaydi } from './ejderhaVurus'
+
 export interface ZombiSorusu {
   adim: string
   sira: number
@@ -15,6 +17,8 @@ export interface ZombiOyuncusu {
   sonuc: (1 | 0 | -1 | null)[]
   /** Soru sırasıyla 1: doğru ve sürenin ilk üçte birinde cevaplandı (0044) */
   hizli?: (1 | 0)[]
+  /** Soru sırasıyla beceri aşaması atışı (ejderha oku, roket turbosu); atış yoksa null (0073) */
+  atis?: (VurusKaydi | null)[]
   /** Açık soruda cevap verdi mi (doğruluğu sızdırmaz) */
   cevapladi?: boolean
 }

@@ -4,6 +4,8 @@ import KavgaSahnesi from './KavgaSahnesi'
 import type { NisanDurumu } from '../lib/nisan'
 import NisanSahnesi from './NisanSahnesi'
 import { zombiGoster } from '../lib/zombiGoster'
+import { zombiGosterBeceri } from '../lib/beceriVerisi'
+import { bolgeBilgisi, bolgeNoktasi } from '../lib/ejderhaVurus'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { kaleDurumuYayinla, type KaleTelefonOzeti } from '../lib/atisKanali'
@@ -21,7 +23,7 @@ import Gorsel, { adIndeksi, arkaPlan, useOyunOnYukle } from './Gorsel'
 import { SILAHLAR, useRaund } from './Hareket'
 import { Sinema, merkez, rastgele } from './Sinema'
 import { takimBilgisi } from '../lib/takim'
-import { EJDERHA_ORANI, KAHRAMAN_CANI, ejderhaHesapla, type EjderhaDurumu } from '../lib/ejderha'
+import { KAHRAMAN_CANI, ejderhaHesapla, type EjderhaDurumu } from '../lib/ejderha'
 import type { ZombiOyuncusu, ZombiSorusu } from '../lib/zombi'
 import Konfeti from './Konfeti'
 import { useEnerjiler } from './EnerjiPaneli'
@@ -68,6 +70,7 @@ export function OyunKabugu<D, V = Veri>({
   konum,
   aralik = 6000,
   buyutMetni = '⛶ Sahneyi büyüt',
+  beceri = false,
 }: {
   oyun: OyunAnahtari
   baslik: string
@@ -77,6 +80,8 @@ export function OyunKabugu<D, V = Veri>({
   hesapla: (v: V) => D | null
   /** Veri kaynağı; verilmezse oyuncu sonuçları (zombi_goster) çekilir */
   getir?: (oturum: string, anahtar: string | null) => Promise<V | null>
+  /** Oyuncu sonuçlarına telefondaki beceri atışları (ejderha oku, roket turbosu) da eklenir */
+  beceri?: boolean
   ozet: (d: D) => React.ReactNode
   sahne: (d: D, kucult: () => void) => React.ReactNode
   /** Perdede oyun açıkken sahne küçültülse bile ayakta kalan görünmez etki (ör. telefon yayını) */
@@ -107,11 +112,11 @@ export function OyunKabugu<D, V = Veri>({
       if (v) setVeri(v)
       return
     }
-    const { data } = await zombiGoster(oturum, anahtar)
+    const { data } = await (beceri ? zombiGosterBeceri(oturum, anahtar) : zombiGoster(oturum, anahtar))
     const v = data as { sorular?: ZombiSorusu[]; oyuncular?: ZombiOyuncusu[] } | null
     if (v?.sorular && v.oyuncular) setVeri({ sorular: v.sorular, oyuncular: v.oyuncular } as unknown as V)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [oturum, anahtar])
+  }, [oturum, anahtar, beceri])
 
   // Oyun açık değilken sunucuya sorulmaz (beş oyun paneli aynı sayfada durur; boşuna istek atmasınlar)
   useEffect(() => {
@@ -226,6 +231,7 @@ export function RoketPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       oturum={oturum}
       anahtar={anahtar}
       mod={mod}
+      beceri
       hesapla={(v) => roketHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
       konum="bottom-28"
       ozet={(d) => (
@@ -253,9 +259,13 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
     const s = new Sinema()
     void (async () => {
       const dogrular = d.oyuncular.map((o, i) => ({ o, i })).filter((x) => x.o.son === 1 && x.o.bitirdi === null).slice(0, 16)
-      dogrular.forEach(({ i }, k) => {
+      dogrular.forEach(({ o, i }, k) => {
         const p = merkez(roketRef.current.get(i))
-        if (p) void s.patlama(p, { resim: 'efekt-turbo.webp', emoji: '💨', boyut: 90, sure: 700, gecik: k * 40 })
+        if (!p) return
+        const mukemmel = !!o.turbo?.mukemmel
+        void s.patlama(p, { resim: 'efekt-turbo.webp', emoji: '💨', boyut: mukemmel ? 150 : 90, sure: mukemmel ? 950 : 700, gecik: k * 40 })
+        // Beceri: telefonda turbo ibresini tutturan roket etiketle ve ek itkiyle öne atılır
+        if (o.turbo && o.turbo.bonus > 0) void s.yazi({ x: p.x, y: p.y - 30 }, `${o.turbo.mukemmel ? '🔥' : '⚡'} +${o.turbo.bonus.toString().replace('.', ',')}`, { renk: o.turbo.mukemmel ? '#fde047' : '#67e8f9', boyut: o.turbo.mukemmel ? 28 : 20, gecik: k * 40 + 200, sure: 1400 })
       })
       if (dogrular.length > 0) sesCal('roket')
       await s.bekle(900)
@@ -314,7 +324,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
               }}
               className={`absolute -translate-y-1/2 transition-all duration-[1400ms] ease-out flex items-center ${aktifRaund && o.son === 1 ? 'roket-hizlan' : ''}`}
               style={{ left: `${4 + oran * 84}%`, top: `${8 + (serit / seritSayisi) * 84 + 4}%` }}
-              title={`${o.ad}: ${o.ilerleme} doğru`}
+              title={`${o.ad}: ${hasarYazi(o.ilerleme)} doğru`}
             >
               <span className="roket-iz" style={{ width: `${Math.max(1, oran * 14)}vw` }} aria-hidden />
               <span className={`relative inline-block ${bitti ? 'roket-varti' : 'roket-ucus'}`}>
@@ -338,14 +348,14 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
             <p className="font-bold text-xs text-slate-300">Liderler</p>
             {podyum.map((o, i) => (
               <p key={`${o.ad}-${i}`}>
-                {['🥇', '🥈', '🥉'][i]} {o.ad} <span className="text-slate-400">({o.ilerleme})</span>
+                {['🥇', '🥈', '🥉'][i]} {o.ad} <span className="text-slate-400">({hasarYazi(o.ilerleme)})</span>
               </p>
             ))}
           </div>
         )}
         {d.bitti && <RoketFinali siralama={d.siralama} podyum={podyum} hedef={d.hedef} />}
       </div>
-      <p className="sahne-aciklama text-xs text-slate-500 text-center">Her doğru cevap roketi ileri iter. Cevap vermeyen ya da yanlış bilen yerinde kalır.</p>
+      <p className="sahne-aciklama text-xs text-slate-500 text-center">Her doğru cevap roketi ileri iter; telefonda turbo ibresini yeşilde tutturan ek itki kazanır. Yanlış bilen yerinde kalır ve motoru arızalanır.</p>
     </div>
   )
 }
@@ -382,7 +392,7 @@ function RoketFinali({ siralama, podyum, hedef }: { siralama: RoketDurumu['siral
                   <p className="text-xl font-bold">
                     {['🥇', '🥈', '🥉'][i]} {o.ad}
                   </p>
-                  <p className="text-xs text-slate-400">{o.bitirdi !== null ? `${o.bitirdi}. soruda vardı` : `${o.ilerleme} / ${hedef} doğru`}</p>
+                  <p className="text-xs text-slate-400">{o.bitirdi !== null ? `${o.bitirdi}. soruda vardı` : `${hasarYazi(o.ilerleme)} / ${hedef} doğru`}</p>
                 </div>
               ))}
             </div>
@@ -400,7 +410,7 @@ function RoketFinali({ siralama, podyum, hedef }: { siralama: RoketDurumu['siral
                     <span>
                       {i + 4}. {o.ad}
                     </span>
-                    <span className="font-mono">{o.bitirdi !== null ? `${o.bitirdi}. soru` : `${o.ilerleme} doğru`}</span>
+                    <span className="font-mono">{o.bitirdi !== null ? `${o.bitirdi}. soru` : `${hasarYazi(o.ilerleme)} doğru`}</span>
                   </li>
                 ))}
               </ol>
@@ -416,6 +426,9 @@ function RoketFinali({ siralama, podyum, hedef }: { siralama: RoketDurumu['siral
 
 const KAHRAMANLAR = ['🧙', '🥷', '🦸', '🧝', '🤺', '🏹', '🧑‍🚀', '👩‍🚒', '🦹', '🧚']
 
+/** Hasar çarpanlı atışlarda ondalık olabilir: tamsa tam, değilse virgüllü yazılır. */
+const hasarYazi = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1).replace('.', ','))
+
 export function EjderhaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
   return (
     <OyunKabugu<EjderhaDurumu>
@@ -424,6 +437,7 @@ export function EjderhaPaneli({ oturum, anahtar, mod }: { oturum: string; anahta
       oturum={oturum}
       anahtar={anahtar}
       mod={mod}
+      beceri
       hesapla={(v) => ejderhaHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
       konum="bottom-28"
       ozet={(d) => (
@@ -453,7 +467,8 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
   const { raund } = useRaund(d.oynanan, 9000)
   const ejderhaRef = useRef<HTMLDivElement>(null)
   const kahramanRef = useRef<Map<number, HTMLLIElement>>(new Map())
-
+  // Bu sorunun okları ejderha üzerinde iz olarak kalır; yeni soruda silinir
+  const [izler, setIzler] = useState<{ x: number; y: number; renk: string; buyuk: boolean }[]>([])
   // Her yeni soruda bir sahne oynar: doğru bilenler silahlarıyla ejderhaya koşup vurur, ejderha kükrer ve ağzından ateş
   // topları fırlatır; yanlış bilenler vurulup devrilir. Sıra: saldırı, hasar, kükreme, ateş, devrilme.
   useEffect(() => {
@@ -480,31 +495,37 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
         .filter((x) => x.h.son !== null && x.h.son !== 1 && (x.h.dustu === null || x.h.dustu === d.oynanan) && x.g)
         .slice(0, 24)
 
-      // 1) Saldırı: doğru bilen kahraman koşup ejderhaya vurur, sonra yerine döner
+      // 1) Saldırı: doğru bilen kahraman yayını gerer, ok telefonda seçilen bölgeye (göz, kalp, kafa, gövde, kanat, kuyruk) saplanır
+      setIzler([])
+      const yeniIzler: { x: number; y: number; renk: string; buyuk: boolean }[] = []
       saldirganlar.forEach(({ h, g }, k) => {
         const li = g!.li
-        li.style.opacity = '0.15'
-        soluk.push(li)
-        const hedef = { x: govde.x + rastgele(-60, 60), y: govde.y + rastgele(-40, 50) }
-        const gecik = k * 60 + rastgele(0, 300)
-        const resim = `kahraman-${adIndeksi(h.ad, 8)}.webp`
-        void s
-          .ucur({ from: g!.p, to: hedef, resim, emoji: karakter(h.ad, KAHRAMANLAR), boyut: 62, sure: 1000, gecik, yay: 110, don: 16, iz: '✨' })
-          .then(async () => {
-            if (s.durdu) return
-            void s.patlama(hedef, { resim: 'efekt-darbe.webp', emoji: '💥', boyut: 84, sure: 420 })
-            s.sars(e, { siddet: 6, sure: 300 })
-            if (k % 4 === 0) sesCal('tik')
-            await s.ucur({ from: hedef, to: g!.p, resim, emoji: karakter(h.ad, KAHRAMANLAR), boyut: 62, sure: 700, yay: 50, don: -10 })
-            li.style.opacity = ''
-          })
+        const bolge = h.sonBolge
+        const bilgi = bolgeBilgisi(bolge)
+        // Kayıtlı atış yoksa ok gövdeye gider (eski davranış); kayıtlıysa seçilen bölgeye
+        const nokta = bolgeNoktasi(bolge ?? 'govde', k + h.vurus * 3.7)
+        const hedef = { x: r.left + nokta.x * r.width, y: r.top + nokta.y * r.height }
+        const gecik = k * 55 + rastgele(0, 220)
+        const onemli = bolge === 'goz' || bolge === 'kalp'
+        s.nabiz(li, { olcek: 1.25, aci: -6, sure: 520, gecik })
+        const aci = (Math.atan2(hedef.y - g!.p.y, hedef.x - g!.p.x) * 180) / Math.PI
+        void s.ucur({ from: g!.p, to: hedef, resim: 'ok-ok.webp', emoji: '➳', boyut: 70, sure: 620, gecik: gecik + 160, yay: 40, aci, iz: onemli ? '✨' : undefined }).then(() => {
+          if (s.durdu) return
+          void s.patlama(hedef, { resim: onemli ? 'ok-isabet.webp' : 'efekt-darbe.webp', emoji: onemli ? '🎯' : '💥', boyut: onemli ? 120 : bolge === 'iska' ? 54 : 84, sure: onemli ? 620 : 420 })
+          s.sars(e, { siddet: onemli ? 14 : 5, sure: onemli ? 420 : 280 })
+          if (bolge && (onemli || bolge === 'kafa' || k < 6)) void s.yazi({ x: hedef.x, y: hedef.y - 14 }, bilgi.etiket, { renk: bilgi.renk, boyut: onemli ? 30 : 20, sure: 1500 })
+          yeniIzler.push({ x: nokta.x, y: nokta.y, renk: bilgi.renk, buyuk: onemli })
+          setIzler(yeniIzler.slice(-40))
+          if (onemli) sesCal('vurus')
+          else if (k % 4 === 0) sesCal('tik')
+        })
       })
-      await s.bekle(1000 + saldirganlar.length * 60 + 450)
+      await s.bekle(1000 + saldirganlar.length * 55 + 700)
       if (s.durdu) return
 
       // 2) Hasar
       if (sonHasar > 0) {
-        void s.yazi({ x: govde.x, y: r.top + r.height * 0.22 }, `−${sonHasar}`, { boyut: 76, sure: 1700 })
+        void s.yazi({ x: govde.x, y: r.top + r.height * 0.22 }, `−${hasarYazi(sonHasar)}`, { boyut: 76, sure: 1700 })
         sesCal('vurus')
       }
       await s.bekle(900)
@@ -570,7 +591,9 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
         <span className="text-sm">
           Ayakta <b className="text-emerald-300 tabular-nums">{d.ayakta}</b> / {n}
         </span>
-        <span className="sahne-aciklama text-xs text-slate-400">Doğru cevap ejderhaya vurur; yanlış ya da cevapsız kahraman bir can kaybeder ({KAHRAMAN_CANI} can). Ejderha can: sınıf×soru×%{Math.round(EJDERHA_ORANI * 100)}</span>
+        <span className="sahne-aciklama text-xs text-slate-400">
+          Doğru bilen ejderhaya ok atar: 👁️ göz ×3 · 💎 kalp ×2,5 · 🎯 kafa ×2. Yanlış ya da cevapsız kahraman bir can kaybeder ({KAHRAMAN_CANI} can).
+        </span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
           Küçült
         </button>
@@ -584,13 +607,22 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
               className="h-[min(34vh,22rem)] w-auto"
               emojiClass="text-[11rem] leading-none"
             />
+            {/* Bu sorunun okları: saplandıkları yerde parlayan izler */}
+            {izler.map((z, i) => (
+              <span
+                key={i}
+                aria-hidden
+                className={`absolute rounded-full pointer-events-none ${z.buyuk ? 'w-4 h-4 animate-ping' : 'w-2.5 h-2.5'}`}
+                style={{ left: `${z.x * 100}%`, top: `${z.y * 100}%`, background: z.renk, boxShadow: `0 0 10px ${z.renk}`, transform: 'translate(-50%, -50%)' }}
+              />
+            ))}
           </div>
           <div className="w-[min(40rem,86%)] space-y-1">
             <div className="h-6 rounded-full bg-black/50 border border-white/15 overflow-hidden">
               <div className="h-full bg-linear-to-r from-rose-600 via-orange-500 to-amber-300 transition-[width] duration-1000 ease-out" style={{ width: `${Math.max(0, oran) * 100}%` }} />
             </div>
             <p className="text-center text-sm tabular-nums">
-              <b>{d.can}</b> / {d.enCok} can {sonHasar > 0 && <span className="text-emerald-300">· son soruda −{sonHasar}</span>}
+              <b>{d.can}</b> / {d.enCok} can {sonHasar > 0 && <span className="text-emerald-300">· son soruda −{hasarYazi(sonHasar)}</span>}
             </p>
           </div>
         </div>

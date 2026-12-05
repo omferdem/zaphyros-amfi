@@ -6,6 +6,7 @@ import UiGorsel, { TakimAmblemi } from './UiGorsel'
 import { SINIF_HIZLI, aralik } from '../lib/yoklamaAraligi'
 import { periyodik } from '../lib/yukKalkani'
 import { useTazele } from '../lib/tazele'
+import { ENERJIM_OLAYI } from '../lib/telefonSonucu'
 
 interface Durumum {
   el: boolean
@@ -65,7 +66,12 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
       setMesaj({ tur: 'kotu', metin: hata === 'kilitli' ? 'Oyun başladıktan sonra takım değiştirilemez.' : (HATALAR[hata] ?? 'Takım seçilemedi.') })
       return
     }
+    setTakim((t) => ({ ...t, takim: no }))
     await sor()
+    // Üstteki kimlik şeridi yeni takımı hemen göstersin
+    void supabase.rpc('benim_enerjim', { p_session: oturum, p_cihaz: cihazKimligi() }).then(({ data: e }) => {
+      if (e) window.dispatchEvent(new CustomEvent(ENERJIM_OLAYI, { detail: e }))
+    })
   }
 
   // Oyun başladıktan sonra gelen öğrenci en az kişili takıma kendiliğinden yerleşir; oyun akışı beklemez
@@ -97,6 +103,7 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
     return periyodik(sor, d?.mola || takimBekliyor ? () => SINIF_HIZLI : aralik('sinif'))
   }, [sor, d?.mola, takimBekliyor])
   useTazele('sinif', () => void sor())
+  useTazele('oyun', () => void sor())
 
   async function gonder(tur: string, m?: string): Promise<boolean> {
     setMesgul(true)
@@ -173,14 +180,14 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
   return (
     <section className="space-y-3">
       {takim.sayi > 0 && (
-        <div className="cam-panel rounded-2xl p-3 space-y-2 girdi">
+        <div className={`cam-panel rounded-2xl p-3 space-y-2 girdi ${takim.takim === null ? 'border-2 border-ze-cyan/70 bg-ze-cyan/10' : ''}`}>
           <p className="text-sm font-bold">
             {takim.takim ? (
               <>
                 <TakimAmblemi no={takim.takim} boyut={28} /> {takimBilgisi(takim.takim).ad} takımdasın
               </>
             ) : (
-              'Takımını seç'
+              '🎯 Takımını seç'
             )}
           </p>
           <div className="flex flex-wrap gap-2">

@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.91.4 (5 Aralık 2026)
+Yeni veritabanı değişikliği yok.
+
+**Lobide takım seçimi görünürlüğü**
+- [Katil.tsx](src/sayfalar/Katil.tsx): Lobide (soru başlamadan önce) takım seçim kutusu büyük bekleme maskotunun altına itilmek yerine en üstte gösterilir; öğrenci aşağı kaydırmadan takımını hemen seçebilir.
+- [SinifDugmeleri.tsx](src/bilesenler/SinifDugmeleri.tsx): Takım seçilmemişken `🎯 Takımını seç` kartı belirgin turkuaz çerçeveyle vurgulanır; `oyun` yenileme olayını da dinleyip oyun açılır açılmaz takım listesini çeker; takım seçilince üstteki kimlik şeridi (`ENERJIM_OLAYI`) anında güncellenir.
+
+**Kanıt**
+- `npm run build` (`tsc -b && vite build`) temiz.
+
 ## v0.91.3 (5 Aralık 2026)
 Yeni veritabanı değişikliği yok (mevcut `0072_kale_kusatma.sql` `p_guc` alanı kullanıldı).
 

@@ -830,13 +830,18 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
             <p className="text-xs text-slate-300">Kameranı perdedeki QR koda doğrult, numaranı gir.</p>
           </div>
         ) : (
-          <div className="m-auto text-center space-y-5 pop">
-            <div className="relative w-36 h-36 mx-auto flex items-center justify-center" data-maskot={elAcik ? 'el' : 'bekliyor'}>
+          <div className="my-auto text-center space-y-4 pop">
+            {durum && !durum.bitti && !kimliksiz && (
+              <div className="text-left">
+                <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={false} elDurumu={setElAcik} />
+              </div>
+            )}
+            <div className="relative w-28 h-28 mx-auto flex items-center justify-center" data-maskot={elAcik ? 'el' : 'bekliyor'}>
               <div className="absolute inset-4 rounded-full opacity-30 blur-md nefes" style={{ background: 'linear-gradient(135deg, #ff4d9d, #7c5cff 52%, #22e3d2)' }} />
-              <UiGorsel ad={elAcik ? 'maskot-el' : 'maskot-bekliyor'} boyut={144} className="relative z-10" />
+              <UiGorsel ad={elAcik ? 'maskot-el' : 'maskot-bekliyor'} boyut={112} className="relative z-10" />
             </div>
-            <div className="space-y-2">
-              <h1 className="font-display font-bold text-xl leading-snug">Perdeyi izle. Bir sonraki adım burada görünecek.</h1>
+            <div className="space-y-1.5">
+              <h1 className="font-display font-bold text-lg leading-snug">Perdeyi izle. Bir sonraki adım burada görünecek.</h1>
               <p className="text-xs text-slate-400">Bağlantın canlı. Yeni soru başlayınca ekranın kendiliğinden açılır.</p>
             </div>
             {dersMi && !kimliksiz && <Rozetlerim oturum={oturum} bitti={false} />}
@@ -845,7 +850,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
       </section>
 
       {durum && !durum.bitti && ad !== null && buradaIstek > 0 && <BuradayimPenceresi oturum={oturum} istek={buradaIstek} />}
-      {durum && !durum.bitti && !kimliksiz && <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={adim?.tur === 'soru'} elDurumu={setElAcik} />}
+      {durum && !durum.bitti && !kimliksiz && !!adim && <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={adim?.tur === 'soru'} elDurumu={setElAcik} />}
       <TelefonFinali oturum={oturum} />
       {durum && !durum.bitti && !(adim?.tur === 'soru' && adim.soru_durum === 'acik') && <TepkiSeridi oturum={oturum} />}
       {tur !== 'etkinlik' && oturumKodu && !durum?.bitti && !bilgi?.bitti && (

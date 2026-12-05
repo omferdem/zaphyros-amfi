@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.92.0 (5 Aralık 2026)
+Yeni veritabanı değişikliği yok (mevcut `0072_kale_kusatma.sql` ve `0044` hızlı cevap verileri kullanıldı).
+
+**Kale Kuşatması refleks becerileri, Zombi Kaçışı panzehir/adrenalin ve Son Kalan Arenası kalkanı**
+- **⚔️ Kale Kuşatması Kılıç & Savunma yenilemesi ([KaleHamlesi.tsx](src/bilesenler/KaleHamlesi.tsx), [kaleKusatma.ts](src/lib/kaleKusatma.ts)):** Yazıya tıklama ve bas-çek doldurma kaldırıldı; yerine 60 FPS gerçek zamanlama/refleks mini-oyunları geldi. Kılıçlı hücumda kale kapısında sağa sola kayan düşman kalkanı (`🛡️`) kenara açıldığı anda `⚔️ KAPIYA VUR!` ile boşluk yakalanır (`kalkanKonumu`/`kilicGucu`); savunmada tepeden düşen yanan kaya (`🪨`) mavi blok halkasına girdiği anda `🛡️ BLOKLA!` ile karşılanır (`kayaKonumu`/`blokGucu`).
+- **🧟 Zombi Kaçışı adrenalin ve panzehir kurtuluşu ([zombi.ts](src/lib/zombi.ts), [ZombiPaneli.tsx](src/bilesenler/ZombiPaneli.tsx)):** Sürenin ilk üçte birinde hızlı doğru bilen oyuncu `⚡ +2 ADIM!` adrenalin sıçramasıyla anında tam bir kat yükselir; yakalanan oyuncu oyundan kopmaz, üst üste 2 doğru bilirse `💉 PANZEHİR!` bularak zombi hattının 1 kat üstüne geri döner; zombi hattına 1 kat kalan oyuncular kırmızı darbe halkası ve `⚠️ ZOMBİLER YAKLAŞTI!` uyarısıyla vurgulanır.
+- **🏟️ Son Kalan Arenası kalkan ve yükselen lav gerilimi ([arena.ts](src/lib/arena.ts), [GrafikOyunlari.tsx](src/bilesenler/GrafikOyunlari.tsx)):** Üst üste 3 doğru bilen savaşçı `🛡️` kalkan kazanır (en çok 1) ve sonraki yanlışta can kaybetmek yerine çekiç darbesini `🛡️ KALKAN!` efektiyle karşılar; 8+ soruluk maçların son 2 sorusunda `🔥 SON TURLAR · LAV YÜKSELİYOR!` gerilim çerçevesi açılır.
+
+**Kanıt**
+- `vitest run`: 59/59 dosya, 290/290 test geçti; `npm run lint`: 0 hata; `npm run build` (`tsc -b && vite build`) temiz.
+
 ## v0.91.4 (5 Aralık 2026)
 Yeni veritabanı değişikliği yok.
 

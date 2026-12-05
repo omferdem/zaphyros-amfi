@@ -6,8 +6,12 @@ import {
   KALE_HAMLELERI,
   KALE_HAMLE_BILGISI,
   KALE_SURESI_MS,
+  blokGucu,
   hucumDerecesi,
   kaleKusatmaHesapla,
+  kalkanKonumu,
+  kayaKonumu,
+  kilicGucu,
   mancinikDerecesi,
   mancinikGucu,
   mancinikKonumu,
@@ -44,13 +48,6 @@ type Durum =
   | { asama: 'savunma'; takim: number; sayi: number; teselli: boolean; sifir: number }
   | { asama: 'sonuc'; hamle: KaleHamleTuru; hedef: number; guc: number; direnis: boolean; otomatik: boolean }
 
-/** Kapı Yarma mini-oyunundaki 3 zayıf nokta (x%, y%). */
-const KAPI_HEDEFLERI: { x: number; y: number; etiket: string }[] = [
-  { x: 26, y: 34, etiket: 'Sol menteşe' },
-  { x: 74, y: 42, etiket: 'Sağ kilit' },
-  { x: 50, y: 68, etiket: 'Orta sürgü' },
-]
-
 async function kaleleriGetir(oturum: string): Promise<KaleTakimDurumu[]> {
   const { data } = await supabase.rpc('kale_goster', { p_session: oturum })
   const v = data as (KaleKusatmaOzeti & { hata?: string }) | null
@@ -59,10 +56,10 @@ async function kaleleriGetir(oturum: string): Promise<KaleTakimDurumu[]> {
 
 /**
  * Telefondaki Kale Kuşatması komuta ekranı: soru sonucu açılınca doğru bilen öğrenci 10 saniye içinde
- * hedef kaleyi seçer ve 3 beceri + strateji hamlesinden birini uygular:
+ * hedef kaleyi seçer ve 3 gerçek zamanlama/refleks becerisinden birini uygular:
  * - Mancınık: 60 FPS zamanlama barı
- * - Kılıçlı Hücum: kale kapısındaki 3 zayıf noktayı hızla yar
- * - Kalkan & Onarım: kalkanı 4 hızlı vuruşla tam güce şarj et
+ * - Kılıçlı Hücum: hareketli muhafız kalkanının açıldığı boşluktan kapıyı yar
+ * - Kalkan & Onarım: düşen alevli kayayı mavi blok halkasında havada karşıla
  */
 export default function KaleHamlesi({
   oturum,
@@ -78,13 +75,13 @@ export default function KaleHamlesi({
   const [hedef, setHedef] = useState<number | null>(null)
   const [ms, setMs] = useState(0)
   const [barKonum, setBarKonum] = useState(50)
-  const [kilicVurus, setKilicVurus] = useState(0)
-  const [kalkanSarj, setKalkanSarj] = useState(0)
+  const [kalkanX, setKalkanX] = useState(50)
+  const [kayaY, setKayaY] = useState(0)
   const [hata, setHata] = useState(false)
   const gonderildi = useRef(false)
   const barKonumRef = useRef(50)
-  const kilicRef = useRef(0)
-  const kalkanRef = useRef(0)
+  const kalkanXRef = useRef(50)
+  const kayaYRef = useRef(0)
 
   useEffect(() => {
     let iptal = false
@@ -175,13 +172,11 @@ export default function KaleHamlesi({
       return
     }
     if (d.asama === 'hucum') {
-      const guc = Math.min(100, 25 + kilicRef.current * 25)
-      void gonder('hucum', d.hedef, guc, true, false)
+      void gonder('hucum', d.hedef, kilicGucu(kalkanXRef.current), true, false)
       return
     }
     if (d.asama === 'savunma') {
-      const guc = Math.min(100, 40 + kalkanRef.current * 15)
-      void gonder('savunma', aktif.takim, guc, true, false)
+      void gonder('savunma', aktif.takim, blokGucu(kayaYRef.current), true, false)
       return
     }
     const rastgeleHamle = KALE_HAMLELERI[Math.floor(Math.random() * KALE_HAMLELERI.length)]
@@ -189,7 +184,7 @@ export default function KaleHamlesi({
     void gonder(rastgeleHamle, hedefNo, 55, true, false)
   }
 
-  // Geri sayım saati + mancınık zamanlama barı (60 FPS)
+  // Geri sayım saati + 60 FPS zamanlama/refleks animasyonları
   useEffect(() => {
     if (!aktif) return
     let kare = 0
@@ -205,6 +200,14 @@ export default function KaleHamlesi({
         const k = mancinikKonumu(gecen)
         barKonumRef.current = k
         setBarKonum(k)
+      } else if (d.asama === 'hucum') {
+        const kx = kalkanKonumu(gecen)
+        kalkanXRef.current = kx
+        setKalkanX(kx)
+      } else if (d.asama === 'savunma') {
+        const ky = kayaKonumu(gecen)
+        kayaYRef.current = ky
+        setKayaY(ky)
       }
       kare = requestAnimationFrame(don)
     }
@@ -361,84 +364,118 @@ export default function KaleHamlesi({
           </div>
         </div>
       ) : d.asama === 'hucum' ? (
-        /* Kılıçlı Hücum beceri oyunu: kale kapısındaki 3 zayıf noktayı hızla yar */
+        /* Kılıçlı Hücum becerisi: hareketli muhafız kalkanı kapıdan açıldığı anda kılıcı savur */
         <div className="flex-1 flex flex-col justify-between gap-3 py-1">
           <div className="glass-panel p-3 text-center space-y-0.5">
-            <p className="text-xs font-mono uppercase text-rose-300">⚔️ Kapı Yarma · {kilicVurus} / 3 vuruş</p>
+            <p className="text-xs font-mono uppercase text-rose-300">⚔️ Kalkan Boşluğundan Darbe</p>
             <p className="font-display font-extrabold text-lg">
               <span className={takimBilgisi(d.hedef).yazi}>
                 <TakimAmblemi no={d.hedef} boyut={22} /> {takimBilgisi(d.hedef).ad}
               </span>{' '}
-              kapısındaki parlayan hedeflere dokun!
+              kalkanı yana kaydığında kılıcı savur!
             </p>
           </div>
 
-          <div className="relative flex-1 min-h-[220px] rounded-3xl border-2 border-rose-400/40 bg-gradient-to-b from-slate-900 via-rose-950/35 to-slate-950 overflow-hidden">
-            {/* Kale kapısı silueti */}
-            <div className="absolute inset-x-[16%] bottom-0 top-[14%] rounded-t-[4rem] border-4 border-amber-700/50 bg-amber-950/35 pointer-events-none" aria-hidden />
-            {KAPI_HEDEFLERI[kilicVurus] && (
-              <button
-                key={kilicVurus}
-                type="button"
-                onPointerDown={() => {
-                  const yeni = kilicVurus + 1
-                  kilicRef.current = yeni
-                  setKilicVurus(yeni)
-                  titret(45)
-                  if (yeni >= KAPI_HEDEFLERI.length) {
-                    void gonder('hucum', d.hedef, 100, false, false)
-                  }
-                }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full bg-rose-500/90 border-4 border-amber-200 shadow-[0_0_32px_rgba(244,63,94,0.85)] flex flex-col items-center justify-center active:scale-90 transition-transform animate-pop"
-                style={{ left: `${KAPI_HEDEFLERI[kilicVurus].x}%`, top: `${KAPI_HEDEFLERI[kilicVurus].y}%` }}
-                aria-label={`Kılıç hedefi ${kilicVurus + 1}`}
-              >
-                <span className="text-3xl leading-none">⚔️</span>
-                <span className="text-[11px] font-extrabold text-white mt-0.5">VUR!</span>
-              </button>
-            )}
-          </div>
-
           <button
             type="button"
-            className="ikincil-buton rounded-2xl py-3 text-sm font-bold"
-            onClick={() => void gonder('hucum', d.hedef, Math.max(40, 25 + kilicVurus * 25), false, false)}
+            onPointerDown={() => void gonder('hucum', d.hedef, kilicGucu(kalkanX), false, false)}
+            className="relative flex-1 min-h-[210px] rounded-3xl border-2 border-rose-400/45 bg-gradient-to-b from-slate-900 via-rose-950/30 to-slate-950 overflow-hidden active:scale-[0.99] transition-transform"
+            aria-label="Kale kapısı: kalkan yana kayınca kılıcı savur"
           >
-            Hemen saldırıyı gönder (%{Math.max(40, 25 + kilicVurus * 25)} güç)
+            {/* Ortadaki sabit kale kapısı hedefi */}
+            <div
+              className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-36 rounded-t-[3.5rem] border-4 flex flex-col items-center justify-center transition-colors ${
+                Math.abs(kalkanX - 50) >= 26
+                  ? 'border-emerald-300 bg-emerald-500/20 shadow-[0_0_28px_rgba(52,211,153,0.5)]'
+                  : 'border-amber-600/60 bg-amber-950/40'
+              }`}
+              aria-hidden
+            >
+              <span className="text-3xl">🏰</span>
+              <span className="text-[11px] font-extrabold text-amber-200 mt-1">
+                {Math.abs(kalkanX - 50) >= 26 ? 'AÇIK!' : 'KAPI'}
+              </span>
+            </div>
+            {/* Hareketli rakip muhafız kalkanı */}
+            <div
+              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-24 rounded-2xl border-2 border-sky-300 bg-sky-500/40 shadow-[0_0_24px_rgba(56,189,248,0.65)] flex flex-col items-center justify-center pointer-events-none"
+              style={{ left: `${kalkanX}%` }}
+              aria-hidden
+            >
+              <span className="text-4xl leading-none">🛡️</span>
+            </div>
           </button>
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="ikincil-buton rounded-2xl px-4 py-4 text-sm font-bold"
+              onClick={() => setD({ asama: 'secim', takim: d.takim, sayi: d.sayi, teselli: d.teselli, sifir: d.sifir })}
+            >
+              ← Geri
+            </button>
+            <button
+              type="button"
+              className="parlak-buton flex-1 rounded-2xl py-4 font-display font-extrabold text-2xl"
+              onPointerDown={() => void gonder('hucum', d.hedef, kilicGucu(kalkanX), false, false)}
+            >
+              ⚔️ KILICI SAVUR!
+            </button>
+          </div>
         </div>
       ) : d.asama === 'savunma' ? (
-        /* Savunma beceri oyunu: kalkanı 4 hızlı dokunuşla %100 güce şarj et */
+        /* Savunma becerisi: düşen alevli kayayı mavi kalkan halkasının içinde yakala */
         <div className="flex-1 flex flex-col justify-between gap-3 py-1">
           <div className="glass-panel p-3 text-center space-y-0.5">
-            <p className="text-xs font-mono uppercase text-sky-300">🛡️ Kalkanı Şarj Et · {kalkanSarj} / 4</p>
-            <p className="font-display font-extrabold text-lg">Kalkanı tam güce çıkarmak için hızla bas!</p>
+            <p className="text-xs font-mono uppercase text-sky-300">🛡️ Havada Blok Zamanlaması</p>
+            <p className="font-display font-extrabold text-lg">Kaya mavi halkaya girdiğinde BLOKLA!</p>
           </div>
 
           <button
             type="button"
-            onPointerDown={() => {
-              const yeni = kalkanSarj + 1
-              kalkanRef.current = yeni
-              setKalkanSarj(yeni)
-              titret(40)
-              if (yeni >= 4) {
-                void gonder('savunma', aktif.takim, 100, false, false)
-              }
-            }}
-            className="flex-1 rounded-3xl border-4 border-sky-300/70 bg-sky-500/20 shadow-[0_0_40px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center gap-3 active:scale-95 transition-transform"
+            onPointerDown={() => void gonder('savunma', aktif.takim, blokGucu(kayaY), false, false)}
+            className="relative flex-1 min-h-[220px] rounded-3xl border-2 border-sky-400/50 bg-gradient-to-b from-slate-900 via-sky-950/30 to-slate-950 overflow-hidden active:scale-[0.99] transition-transform"
+            aria-label="Kalkan blok alanı: kaya mavi halkaya girince dokun"
           >
-            <span className="text-7xl leading-none" aria-hidden>
-              🛡️
-            </span>
-            <span className="font-display font-extrabold text-3xl text-sky-100">
-              KALKAN %{Math.min(100, 40 + kalkanSarj * 15)}
-            </span>
-            <div className="w-[70%] h-3 rounded-full bg-white/15 overflow-hidden">
-              <div className="h-full bg-sky-300 transition-[width] duration-150" style={{ width: `${Math.min(100, 40 + kalkanSarj * 15)}%` }} />
+            {/* Hedef mavi kalkan halkası (y = 66..86) */}
+            <div
+              className={`absolute inset-x-[12%] h-[20%] top-[66%] rounded-2xl border-2 flex items-center justify-center transition-colors ${
+                Math.abs(kayaY - 76) <= 10
+                  ? 'border-emerald-300 bg-emerald-400/30 shadow-[0_0_28px_rgba(52,211,153,0.65)]'
+                  : 'border-sky-300/80 bg-sky-400/15'
+              }`}
+              aria-hidden
+            >
+              <span className="text-xs font-extrabold tracking-wide text-sky-100">
+                {Math.abs(kayaY - 76) <= 10 ? '🛡️ ŞİMDİ BLOKLA!' : '🛡️ BLOK BÖLGESİ'}
+              </span>
             </div>
-            <span className="text-xs text-sky-200 font-bold">Dokunmaya devam et! ({4 - kalkanSarj} kaldı)</span>
+            {/* Düşen alevli kaya */}
+            <div
+              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-5xl drop-shadow-[0_0_16px_rgba(251,146,60,0.85)] pointer-events-none"
+              style={{ top: `${kayaY}%` }}
+              aria-hidden
+            >
+              🪨
+            </div>
           </button>
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="ikincil-buton rounded-2xl px-4 py-4 text-sm font-bold"
+              onClick={() => setD({ asama: 'secim', takim: d.takim, sayi: d.sayi, teselli: d.teselli, sifir: d.sifir })}
+            >
+              ← Geri
+            </button>
+            <button
+              type="button"
+              className="parlak-buton flex-1 rounded-2xl py-4 font-display font-extrabold text-2xl"
+              onPointerDown={() => void gonder('savunma', aktif.takim, blokGucu(kayaY), false, false)}
+            >
+              🛡️ BLOKLA!
+            </button>
+          </div>
         </div>
       ) : (
         <>
@@ -513,14 +550,10 @@ export default function KaleHamlesi({
                   }`}
                   onClick={() => {
                     if (h === 'savunma') {
-                      kalkanRef.current = 0
-                      setKalkanSarj(0)
                       setD({ asama: 'savunma', takim: aktif.takim, sayi: aktif.sayi, teselli: aktif.teselli, sifir: aktif.sifir })
                     } else if (h === 'mancinik' && secili) {
                       setD({ asama: 'mancinik', takim: aktif.takim, sayi: aktif.sayi, hedef: secili, teselli: aktif.teselli, sifir: aktif.sifir })
                     } else if (secili) {
-                      kilicRef.current = 0
-                      setKilicVurus(0)
                       setD({ asama: 'hucum', takim: aktif.takim, sayi: aktif.sayi, hedef: secili, teselli: aktif.teselli, sifir: aktif.sifir })
                     }
                   }}

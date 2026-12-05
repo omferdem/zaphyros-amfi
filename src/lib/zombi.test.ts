@@ -82,4 +82,21 @@ describe('zombi kaçışı', () => {
     const d = zombiHesapla(sorular(20, 10), [{ ad: 'Sessiz', sonuc: sonuc(20, 10, () => -1) }])!
     expect(d.oyuncular[0].durum).toBe('yakalandi')
   })
+  it('hızlı doğru adrenalin sıçraması (+1 tam kat) verir', () => {
+    const normal = zombiHesapla(sorular(20, 1), [{ ad: 'A', sonuc: [1, ...Array(19).fill(null)], hizli: [0, ...Array(19).fill(0)] }])!
+    const hizli = zombiHesapla(sorular(20, 1), [{ ad: 'B', sonuc: [1, ...Array(19).fill(null)], hizli: [1, ...Array(19).fill(0)] }])!
+    expect(normal.oyuncular[0].seviye).toBe(0)
+    expect(hizli.oyuncular[0].seviye).toBe(1)
+    expect(hizli.oyuncular[0].adrenalin).toBe(true)
+  })
+  it('yakalanan oyuncu üst üste 2 doğruyla panzehir bulup oyuna döner', () => {
+    // 6 yanlışla 6. soruda yakalanır (zombiSeviyesi(6) = 0 >= seviye 0), sonraki 2 doğruyla 8. soruda kurtulur
+    const s = [0, 0, 0, 0, 0, 0, 1, 1, ...Array(12).fill(null)] as (1 | 0 | -1 | null)[]
+    const yakali = zombiHesapla(sorular(20, 6), [{ ad: 'Ali', sonuc: s }])!
+    expect(yakali.oyuncular[0].durum).toBe('yakalandi')
+    const kurtuldu = zombiHesapla(sorular(20, 8), [{ ad: 'Ali', sonuc: s }])!
+    expect(kurtuldu.oyuncular[0].durum).toBe('canli')
+    expect(kurtuldu.oyuncular[0].panzehir).toBe(true)
+    expect(kurtuldu.oyuncular[0].seviye).toBeGreaterThan(kurtuldu.zombiSeviyesi)
+  })
 })

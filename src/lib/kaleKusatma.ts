@@ -46,6 +46,33 @@ export function mancinikGucu(konum: number): number {
   return Math.max(0, Math.round(100 - uzaklik * 2))
 }
 
+/** Kale kapısında kayan rakip kalkanın t (ms) anındaki yatay konumu (6..94; 50 = tam kapı ortası). */
+export function kalkanKonumu(ms: number): number {
+  return Math.round(50 + 44 * Math.sin((2 * Math.PI * ms) / 1450))
+}
+
+/** Kalkan konumuna göre kılıç darbesinin gücü: kalkan kenardayken kapı açıktır (100), ortadayken bloklar (20). */
+export function kilicGucu(kalkanX: number): number {
+  const aciklik = Math.abs(Math.max(0, Math.min(100, kalkanX)) - 50)
+  if (aciklik >= 26) return 100
+  if (aciklik >= 16) return 75
+  if (aciklik >= 8) return 45
+  return 20
+}
+
+/** Savunma mini-oyununda düşen kayanın t (ms) anındaki dikey konumu (0..100; 76 = mavi blok halkası). */
+export function kayaKonumu(ms: number): number {
+  return Math.round(((ms % 1400) / 1400) * 100)
+}
+
+/** Düşen kayanın dikey konumuna göre blok gücü: mavi halka (66..86) içinde 100, yakında 75, dışında 40. */
+export function blokGucu(kayaY: number): number {
+  const uzaklik = Math.abs(Math.max(0, Math.min(100, kayaY)) - 76)
+  if (uzaklik <= 10) return 100
+  if (uzaklik <= 20) return 75
+  return 40
+}
+
 /** Atış gücünden isabet sınıfı ve hasar çarpanı. */
 export function mancinikDerecesi(guc: number): { etiket: string; carpan: number; kritik: boolean; iska: boolean } {
   if (guc >= 85) return { etiket: '🔥 KRİTİK İSABET!', carpan: 1.45, kritik: true, iska: false }
@@ -59,7 +86,7 @@ export function hucumDerecesi(guc: number): { etiket: string; carpan: number; kr
   if (guc >= 85) return { etiket: '🔥 KAPI YARILDI!', carpan: 1.35, kritik: true }
   if (guc >= 55) return { etiket: '⚔️ GÜÇLÜ HÜCUM!', carpan: 1.0, kritik: false }
   if (guc >= 30) return { etiket: '💨 HAFİF HÜCUM', carpan: 0.7, kritik: false }
-  return { etiket: '❌ ZAYIF HÜCUM', carpan: 0.45, kritik: false }
+  return { etiket: '🛡️ KALKANA ÇARPTI!', carpan: 0.45, kritik: false }
 }
 
 /** Savunma şarj gücünden (0..100) kalkan sınıfı ve etki çarpanı. */

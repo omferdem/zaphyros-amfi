@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kaleKusatmaHesapla, mancinikDerecesi, mancinikGucu, mancinikKonumu, type KaleKusatmaOzeti } from './kaleKusatma'
+import { blokGucu, kaleKusatmaHesapla, kalkanKonumu, kayaKonumu, kilicGucu, mancinikDerecesi, mancinikGucu, mancinikKonumu, type KaleKusatmaOzeti } from './kaleKusatma'
 
 function bazOzet(sorular: KaleKusatmaOzeti['sorular'], takimSayisi = 3, toplamSoru = 6): KaleKusatmaOzeti {
   const uyeler: Record<string, number> = {}
@@ -15,6 +15,18 @@ describe('kale kuşatması strateji + beceri motoru', () => {
     expect(mancinikDerecesi(90).kritik).toBe(true)
     expect(mancinikDerecesi(90).carpan).toBeGreaterThan(mancinikDerecesi(70).carpan)
     expect(mancinikDerecesi(10).iska).toBe(true)
+  })
+
+  it('kılıç boşluk refleksi ve savunma kaya bloklama zamanlaması doğru puanlanır', () => {
+    // Kalkan kapı ortasındayken (50) vuruş bloklanır (20), kenardayken (0 veya 100) tam güç (100)
+    expect(kalkanKonumu(0)).toBe(50)
+    expect(kilicGucu(50)).toBe(20)
+    expect(kilicGucu(0)).toBe(100)
+    expect(kilicGucu(100)).toBe(100)
+    // Kaya mavi blok halkasındayken (76) tam güç (100), uzaktayken hafif blok (40)
+    expect(kayaKonumu(0)).toBe(0)
+    expect(blokGucu(76)).toBe(100)
+    expect(blokGucu(10)).toBe(40)
   })
 
   it('kritik mancınık dış suru hızlı yıkar, savunma kalkanı hasarı keser ve onarır', () => {

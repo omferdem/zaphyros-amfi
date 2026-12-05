@@ -96,6 +96,25 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
           const p = merkez(karakterRef.current.get(i))
           if (p) void s.patlama({ x: p.x, y: p.y - 30 }, { resim: 'efekt-kurtuldu.webp', emoji: '✨', boyut: 96, gecik: k * 120 })
         })
+      d.oyuncular
+        .map((o, i) => ({ o, i }))
+        .filter((x) => x.o.panzehir)
+        .slice(0, 8)
+        .forEach(({ i }, k) => {
+          const p = merkez(karakterRef.current.get(i))
+          if (!p) return
+          void s.patlama({ x: p.x, y: p.y - 20 }, { resim: 'efekt-kurtuldu.webp', emoji: '💉', boyut: 92, gecik: k * 140 })
+          void s.yazi({ x: p.x, y: p.y - 38 }, '💉 PANZEHİR!', { renk: '#6ee7b7', boyut: 26, gecik: k * 140 })
+          if (k === 0) sesCal('dogru')
+        })
+      d.oyuncular
+        .map((o, i) => ({ o, i }))
+        .filter((x) => x.o.adrenalin && x.o.durum === 'canli')
+        .slice(0, 8)
+        .forEach(({ i }, k) => {
+          const p = merkez(karakterRef.current.get(i))
+          if (p) void s.yazi({ x: p.x, y: p.y - 32 }, '⚡ +2 ADIM!', { renk: '#fde047', boyut: 22, gecik: k * 90 })
+        })
     })()
     return () => s.durdur()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -142,6 +161,11 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
           Yakalanan <b className="text-rose-300 text-lg tabular-nums">{d.yakalanan}</b>
         </span>
         <span className="text-xs text-slate-400">Kurtulmak için oyun sonunda sınıfın {yuzdeIyelik(KURTULMA_ORANI * 100)} yakalanmadan kalmalı ({d.kurtulan} kişi kurtuldu)</span>
+        {!d.bitti && d.oyuncular.some((o) => o.tehlike) && (
+          <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-200 animate-pulse">
+            ⚠️ ZOMBİLER YAKLAŞTI!
+          </span>
+        )}
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kapat}>
           Küçült
         </button>
@@ -203,7 +227,12 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
                 {aktif && zombi && o.bittigiSoru === d.oynanan && <Gorsel ad="efekt-yakalandi.webp" emoji="💥" className="ej-patla absolute inset-0 m-auto w-24 h-24 pointer-events-none z-10" emojiClass="ej-patla absolute inset-0 text-4xl" />}
                 {aktif && !zombi && o.durum === 'zirve' && o.bittigiSoru === d.oynanan && <Gorsel ad="efekt-kurtuldu.webp" emoji="✨" className="ej-patla absolute inset-0 m-auto w-24 h-24 pointer-events-none z-10" emojiClass="ej-patla absolute inset-0 text-4xl" />}
                 {!zombi && <KarakterEnerjisi ad={o.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-12" />}
-                <div className={`relative ${boy}`}><KimlikRozeti ad={o.ad} />{zombi ? <Gorsel ad={`zombi-${adIndeksi(o.ad, 3)}.webp`} emoji="🧟" className={gBoy} emojiClass={boy} /> : <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz="kos" emoji={karakter(o.ad)} className={gBoy} emojiClass={boy} />}</div>
+                <div className={`relative ${boy} ${o.tehlike ? 'ring-2 ring-rose-500/80 rounded-full animate-pulse' : ''}`}>
+                  <KimlikRozeti ad={o.ad} />
+                  {o.panzehir && <span className="absolute -top-2 -right-2 text-sm bg-emerald-950/90 border border-emerald-400/60 rounded-full px-1 shadow z-10" title="Panzehirle kurtuldu">💉</span>}
+                  {!o.panzehir && o.adrenalin && <span className="absolute -top-2 -right-2 text-sm bg-amber-950/90 border border-amber-400/60 rounded-full px-1 shadow z-10" title="Hızlı doğru: çift adım">⚡</span>}
+                  {zombi ? <Gorsel ad={`zombi-${adIndeksi(o.ad, 3)}.webp`} emoji="🧟" className={gBoy} emojiClass={boy} /> : <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz="kos" emoji={karakter(o.ad)} className={gBoy} emojiClass={boy} />}
+                </div>
                 {adYaz && <div data-oyuncu-ad style={kalabalik > 40 ? { marginTop: (i % 4) * 11 } : undefined} className={`${ad} font-bold px-1 rounded bg-slate-950/70 whitespace-nowrap max-w-24 overflow-hidden ${zombi ? 'text-rose-300' : o.durum === 'zirve' ? 'text-amber-200' : 'text-white'}`}>{isimYaz(o.ad, kalabalik)}</div>}
               </div>
             )
@@ -221,7 +250,7 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
           </div>
         )}
       </div>
-      <p className="sahne-aciklama text-xs text-slate-500 text-center">Doğru cevap bir kat yükseltir. Zombiler her soruda yaklaşır; altında kalan yakalanır. Cevap vermeyen yerinde kalır.</p>
+      <p className="sahne-aciklama text-xs text-slate-500 text-center">Doğru cevap yükseltir · Hızlı doğru ⚡ çift adım · Yakalanan 2 doğruyla 💉 panzehir bulur.</p>
     </div>
   )
 }

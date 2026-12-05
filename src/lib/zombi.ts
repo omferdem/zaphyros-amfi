@@ -32,6 +32,12 @@ export interface ZombiOyuncuDurumu {
   son: 1 | 0 | -1 | null
   /** Hangi soruda yakalandı ya da zirveye çıktı (1'den); henüz olmadıysa null */
   bittigiSoru: number | null
+  /** Son soruda hızlı doğruyla adrenalin sıçraması (+2 adım) yaptı mı */
+  adrenalin: boolean
+  /** Son soruda üst üste 2 doğruyla panzehir bulup zombilerden kurtuldu mu */
+  panzehir: boolean
+  /** Zombi hattının hemen 1 kat üstünde tehlikede mi */
+  tehlike: boolean
 }
 
 export interface ZombiDurumu {
@@ -64,6 +70,8 @@ export const ZOMBI_ADIMI = 3
 export const DOGRU_BASINA_KAT = 2
 /** Üst üste bu kadar yanlışta öğrenci bir kat kayar. */
 export const KAYMA_YANLISI = 3
+/** Yakalanan oyuncu üst üste bu kadar doğru bilirse panzehir bulup oyuna döner. */
+export const PANZEHIR_DOGRUSU = 2
 
 /** Zirve kat sayısı: soru sayısının %40'ı (en az 3, en çok 12). */
 export function zirveSeviyesi(toplamSoru: number): number {
@@ -87,14 +95,39 @@ export function zombiHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[],
     let dogru = 0
     let kayma = 0
     let ardisikYanlis = 0
+    let panzehirSerisi = 0
     let durum: OyuncuDurumu = 'canli'
     let yakalandigi: number | null = null
     let bittigiSoru: number | null = null
+    let adrenalin = false
+    let panzehir = false
     acik.forEach((idx, k) => {
-      if (durum !== 'canli') return
+      const sonTur = k === acik.length - 1
+      if (durum === 'zirve') return
+      if (durum === 'yakalandi') {
+        if (o.sonuc[idx] === 1) {
+          panzehirSerisi++
+          if (panzehirSerisi >= PANZEHIR_DOGRUSU) {
+            durum = 'canli'
+            yakalandigi = null
+            bittigiSoru = null
+            ardisikYanlis = 0
+            panzehirSerisi = 0
+            seviye = Math.min(zirve - 1, Math.max(1, zombiSeviyesi(k + 1, toplamSoru, zirve, zorluk) + 1))
+            dogru = seviye * DOGRU_BASINA_KAT
+            kayma = 0
+            if (sonTur) panzehir = true
+          }
+        } else {
+          panzehirSerisi = 0
+        }
+        return
+      }
       if (o.sonuc[idx] === 1) {
-        dogru++
+        const hizli = o.hizli?.[idx] === 1
+        dogru += hizli ? 2 : 1
         ardisikYanlis = 0
+        if (sonTur && hizli) adrenalin = true
       } else if (++ardisikYanlis >= KAYMA_YANLISI) {
         kayma++
         ardisikYanlis = 0
@@ -110,10 +143,23 @@ export function zombiHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[],
         durum = 'yakalandi'
         yakalandigi = seviye
         bittigiSoru = k + 1
+        panzehirSerisi = 0
       }
     })
     const sonIdx = acik[acik.length - 1]
-    return { ad: o.ad, seviye, durum, yakalandigiSeviye: yakalandigi, son: sonIdx === undefined ? null : (o.sonuc[sonIdx] ?? null), bittigiSoru }
+    const hamZombi = zombiSeviyesi(oynanan, toplamSoru, zirve, zorluk)
+    const tehlike = durum === 'canli' && seviye <= hamZombi + 1
+    return {
+      ad: o.ad,
+      seviye,
+      durum,
+      yakalandigiSeviye: yakalandigi,
+      son: sonIdx === undefined ? null : (o.sonuc[sonIdx] ?? null),
+      bittigiSoru,
+      adrenalin,
+      panzehir,
+      tehlike,
+    }
   })
   const zirvede = sonuclar.filter((o) => o.durum === 'zirve').length
   const yakalanan = sonuclar.filter((o) => o.durum === 'yakalandi').length

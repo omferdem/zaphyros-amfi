@@ -123,6 +123,28 @@ describe('son kalan arenası', () => {
     ])!
     expect(e.kazananlar.every((k) => k.dogru / e.oynanan >= 0.5)).toBe(true)
   })
+  it('üst üste 3 doğru kalkan verir, sonraki yanlışı can gitmeden emer; son 2 soruda lav yükselir', () => {
+    const kalkanli = arenaHesapla(sorular(10, 3), [
+      { ad: 'Seri', sonuc: [1, 1, 1, null, null, null, null, null, null, null] },
+      { ad: 'Rakip', sonuc: [1, 0, 1, null, null, null, null, null, null, null] },
+    ])!
+    expect(kalkanli.oyuncular[0].kalkan).toBe(true)
+    expect(kalkanli.oyuncular[0].kalan).toBe(4)
+
+    const kirdi = arenaHesapla(sorular(10, 4), [
+      { ad: 'Seri', sonuc: [1, 1, 1, 0, null, null, null, null, null, null] },
+      { ad: 'Rakip', sonuc: [1, 0, 1, 1, null, null, null, null, null, null] },
+    ])!
+    expect(kirdi.oyuncular[0].kalkan).toBe(false)
+    expect(kirdi.oyuncular[0].kalkanKirdi).toBe(true)
+    expect(kirdi.oyuncular[0].kalan).toBe(4)
+
+    const sonTurlar = arenaHesapla(sorular(10, 8), [
+      { ad: 'Seri', sonuc: sonuc(10, 8, () => 1) },
+      { ad: 'Rakip', sonuc: sonuc(10, 8, () => 1) },
+    ])!
+    expect(sonTurlar.aniOlum).toBe(true)
+  })
 })
 
 describe('kule yarışı', () => {

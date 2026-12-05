@@ -709,6 +709,13 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
         const gecik = k * 130
         void s.ucur({ from: { x: g!.p.x, y: -90 }, to: g!.p, emoji: '🔨', boyut: 78, sure: 650, gecik, yay: 0, don: 25, olcek: 1.2 }).then(async () => {
           if (s.durdu) return
+          if (o.kalkanKirdi) {
+            void s.patlama(g!.p, { resim: 'efekt-kalkan.webp', emoji: '🛡️', boyut: 100 })
+            void s.yazi({ x: g!.p.x, y: g!.p.y - 36 }, '🛡️ KALKAN!', { renk: '#7dd3fc', boyut: 26 })
+            s.nabiz(g!.li, { olcek: 1.18, aci: -4, sure: 500 })
+            if (k === 0) sesCal('dogru')
+            return
+          }
           void s.patlama(g!.p, { resim: 'efekt-darbe.webp', emoji: '💥', boyut: 90 })
           s.sars(g!.li, { siddet: 12, sure: 600 })
           if (k === 0) sesCal('yanlis')
@@ -754,12 +761,17 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
         <span className="text-sm">
           Ayakta <b className="text-emerald-300 tabular-nums">{d.ayakta}</b> / {n}
         </span>
-        <span className="sahne-aciklama text-xs text-slate-400">{d.can} can: yanlış ya da cevapsız bir can götürür, canı biten arenadan düşer.</span>
+        <span className="sahne-aciklama text-xs text-slate-400">{d.can} can · 3 doğru üst üste = 🛡️ kalkan (1 yanlışı emer) · Canı biten düşer.</span>
+        {d.aniOlum && (
+          <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-orange-500/20 border border-orange-400/60 text-orange-200 animate-pulse">
+            🔥 SON TURLAR · LAV YÜKSELİYOR!
+          </span>
+        )}
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
           Küçült
         </button>
       </div>
-      <div className="relative flex-1 min-h-0 rounded-3xl overflow-hidden arena-zemin border border-white/10 flex flex-col" style={arkaPlan('arka-arena.webp')}>
+      <div className={`relative flex-1 min-h-0 rounded-3xl overflow-hidden arena-zemin border flex flex-col ${d.aniOlum ? 'border-orange-500/80 shadow-[inset_0_0_40px_rgba(249,115,22,0.4)]' : 'border-white/10'}`} style={arkaPlan('arka-arena.webp')}>
         <div className="flex-1 min-h-0 overflow-y-auto p-4">
           <ul className={`flex flex-wrap justify-center arena-platform rounded-[2rem] mx-auto max-w-6xl ${n > 40 ? 'gap-x-2 gap-y-3 p-3' : 'gap-x-5 gap-y-4 p-5'}`}>
             {ayaktakiler.map((o, i) => (
@@ -767,13 +779,22 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
                 data-oyuncu
                 key={`${o.ad}-${i}`}
                 ref={(el) => {
-                  if (el) savasciRef.current.set(i, el)
-                  else savasciRef.current.delete(i)
+                  const gi = d.oyuncular.indexOf(o)
+                  if (el) savasciRef.current.set(gi, el)
+                  else savasciRef.current.delete(gi)
                 }}
                 className="relative text-center leading-none arena-savasci"
               >
                 <KarakterEnerjisi ad={o.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-[min(100%,3.5rem)]" />
-                <div className={`relative ${boy}`}><KimlikRozeti ad={o.ad} /><Gorsel ad={`kahraman-${adIndeksi(o.ad, 8)}.webp`} poz="vur" emoji={karakter(o.ad, ARENA_KARAKTERLERI)} className={n > 60 ? 'w-12 h-12' : n > 40 ? 'w-14 h-14' : n > 20 ? 'w-16 h-16' : 'w-20 h-20'} emojiClass={boy} /></div>
+                <div className={`relative ${boy} ${o.kalkan ? 'ring-2 ring-sky-400/80 rounded-full shadow-[0_0_14px_rgba(56,189,248,0.5)]' : ''}`}>
+                  <KimlikRozeti ad={o.ad} />
+                  {o.kalkan && (
+                    <span className="absolute -top-2 -right-2 text-sm bg-sky-950/90 border border-sky-400/70 rounded-full px-1 shadow z-10" title="Kalkan aktif: sonraki yanlışı emer">
+                      🛡️
+                    </span>
+                  )}
+                  <Gorsel ad={`kahraman-${adIndeksi(o.ad, 8)}.webp`} poz="vur" emoji={karakter(o.ad, ARENA_KARAKTERLERI)} className={n > 60 ? 'w-12 h-12' : n > 40 ? 'w-14 h-14' : n > 20 ? 'w-16 h-16' : 'w-20 h-20'} emojiClass={boy} />
+                </div>
                 <div data-oyuncu-ad className={`${n <= 40 ? adBoy : 'text-[11px] max-w-16'} font-bold whitespace-nowrap overflow-hidden mx-auto`}>{isimYaz(o.ad, n)}</div>
                 <div className={n > 40 ? 'text-[10px] font-bold tabular-nums' : 'text-xs'}>{n > 40 ? `❤️ ${Math.max(0, o.kalan)}` : '❤️'.repeat(Math.max(0, o.kalan)) + '🖤'.repeat(d.can - Math.max(0, o.kalan))}</div>
               </li>

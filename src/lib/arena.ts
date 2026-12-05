@@ -7,6 +7,8 @@ import { ZORLUK, type Zorluk } from './zorluk'
 export const ARENA_CANI = 2
 /** Kazanan sayılmak için gereken en düşük doğru oranı. */
 export const KAZANMA_ORANI = 0.5
+/** Üst üste bu kadar doğru bilen oyuncu 1 yanlışlık kalkan kazanır. */
+export const KALKAN_SERISI = 3
 
 /** Yanlış hakkı: soru sayısının %40'ı (en az 2). 10 soruda 4 yanlışla elenilir, yani 7 doğru gerekir. */
 export function arenaCani(toplamSoru: number, zorluk: Zorluk = 'orta'): number {
@@ -21,6 +23,10 @@ export interface ArenaOyuncusu {
   dogru: number
   /** Son oynanan sorudaki sonucu (1 doğru, 0 yanlış, -1 cevapsız); animasyonlar için */
   son: 1 | 0 | -1 | null
+  /** Üst üste 3 doğruyla kazanılan koruma kalkanı (en çok 1) */
+  kalkan: boolean
+  /** Son turda bir yanlışı kalkanla karşıladı mı (animasyon için) */
+  kalkanKirdi: boolean
 }
 
 export interface ArenaDurumu {
@@ -39,6 +45,8 @@ export interface ArenaDurumu {
   kazananlar: ArenaOyuncusu[]
   /** Oyuncu başına can */
   can: number
+  /** Son 2 soruda lav yükseliyor gerilimi */
+  aniOlum: boolean
 }
 
 export function arenaHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[], zorluk: Zorluk = 'orta'): ArenaDurumu | null {
@@ -47,7 +55,16 @@ export function arenaHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[],
   const acik = sorular.map((s, i) => (s.acildi ? i : -1)).filter((i) => i >= 0)
   const sonIdx = acik[acik.length - 1]
   const can = arenaCani(toplamSoru, zorluk)
-  const liste: ArenaOyuncusu[] = oyuncular.map((o) => ({ ad: o.ad, kalan: can, elendi: null, dogru: 0, son: sonIdx === undefined ? null : (o.sonuc[sonIdx] ?? null) }))
+  const liste: ArenaOyuncusu[] = oyuncular.map((o) => ({
+    ad: o.ad,
+    kalan: can,
+    elendi: null,
+    dogru: 0,
+    son: sonIdx === undefined ? null : (o.sonuc[sonIdx] ?? null),
+    kalkan: false,
+    kalkanKirdi: false,
+  }))
+  const seriler = oyuncular.map(() => 0)
   let bittigi = false
   let kimseKalmadi = false
   let sonDusen: ArenaOyuncusu | null = null
@@ -57,13 +74,26 @@ export function arenaHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[],
     const yeniElenenler: ArenaOyuncusu[] = []
     oyuncular.forEach((o, j) => {
       const p = liste[j]
+      p.kalkanKirdi = false
       if (p.elendi !== null) return
-      if (o.sonuc[idx] === 1) p.dogru++
-      else {
-        p.kalan--
-        if (p.kalan <= 0) {
-          p.elendi = k + 1
-          yeniElenenler.push(p)
+      if (o.sonuc[idx] === 1) {
+        p.dogru++
+        seriler[j]++
+        if (seriler[j] >= KALKAN_SERISI && !p.kalkan) {
+          p.kalkan = true
+          seriler[j] = 0
+        }
+      } else {
+        seriler[j] = 0
+        if (p.kalkan) {
+          p.kalkan = false
+          p.kalkanKirdi = true
+        } else {
+          p.kalan--
+          if (p.kalan <= 0) {
+            p.elendi = k + 1
+            yeniElenenler.push(p)
+          }
         }
       }
     })
@@ -87,5 +117,7 @@ export function arenaHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[],
     const i = siralama.indexOf(sonDusen)
     if (i > 0) siralama.unshift(...siralama.splice(i, 1))
   }
-  return { oyuncular: liste, ayakta, oynanan, toplamSoru, siralama, bitti: bittigi || oynanan >= toplamSoru, kimseKalmadi, sonDusen, kazananlar, can }
+  const bitti = bittigi || oynanan >= toplamSoru
+  const aniOlum = !bitti && toplamSoru >= 8 && oynanan >= toplamSoru - 2
+  return { oyuncular: liste, ayakta, oynanan, toplamSoru, siralama, bitti, kimseKalmadi, sonDusen, kazananlar, can, aniOlum }
 }

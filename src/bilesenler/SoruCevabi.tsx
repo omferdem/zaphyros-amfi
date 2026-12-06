@@ -3,6 +3,7 @@ import KavgaHamlesi from './KavgaHamlesi'
 import KaleHamlesi from './KaleHamlesi'
 import EjderhaAtisi from './EjderhaAtisi'
 import RoketTurbo from './RoketTurbo'
+import ZombiBecerisi from './ZombiBecerisi'
 import NisanAtisi from './NisanAtisi'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -71,7 +72,7 @@ function kaleDurumMetni(k: KaleTelefonSatiri): { metin: string; sinif: string } 
  * Öğrenci telefonunda bilgi yarışması sorusu. Yoklaması alınan öğrenci adıyla yarışır;
  * yoklamasız derste önce takma ad sorulur.
  */
-export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, atis }: { oturum: string; adim: SoruAdimi; yoklamali: boolean; /** Ders oturumu (ders dışı etkinlik değil): kodla giren öğrenci numarasını yazar, yalnızca kimlik içindir, yoklama yazmaz */ numarali?: boolean; /** Perdedeki oyunun atış ya da hamle aşaması (yoksa mod null) ve kale özeti */ atis?: { mod: OyunAnahtari | null; dur: boolean; bilinen: boolean; kale?: KaleTelefonOzeti | null } }) {
+export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, atis }: { oturum: string; adim: SoruAdimi; yoklamali: boolean; /** Ders oturumu (ders dışı etkinlik değil): kodla giren öğrenci numarasını yazar, yalnızca kimlik içindir, yoklama yazmaz */ numarali?: boolean; /** Perdedeki oyunun atış ya da hamle aşaması (yoksa mod null) ve kale özeti */ atis?: { mod: OyunAnahtari | null; dur: boolean; bilinen: boolean; zombiBeceri?: boolean; kale?: KaleTelefonOzeti | null } }) {
   const [takmaAd, setTakmaAd] = useState(() => oku(takmaAdAnahtari(oturum)))
   const [secim, setSecim] = useState<number | null>(() => {
     const k = oku(cevapAnahtari(adim.id))
@@ -320,6 +321,7 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
           {sonucum.cevapladi && acilsin(atis, ['kale']) && <KaleHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur} />}
           {sonucum.cevapladi && acilsin(atis, ['ejderha']) && <EjderhaAtisi oturum={oturum} durduruldu={!!atis?.dur} />}
           {sonucum.cevapladi && acilsin(atis, ['roket']) && <RoketTurbo oturum={oturum} durduruldu={!!atis?.dur} />}
+          {sonucum.cevapladi && atis?.zombiBeceri && <ZombiBecerisi oturum={oturum} />}
         </HakAni>
       )}
 

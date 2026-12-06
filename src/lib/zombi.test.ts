@@ -100,3 +100,49 @@ describe('zombi kaçışı', () => {
     expect(kurtuldu.oyuncular[0].seviye).toBeGreaterThan(kurtuldu.zombiSeviyesi)
   })
 })
+
+describe('zombi becerisi: barikat ve kurtarma', () => {
+  const tut = (b: 'barikat' | 'kurtarma') => ({ b, g: 100, o: false })
+  const kacir = (b: 'barikat' | 'kurtarma') => ({ b, g: 0, o: false })
+
+  it('beceri kaydı yoksa sonuçlar eskisiyle aynıdır', () => {
+    const d = zombiHesapla(sorular(20, 10), [{ ad: 'A', sonuc: oranli(20, 0.6) }])!
+    expect(d.barikatToplam).toBe(0)
+    expect(d.sonBeceri).toBeNull()
+    expect(d.kurtarilanSon).toBe(0)
+  })
+
+  it('yeterince oyuncunun barikatı tutarsa sürü yarım adım geride kalır, azsa kalmaz', () => {
+    // 10 oyuncu: eşik 2. İki oyuncu 1. soruda barikatı tutturur
+    const ad = (n: number) => ({ ad: `O${n}`, sonuc: [1, ...Array(19).fill(null)] as (1 | 0 | -1 | null)[] })
+    const oyuncular = Array.from({ length: 10 }, (_, n) => ({ ...ad(n), atis: [n < 2 ? tut('barikat') : kacir('barikat'), ...Array(19).fill(null)] }))
+    const d = zombiHesapla(sorular(20, 6), oyuncular)!
+    const yok = zombiHesapla(sorular(20, 6), oyuncular.map((o) => ({ ...o, atis: undefined })))!
+    expect(d.barikatToplam).toBe(1)
+    // 6 soru, adım 3 (orta): barikatsız sürü 0. katta, barikatla 6 - 1,5 = 4,5 -> floor(1,5) = 1 kat geride kalır
+    expect(zombiSeviyesi(6, 20, undefined, 'orta', 1)).toBeLessThan(zombiSeviyesi(6, 20))
+    expect(d.zombiSeviyesi).toBeLessThanOrEqual(yok.zombiSeviyesi)
+    const tek = oyuncular.map((o, n) => ({ ...o, atis: [n < 1 ? tut('barikat') : kacir('barikat'), ...Array(19).fill(null)] }))
+    expect(zombiHesapla(sorular(20, 6), tek)!.barikatToplam).toBe(0)
+  })
+
+  it('kurtarma tutan arkadaşın yakalanan oyuncuyu oyuna döndürür ve oyunda yalnız bir kez kurtarır', () => {
+    // Ali ilk 6 soruda yanlış yapıp 6. soruda yakalanır; Veli kurtarma sorusunu (7. soru) tutturur
+    const ali = [0, 0, 0, 0, 0, 0, 0, ...Array(13).fill(null)] as (1 | 0 | -1 | null)[]
+    const veli = [1, 1, 1, 1, 1, 1, 1, ...Array(13).fill(null)] as (1 | 0 | -1 | null)[]
+    const atisVeli = [null, null, null, null, null, null, tut('kurtarma'), ...Array(13).fill(null)]
+    const oncesi = zombiHesapla(sorular(20, 6), [{ ad: 'Ali', sonuc: ali }, { ad: 'Veli', sonuc: veli, atis: atisVeli }])!
+    expect(oncesi.oyuncular[0].durum).toBe('yakalandi')
+    const sonrasi = zombiHesapla(sorular(20, 7), [{ ad: 'Ali', sonuc: ali }, { ad: 'Veli', sonuc: veli, atis: atisVeli }])!
+    expect(sonrasi.oyuncular[0].durum).toBe('canli')
+    expect(sonrasi.oyuncular[0].kurtarildi).toBe(true)
+    expect(sonrasi.kurtarilanSon).toBe(1)
+    expect(sonrasi.sonBeceri).toBe('kurtarma')
+    expect(sonrasi.oyuncular[0].seviye).toBeGreaterThan(sonrasi.zombiSeviyesi)
+    // Tutmayan kurtarma kimseyi kurtarmaz; otomatik atış da sayılmaz
+    const kacirdi = [null, null, null, null, null, null, kacir('kurtarma'), ...Array(13).fill(null)]
+    expect(zombiHesapla(sorular(20, 7), [{ ad: 'Ali', sonuc: ali }, { ad: 'Veli', sonuc: veli, atis: kacirdi }])!.oyuncular[0].durum).toBe('yakalandi')
+    const oto = [null, null, null, null, null, null, { b: 'kurtarma', g: 100, o: true }, ...Array(13).fill(null)]
+    expect(zombiHesapla(sorular(20, 7), [{ ad: 'Ali', sonuc: ali }, { ad: 'Veli', sonuc: veli, atis: oto }])!.oyuncular[0].durum).toBe('yakalandi')
+  })
+})

@@ -29,6 +29,8 @@ export interface TurIstegi {
   soruSure?: number | null
   /** Roket yarışında bitiş kuralı (varsayılan ilk 3) */
   roketKurali?: RoketKurali
+  /** Zombi Kaçışı'nda beceri aşaması (barikat ve kurtarma) kapalı mı; verilmezse açık */
+  zombiBeceriKapali?: boolean
 }
 
 type Etiket = 'bireysel' | 'takim' | 'ikisi'
@@ -104,6 +106,7 @@ export function OyunSihirbazi({
   const [kolaydanZora, setKolaydanZora] = useState(false)
   const [soruSure, setSoruSure] = useState<number | null>(mevcutSure)
   const [roketKurali, setRoketKurali] = useState<RoketKurali>('ilk3')
+  const [zombiBeceri, setZombiBeceri] = useState(true)
   // null: soru sayısı kadar paketlerden otomatik çekilir; küme: yalnızca elle işaretlenen sorular
   const [secim, setSecim] = useState<Set<string> | null>(null)
 
@@ -162,6 +165,7 @@ export function OyunSihirbazi({
         zorluk: tur === 'oyun' && ZORLUK_OYUNLARI.includes(oyun) ? zorluk : 'orta',
         soruSure,
         roketKurali: tur === 'oyun' && oyun === 'roket' ? roketKurali : undefined,
+        zombiBeceriKapali: tur === 'oyun' && oyun === 'zombi' && !zombiBeceri ? true : undefined,
       })
     } catch {
       void bildir('Açılamadı. Bağlantını kontrol edip tekrar dene.')
@@ -233,6 +237,22 @@ export function OyunSihirbazi({
                     </button>
                   ))}
                   <span className="text-xs text-slate-400">{ROKET_KURALLARI.find((k) => k.anahtar === roketKurali)?.aciklama}. Kural sağlanınca "Podyum tamam" çıkar; oyunu sen bitirirsin ya da devam edersin.</span>
+                </div>
+              </div>
+            )}
+            {oyun === 'zombi' && (
+              <div className="space-y-1.5 pt-1" data-denetim="zombi-beceri-anahtari">
+                <p className="text-xs font-bold text-slate-300">Beceri aşaması</p>
+                <div className="flex flex-wrap gap-2 items-center">
+                  <button onClick={() => setZombiBeceri(true)} className={dugme(zombiBeceri, 'emerald')}>
+                    Açık
+                  </button>
+                  <button onClick={() => setZombiBeceri(false)} className={dugme(!zombiBeceri, 'emerald')}>
+                    Kapalı
+                  </button>
+                  <span className="text-xs text-slate-400">
+                    {zombiBeceri ? 'Doğru bilen telefonda 12 saniyelik beceri kazanır: tek sorularda barikat (sürüyü geri iter), çift sorularda kurtarma (yakalanmış arkadaşı oyuna döndürür).' : 'Zombi eskisi gibi, yalnız soru cevaplanarak oynanır.'}
+                  </span>
                 </div>
               </div>
             )}

@@ -543,6 +543,7 @@ export default function Sahne() {
     }
   }, [zapootOyunu])
 
+  const [zombiBeceriKapali, setZombiBeceriKapali] = useState(false)
   async function kahootaGit(paketAdi: string, sorular: { id: string }[], mod: OyunAnahtari | null, grup: number | null = null, lobiyle: TurIstegi | null = null) {
     if (!icerikId || sorular.length === 0) throw new Error('bos')
     const ad = kahootAkisAdi(paketAdi)
@@ -557,11 +558,12 @@ export default function Sahne() {
     // Her başlatma yeni bir oyun turudur: kendi adım satırlarını taşır, önceki turun cevapları karışmaz.
     const { data: tur, error: turHatasi } = await supabase
       .from('oyun_turlari')
-      .insert({ session_id: oturumId, lesson_id: id, paket: paketAdi.slice(0, 200), mod, grup })
+      .insert({ session_id: oturumId, lesson_id: id, paket: paketAdi.slice(0, 200), mod, grup, ...(lobiyle?.zombiBeceriKapali ? { beceri_kapali: true } : {}) })
       .select('id')
       .single()
     if (turHatasi || !tur) throw turHatasi ?? new Error('tur')
     const turId = tur.id as string
+    setZombiBeceriKapali(!!lobiyle?.zombiBeceriKapali)
     const secilenZorluk = lobiyle?.zorluk ?? zorlukBekleyenAl() ?? 'orta'
     zorlukYaz(oturumId, secilenZorluk)
     setFinalAcik(false)
@@ -1075,7 +1077,7 @@ export default function Sahne() {
           otoGec={otoGec}
           ileri={aktifSira < adimlar.length - 1 ? ileri : undefined}
           otoIleri={otoIleri && !!kahootAkisi && !lobi && !finalAcik && ustKatman < KATMAN.menu && (cevrimici > 0 || gelenler.length > 0) && aktifSira < adimlar.length - 1 ? ileri : undefined}
-          oyunKilitli={oyunKilitli && zapootOyunu ? { ad: OYUNLAR[zapootOyunu].ad, emoji: OYUNLAR[zapootOyunu].emoji, oyun: zapootOyunu, adlar: gelenler.map((g) => g.ad).filter(Boolean), ileri: aktifSira < adimlar.length - 1 ? ileri : undefined, geri: aktifSira > 0 ? geri : undefined, final: () => setFinalAcik(true) } : undefined}
+          oyunKilitli={oyunKilitli && zapootOyunu ? { ad: OYUNLAR[zapootOyunu].ad, emoji: OYUNLAR[zapootOyunu].emoji, oyun: zapootOyunu, adlar: gelenler.map((g) => g.ad).filter(Boolean), zombiBeceri: !zombiBeceriKapali, ileri: aktifSira < adimlar.length - 1 ? ileri : undefined, geri: aktifSira > 0 ? geri : undefined, final: () => setFinalAcik(true) } : undefined}
         />
       ) : aktif && (aktif.tur === 'fikir' || aktif.tur === 'oylama' || aktif.tur === 'video') ? (
         <EtkinlikSahnesi
@@ -1710,7 +1712,7 @@ function SoruSahnesi({
   /** Verilirse (Zapoot ve oyunlar) sonuç birkaç saniye göründükten sonra bu çağrılır ve sonraki soruya geçilir */
   otoIleri?: () => void
   /** Zapoot'ta perde oyunu seçiliyse: soru ekranı yerine yalnızca kontrol çubuğu çizilir (sorular telefonlardadır) */
-  oyunKilitli?: { ad: string; emoji: string; oyun: OyunAnahtari; adlar: string[]; ileri?: () => void; geri?: () => void; final?: () => void }
+  oyunKilitli?: { ad: string; emoji: string; oyun: OyunAnahtari; adlar: string[]; ileri?: () => void; geri?: () => void; final?: () => void; zombiBeceri?: boolean }
 }) {
   // Sınıf soruyu perdede de görsün diye oyunlarda soru ve şıklar varsayılan olarak açıktır; hocanın seçimi saklanır
   const [soruGoster, setSoruGosterDurum] = useState(() => {
@@ -1735,7 +1737,7 @@ function SoruSahnesi({
   const puanlar = usePuanlar(oturumId, sonuc && araTablo, 5)
   const [otoDurdu, setOtoDurdu] = useState(false)
   // Beceri aşaması olan oyunlarda nişan (8 sn) ve otomatik atış bitmeden sonraki soruya geçilmez
-  const otoSure = beceriOyunuMu(oyunKilitli?.oyun) ? 16 : oyunKilitli ? 10 : araTablo ? 10 : 6
+  const otoSure = beceriOyunuMu(oyunKilitli?.oyun) || (oyunKilitli?.oyun === 'zombi' && oyunKilitli.zombiBeceri) ? 16 : oyunKilitli ? 10 : araTablo ? 10 : 6
   const [otoKalan, setOtoKalan] = useState<number | null>(null)
 
   // Soru bilgisi (şıkların karışık sırası sunucudan gelir) ve sonuç. Adım değişikliği veritabanına

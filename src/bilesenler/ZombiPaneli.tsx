@@ -37,6 +37,7 @@ export default function ZombiPaneli({ oturum, anahtar, mod }: { oturum: string; 
       oturum={oturum}
       anahtar={anahtar}
       mod={mod}
+      beceri
       hesapla={(v) => zombiHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
       konum="bottom-28"
       buyutMetni="⛶ Piramidi büyüt"
@@ -107,6 +108,19 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
           void s.yazi({ x: p.x, y: p.y - 38 }, '💉 PANZEHİR!', { renk: '#6ee7b7', boyut: 26, gecik: k * 140 })
           if (k === 0) sesCal('dogru')
         })
+      // Beceri aşaması: kurtarılanlar oyuna döner, tutan barikat sürüyü geri iter (küçük ve kısa)
+      d.oyuncular
+        .map((o, i) => ({ o, i }))
+        .filter((x) => x.o.kurtarildi)
+        .slice(0, 6)
+        .forEach(({ i }, k) => {
+          const p = merkez(karakterRef.current.get(i))
+          if (!p) return
+          void s.patlama({ x: p.x, y: p.y - 20 }, { resim: 'efekt-kurtuldu.webp', emoji: '🤝', boyut: 72, gecik: k * 140 })
+          void s.yazi({ x: p.x, y: p.y - 38 }, '🤝 KURTARILDI!', { renk: '#7dd3fc', boyut: 22, gecik: k * 140 })
+          if (k === 0) sesCal('dogru')
+        })
+      if (d.barikatTuttu && sis) void s.yazi({ x: sis.x, y: sis.y }, '🪵 BARİKAT TUTTU', { renk: '#fbbf24', boyut: 26 })
       d.oyuncular
         .map((o, i) => ({ o, i }))
         .filter((x) => x.o.adrenalin && x.o.durum === 'canli')
@@ -250,7 +264,12 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
           </div>
         )}
       </div>
-      <p className="sahne-aciklama text-xs text-slate-500 text-center">Doğru cevap yükseltir · Hızlı doğru ⚡ çift adım · Yakalanan 2 doğruyla 💉 panzehir bulur.</p>
+      <p className="sahne-aciklama text-xs text-slate-500 text-center">Doğru cevap yükseltir · Hızlı doğru ⚡ çift adım · Yakalanan 2 doğruyla 💉 panzehir bulur.{d.sonBeceri && (
+          <>
+            {' '}
+            · {d.sonBeceri === 'barikat' ? `🪵 Barikat: ${d.sonBasari} kişi tutturdu${d.barikatTuttu ? ', sürü yarım adım geri çekildi' : ', sürüyü itmeye yetmedi'}` : `🤝 Kurtarma: ${d.sonBasari} kişi tutturdu, ${d.kurtarilanSon} arkadaş oyuna döndü`}
+          </>
+        )}</p>
     </div>
   )
 }

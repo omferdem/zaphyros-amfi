@@ -14,6 +14,8 @@ export interface OyunDurumu {
   mod: OyunAnahtari | null
   /** Hoca bu sorudaki atışları durdurdu */
   dur: boolean
+  /** Zombi turunda beceri aşaması (barikat ve kurtarma) açık; hoca kapatmışsa ya da başka oyunda false (0077) */
+  zombiBeceri?: boolean
 }
 
 export interface KaleTelefonSatiri {
@@ -42,9 +44,9 @@ export interface KaleTelefonOzeti {
 export async function oyunDurumuSor(oturum: string): Promise<OyunDurumu | null> {
   const { data, error } = await supabase.rpc('oyun_kurali', { p_session: oturum })
   if (error || !data) return null
-  const v = data as { mod?: string; dur?: boolean }
+  const v = data as { mod?: string; dur?: boolean; zb?: boolean }
   const mod = v.mod && v.mod in OYUNLAR && OYUNLAR[v.mod as OyunAnahtari].beceri ? (v.mod as OyunAnahtari) : null
-  return { mod, dur: !!mod && !!v.dur }
+  return { mod, dur: !!mod && !!v.dur, zombiBeceri: v.mod === 'zombi' && v.zb === true }
 }
 
 /** `anahtar` (adım) değişince ya da hocadan haber gelince yeniden sorar; `isinma` ısınma çağrısında artar. `bilinen`:

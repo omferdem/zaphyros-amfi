@@ -1,7 +1,25 @@
 # Sürüm Geçmişi
 
+## v0.95.0 (6 Aralık 2026)
+Veritabanı değişikliği: [0077_zombi_becerisi.sql](supabase/migrations/0077_zombi_becerisi.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). **Canlıya uygulanmadan** zombi eskisi gibi çalışır; telefon beceri ekranı yalnız `oyun_kurali` `zb` döndürürse açılır.
+
+**Eklendi: Zombi Kaçışı'nda gerçek beceri (v0.94 Parça 3)**
+- Doğru bilen öğrenci 12 saniyelik beceri aşaması kazanır; beceriyi sunucu soru sırasına göre dönüşümlü verir (tek soru barikat, çift soru kurtarma), oyuncu seçmez. Aynı `beceri_baslat` / `beceri_at` / `beceri_goster` RPC'leri (`oyun='zombi'`), ek tablo ve ek istek yok.
+- 🪵 Barikat: açılıp kapanan tahta çıtası; çıta açıkken (turun ortasında ±168 ms) dokunmak tutar. Sunucu zamanı kendisi hesaplar. Bir sorudaki başarılı barikat sayısı oyuncuların %10'una (en az 2) ulaşırsa sürü o turdan itibaren yarım adım (adım / 2 soruluk yol) geri çekilir; sınıfa etki eder.
+- 🤝 Kurtarma: 900 ms tempoya ±150 ms içinde dokunmak tutar. Her başarılı dokunuş, daha önce yakalanmış ve daha önce kurtarılmamış bir oyuncuyu (en son yakalananı) oyuna döndürür (oyunda bir kez). Kurtarılan, panzehirle aynı kuralla zombi hattının 1 kat üstünde döner.
+- Otomatik (süre dolan) atış tutmaz. İstemci yalnız ms gönderir; ±400 ms tolerans ejderha ve roketle aynı.
+- Perde: küçük ve kısa "🤝 KURTARILDI!" ve "🪵 BARİKAT TUTTU" yazıları, alt satırda son sorunun beceri özeti. Hoca sihirbazda "Beceri aşaması: Açık / Kapalı" seçer (`oyun_turlari.beceri_kapali`); kapalıyken zombi eskisi gibi çalışır.
+- `zombiHesapla` soru-soru durum makinesine çevrildi (kurtarma başka oyuncuların durumuna bağlı); beceri kaydı yoksa sonuçlar eskisiyle aynıdır.
+
+**Kanıt**
+- `zombiBeceriUyum.json` (251 vektör) hem vitest'te (TS) hem `supabase/test/0077` içinde (SQL) aynı sonucu verdi. 303 vitest, lint, tsc, build ve 147 sql-test dosyası geçti.
+- 0077 testi: tek soru barikat, çift soru kurtarma, tutan ve tutmayan atış, otomatik atış, `beceri_goster` beceri adı, `oyun_kurali` `zb`, kapalıyken `oyun_degil`.
+
+**Yapılmadı**
+- Zapoot'ta ayrı takım biçimli zombi yoktur; beceri zombinin tek (sınıf) biçiminde çalışır. Gerçek telefonla deneme yapılmadı. Prova botlarıyla 20 bot koşusu henüz yapılmadı.
+
 ## v0.94.0 (6 Aralık 2026)
-**Migration'lar canlıya UYGULANMADI** (0074, 0075, 0076; sırayla uygulanmalı, sonra bu sürüm yayınlanmalı. İstemci yeni `beceri_at` imzasını kullanır; 0074 olmadan ejderha ve roket atışı çalışmaz).
+Migration'lar canlıya uygulandı ve doğrulandı (0074, 0075, 0076; 6 Aralık 2026, Supabase MCP apply_migration ile; yayında tablo kalmadı, 9 indeks var, `beceri_at` yeni imzada).
 
 **Eklendi**
 - Ejderha nişanı artık gerçek: telefon bölge ve güç göndermez, yalnız atış anını (`ms`) yollar. Sunucu gezinen nişanın yerini (`ozel.ejderha_nisani`) ve bölgeyi (`ozel.ejderha_bolge`, çokgenler) kendisi hesaplar, isabet noktasını (`x, y`) kaydeder; hile (konsoldan `bolge='goz'`) kapandı. İstemci ms'si sunucu ölçümünden 400 ms'den fazla saparsa sunucunun ölçtüğü kullanılır. Otomatik atış çarpanı (0,8) sunucuda.
@@ -20,7 +38,7 @@
 - 0073 testi yeni `beceri_at` imzasına uyarlandı. Ejderha atış ekranı eski kare görselden yeni görsele ve çokgen ipucu bölgelerine geçti.
 
 **Yapılmadı**
-- Parça 3 (zombi becerisi: barikat ve kurtarma) başlanmadı.
+- Parça 3 (zombi becerisi) v0.95.0'a kaldı.
 - Parça 4: quiz soru süresi, ders sonu isabet raporu, okçuluk/dart ölçümü, kale işi denetimi yapılmadı. Gerçek telefonla canlı ders denemesi yapılmadı.
 - Parça 5: perde parçacık tavanı (60) ve tek "öğrenci_durum" RPC yapılmadı. İddia "tutmuyor": `EnerjiSeridi.useOyuncuSonuclari` hiçbir yerde kullanılmıyor, `AtisDugmeleri` kumandada (hoca tarafı), `oturumBaglami` hoca perdesi ve kumanda içindir; yani 100 öğrenci telefonunun saniyede 60-80 istek yaptığı bu dosyalardan gelmiyor. 100 kişilik yük testi yapılmadı; `pg_stat_statements` sonrası sayıları yayından sonra alınmalı (önce: Realtime WAL sorgusu 593.761 çağrı, ortalama 6,01 ms, toplam 3569 sn).
 - Çerçeve (bronz, gümüş, altın, elmas) seviye kuralı bekliyor. Beceri motoru (v0.78 Faz 1) bu sürümde dokunulmadı.

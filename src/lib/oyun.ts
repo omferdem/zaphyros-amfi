@@ -117,7 +117,7 @@ export const OYUNLAR: Record<OyunAnahtari, OyunBilgisi> = {
   zombi: {
     ad: 'Zombi kaçışı',
     emoji: '🧟',
-    nasil: 'Sınıf bir piramidin zirvesine çıkmaya çalışır; her öğrenci perdede ayrı bir karakterdir. Doğru cevap bir kat yükseltir, zombiler her soruda yaklaşır. Oyun sonunda sınıfın %60\'ı yakalanmadan kalırsa kurtulur.',
+    nasil: 'Sınıf bir piramidin zirvesine çıkmaya çalışır; her öğrenci perdede ayrı bir karakterdir. Doğru cevap bir kat yükseltir, zombiler her soruda yaklaşır. Oyun sonunda sınıfın %60\'ı yakalanmadan kalırsa kurtulur. Doğru bilen telefonunda tek sorularda barikat kurar (yeterince kişi tutturursa sürü yarım adım geri çekilir), çift sorularda arkadaşını kurtarır (yakalanan oyuna döner).',
     kural: 'Doğru cevap seni bir kat yukarı çıkarır; zombiler her soruda yaklaşır.',
     baslat: 'Zombi kaçışı piramidini perdede açar.',
   },

@@ -1,5 +1,9 @@
 # Sürüm Geçmişi
 
+## v0.96.1 (7 Aralık 2026)
+**Düzeltildi: ejderha okları telefon atışlarından önce uçuyordu**
+- Perdedeki ejderha sahnesi soru sonucu açılınca hemen başlıyordu, oysa doğru bilenlerin 12 saniyelik atışları o sırada henüz kaydedilmemişti; bu yüzden oklar yedek noktaya gidiyor ve hasar atış çarpanlarına göre hesaplanmıyordu. Sahne artık doğru bilen herkesin atışı kaydedilene kadar (en çok 13 saniye) bekler, sonra en güncel veriyle oynar. Herkes attıysa beklemeden başlar. Veritabanı değişikliği yok. Gerçek telefonla denenmedi.
+
 ## v0.96.0 (6 Aralık 2026)
 Veritabanı değişikliği: [0078_ejderha_zorluk.sql](supabase/migrations/0078_ejderha_zorluk.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). Canlıya uygulandı.
 

@@ -501,6 +501,9 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
   const sonHasar = d.hasarlar[d.hasarlar.length - 1] ?? 0
   const oran = d.can / d.enCok
   const { raund } = useRaund(d.oynanan, 9000)
+  // Efekt soru açıldığında başlar ama telefon atışları sonradan kaydedilir: en güncel durum buradan okunur
+  const dRef = useRef(d)
+  dRef.current = d
   const ejderhaRef = useRef<HTMLDivElement>(null)
   const kahramanRef = useRef<Map<number, HTMLLIElement>>(new Map())
   // Bu sorunun okları ejderha üzerinde iz olarak kalır; yeni soruda silinir
@@ -516,6 +519,16 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
     const soluk: HTMLElement[] = []
     let solTimer: ReturnType<typeof setTimeout> | undefined
     void (async () => {
+      // Doğru bilen oyuncuların telefon atışları (12 sn'lik beceri aşaması) kaydedilene kadar en çok 13 sn beklenir; oklar böylece
+      // gerçek nişan noktalarına gider ve hasar gerçek çarpanlarla hesaplanır. Herkes attıysa hemen başlar.
+      const t0 = Date.now()
+      while (!s.durdu && Date.now() - t0 < 13000) {
+        const bekleyen = dRef.current.kahramanlar.filter((h) => h.son === 1 && h.dustu === null && h.sonNokta === null).length
+        if (bekleyen === 0) break
+        await s.bekle(400)
+      }
+      if (s.durdu) return
+      const dd = dRef.current
       const e = ejderhaRef.current
       if (!e) return
       const r = e.getBoundingClientRect()
@@ -526,13 +539,13 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
         const p = merkez(li)
         return li && p && p.y > 0 && p.y < window.innerHeight ? { li, p } : null
       }
-      const saldirganlar = d.kahramanlar
+      const saldirganlar = dd.kahramanlar
         .map((h, i) => ({ h, i, g: gorunen(i) }))
         .filter((x) => x.h.son === 1 && x.h.dustu === null && x.g)
         .slice(0, 36)
-      const kayiplar = d.kahramanlar
+      const kayiplar = dd.kahramanlar
         .map((h, i) => ({ h, i, g: gorunen(i) }))
-        .filter((x) => x.h.son !== null && x.h.son !== 1 && (x.h.dustu === null || x.h.dustu === d.oynanan) && x.g)
+        .filter((x) => x.h.son !== null && x.h.son !== 1 && (x.h.dustu === null || x.h.dustu === dd.oynanan) && x.g)
         .slice(0, 24)
 
       // 1) Saldırı: doğru bilen kahraman yayını gerer, ok telefonda seçilen bölgeye (göz, kalp, kafa, gövde, kanat, kuyruk) saplanır
@@ -582,12 +595,12 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
       if (s.durdu) return
 
       // 2) Hasar
-      if (sonHasar > 0) {
-        void s.yazi({ x: govde.x, y: r.top + r.height * 0.22 }, `−${hasarYazi(sonHasar)}`, { boyut: 76, sure: 1700 })
+      if (dd.hasarlar[dd.hasarlar.length - 1] > 0) {
+        void s.yazi({ x: govde.x, y: r.top + r.height * 0.22 }, `−${hasarYazi(dd.hasarlar[dd.hasarlar.length - 1] ?? 0)}`, { boyut: 76, sure: 1700 })
         sesCal('vurus')
       }
       await s.bekle(900)
-      if (s.durdu || d.kazandi) return
+      if (s.durdu || dd.kazandi) return
 
       // 3) Kükreme ve ateş: ejderha ağzından ateş topları fırlatır, yanlış bilenleri vurur
       if (kayiplar.length > 0) {

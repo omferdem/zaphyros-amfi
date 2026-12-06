@@ -3,7 +3,7 @@
 // ekran görüntüsü alır ve çakışma/taşma ölçümleri yapar. Ölçüm ihlali varsa süreç 1 koduyla çıkar.
 //
 // Kullanım:
-//   npm run gorsel-denetim -- [--etiket v0.66] [--hazir] [--durum yoklama,slayt] [--ekran projeksiyon,telefon-390] [--yumusak]
+//   npm run gorsel-denetim -- [--etiket v0.97.0] [--hazir] [--durum yoklama,slayt] [--ekran projeksiyon,telefon-390] [--yumusak]
 //   --hazir     dist/ zaten derlenmiş (derlemeyi atlar)
 //   --yumusak   ihlal olsa da 0 ile çıkar (yalnızca ekran görüntüsü toplamak için)
 //
@@ -23,7 +23,8 @@ const arg = (ad, v = null) => {
   const i = process.argv.indexOf(`--${ad}`)
   return i > -1 ? (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true) : v
 }
-const ETIKET = arg('etiket', 'v0.66')
+// Varsayılan etiket çalışan sürümdür: eski sürümlerin ekran görüntülerinin üzerine yazılmaz
+const ETIKET = arg('etiket', 'v' + JSON.parse(readFileSync(join(KOK, 'package.json'), 'utf8')).version)
 const PORT = 4199
 const BASE = `http://localhost:${PORT}/`
 const CIKTI = join(KOK, 'denetim', ETIKET)

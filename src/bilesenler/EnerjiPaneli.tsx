@@ -36,7 +36,7 @@ export function useEnerjiler(oturum: string, anahtar: string | null, etkin = tru
     return ortakKaynak<EnerjiVerisi>(
       `enerji|${oturum}|${anahtar ?? ''}`,
       async (onceki) => {
-        const [takim, { data }] = await Promise.all([kaleHaritaVerisi(oturum, anahtar), zombiGoster(oturum, anahtar)])
+        const [takim, { data }] = await Promise.all([kaleHaritaVerisi(oturum, anahtar, true), zombiGoster(oturum, anahtar)])
         const sonuclar = (data as { oyuncular?: EnerjiVerisi['sonuclar'] } | null)?.oyuncular
         // Takım bilgisi gelmediyse önceki takımlar korunur; yoksa panel bir anlığına bireysel görünüme düşer
         const veri = sonuclar ? { sayi: takim ? takim.takimSayisi : (onceki?.sayi ?? 0), uyeler: takim ? takim.oyuncular : (onceki?.uyeler ?? []), sonuclar } : null

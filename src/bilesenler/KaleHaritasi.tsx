@@ -51,11 +51,13 @@ export interface KaleHaritaGirdisi {
 }
 
 /** Sunucudan takım oyuncu sonuçlarını çeker (EnerjiPaneli ve TakimPaneli de kullanır). */
-export async function kaleHaritaVerisi(oturum: string, anahtar: string | null): Promise<KaleHaritaGirdisi | null> {
+export async function kaleHaritaVerisi(oturum: string, anahtar: string | null, takimsizDa = false): Promise<KaleHaritaGirdisi | null> {
   const { data } = await supabase.rpc('takim_oyuncu_sonuclari', { p_session: oturum, p_anahtar: anahtar })
   const v = data as { sayi?: number; sorular?: unknown[]; oyuncular?: KaleOyuncusu[]; hata?: string } | null
-  if (!v || v.hata || !v.oyuncular || !v.sayi || !v.sorular) return null
-  return { takimSayisi: v.sayi, toplamSoru: v.sorular.length, oyuncular: v.oyuncular }
+  if (!v || v.hata || !v.oyuncular || !v.sorular) return null
+  // Takımsız (bireysel) oyunda sayi 0'dır: yanıt geldi, yalnız takım yok. Bunu hata saymak perdede sahte "Bağlantı sorunu" bandı çıkarır
+  if (!v.sayi && !takimsizDa) return null
+  return { takimSayisi: v.sayi ?? 0, toplamSoru: v.sorular.length, oyuncular: v.oyuncular }
 }
 
 /** Sunucudan kale_goster (0072) verisini çeker; 0072 henüz uygulanmadıysa eski takim_oyuncu_sonuclari'na yedek düşer. */

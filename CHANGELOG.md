@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.96.2 (7 Aralık 2026)
+**Düzeltildi: bireysel oyunda perdede sahte "Bağlantı sorunu" bandı**
+- Takımsız oyunda sunucu takım sayısını 0 döndürür; perdedeki enerji paneli bunu hata sayıp art arda başarısız isteğe çeviriyor ve "Bağlantı sorunu, son bilinen değerler gösteriliyor" bandını çıkarıyordu. Ejderha provasında iki perde görüntüsünde de görünen bu bandın nedeni budur. Yanıt geldiyse takımsız da başarılı sayılır; gerçek ağ hatasında band yine çıkar. Veritabanı değişikliği yok.
+- Görsel denetim betiği ekran görüntülerini varsayılan olarak çalışan sürümün klasörüne yazar (eskiden sabit v0.66 klasörünün üzerine yazıyordu).
+- Gerçek telefonla ve canlı derste denenmedi.
+
 ## v0.96.1 (7 Aralık 2026)
 **Düzeltildi: ejderha okları telefon atışlarından önce uçuyordu**
 - Perdedeki ejderha sahnesi soru sonucu açılınca hemen başlıyordu, oysa doğru bilenlerin 12 saniyelik atışları o sırada henüz kaydedilmemişti; bu yüzden oklar yedek noktaya gidiyor ve hasar atış çarpanlarına göre hesaplanmıyordu. Sahne artık doğru bilen herkesin atışı kaydedilene kadar (en çok 13 saniye) bekler, sonra en güncel veriyle oynar. Herkes attıysa beklemeden başlar. Veritabanı değişikliği yok. Gerçek telefonla denenmedi.

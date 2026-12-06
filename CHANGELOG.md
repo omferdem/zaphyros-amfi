@@ -1,5 +1,30 @@
 # Sürüm Geçmişi
 
+## v0.94.0 (6 Aralık 2026)
+**Migration'lar canlıya UYGULANMADI** (0074, 0075, 0076; sırayla uygulanmalı, sonra bu sürüm yayınlanmalı. İstemci yeni `beceri_at` imzasını kullanır; 0074 olmadan ejderha ve roket atışı çalışmaz).
+
+**Eklendi**
+- Ejderha nişanı artık gerçek: telefon bölge ve güç göndermez, yalnız atış anını (`ms`) yollar. Sunucu gezinen nişanın yerini (`ozel.ejderha_nisani`) ve bölgeyi (`ozel.ejderha_bolge`, çokgenler) kendisi hesaplar, isabet noktasını (`x, y`) kaydeder; hile (konsoldan `bolge='goz'`) kapandı. İstemci ms'si sunucu ölçümünden 400 ms'den fazla saparsa sunucunun ölçtüğü kullanılır. Otomatik atış çarpanı (0,8) sunucuda.
+- Yeni ejderha görselleri (`ejderha-nisan`, `-kor`, `-yaralandi`; üçü aynı kırpma kutusuyla 1313x1092 şeffaf webp) ve çokgen bölgeler (göz > kalp > kafa > kanat > kuyruk > gövde; boyun gövdeye dahil). Bölgeler hocanın onayıyla sabitlendi (`denetim/v0.94/ejderha-bolgeler.png`). Üretim: `scripts/ejderha-nisan-hazirla.mjs`.
+- Perde: ok, telefondaki gerçek noktaya iner (`bolgeNoktasi` kalktı); aynı noktaya binen oklar hafif açıyla kayar; oklar 8 sn sonra solar; aynı anda en çok 36 ok ve 6 etiket ("GÖZ ×3 · Ayşe"); sağ üstte canlı bölge sayacı; can %40 altında yaralı görsel, göz vurulunca 2 sn kör görsel.
+- Roket: turbo gücü sunucuda `turbo_konumu(ms)` ile hesaplanır. Bitişe varan oyuncu `beceri_baslat` ile turbo alamaz (`ozel.roket_ilerleme` / `roket_bitis_kontrol`, roketHesapla ile aynı hesap; yeni `roket_bitirenler` tablosu). Telefonda bitiren öğrenci soru yerine "Bitişe vardın! N. oldun" bayrağını görür (bilgi mevcut `beceri_baslat/at` yanıtından gelir, ek istek yok).
+- Roket bitiş kuralı oyun sihirbazında seçilir: ilk 3 (varsayılan) / herkes / tüm sorular. Kural sağlanınca perdede "Podyum tamam" çıkar; hoca "Oyunu bitir" ya da "Devam et" der, oyun kendiliğinden kapanmaz.
+- `0075_yayin_temizligi.sql`: `supabase_realtime` yayınındaki 6 tablo çıkarılır (istemci hiçbir yerde postgres_changes dinlemiyor, canlıda abonelik yok). `0076_yabanci_anahtar_indeksleri.sql`: öncelikli 9 yabancı anahtar için indeks. MIMARI.md ve CLAUDE.md'deki postgres_changes anlatımı düzeltildi.
+- Kumanda atış düğmeleri yoklaması: 5 sn yerine Broadcast haberi + 12 sn yedek (±%10 sapma, sekme gizliyken durur); hoca yoklama özeti de ±%10 sapma ve gizli sekmede durur.
+
+**Kanıt**
+- `ejderhaUyum.json` (240 vektör) hem vitest'te (TS) hem `supabase/test/0074` içinde (SQL) aynı bölge, turbo konumu ve gücünü verdi. 297 vitest, lint, tsc, 146 sql-test dosyası geçti.
+- 0074 testi: sunucu süresi kullanımı (istemci 9000 ms dese de ~3000), x-y-bölge sunucu hesabı, çift atış, yanlış adım, roket bitişi (hedef 3, 2. soruda biten oyuncuya hak verilmez, bitirmeyen alır, turbo gücü 100).
+
+**Düzeltildi**
+- 0073 testi yeni `beceri_at` imzasına uyarlandı. Ejderha atış ekranı eski kare görselden yeni görsele ve çokgen ipucu bölgelerine geçti.
+
+**Yapılmadı**
+- Parça 3 (zombi becerisi: barikat ve kurtarma) başlanmadı.
+- Parça 4: quiz soru süresi, ders sonu isabet raporu, okçuluk/dart ölçümü, kale işi denetimi yapılmadı. Gerçek telefonla canlı ders denemesi yapılmadı.
+- Parça 5: perde parçacık tavanı (60) ve tek "öğrenci_durum" RPC yapılmadı. İddia "tutmuyor": `EnerjiSeridi.useOyuncuSonuclari` hiçbir yerde kullanılmıyor, `AtisDugmeleri` kumandada (hoca tarafı), `oturumBaglami` hoca perdesi ve kumanda içindir; yani 100 öğrenci telefonunun saniyede 60-80 istek yaptığı bu dosyalardan gelmiyor. 100 kişilik yük testi yapılmadı; `pg_stat_statements` sonrası sayıları yayından sonra alınmalı (önce: Realtime WAL sorgusu 593.761 çağrı, ortalama 6,01 ms, toplam 3569 sn).
+- Çerçeve (bronz, gümüş, altın, elmas) seviye kuralı bekliyor. Beceri motoru (v0.78 Faz 1) bu sürümde dokunulmadı.
+
 ## v0.93.0 (5 Aralık 2026)
 Veritabanı değişikliği: [0073_beceri_atislari.sql](supabase/migrations/0073_beceri_atislari.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). Canlı Supabase'te bu dosya çalıştırılana kadar ejderha ve roket oyunları eski kurallarla kesintisiz çalışmaya devam eder.
 

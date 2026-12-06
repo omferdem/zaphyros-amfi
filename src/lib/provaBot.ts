@@ -99,13 +99,12 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
       const hedef = hamle === 'savunma' ? kale.takim : rakipler[Math.floor(Math.random() * rakipler.length)]
       const guc = hamle === 'mancinik' ? Math.round(rastgele(40, 100)) : 100
       sonra(rastgele(800, 6500), async () => rpc('kale_hamle', { ...p, p_hamle: hamle, p_hedef: hedef, p_guc: guc }))
-    } else if (mod === 'ejderha' || mod === 'roket') {
-      const b = (await rpc('beceri_baslat', p)).data as { hata?: string; atildi?: boolean } | null
-      if (!b || b.hata || b.atildi) return
-      const bolgeler = ['goz', 'kalp', 'kafa', 'govde', 'kanat', 'kuyruk', 'iska']
-      const bolge = mod === 'ejderha' ? bolgeler[Math.floor(Math.random() * bolgeler.length)] : null
-      const guc = Math.round(rastgele(35, 100))
-      sonra(rastgele(800, 5500), async () => rpc('beceri_at', { ...p, p_bolge: bolge, p_guc: guc, p_otomatik: false }))
+    } else if (mod === 'ejderha' || mod === 'roket' || mod === 'zombi') {
+      // 0074'ten beri sunucu bölgeyi ve gücü kendisi hesaplar: bot yalnız atış anını (ms) gönderir
+      const bk = (await rpc('beceri_baslat', p)).data as { hata?: string; atildi?: boolean; adim?: string; gecen_ms?: number } | null
+      if (!bk || bk.hata || bk.atildi || !bk.adim) return
+      const basla = Date.now() - (bk.gecen_ms ?? 0)
+      sonra(rastgele(800, 9000), async () => rpc('beceri_at', { ...p, p_adim: bk.adim, p_ms: Math.min(12000, Date.now() - basla), p_otomatik: false }))
     }
   }
 
@@ -130,7 +129,8 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
       }
       if (adim?.tur === 'soru' && adim.soru_durum === 'sonuc' && !atilan.has(adim.id)) {
         atilan.add(adim.id)
-        const mod = ((await rpc('oyun_kurali', { p_session: oturum })).data as { mod?: string } | null)?.mod
+        const kural = (await rpc('oyun_kurali', { p_session: oturum })).data as { mod?: string; zb?: boolean } | null
+        const mod = kural?.mod === 'zombi' && !kural.zb ? undefined : kural?.mod
         if (mod) for (const b of botlar) sonra(rastgele(200, 3000), () => atisYap(b, mod))
       }
     } catch {

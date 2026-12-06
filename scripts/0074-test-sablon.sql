@@ -15,7 +15,7 @@ begin
     n := n + 1;
   end loop;
   assert n >= 200, 'HATA: en az 200 ornek';
-  assert ozel.ejderha_carpan('goz') = 3 and ozel.ejderha_carpan('iska') = 0.4 and ozel.ejderha_carpan('kuyruk') = 0.75, 'HATA: carpanlar';
+  assert ozel.ejderha_carpan('goz') = 3 and ozel.ejderha_carpan('iska') = 0.2 and ozel.ejderha_carpan('kuyruk') = 0.75, 'HATA: carpanlar';
 end $$;
 
 insert into auth.users (id, email) values ('c7474747-7474-7474-7474-747474747401', 'hoca74@ornek.edu.tr');

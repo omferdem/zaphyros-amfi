@@ -13,7 +13,7 @@ const BILGI = '🐉 Bu soruda ok hakkın yok. Sonraki soruyu bilirsen ejderhaya 
 
 /**
  * Telefondaki Ejderha atışı: soru sonucu açılınca doğru bilen öğrenci 12 saniye içinde gezinen nişanı ejderhanın
- * bir bölgesinde durdurup ok atar. Göz ×3, kalp ×2,5, kafa ×2, gövde ×1,25, kanat ×1, kuyruk ×0,75, ıska ×0,4.
+ * bir bölgesinde durdurup ok atar. Göz ×3, kalp ×2,5, kafa ×2, gövde ×1,25, kanat ×1, kuyruk ×0,75, ıska ×0,2.
  */
 export default function EjderhaAtisi({ oturum, durduruldu = false }: { oturum: string; durduruldu?: boolean }) {
   const { d, hata, at } = useBeceriAtisi(oturum, BILGI)

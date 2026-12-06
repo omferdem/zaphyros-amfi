@@ -1,6 +1,6 @@
 -- ZAPEDU kurulum SQL'i (bu dosya otomatik üretilir, elle düzenleme; kaynağı supabase/migrations)
 -- Yeni bir Supabase projesinde SQL Editor'e bu dosyanın tamamını yapıştırıp bir kez çalıştır.
--- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql, 0059_gec_gelen_ve_kayip.sql, 0060_keskin_nisanci.sql, 0061_mahalle_kapismasi.sql, 0062_bitis_nedeni.sql, 0063_rozetler.sql, 0064_beceri_gunlugu.sql, 0065_oyuncu_anahtari_prova.sql, 0066_oyun_kurali.sql, 0067_puan_anahtari_prova_adimi.sql, 0068_durum_onbellek.sql, 0069_sure_ayari.sql, 0070_sure_ezme.sql, 0071_nisan_zorluk.sql, 0072_kale_kusatma.sql, 0073_beceri_atislari.sql, 0074_beceri_sunucu_hesabi.sql, 0075_yayin_temizligi.sql, 0076_yabanci_anahtar_indeksleri.sql, 0077_zombi_becerisi.sql
+-- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql, 0059_gec_gelen_ve_kayip.sql, 0060_keskin_nisanci.sql, 0061_mahalle_kapismasi.sql, 0062_bitis_nedeni.sql, 0063_rozetler.sql, 0064_beceri_gunlugu.sql, 0065_oyuncu_anahtari_prova.sql, 0066_oyun_kurali.sql, 0067_puan_anahtari_prova_adimi.sql, 0068_durum_onbellek.sql, 0069_sure_ayari.sql, 0070_sure_ezme.sql, 0071_nisan_zorluk.sql, 0072_kale_kusatma.sql, 0073_beceri_atislari.sql, 0074_beceri_sunucu_hesabi.sql, 0075_yayin_temizligi.sql, 0076_yabanci_anahtar_indeksleri.sql, 0077_zombi_becerisi.sql, 0078_ejderha_zorluk.sql
 
 -- ===========================================================================
 -- 0001_saglik.sql
@@ -11728,3 +11728,36 @@ as $$
      where s.id = p_session and s.bitti is null and t.mod is not null),
     '{}'::jsonb);
 $$;
+
+-- ===========================================================================
+-- 0078_ejderha_zorluk.sql
+-- ===========================================================================
+
+-- 0078: Ejderha atışı zorlaştırıldı (v0.96)
+-- Nişan yavaş ve öngörülebilirdi (12 saniyede göz %1,9, kalp hiç; ıska bile 0,4 hasar veriyordu). Yeni yol:
+--   * hız yaklaşık 2 kat; süre ilerledikçe hızlanır (u = ms * (1 + ms / 30000))
+--   * iki küçük ek salınım (x ve y) yolu ezberlenmez kılar; kalp bölgesine de uğrar
+--   * ıska çarpanı 0,4 yerine 0,2 (ıskalamak gerçekten ceza olur)
+-- src/lib/ejderhaVurus.ts ejderhaNisani ile aynı formül; uyum vektörleri src/lib/ejderhaUyum.json.
+-- Fonksiyonların imzaları değişmedi; yalnız gövdeler. Geçmiş atış kayıtları (x, y, bölge) olduğu gibi kalır.
+
+create or replace function ozel.ejderha_nisani(p_ms integer)
+returns table (x double precision, y double precision)
+language sql
+immutable
+set search_path = ''
+as $$
+  select 0.5 + 0.42 * sin(t.u / 500.0::double precision) * cos(t.u / 1800.0::double precision) + 0.06 * sin(t.u / 290.0::double precision),
+         0.5 + 0.38 * sin(t.u / 700.0::double precision + 1.1::double precision) + 0.07 * sin(t.u / 380.0::double precision)
+  from (select p_ms::double precision * (1::double precision + p_ms::double precision / 30000.0::double precision) as u) t
+$$;
+
+create or replace function ozel.ejderha_carpan(p_bolge text)
+returns numeric
+language sql
+immutable
+set search_path = ''
+as $$ select case p_bolge when 'goz' then 3 when 'kalp' then 2.5 when 'kafa' then 2 when 'govde' then 1.25 when 'kanat' then 1 when 'kuyruk' then 0.75 else 0.2 end $$;
+
+revoke all on function ozel.ejderha_nisani(integer) from public;
+revoke all on function ozel.ejderha_carpan(text) from public;

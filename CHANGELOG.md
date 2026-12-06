@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.96.0 (6 Aralık 2026)
+Veritabanı değişikliği: [0078_ejderha_zorluk.sql](supabase/migrations/0078_ejderha_zorluk.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). Canlıya uygulandı.
+
+**Değişti: Ejderha atışı zorlaştırıldı**
+- Nişan yolu yeniden yazıldı: yaklaşık 2 kat hızlı, süre ilerledikçe hızlanır, iki küçük ek salınım yolu ezberlenmez kılar. Eski yolda 12 saniyede göz %1,9 ve kalp %0 idi; yeni yolda kalp de ulaşılabilir. TS ve SQL formülü aynı (240 ortak vektör yeniden üretildi).
+- Iska çarpanı ×0,4 yerine ×0,2.
+
+**Düzeltildi: oklar hep ejderhanın sırtına gidiyordu**
+- Prova botları 0074'te kaldırılan eski `beceri_at` imzasını çağırıyordu; çağrılar sessizce başarısız oluyor, kaydı olmayan her ok gövde ortasına (sırt) gidiyordu. Botlar artık `beceri_baslat` + `beceri_at(p_adim, p_ms)` kullanır ve zombi becerisini de oynar.
+- Kayıtlı atışı olmayan ok artık sırta yığılmaz; gövde, kanat ya da kuyruk üzerinde rastgele bir noktaya gider (göz ve kalp seçilmez).
+- Açık nokta: perde animasyonu soru sonucu açılınca başlar; telefondaki atışlar o sırada henüz kaydedilmemiş olabilir. Gerçek telefonla doğrulanmadı.
+
 ## v0.95.0 (6 Aralık 2026)
 Veritabanı değişikliği: [0077_zombi_becerisi.sql](supabase/migrations/0077_zombi_becerisi.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). **Canlıya uygulanmadan** zombi eskisi gibi çalışır; telefon beceri ekranı yalnız `oyun_kurali` `zb` döndürürse açılır.
 

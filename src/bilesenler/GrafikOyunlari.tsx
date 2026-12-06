@@ -5,7 +5,7 @@ import type { NisanDurumu } from '../lib/nisan'
 import NisanSahnesi from './NisanSahnesi'
 import { zombiGoster } from '../lib/zombiGoster'
 import { zombiGosterBeceri } from '../lib/beceriVerisi'
-import { bolgeBilgisi } from '../lib/ejderhaVurus'
+import { bolgeBilgisi, ejderhaBolgesi } from '../lib/ejderhaVurus'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { kaleDurumuYayinla, type KaleTelefonOzeti } from '../lib/atisKanali'
@@ -453,6 +453,16 @@ function RoketFinali({ siralama, podyum, hedef }: { siralama: RoketDurumu['siral
 const KAHRAMANLAR = ['🧙', '🥷', '🦸', '🧝', '🤺', '🏹', '🧑‍🚀', '👩‍🚒', '🦹', '🧚']
 
 /** Hasar çarpanlı atışlarda ondalık olabilir: tamsa tam, değilse virgüllü yazılır. */
+/** Kayıtlı atışı olmayan okun ejderha üzerindeki yedek noktası: gövde, kanat ya da kuyruk bölgesinden rastgele (göz ve kalp seçilmez) */
+function yedekNokta(): { x: number; y: number } {
+  for (let i = 0; i < 40; i++) {
+    const p = { x: rastgele(0.08, 0.92), y: rastgele(0.12, 0.88) }
+    const b = ejderhaBolgesi(p.x, p.y)
+    if (b === 'govde' || b === 'kanat' || b === 'kuyruk') return p
+  }
+  return { x: 0.52, y: 0.72 }
+}
+
 const hasarYazi = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1).replace('.', ','))
 
 export function EjderhaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
@@ -538,7 +548,8 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
         const bilgi = bolgeBilgisi(bolge)
         // Kayıtlı atış yoksa ok gövdeye gider (eski davranış); kayıtlıysa seçilen bölgeye
         // Okun indiği yer telefondaki gerçek nişan noktasıdır (sunucu hesabı); eski kayıtlarda nokta yoksa gövde ortası
-        const ham = h.sonNokta ?? { x: 0.52, y: 0.72 }
+        // Atışı yoksa ok gövde, kanat ve kuyruk üzerinde rastgele bir noktaya gider (hepsi sırtta yığılmasın)
+        const ham = h.sonNokta ?? yedekNokta()
         const binen = yeniIzler.filter((z) => Math.hypot(z.x - ham.x, z.y - ham.y) < 0.018).length
         const kaydir = binen * 0.014
         const nokta = { x: ham.x + Math.cos(binen * 2.4) * kaydir, y: ham.y + Math.sin(binen * 2.4) * kaydir }

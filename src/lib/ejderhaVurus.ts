@@ -39,7 +39,7 @@ export const EJDERHA_BOLGELERI: { anahtar: Exclude<EjderhaBolgesi, 'iska'>; bilg
   { anahtar: 'govde', bilgi: { ad: 'Gövde', carpan: 1.25, etiket: 'Gövde ×1,25', renk: '#f472b6' } },
 ]
 
-export const ISKA_CARPANI = 0.4
+export const ISKA_CARPANI = 0.2
 /** Süre dolunca otomatik atılan okun çarpanı üst sınırı (gücü kırılır) */
 export const OTOMATIK_CARPAN = 0.8
 
@@ -62,15 +62,17 @@ export function ejderhaBolgesi(x: number, y: number): EjderhaBolgesi {
 
 /** Gezinen nişanın t (ms) anındaki konumu (0-1). Telefon çizer ve vuruşu bu fonksiyonla belirler. */
 export function ejderhaNisani(ms: number): { x: number; y: number } {
+  // Süre ilerledikçe hızlanır; iki küçük ek salınım yolu ezberlenmez kılar (0078 ozel.ejderha_nisani ile aynı formül)
+  const u = ms * (1 + ms / 30000)
   return {
-    x: 0.5 + 0.4 * Math.sin(ms / 640) * Math.cos(ms / 2300),
-    y: 0.5 + 0.38 * Math.sin(ms / 870 + 1.1),
+    x: 0.5 + 0.42 * Math.sin(u / 500) * Math.cos(u / 1800) + 0.06 * Math.sin(u / 290),
+    y: 0.5 + 0.38 * Math.sin(u / 700 + 1.1) + 0.07 * Math.sin(u / 380),
   }
 }
 
 export function bolgeBilgisi(b: string | null | undefined): BolgeBilgisi {
   const k = EJDERHA_BOLGELERI.find((x) => x.anahtar === b)
-  return k ? k.bilgi : { ad: 'Iska', carpan: ISKA_CARPANI, etiket: '💨 ISKA ×0,4', renk: '#fca5a5' }
+  return k ? k.bilgi : { ad: 'Iska', carpan: ISKA_CARPANI, etiket: '💨 ISKA ×0,2', renk: '#fca5a5' }
 }
 
 /** Bir atışın hasar çarpanı. Kayıt yoksa (atış aşamasından önceki ya da atış yapmayan oyuncu) 1: oyun dengesi değişmez. */

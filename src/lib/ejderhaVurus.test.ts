@@ -25,7 +25,7 @@ describe('ejderha ok atışı ve bölge çarpanları', () => {
     expect(ejderhaCarpani(null)).toBe(1)
     expect(ejderhaCarpani({ b: 'goz', g: 99, o: false })).toBe(3)
     expect(ejderhaCarpani({ b: 'kalp', g: 82, o: false })).toBe(2.5)
-    expect(ejderhaCarpani({ b: 'iska', g: 13, o: false })).toBe(0.4)
+    expect(ejderhaCarpani({ b: 'iska', g: 7, o: false })).toBe(0.2)
     expect(ejderhaCarpani({ b: 'goz', g: 99, o: true })).toBe(0.8)
     const p = ejderhaNisani(500)
     expect(p.x).toBeGreaterThan(0)

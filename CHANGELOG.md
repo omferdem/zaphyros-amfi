@@ -10,6 +10,7 @@ Veritabanı değişikliği: [0078_ejderha_zorluk.sql](supabase/migrations/0078_e
 **Düzeltildi: oklar hep ejderhanın sırtına gidiyordu**
 - Prova botları 0074'te kaldırılan eski `beceri_at` imzasını çağırıyordu; çağrılar sessizce başarısız oluyor, kaydı olmayan her ok gövde ortasına (sırt) gidiyordu. Botlar artık `beceri_baslat` + `beceri_at(p_adim, p_ms)` kullanır ve zombi becerisini de oynar.
 - Kayıtlı atışı olmayan ok artık sırta yığılmaz; gövde, kanat ya da kuyruk üzerinde rastgele bir noktaya gider (göz ve kalp seçilmez).
+- Süresi dolan (otomatik) atışlar hepsi 12000. ms'deki aynı noktaya düşüyordu; dokunmayan öğrencilerin okları da tek noktada toplanıyordu. [0079](supabase/migrations/0079_otomatik_atis_dagilimi.sql) ile otomatik atışın noktası cihaz kimliğinden türetilen sabit bir anda alınır (canlıya uygulandı).
 - Açık nokta: perde animasyonu soru sonucu açılınca başlar; telefondaki atışlar o sırada henüz kaydedilmemiş olabilir. Gerçek telefonla doğrulanmadı.
 
 ## v0.95.0 (6 Aralık 2026)

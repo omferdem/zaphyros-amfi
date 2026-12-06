@@ -36,15 +36,12 @@ begin
   v_r := beceri_baslat(v_sid, 'beceri-dogru01');
   assert v_r ->> 'oyun' = 'ejderha' and (v_r ->> 'atildi')::boolean = false, 'HATA: beceri_baslat';
 
-  -- Geçersiz bölge reddedilir
-  assert beceri_at(v_sid, 'beceri-dogru01', 'bacak', 80, false) ->> 'hata' = 'atis_gecersiz', 'HATA: gecersiz bolge';
-
-  -- Göze atış kaydedilir
-  v_r := beceri_at(v_sid, 'beceri-dogru01', 'goz', 90, false);
-  assert v_r ->> 'durum' = 'tamam' and v_r ->> 'bolge' = 'goz', 'HATA: goz atisi';
+  -- 0074: bölgeyi sunucu hesaplar; istemci artık bölge göndermez
+  v_r := beceri_at(v_sid, current_setting('t73.adim')::uuid, 'beceri-dogru01', 1000, false);
+  assert v_r ->> 'durum' = 'tamam' and v_r ->> 'bolge' is not null, 'HATA: atis';
 
   -- İkinci atış reddedilir
-  assert beceri_at(v_sid, 'beceri-dogru01', 'kafa', 50, false) ->> 'hata' = 'zaten_atildi', 'HATA: ikinci atis';
+  assert beceri_at(v_sid, current_setting('t73.adim')::uuid, 'beceri-dogru01', 2000, false) ->> 'hata' = 'zaten_atildi', 'HATA: ikinci atis';
 
   -- Özet: bir oyuncu, bir soru, göz atışı
   v_r := beceri_goster(v_sid, null);

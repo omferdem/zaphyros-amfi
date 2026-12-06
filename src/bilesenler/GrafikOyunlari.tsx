@@ -5,12 +5,12 @@ import type { NisanDurumu } from '../lib/nisan'
 import NisanSahnesi from './NisanSahnesi'
 import { zombiGoster } from '../lib/zombiGoster'
 import { zombiGosterBeceri } from '../lib/beceriVerisi'
-import { bolgeBilgisi, bolgeNoktasi } from '../lib/ejderhaVurus'
+import { bolgeBilgisi } from '../lib/ejderhaVurus'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { kaleDurumuYayinla, type KaleTelefonOzeti } from '../lib/atisKanali'
 import { OYUN_OLAYI, type OyunAnahtari } from '../lib/oyun'
-import { roketHesapla, type RoketDurumu } from '../lib/roket'
+import { roketHesapla, roketKuraliOku, type RoketDurumu } from '../lib/roket'
 import { arenaHesapla, type ArenaDurumu } from '../lib/arena'
 import { type KuleDurumu } from '../lib/kule'
 import { kuleTurHesapla, type TakimOzeti } from '../lib/takimOyunlari'
@@ -232,7 +232,7 @@ export function RoketPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       anahtar={anahtar}
       mod={mod}
       beceri
-      hesapla={(v) => roketHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
+      hesapla={(v) => roketHesapla(v.sorular, v.oyuncular, zorlukOku(oturum), roketKuraliOku(oturum))}
       konum="bottom-28"
       ozet={(d) => (
         <p className="text-sm">
@@ -251,6 +251,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
   const seritSayisi = Math.max(4, Math.min(14, n))
   const boy = n > 60 ? 'text-xl' : n > 30 ? 'text-2xl' : 'text-3xl'
   const podyum = d.siralama.slice(0, 3)
+  const [devam, setDevam] = useState(false)
   const { aktif: aktifRaund, raund } = useRaund(d.oynanan, 4500)
   const roketRef = useRef<Map<number, HTMLElement>>(new Map())
   // Yeni soruda: doğru bilenler turbo ile fırlar; yanlış bilenlere gökten meteor çarpar, roket sarsılıp döner
@@ -354,6 +355,31 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
           </div>
         )}
         {d.bitti && <RoketFinali siralama={d.siralama} podyum={podyum} hedef={d.hedef} />}
+        {/* Bitiş kuralı sağlandı ama soru kalmış: hoca seçmeden oyun kapanmaz */}
+        {d.podyumTamam && !d.bitti && !devam && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px]" data-denetim="podyum-tamam">
+            <div className="cam-panel rounded-3xl p-6 text-center space-y-3 girdi max-w-md">
+              <p className="text-5xl" aria-hidden>
+                🏆
+              </p>
+              <p className="font-display font-extrabold text-3xl">Podyum tamam</p>
+              <p className="text-sm text-slate-300">
+                {podyum
+                  .filter((o) => o.bitirdi !== null)
+                  .map((o, i) => `${['🥇', '🥈', '🥉'][i] ?? ''} ${o.ad}`)
+                  .join('  ')}
+              </p>
+              <div className="flex gap-2 justify-center">
+                <button className="parlak-buton rounded-xl px-4 py-2 font-bold" onClick={() => window.dispatchEvent(new Event('amfi-oyun-bitti'))}>
+                  Oyunu bitir
+                </button>
+                <button className="ikincil-buton" onClick={() => setDevam(true)}>
+                  Devam et
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       <p className="sahne-aciklama text-xs text-slate-500 text-center">Her doğru cevap roketi ileri iter; telefonda turbo ibresini yeşilde tutturan ek itki kazanır. Yanlış bilen yerinde kalır ve motoru arızalanır.</p>
     </div>
@@ -468,13 +494,17 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
   const ejderhaRef = useRef<HTMLDivElement>(null)
   const kahramanRef = useRef<Map<number, HTMLLIElement>>(new Map())
   // Bu sorunun okları ejderha üzerinde iz olarak kalır; yeni soruda silinir
-  const [izler, setIzler] = useState<{ x: number; y: number; renk: string; buyuk: boolean }[]>([])
+  const [izler, setIzler] = useState<{ x: number; y: number; renk: string; buyuk: boolean; aci: number }[]>([])
+  // Bu sorunun bölge sayacı ("3 göz, 5 kafa") ve gözün vurulduğu atıştan sonra 2 sn körleşme görseli
+  const [bolgeSayaci, setBolgeSayaci] = useState<Record<string, number>>({})
+  const [kor, setKor] = useState(false)
   // Her yeni soruda bir sahne oynar: doğru bilenler silahlarıyla ejderhaya koşup vurur, ejderha kükrer ve ağzından ateş
   // topları fırlatır; yanlış bilenler vurulup devrilir. Sıra: saldırı, hasar, kükreme, ateş, devrilme.
   useEffect(() => {
     if (raund === 0) return
     const s = new Sinema()
     const soluk: HTMLElement[] = []
+    let solTimer: ReturnType<typeof setTimeout> | undefined
     void (async () => {
       const e = ejderhaRef.current
       if (!e) return
@@ -497,13 +527,21 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
 
       // 1) Saldırı: doğru bilen kahraman yayını gerer, ok telefonda seçilen bölgeye (göz, kalp, kafa, gövde, kanat, kuyruk) saplanır
       setIzler([])
-      const yeniIzler: { x: number; y: number; renk: string; buyuk: boolean }[] = []
+      setBolgeSayaci({})
+      const yeniIzler: { x: number; y: number; renk: string; buyuk: boolean; aci: number }[] = []
+      const sayac: Record<string, number> = {}
+      // Oklar 8 saniye sonra solar; aynı noktaya binenler hafif açıyla kaydırılır
+      solTimer = setTimeout(() => setIzler([]), 8000)
       saldirganlar.forEach(({ h, g }, k) => {
         const li = g!.li
         const bolge = h.sonBolge
         const bilgi = bolgeBilgisi(bolge)
         // Kayıtlı atış yoksa ok gövdeye gider (eski davranış); kayıtlıysa seçilen bölgeye
-        const nokta = bolgeNoktasi(bolge ?? 'govde', k + h.vurus * 3.7)
+        // Okun indiği yer telefondaki gerçek nişan noktasıdır (sunucu hesabı); eski kayıtlarda nokta yoksa gövde ortası
+        const ham = h.sonNokta ?? { x: 0.52, y: 0.72 }
+        const binen = yeniIzler.filter((z) => Math.hypot(z.x - ham.x, z.y - ham.y) < 0.018).length
+        const kaydir = binen * 0.014
+        const nokta = { x: ham.x + Math.cos(binen * 2.4) * kaydir, y: ham.y + Math.sin(binen * 2.4) * kaydir }
         const hedef = { x: r.left + nokta.x * r.width, y: r.top + nokta.y * r.height }
         const gecik = k * 55 + rastgele(0, 220)
         const onemli = bolge === 'goz' || bolge === 'kalp'
@@ -513,9 +551,18 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
           if (s.durdu) return
           void s.patlama(hedef, { resim: onemli ? 'ok-isabet.webp' : 'efekt-darbe.webp', emoji: onemli ? '🎯' : '💥', boyut: onemli ? 120 : bolge === 'iska' ? 54 : 84, sure: onemli ? 620 : 420 })
           s.sars(e, { siddet: onemli ? 14 : 5, sure: onemli ? 420 : 280 })
-          if (bolge && (onemli || bolge === 'kafa' || k < 6)) void s.yazi({ x: hedef.x, y: hedef.y - 14 }, bilgi.etiket, { renk: bilgi.renk, boyut: onemli ? 30 : 20, sure: 1500 })
-          yeniIzler.push({ x: nokta.x, y: nokta.y, renk: bilgi.renk, buyuk: onemli })
-          setIzler(yeniIzler.slice(-40))
+          // Aynı anda en çok 6 etiket; kalanlar sağ üstteki bölge sayacına düşer
+          if (bolge && k < 6) void s.yazi({ x: hedef.x, y: hedef.y - 14 }, `${bilgi.ad.toLocaleUpperCase('tr')} ×${String(bilgi.carpan).replace('.', ',')} · ${h.ad.split(' ')[0]}`, { renk: bilgi.renk, boyut: onemli ? 26 : 18, sure: 1700 })
+          if (bolge && bolge !== 'iska') {
+            sayac[bolge] = (sayac[bolge] ?? 0) + 1
+            setBolgeSayaci({ ...sayac })
+          }
+          if (bolge === 'goz') {
+            setKor(true)
+            setTimeout(() => setKor(false), 2000)
+          }
+          yeniIzler.push({ x: nokta.x, y: nokta.y, renk: bilgi.renk, buyuk: onemli, aci: binen * 25 })
+          setIzler(yeniIzler.slice(-36))
           if (onemli) sesCal('vurus')
           else if (k % 4 === 0) sesCal('tik')
         })
@@ -555,6 +602,7 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
     })()
     return () => {
       s.durdur()
+      clearTimeout(solTimer)
       for (const li of soluk) li.style.opacity = ''
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -602,18 +650,27 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
         <div className="relative flex flex-col items-center pt-4 pb-2 gap-2">
           <div ref={ejderhaRef} className={`relative leading-none ${d.kazandi ? 'ejderha-oldu' : 'ejderha-nefes'}`}>
             <Gorsel
-              ad={d.kazandi ? 'ejderha-oldu.webp' : oran < 0.4 ? 'ejderha-yaralandi.webp' : 'ejderha.webp'}
+              ad={d.kazandi ? 'ejderha-oldu.webp' : kor ? 'ejderha-nisan-kor.webp' : oran < 0.4 ? 'ejderha-nisan-yaralandi.webp' : 'ejderha-nisan.webp'}
               emoji={d.kazandi ? '💀' : '🐉'}
               className="h-[min(34vh,22rem)] w-auto"
               emojiClass="text-[11rem] leading-none"
             />
-            {/* Bu sorunun okları: saplandıkları yerde parlayan izler */}
+            {/* Canlı bölge sayacı */}
+            {Object.keys(bolgeSayaci).length > 0 && (
+              <p data-denetim="bolge-sayaci" className="absolute -top-1 right-0 translate-x-full ml-2 whitespace-nowrap rounded-lg bg-slate-950/80 px-2 py-1 text-xs font-bold text-amber-200">
+                {Object.entries(bolgeSayaci)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([b, n]) => `${n} ${bolgeBilgisi(b).ad.toLocaleLowerCase('tr')}`)
+                  .join(', ')}
+              </p>
+            )}
+            {/* Bu sorunun okları: saplandıkları yerde parlayan izler (8 sn sonra solar) */}
             {izler.map((z, i) => (
               <span
                 key={i}
                 aria-hidden
                 className={`absolute rounded-full pointer-events-none ${z.buyuk ? 'w-4 h-4 animate-ping' : 'w-2.5 h-2.5'}`}
-                style={{ left: `${z.x * 100}%`, top: `${z.y * 100}%`, background: z.renk, boxShadow: `0 0 10px ${z.renk}`, transform: 'translate(-50%, -50%)' }}
+                style={{ left: `${z.x * 100}%`, top: `${z.y * 100}%`, background: z.renk, boxShadow: `0 0 10px ${z.renk}`, transform: `translate(-50%, -50%) rotate(${z.aci}deg)` }}
               />
             ))}
           </div>

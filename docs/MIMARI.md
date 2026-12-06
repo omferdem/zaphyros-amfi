@@ -107,8 +107,8 @@ Supabase panelinde gereken ayar: Authentication > URL Configuration > Site URL `
 
 ## Gerçek zaman stratejisi
 
-- **Yoklama**: sahne ekranı `attendance` ve kendi `sessions` satırını postgres_changes ile dinler (RLS geçerli). Bağlantı koparsa 20 saniyede bir yedek sorgu çalışır.
-- **Ders durumu** (Faz 2a'dan itibaren): perdedeki adımı hoca (sahne ya da kumanda) `sessions.aktif_adim` ile değiştirir. Sahne bunu postgres_changes ile alır. Öğrenci tablo okumaz: `sessions` üzerindeki tetikleyici durumu `realtime.send()` ile herkese açık `oturum:<id>` Broadcast kanalına yayınlar (yalnızca ders adı, adım ve slayt metni); öğrenci ve kumanda bu kanalı dinler, ayrıca yedek olarak `ders_durumu()` ile sorar.
+- **Yoklama**: sahne ekranı yoklamayı kısa aralıklı sorguyla ve Broadcast bildirimleriyle izler. `postgres_changes` kullanılmaz: 0075'ten beri hiçbir tablo `supabase_realtime` yayınında değildir.
+- **Ders durumu** (Faz 2a'dan itibaren): perdedeki adımı hoca (sahne ya da kumanda) `sessions.aktif_adim` ile değiştirir. Sahne bunu `ders_durumu()` sorgusu ve `oturum:<id>` Broadcast kanalıyla alır (postgres_changes yok). Öğrenci tablo okumaz: `sessions` üzerindeki tetikleyici durumu `realtime.send()` ile herkese açık `oturum:<id>` Broadcast kanalına yayınlar (yalnızca ders adı, adım ve slayt metni); öğrenci ve kumanda bu kanalı dinler, ayrıca yedek olarak `ders_durumu()` ile sorar.
 - **Quiz cevapları**: `submit_response()` ile veritabanına yazılır (raporlanacağı için). Sahne ekranı sayıları dinler.
 - **Oyunlar** (halat çekme, kovalamaca): Realtime Broadcast kanalı `session:<id>`. Öğrenci telefonu dokunuşları kendi içinde toplar ve en fazla saniyede 2-3 mesaj gönderir. Veritabanına yazılmaz, sadece oyun sonucu kaydedilir.
 

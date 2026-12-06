@@ -14,6 +14,7 @@ import { bildir } from '../lib/pencere'
 import NasilAnlatilir from './NasilAnlatilir'
 import DeneDugmesi from './DeneDugmesi'
 import { SURE_SECENEKLERI } from '../lib/sureEzme'
+import { ROKET_KURALLARI, type RoketKurali } from '../lib/roket'
 
 export interface TurIstegi {
   ad: string
@@ -26,6 +27,8 @@ export interface TurIstegi {
   zorluk?: Zorluk
   /** Her sorunun süresi (sn); boşsa soruların kendi süresi (toplu süre ayarı) */
   soruSure?: number | null
+  /** Roket yarışında bitiş kuralı (varsayılan ilk 3) */
+  roketKurali?: RoketKurali
 }
 
 type Etiket = 'bireysel' | 'takim' | 'ikisi'
@@ -100,6 +103,7 @@ export function OyunSihirbazi({
   const [mesgul, setMesgul] = useState(false)
   const [kolaydanZora, setKolaydanZora] = useState(false)
   const [soruSure, setSoruSure] = useState<number | null>(mevcutSure)
+  const [roketKurali, setRoketKurali] = useState<RoketKurali>('ilk3')
   // null: soru sayısı kadar paketlerden otomatik çekilir; küme: yalnızca elle işaretlenen sorular
   const [secim, setSecim] = useState<Set<string> | null>(null)
 
@@ -157,6 +161,7 @@ export function OyunSihirbazi({
         sureDk: tur === 'oyun' && sureli ? sureDk : null,
         zorluk: tur === 'oyun' && ZORLUK_OYUNLARI.includes(oyun) ? zorluk : 'orta',
         soruSure,
+        roketKurali: tur === 'oyun' && oyun === 'roket' ? roketKurali : undefined,
       })
     } catch {
       void bildir('Açılamadı. Bağlantını kontrol edip tekrar dene.')
@@ -218,6 +223,19 @@ export function OyunSihirbazi({
               </div>
               <DeneDugmesi oyun={oyun} />
             </div>
+            {oyun === 'roket' && (
+              <div className="space-y-1.5 pt-1" data-denetim="roket-kurali">
+                <p className="text-xs font-bold text-slate-300">Bitiş kuralı</p>
+                <div className="flex flex-wrap gap-2 items-center">
+                  {ROKET_KURALLARI.map((k) => (
+                    <button key={k.anahtar} onClick={() => setRoketKurali(k.anahtar)} className={dugme(roketKurali === k.anahtar, 'emerald')} title={k.aciklama}>
+                      {k.ad}
+                    </button>
+                  ))}
+                  <span className="text-xs text-slate-400">{ROKET_KURALLARI.find((k) => k.anahtar === roketKurali)?.aciklama}. Kural sağlanınca "Podyum tamam" çıkar; oyunu sen bitirirsin ya da devam edersin.</span>
+                </div>
+              </div>
+            )}
             {ZORLUK_OYUNLARI.includes(oyun) && (
               <div className="space-y-1.5 pt-1">
                 <p className="text-xs font-bold text-slate-300">Zorluk</p>

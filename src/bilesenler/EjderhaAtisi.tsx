@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { EJDERHA_COKGENLERI } from '../lib/ejderhaBolgeleri'
 import { EJDERHA_BOLGELERI, VURUS_SURESI_MS, bolgeBilgisi, ejderhaBolgesi, ejderhaNisani, type EjderhaBolgesi } from '../lib/ejderhaVurus'
 import { useBeceriAtisi, useVurusSayaci } from '../lib/useBeceriAtisi'
 import FazSeridi from './FazSeridi'
@@ -9,11 +10,6 @@ import Gorsel from './Gorsel'
 const IPUCU_BOLGELERI = EJDERHA_BOLGELERI.filter((b) => b.anahtar === 'goz' || b.anahtar === 'kalp' || b.anahtar === 'kafa')
 
 const BILGI = '🐉 Bu soruda ok hakkın yok. Sonraki soruyu bilirsen ejderhaya ok atarsın.'
-
-/** Veritabanına yazılan güç (0-100): bölge çarpanıyla orantılı; hasarı çarpan belirler, güç yalnız kayıt içindir. */
-function atisGucu(b: EjderhaBolgesi): number {
-  return Math.round(Math.min(100, bolgeBilgisi(b).carpan * 33))
-}
 
 /**
  * Telefondaki Ejderha atışı: soru sonucu açılınca doğru bilen öğrenci 12 saniye içinde gezinen nişanı ejderhanın
@@ -25,6 +21,7 @@ export default function EjderhaAtisi({ oturum, durduruldu = false }: { oturum: s
   const konumRef = useRef({ x: 0.5, y: 0.5 })
   const [bolge, setBolge] = useState<EjderhaBolgesi>('govde')
   const bolgeRef = useRef<EjderhaBolgesi>('govde')
+  const msRef = useRef(0)
 
   const hazir = d.asama === 'hazir' && !durduruldu
   const ms = useVurusSayaci(
@@ -32,6 +29,7 @@ export default function EjderhaAtisi({ oturum, durduruldu = false }: { oturum: s
     (t) => {
       const p = ejderhaNisani(t)
       konumRef.current = p
+      msRef.current = t
       const el = nisanRef.current
       if (el) {
         el.style.left = `${p.x * 100}%`
@@ -43,13 +41,14 @@ export default function EjderhaAtisi({ oturum, durduruldu = false }: { oturum: s
         setBolge(b)
       }
     },
-    () => void at(bolgeRef.current, atisGucu(bolgeRef.current), true),
+    () => {
+      if (d.asama === 'hazir') void at(d.adim, VURUS_SURESI_MS, true)
+    },
   )
 
   function ates() {
     if (d.asama !== 'hazir') return
-    const b = ejderhaBolgesi(konumRef.current.x, konumRef.current.y)
-    void at(b, atisGucu(b), false)
+    void at(d.adim, msRef.current, false)
   }
 
   if (d.asama === 'yok') return null
@@ -103,27 +102,22 @@ export default function EjderhaAtisi({ oturum, durduruldu = false }: { oturum: s
       <button
         type="button"
         onPointerDown={ates}
-        className="relative mx-auto w-full max-w-[min(94vw,54vh)] aspect-square rounded-3xl border-2 border-rose-400/40 bg-gradient-to-b from-rose-950/50 via-slate-900 to-slate-950 overflow-hidden active:scale-[0.99] transition-transform"
+        className="relative mx-auto w-full max-w-[min(94vw,60vh)] aspect-[1313/1092] rounded-3xl border-2 border-rose-400/40 bg-gradient-to-b from-rose-950/50 via-slate-900 to-slate-950 overflow-hidden active:scale-[0.99] transition-transform"
         aria-label="Ejderha: nişan zayıf noktadayken dokun"
       >
-        <Gorsel ad="ejderha.webp" emoji="🐉" className="absolute inset-0 w-full h-full" emojiClass="absolute inset-0 grid place-items-center text-[10rem]" />
-        <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden>
-          {IPUCU_BOLGELERI.map((z) =>
-            z.bilgi.elipsler.map((e, i) => (
-              <ellipse
-                key={`${z.anahtar}${i}`}
-                cx={e.x * 100}
-                cy={e.y * 100}
-                rx={e.rx * 100}
-                ry={e.ry * 100}
-                fill={z.bilgi.renk}
-                fillOpacity={bolge === z.anahtar ? 0.35 : 0.1}
-                stroke={z.bilgi.renk}
-                strokeWidth="0.6"
-                strokeDasharray="2 1.5"
-              />
-            )),
-          )}
+        <Gorsel ad="ejderha-nisan.webp" emoji="🐉" className="absolute inset-0 w-full h-full object-contain" emojiClass="absolute inset-0 grid place-items-center text-[10rem]" />
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden>
+          {IPUCU_BOLGELERI.map((z) => (
+            <polygon
+              key={z.anahtar}
+              points={EJDERHA_COKGENLERI[z.anahtar as 'goz' | 'kalp' | 'kafa'].map(([x, y]) => `${x * 100},${y * 100}`).join(' ')}
+              fill={z.bilgi.renk}
+              fillOpacity={bolge === z.anahtar ? 0.35 : 0.1}
+              stroke={z.bilgi.renk}
+              strokeWidth="0.6"
+              strokeDasharray="2 1.5"
+            />
+          ))}
         </svg>
         {/* Gezinen nişan */}
         <div ref={nisanRef} className="absolute w-12 h-12 pointer-events-none" style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }} aria-hidden>

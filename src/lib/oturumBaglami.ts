@@ -68,7 +68,10 @@ export function useYoklamaOzeti(oturum: string, anahtar: string | null, etkin = 
   useEffect(() => {
     if (!etkin) return
     void sor()
-    const t = setInterval(() => void sor(), kodAcik ? 2000 : 6000)
+    // Sekme gizliyken sorulmaz; ±%10 sapma istemcileri aynı saniyeden ayırır
+    const t = setInterval(() => {
+      if (!document.hidden) void sor()
+    }, (kodAcik ? 2000 : 6000) * (0.9 + Math.random() * 0.2))
     return () => clearInterval(t)
   }, [sor, etkin, kodAcik])
   const kodAyarla = useCallback(

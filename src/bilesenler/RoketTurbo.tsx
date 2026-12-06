@@ -21,14 +21,18 @@ export default function RoketTurbo({ oturum, durduruldu = false }: { oturum: str
     (t) => {
       const k = turboKonumu(t)
       konumRef.current = k
+      msRef.current = t
       setKonum(k)
     },
-    () => void at(null, turboGucu(konumRef.current), true),
+    () => {
+      if (d.asama === 'hazir') void at(d.adim, VURUS_SURESI_MS, true)
+    },
   )
+  const msRef = useRef(0)
 
   function ates() {
     if (d.asama !== 'hazir') return
-    void at(null, turboGucu(konumRef.current), false)
+    void at(d.adim, msRef.current, false)
   }
 
   if (d.asama === 'yok') return null

@@ -3,11 +3,17 @@
 // Roket: doğru bilen öğrenci turbo ibresini yeşil bölgede durdurup ek itki kazanır.
 
 /** Süre dolmadan atış yapılabilen en uzun süre (ms); sunucu da aynı sınırı kullanır (0073). */
+import { EJDERHA_COKGENLERI } from './ejderhaBolgeleri'
+export { EJDERHA_COKGENLERI }
+
 export const VURUS_SURESI_MS = 12_000
 
 /** Veritabanından gelen bir atış kaydı: b bölge (ejderha), g güç 0-100, o otomatik (süre doldu) */
 export interface VurusKaydi {
   b?: string | null
+  /** Sunucunun hesapladığı isabet noktası (0-1, ejderha görseli); eski kayıtlarda yok */
+  x?: number | null
+  y?: number | null
   g: number
   o: boolean
 }
@@ -16,48 +22,41 @@ export interface VurusKaydi {
 
 export type EjderhaBolgesi = 'goz' | 'kalp' | 'kafa' | 'govde' | 'kanat' | 'kuyruk' | 'iska'
 
-interface Elips {
-  x: number
-  y: number
-  rx: number
-  ry: number
-}
-
 export interface BolgeBilgisi {
   ad: string
   carpan: number
   etiket: string
   renk: string
-  /** ejderha.webp üzerinde (0-1 aralığında, kare görsel) bölgeyi kaplayan elipsler */
-  elipsler: Elips[]
 }
 
-/** Öncelik sırasıyla: küçük ve değerli bölgeler önce denenir. */
+/** Öncelik sırasıyla (göz > kalp > kafa > kanat > kuyruk > gövde); çokgenler ejderhaBolgeleri.ts içindedir. */
 export const EJDERHA_BOLGELERI: { anahtar: Exclude<EjderhaBolgesi, 'iska'>; bilgi: BolgeBilgisi }[] = [
-  { anahtar: 'goz', bilgi: { ad: 'Göz', carpan: 3, etiket: '👁️ GÖZ! ×3', renk: '#fde047', elipsler: [{ x: 0.2, y: 0.345, rx: 0.045, ry: 0.04 }] } },
-  { anahtar: 'kalp', bilgi: { ad: 'Kalp', carpan: 2.5, etiket: '💎 KALP! ×2,5', renk: '#67e8f9', elipsler: [{ x: 0.31, y: 0.62, rx: 0.07, ry: 0.07 }] } },
-  { anahtar: 'kafa', bilgi: { ad: 'Kafa', carpan: 2, etiket: '🎯 KAFA! ×2', renk: '#fb923c', elipsler: [{ x: 0.23, y: 0.4, rx: 0.14, ry: 0.13 }] } },
-  { anahtar: 'kanat', bilgi: { ad: 'Kanat', carpan: 1, etiket: 'Kanat ×1', renk: '#c4b5fd', elipsler: [{ x: 0.69, y: 0.33, rx: 0.25, ry: 0.27 }, { x: 0.35, y: 0.22, rx: 0.15, ry: 0.16 }] } },
-  { anahtar: 'kuyruk', bilgi: { ad: 'Kuyruk', carpan: 0.75, etiket: 'Kuyruk ×0,75', renk: '#94a3b8', elipsler: [{ x: 0.83, y: 0.68, rx: 0.14, ry: 0.2 }] } },
-  { anahtar: 'govde', bilgi: { ad: 'Gövde', carpan: 1.25, etiket: 'Gövde ×1,25', renk: '#f472b6', elipsler: [{ x: 0.48, y: 0.7, rx: 0.3, ry: 0.22 }, { x: 0.3, y: 0.55, rx: 0.14, ry: 0.15 }] } },
+  { anahtar: 'goz', bilgi: { ad: 'Göz', carpan: 3, etiket: '👁️ GÖZ! ×3', renk: '#fde047' } },
+  { anahtar: 'kalp', bilgi: { ad: 'Kalp', carpan: 2.5, etiket: '💎 KALP! ×2,5', renk: '#67e8f9' } },
+  { anahtar: 'kafa', bilgi: { ad: 'Kafa', carpan: 2, etiket: '🎯 KAFA! ×2', renk: '#fb923c' } },
+  { anahtar: 'kanat', bilgi: { ad: 'Kanat', carpan: 1, etiket: 'Kanat ×1', renk: '#c4b5fd' } },
+  { anahtar: 'kuyruk', bilgi: { ad: 'Kuyruk', carpan: 0.75, etiket: 'Kuyruk ×0,75', renk: '#94a3b8' } },
+  { anahtar: 'govde', bilgi: { ad: 'Gövde', carpan: 1.25, etiket: 'Gövde ×1,25', renk: '#f472b6' } },
 ]
 
 export const ISKA_CARPANI = 0.4
 /** Süre dolunca otomatik atılan okun çarpanı üst sınırı (gücü kırılır) */
 export const OTOMATIK_CARPAN = 0.8
 
-/** Nişan tolerans payı: parmak ucu kadar bir yarıçap */
-const TOLERANS = 0.018
-
-function icinde(e: Elips, x: number, y: number): boolean {
-  const dx = (x - e.x) / (e.rx + TOLERANS)
-  const dy = (y - e.y) / (e.ry + TOLERANS)
-  return dx * dx + dy * dy <= 1
+/** Çokgen içinde nokta (ışın atma); veritabanındaki ozel.nokta_poligonda ile aynı algoritma. */
+export function noktaCokgende(x: number, y: number, poly: readonly (readonly [number, number])[]): boolean {
+  let icinde = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i]
+    const [xj, yj] = poly[j]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) icinde = !icinde
+  }
+  return icinde
 }
 
-/** Ejderha görselinde (0-1, kare) bir nokta hangi bölgeye denk gelir. */
+/** Ejderha görselinde (0-1) bir nokta hangi bölgeye denk gelir. Sunucu aynı sonucu ozel.ejderha_bolge ile hesaplar. */
 export function ejderhaBolgesi(x: number, y: number): EjderhaBolgesi {
-  for (const b of EJDERHA_BOLGELERI) if (b.bilgi.elipsler.some((e) => icinde(e, x, y))) return b.anahtar
+  for (const b of EJDERHA_BOLGELERI) if (noktaCokgende(x, y, EJDERHA_COKGENLERI[b.anahtar])) return b.anahtar
   return 'iska'
 }
 
@@ -71,7 +70,7 @@ export function ejderhaNisani(ms: number): { x: number; y: number } {
 
 export function bolgeBilgisi(b: string | null | undefined): BolgeBilgisi {
   const k = EJDERHA_BOLGELERI.find((x) => x.anahtar === b)
-  return k ? k.bilgi : { ad: 'Iska', carpan: ISKA_CARPANI, etiket: '💨 ISKA ×0,4', renk: '#fca5a5', elipsler: [] }
+  return k ? k.bilgi : { ad: 'Iska', carpan: ISKA_CARPANI, etiket: '💨 ISKA ×0,4', renk: '#fca5a5' }
 }
 
 /** Bir atışın hasar çarpanı. Kayıt yoksa (atış aşamasından önceki ya da atış yapmayan oyuncu) 1: oyun dengesi değişmez. */
@@ -79,15 +78,6 @@ export function ejderhaCarpani(k: VurusKaydi | null | undefined): number {
   if (!k) return 1
   const c = bolgeBilgisi(k.b).carpan
   return k.o ? Math.min(c, OTOMATIK_CARPAN) : c
-}
-
-/** Atışın ejderha üzerindeki yaklaşık hedef noktası (0-1): perde okun nereye saplanacağını buradan çizer. */
-export function bolgeNoktasi(b: string | null | undefined, tohum: number): { x: number; y: number } {
-  const k = EJDERHA_BOLGELERI.find((x) => x.anahtar === b)
-  const e = k?.bilgi.elipsler[0] ?? { x: 0.5, y: 0.7, rx: 0.3, ry: 0.2 }
-  const a = tohum * 2.399 // altın açı: aynı bölgedeki oklar üst üste binmesin
-  const r = 0.55 * (0.4 + 0.6 * ((tohum * 0.618) % 1))
-  return { x: e.x + Math.cos(a) * e.rx * r, y: e.y + Math.sin(a) * e.ry * r }
 }
 
 // ----------------------------------------------------------------------------------------------- Roket

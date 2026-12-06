@@ -11,6 +11,7 @@ import Konfeti from '../bilesenler/Konfeti'
 import Halka from '../bilesenler/Halka'
 import SureAyari from '../bilesenler/SureAyari'
 import { SURE_OLAYI, sureEzmeAyarla } from '../lib/sureEzme'
+import { roketKuraliYaz } from '../lib/roket'
 import { adimlariGetir, adimlarEkle, akisGetir, akislariGetir, sorulariGetir, sunumlariGetirIdIle } from '../lib/akis'
 import { paketleriGrupla } from '../lib/paket'
 import { quizOlustur } from '../lib/quiz'
@@ -1125,6 +1126,7 @@ export default function Sahne() {
           basla={async (i) => {
             // Sihirbazdaki soru süresi seçimi: değiştiyse oyun açılmadan önce uygulanır (açık soru yoktur)
             if ((i.soruSure ?? null) !== (oturum.sure_ezme ?? null) && (await sureEzmeAyarla(oturum.id, i.soruSure ?? null, false))) setOturum((o) => (o ? { ...o, sure_ezme: i.soruSure ?? null } : o))
+            roketKuraliYaz(oturum.id, i.roketKurali ?? 'ilk3')
             await kahootaGit(i.ad, i.sorular, i.mod, i.grup, i)
           }}
           kapat={() => {

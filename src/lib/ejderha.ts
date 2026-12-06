@@ -18,6 +18,8 @@ export interface Kahraman {
   son: 1 | 0 | -1 | null
   /** Son soruda okunun saplandığı bölge (atış yoksa null); perde oku oraya uçurur */
   sonBolge: EjderhaBolgesi | null
+  /** Sunucunun hesapladığı isabet noktası (0-1, ejderha görseli); eski kayıtlarda null */
+  sonNokta: { x: number; y: number } | null
   /** Son sorudaki hasar çarpanı (atış yoksa 1) */
   sonCarpan: number
   /** Son sorudaki atış süre dolunca kendiliğinden mi yapıldı */
@@ -42,7 +44,7 @@ export function ejderhaHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[
   if (toplamSoru === 0 || oyuncular.length === 0) return null
   const enCok = Math.max(1, Math.ceil(oyuncular.length * toplamSoru * ZORLUK.ejderhaOrani[zorluk]))
   const acik = sorular.map((s, i) => (s.acildi ? i : -1)).filter((i) => i >= 0)
-  const kahramanlar: Kahraman[] = oyuncular.map((o) => ({ ad: o.ad, kalan: KAHRAMAN_CANI, dustu: null, vurus: 0, son: null, sonBolge: null, sonCarpan: 1, sonOtomatik: false }))
+  const kahramanlar: Kahraman[] = oyuncular.map((o) => ({ ad: o.ad, kalan: KAHRAMAN_CANI, dustu: null, vurus: 0, son: null, sonBolge: null, sonNokta: null, sonCarpan: 1, sonOtomatik: false }))
   const hasarlar: number[] = []
   const sonIdx = acik[acik.length - 1]
   oyuncular.forEach((o, j) => {
@@ -51,6 +53,7 @@ export function ejderhaHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[
     if (a && kahramanlar[j].son === 1) {
       kahramanlar[j].sonBolge = (a.b as EjderhaBolgesi | null | undefined) ?? 'iska'
       kahramanlar[j].sonCarpan = ejderhaCarpani(a)
+      kahramanlar[j].sonNokta = a.x != null && a.y != null ? { x: a.x, y: a.y } : null
       kahramanlar[j].sonOtomatik = a.o
     }
   })

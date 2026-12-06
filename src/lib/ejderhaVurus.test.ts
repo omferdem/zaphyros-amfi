@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { bolgeNoktasi, ejderhaBolgesi, ejderhaCarpani, ejderhaNisani, turboDerecesi, turboGucu, turboKonumu } from './ejderhaVurus'
+import uyum from './ejderhaUyum.json'
+import { ejderhaBolgesi, ejderhaCarpani, ejderhaNisani, turboDerecesi, turboGucu, turboKonumu } from './ejderhaVurus'
 import { ejderhaHesapla } from './ejderha'
 import { roketHesapla } from './roket'
 import type { ZombiSorusu } from './zombi'
@@ -10,12 +11,13 @@ function sorular(toplam: number, acilan: number): ZombiSorusu[] {
 
 describe('ejderha ok atışı ve bölge çarpanları', () => {
   it('zayıf noktaları öncelik sırasıyla tanır (göz > kalp > kafa > gövde/kanat/kuyruk > ıska)', () => {
-    expect(ejderhaBolgesi(0.2, 0.345)).toBe('goz')
-    expect(ejderhaBolgesi(0.31, 0.62)).toBe('kalp')
-    expect(ejderhaBolgesi(0.23, 0.45)).toBe('kafa')
-    expect(ejderhaBolgesi(0.69, 0.33)).toBe('kanat')
-    expect(ejderhaBolgesi(0.83, 0.68)).toBe('kuyruk')
-    expect(ejderhaBolgesi(0.48, 0.7)).toBe('govde')
+    // Noktalar yeni görselin (1313x1092, ortak kırpma) 0-1 koordinatlarıdır
+    expect(ejderhaBolgesi(0.1835, 0.1676)).toBe('goz')
+    expect(ejderhaBolgesi(0.2064, 0.4606)).toBe('kalp')
+    expect(ejderhaBolgesi(0.1188, 0.2271)).toBe('kafa')
+    expect(ejderhaBolgesi(0.652, 0.2271)).toBe('kanat')
+    expect(ejderhaBolgesi(0.8614, 0.5934)).toBe('kuyruk')
+    expect(ejderhaBolgesi(0.3473, 0.685)).toBe('govde')
     expect(ejderhaBolgesi(0.02, 0.02)).toBe('iska')
   })
 
@@ -28,9 +30,20 @@ describe('ejderha ok atışı ve bölge çarpanları', () => {
     const p = ejderhaNisani(500)
     expect(p.x).toBeGreaterThan(0)
     expect(p.x).toBeLessThan(1)
-    const n = bolgeNoktasi('goz', 1)
-    expect(n.x).toBeGreaterThan(0.1)
-    expect(n.y).toBeGreaterThan(0.2)
+  })
+
+  it('TS ve SQL aynı bölgeyi hesaplar: 240 ortak vektör (supabase/test/0074 ile aynı dosyadan)', () => {
+    expect(uyum.length).toBeGreaterThanOrEqual(200)
+    for (const v of uyum) {
+      const p = ejderhaNisani(v.ms)
+      expect(p.x).toBeCloseTo(v.x, 12)
+      expect(ejderhaBolgesi(p.x, p.y)).toBe(v.bolge)
+      expect(turboKonumu(v.ms)).toBe(v.konum)
+      expect(turboGucu(v.konum)).toBe(v.guc)
+    }
+    // Her bölge en az bir örnekte görülür (çokgenler gerçekten kullanılıyor)
+    const gorulen = new Set(uyum.map((v) => v.bolge))
+    for (const b of ['goz', 'kafa', 'kanat', 'kuyruk', 'govde', 'iska']) expect(gorulen.has(b)).toBe(true)
   })
 
   it('ejderhaHesapla göz vuruşunu ×3 hasar olarak işler', () => {
@@ -61,5 +74,24 @@ describe('roket turbo zamanlaması', () => {
     expect(d.oyuncular[0].ilerleme).toBe(1.75)
     expect(d.oyuncular[0].turbo?.mukemmel).toBe(true)
     expect(d.oyuncular[1].ilerleme).toBe(1)
+  })
+
+  it('bitiş kuralı: ilk 3 bitirince podyum hazır olur ama oyun kendiliğinden bitmez; herkes ve sorular kuralları', () => {
+    // 10 soru, orta zorluk: hedef 7. Dört oyuncu ilk 7 soruyu doğru bilir (hızlı bilgisi yok), biri hiç bilmez
+    const tam = [1, 1, 1, 1, 1, 1, 1, null, null, null] as (1 | 0 | -1 | null)[]
+    const oyuncular = [
+      { ad: 'A', sonuc: tam },
+      { ad: 'B', sonuc: tam },
+      { ad: 'C', sonuc: tam },
+      { ad: 'D', sonuc: [0, 0, 0, 0, 0, 0, 0, null, null, null] as (1 | 0 | -1 | null)[] },
+    ]
+    const ilk3 = roketHesapla(sorular(10, 7), oyuncular, 'orta', 'ilk3')!
+    expect(ilk3.bitirenler).toBe(3)
+    expect(ilk3.podyumTamam).toBe(true)
+    expect(ilk3.bitti).toBe(false)
+    expect(roketHesapla(sorular(10, 7), oyuncular, 'orta', 'herkes')!.podyumTamam).toBe(false)
+    expect(roketHesapla(sorular(10, 7), oyuncular, 'orta', 'sorular')!.podyumTamam).toBe(false)
+    // Hiç bitiren yokken podyum hazır sayılmaz
+    expect(roketHesapla(sorular(10, 2), oyuncular, 'orta', 'ilk3')!.podyumTamam).toBe(false)
   })
 })

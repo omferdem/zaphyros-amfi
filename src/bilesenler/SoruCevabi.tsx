@@ -1,3 +1,4 @@
+import { roketBitisiYaz, useRoketBitisi } from '../lib/roketBitisi'
 import KavgaHamlesi from './KavgaHamlesi'
 import KaleHamlesi from './KaleHamlesi'
 import EjderhaAtisi from './EjderhaAtisi'
@@ -202,11 +203,30 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
   const toplamCevap = dagilim.reduce((a, b) => a + b, 0)
   const dogruIndex = typeof adim.dogru_index === 'number' ? adim.dogru_index : -1
   const yuzde = (i: number) => (toplamCevap > 0 ? Math.round(((dagilim[i] ?? 0) / toplamCevap) * 100) : 0)
+  // Roket: bitişe varan öğrenci soru yerine bayrak ekranı görür (bilgi sunucu yanıtından gelir, ek istek yok)
+  const roketBitis = useRoketBitisi(oturum, atis?.mod === 'roket')
+  useEffect(() => {
+    // Yeni oyun turunun ilk sorusu: eski turdan kalan bitiş bayrağı silinir
+    if (adim.sira === 1) roketBitisiYaz(oturum, null)
+  }, [adim.id, adim.sira, oturum])
   // Geri sayım halkası (zapedu2): r=22 yarıçaplı SVG
   const yaricap = 22
   const cevre = 2 * Math.PI * yaricap
   const sureOrani = kalan !== null ? Math.min(1, kalan / ((adim.sure_sn ?? 20) * 1000)) : 0
   const secimli = secim !== null
+
+  if (roketBitis !== null && atis?.mod === 'roket') {
+    return (
+      <div className="glass-panel p-6 space-y-2 text-center animate-pop" data-denetim="roket-bayrak">
+        <p className="text-6xl" aria-hidden>
+          🏁
+        </p>
+        <p className="font-display font-extrabold text-2xl">Bitişe vardın!</p>
+        <p className="text-lg font-bold text-amber-300">{roketBitis}. oldun</p>
+        <p className="text-xs text-slate-300">Roketin bitiş çizgisinde. Diğerlerinin yarışını perdeden izle.</p>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-3.5 animate-pop">

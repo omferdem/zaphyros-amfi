@@ -440,9 +440,9 @@ body::after {
   60% { transform: translate(-5px, 0) rotate(-4deg); }
 }
 @keyframes roket-hizlan {
-  0% { transform: translateY(-50%) scale(1); }
-  35% { transform: translateY(-50%) scale(1.35) translateX(10px); }
-  100% { transform: translateY(-50%) scale(1); }
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35) translateX(10px); }
+  100% { transform: scale(1); }
 }
 @keyframes zombi-zipla {
   0% { transform: translateX(-50%) translateY(0) scale(1); }
@@ -681,3 +681,14 @@ body::after {
   70% { opacity: 1; }
   to { transform: scale(1.25); opacity: 0; }
 }
+
+/* Sahne kalite basamakları (src/lib/kalite.ts): filtreli ve sürekli animasyonlu öğeler her karede yeniden boyanır.
+   orta (31-60 oyuncu): drop-shadow ve blur yok; dusuk (60 üstü): sürekli animasyonlar da yok (olay anı animasyonları kalır). */
+[data-kalite='orta'] :is(.roket-ucus, .roket-varti, .roket-hizlan, .roket-iz, .zombi-yuru > span, .zombi-zirvede, .zombi-yakalanan, .zombi-bayrak, .kule-tac, .ejderha-nefes, .acil-halka),
+[data-kalite='dusuk'] :is(.roket-ucus, .roket-varti, .roket-hizlan, .roket-iz, .zombi-yuru > span, .zombi-zirvede, .zombi-yakalanan, .zombi-bayrak, .kule-tac, .ejderha-nefes, .acil-halka) {
+  filter: none;
+}
+[data-kalite='dusuk'] :is(.roket-ucus, .roket-varti, .roket-yildizlar, .roket-gezegen, .zombi-yuru > span, .zombi-zirvede, .zombi-yakalanan, .zombi-bayrak, .kule-tac, .ejderha-kahraman) {
+  animation: none;
+}
+[data-kalite='dusuk'] .backdrop-blur-sm { backdrop-filter: none; -webkit-backdrop-filter: none; }

@@ -21,8 +21,8 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
   const [oynuyor, setOynuyor] = useState(true)
   const [sayi, setSayi] = useState(20)
   const [basari, setBasari] = useState(0.6)
-  // Telefonda çubuk kapalı başlar: sahne tam görünür, düğmeyle açılır
-  const [acik, setAcik] = useState(() => typeof window === 'undefined' || window.innerWidth >= 768)
+  // Çubuk kapalı başlar: sahne (özellikle alttaki oyuncu şeridi) tam görünür, küçük düğmeyle açılır
+  const [acik, setAcik] = useState(false)
   // Her yeni soruda ilk 1,6 sn cevap bekleniyormuş gibi karakterler zorlanır
   const [cevapBekle, setCevapBekle] = useState(false)
   const oyuncular = useMemo(() => sahteOyuncular(sayi, basari, TOPLAM), [sayi, basari])

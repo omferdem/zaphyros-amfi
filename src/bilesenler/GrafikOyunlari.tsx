@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { kaleDurumuYayinla, type KaleTelefonOzeti } from '../lib/atisKanali'
 import { OYUN_OLAYI, type OyunAnahtari } from '../lib/oyun'
+import { kaliteSeviyesi } from '../lib/kalite'
 import { roketHesapla, roketKuraliOku, type RoketDurumu } from '../lib/roket'
 import { arenaHesapla, type ArenaDurumu } from '../lib/arena'
 import { type KuleDurumu } from '../lib/kule'
@@ -101,9 +102,38 @@ export function OyunKabugu<D, V = Veri>({
       return false
     }
   })
-  // Perdede büyük sahne varsayılan açıktır (sayfa yenilense de boş perde kalmaz); hoca küçültebilir
-  const [buyuk, setBuyuk] = useState(() => mod === 'perde')
-  const [veri, setVeri] = useState<V | null>(null)
+  // Büyük sahne oyun gerçekten başlayınca (ilk sonuç ya da oyuncu geldi) kendiliğinden açılır; lobide karekod ve kod görünür kalır.
+  // Hoca "Küçült" ya da "Büyüt" derse bu tercih sayfa yenilense de (sessionStorage) korunur.
+  const tercihAnahtari = `amfi_sahne_${oyun}_${oturum}`
+  const [tercih, setTercih] = useState<'1' | '0' | null>(() => {
+    try {
+      const t = sessionStorage.getItem(tercihAnahtari)
+      return t === '1' || t === '0' ? t : null
+    } catch {
+      return null
+    }
+  })
+  const setBuyuk = useCallback(
+    (b: boolean | null) => {
+      setTercih(b === null ? null : b ? '1' : '0')
+      try {
+        if (b === null) sessionStorage.removeItem(tercihAnahtari)
+        else sessionStorage.setItem(tercihAnahtari, b ? '1' : '0')
+      } catch {
+        /* depolama kapalıysa tercih yalnız bu açılışta durur */
+      }
+    },
+    [tercihAnahtari],
+  )
+  const [veri, setVeriHam] = useState<V | null>(null)
+  // İçerik değişmediyse yeniden çizilmez (3,5 sn yoklama boşuna render üretmesin)
+  const sonKarma = useRef('')
+  const setVeri = useCallback((v: V) => {
+    const k = JSON.stringify(v)
+    if (k === sonKarma.current) return
+    sonKarma.current = k
+    setVeriHam(v)
+  }, [])
   useOyunOnYukle(oyun, acik && mod === 'perde')
 
   const yenile = useCallback(async () => {
@@ -116,7 +146,7 @@ export function OyunKabugu<D, V = Veri>({
     const v = data as { sorular?: ZombiSorusu[]; oyuncular?: ZombiOyuncusu[] } | null
     if (v?.sorular && v.oyuncular) setVeri({ sorular: v.sorular, oyuncular: v.oyuncular } as unknown as V)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [oturum, anahtar, beceri])
+  }, [oturum, anahtar, beceri, getir, setVeri])
 
   // Oyun açık değilken sunucuya sorulmaz (beş oyun paneli aynı sayfada durur; boşuna istek atmasınlar)
   useEffect(() => {
@@ -152,11 +182,11 @@ export function OyunKabugu<D, V = Veri>({
     function dinle(e: Event) {
       if ((e as CustomEvent<{ oyun: string }>).detail?.oyun === oyun) {
         ac(true)
-        setBuyuk(true)
+        setBuyuk(null)
       } else {
         // Başka bir oyun seçildi ya da bireysele dönüldü: bu oyun kapanır
         ac(false)
-        setBuyuk(false)
+        setBuyuk(null)
       }
     }
     window.addEventListener(OYUN_OLAYI, dinle)
@@ -167,6 +197,9 @@ export function OyunKabugu<D, V = Veri>({
   const d = useMemo(() => (veri ? hesapla(veri) : null), [veri, hesapla])
 
   const oyuncuSayisi = (veri as unknown as { oyuncular?: unknown[] } | null)?.oyuncular?.length ?? 0
+  const oynananSoru = (veri as unknown as { sorular?: { acildi?: boolean }[] } | null)?.sorular?.filter((s) => s.acildi).length ?? 0
+  const baslamis = oyuncuSayisi > 0 || oynananSoru > 0
+  const buyuk = tercih !== null ? tercih === '1' : mod === 'perde' && baslamis
 
   // Oyun soru sayısı dolmadan bitebilir (ejderha öldü, herkes bitişe vardı): sahne bunu duyurur, ortak final açılır
   const bittiBildirildi = useRef(false)
@@ -251,6 +284,9 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
   const seritSayisi = Math.max(4, Math.min(14, n))
   const boy = n > 60 ? 'text-xl' : n > 30 ? 'text-2xl' : 'text-3xl'
   const podyum = d.siralama.slice(0, 3)
+  const kalite = kaliteSeviyesi(n)
+  const ilk12 = new Set(d.siralama.slice(0, 12))
+  const ilk10 = new Set(d.siralama.slice(0, 10))
   const [devam, setDevam] = useState(false)
   const { aktif: aktifRaund, raund } = useRaund(d.oynanan, 4500)
   const roketRef = useRef<Map<number, HTMLElement>>(new Map())
@@ -289,7 +325,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raund])
   return (
-    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" data-kalite={kalite} className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {d.bitti && <Konfeti />}
       <div className="flex items-center gap-4 flex-wrap">
         <h2 className="text-2xl sm:text-3xl font-display font-extrabold roket-baslik">
@@ -299,12 +335,17 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
         <span className="text-sm text-slate-300">
           Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
+        {d.sprint && !d.bitti && (
+          <span className="rounded-full bg-amber-400 text-slate-950 px-3 py-0.5 text-sm font-extrabold animate-pulse" data-denetim="final-sprint" role="status">
+            🏁 FİNAL SPRINT: itkiler x1,5
+          </span>
+        )}
         <span className="text-sm text-slate-300" title="Doğru +1, hızlı +1, turbo en çok +0,75, 3 ve 5 seri +0,5 / +1; yanlış -0,5 ve motor arızası">Pist: {d.hedef} itki</span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
           Küçült
         </button>
       </div>
-      <div className="relative flex-1 min-h-0 rounded-3xl overflow-hidden roket-uzay border border-white/10" style={arkaPlan('arka-roket-yatay.webp')}>
+      <div className="relative flex-1 min-h-0 rounded-3xl overflow-hidden roket-uzay border border-white/10" style={{ ...arkaPlan('arka-roket-yatay.webp'), containerType: 'size', contain: 'layout paint' }}>
         <div className="absolute left-[3%] top-[8%] text-6xl opacity-70 roket-gezegen" aria-hidden>
           🪐
         </div>
@@ -315,6 +356,9 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
           const oran = Math.min(1, o.ilerleme / d.hedef)
           const serit = i % seritSayisi
           const bitti = o.bitirdi !== null
+          // Kalite basamağı: kalabalıkta yalnız öndeki 12 roket ad, rozet ve iz taşır (DOM ve boyama yükü)
+          const onde = kalite === 'tam' || ilk12.has(o) || o.ariza || o.seri >= 3 || bitti
+          const izli = kalite === 'tam' || ilk10.has(o)
           return (
             <div
               key={`${o.ad}-${i}`}
@@ -323,16 +367,26 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
                 if (el) roketRef.current.set(i, el)
                 else roketRef.current.delete(i)
               }}
-              className={`absolute -translate-y-1/2 transition-all duration-[1400ms] ease-out flex items-center ${aktifRaund && o.son === 1 ? 'roket-hizlan' : ''}`}
-              style={{ left: `${4 + oran * 84}%`, top: `${8 + (serit / seritSayisi) * 84 + 4}%` }}
+              className="absolute left-0 top-0 -translate-y-1/2 flex items-center"
+              style={
+                {
+                  '--x': 4 + oran * 84,
+                  '--y': 8 + (serit / seritSayisi) * 84 + 4,
+                  transform: 'translate3d(calc(var(--x) * 1cqw), calc(var(--y) * 1cqh), 0)',
+                  transition: 'transform 1400ms ease-out',
+                  willChange: 'transform',
+                } as React.CSSProperties
+              }
               title={`${o.ad}: ${hasarYazi(o.ilerleme)} itki`}
             >
-              <span className="roket-iz" style={{ width: `${Math.max(1, oran * 14)}vw` }} aria-hidden />
-              <span className={`relative inline-block ${bitti ? 'roket-varti' : 'roket-ucus'}`}>
-                <KarakterEnerjisi ad={o.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-10" />
-                <KimlikRozeti ad={o.ad} className="left-0 -bottom-1" />
-                <span className="inline-block" style={{ transform: 'rotate(90deg)' }}>
-                  <Gorsel ad={`roket-${adIndeksi(o.ad, 6)}.webp`} emoji={karakter(o.ad, ROKETLER)} className={n > 60 ? 'w-8 h-8' : n > 30 ? 'w-11 h-11' : 'w-14 h-14'} emojiClass={`${boy} inline-block`} />
+              {izli && <span className="roket-iz" style={{ width: `${Math.max(1, oran * 14)}vw` }} aria-hidden />}
+              <span className={`relative inline-block ${aktifRaund && o.son === 1 ? 'roket-hizlan' : ''}`}>
+                <span className={`relative inline-block ${bitti ? 'roket-varti' : 'roket-ucus'}`}>
+                  {onde && <KarakterEnerjisi ad={o.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-10" />}
+                  {onde && <KimlikRozeti ad={o.ad} className="left-0 -bottom-1" />}
+                  <span className="inline-block" style={{ transform: 'rotate(90deg)' }}>
+                    <Gorsel ad={`roket-${adIndeksi(o.ad, 6)}.webp`} emoji={karakter(o.ad, ROKETLER)} className={n > 60 ? 'w-8 h-8' : n > 30 ? 'w-11 h-11' : 'w-14 h-14'} emojiClass={`${boy} inline-block`} />
+                  </span>
                 </span>
               </span>
               {o.seri >= 3 && !bitti && (
@@ -345,7 +399,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
                   💨
                 </span>
               )}
-              <span data-oyuncu-ad className={`${n <= 40 ? 'text-xs' : 'text-[11px]'} font-bold px-1 rounded bg-slate-950/70 whitespace-nowrap ml-1 max-w-24 overflow-hidden`}>{isimYaz(o.ad, n)}</span>
+              {onde && <span data-oyuncu-ad className={`${n <= 40 ? 'text-xs' : 'text-[11px]'} font-bold px-1 rounded bg-slate-950/70 whitespace-nowrap ml-1 max-w-24 overflow-hidden`}>{isimYaz(o.ad, n)}</span>}
             </div>
           )
         })}
@@ -854,13 +908,14 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raund])
   const n = d.oyuncular.length
+  const kalite = kaliteSeviyesi(n)
   const boy = n > 80 ? 'text-2xl' : n > 40 ? 'text-3xl' : n > 20 ? 'text-5xl' : 'text-6xl'
   const adBoy = 'text-sm max-w-24'
   const ayaktakiler = d.oyuncular.filter((o) => o.elendi === null)
   const dusenler = d.oyuncular.filter((o) => o.elendi !== null)
   const kazananlar = d.bitti ? d.kazananlar.slice(0, 3) : []
   return (
-    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" data-kalite={kalite} className="perde-alan z-40 bg-slate-950/95 flex flex-col p-3 sm:p-5 gap-3">
       {d.bitti && !d.kimseKalmadi && kazananlar.length > 0 && (
         <>
           <Konfeti />

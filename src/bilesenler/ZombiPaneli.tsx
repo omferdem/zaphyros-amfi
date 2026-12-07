@@ -1,4 +1,5 @@
 import { isimYaz } from '../lib/isimKurali'
+import { kaliteSeviyesi } from '../lib/kalite'
 import { KarakterEnerjisi } from './KarakterEnerjisi'
 import { useEffect, useMemo, useRef } from 'react'
 import { KURTULMA_ORANI, zombiHesapla, type ZombiDurumu, type ZombiOyuncuDurumu } from '../lib/zombi'
@@ -148,11 +149,12 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
   const boy = kalabalik > 90 ? 'text-lg' : kalabalik > 50 ? 'text-2xl' : kalabalik > 24 ? 'text-3xl' : 'text-4xl'
   // Her karakterin altında adı HER ZAMAN yazar (isimKurali: 40'a kadar tam ad, sonrası ilk ad; en küçük 11 px)
   const adYaz = true
+  const kalite = kaliteSeviyesi(kalabalik)
   const ad = kalabalik <= 40 ? 'text-xs' : 'text-[11px]'
   const gBoy = kalabalik > 90 ? 'w-6 h-6' : kalabalik > 50 ? 'w-9 h-9' : kalabalik > 24 ? 'w-12 h-12' : 'w-16 h-16'
 
   return (
-    <div {...katman} data-denetim="sahne" className="perde-alan z-40 bg-slate-950/95 backdrop-blur-sm flex flex-col p-3 sm:p-5 gap-3">
+    <div {...katman} data-denetim="sahne" data-kalite={kalite} className={`perde-alan z-40 bg-slate-950/95 ${kalite === 'tam' ? 'backdrop-blur-sm' : ''} flex flex-col p-3 sm:p-5 gap-3`}>
       {d.bitti && d.kazandi && (
         <>
           <Konfeti />

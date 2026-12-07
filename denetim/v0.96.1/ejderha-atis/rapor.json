@@ -1,0 +1,46 @@
+{
+  "adres": "https://zapedu.app/",
+  "n": 20,
+  "soru": 3,
+  "basladi": "2026-12-06T21:41:21.095Z",
+  "sorular": [
+    {
+      "sira": 1,
+      "kayit": 11,
+      "otomatik": 2,
+      "farkliNokta": 11,
+      "bolgeler": {
+        "iska": 3,
+        "kanat": 2,
+        "kafa": 2,
+        "govde": 4
+      },
+      "atanlar": 9,
+      "otomatikBot": 2
+    },
+    {
+      "sira": 2,
+      "kayit": 13,
+      "otomatik": 3,
+      "farkliNokta": 13,
+      "bolgeler": {
+        "goz": 1,
+        "iska": 4,
+        "kafa": 2,
+        "kanat": 2,
+        "govde": 4
+      },
+      "atanlar": 10,
+      "otomatikBot": 3
+    }
+  ],
+  "hatalar": [],
+  "dogruYanit": "{\"adim\":\"22047574-a502-4744-933d-2945d3472c8c\",\"dogru_index\":0}",
+  "cevap": {
+    "ok": 40
+  },
+  "baslatHata": {
+    "hak_yok": 8
+  },
+  "durduruldu": "oyun takıldı"
+}

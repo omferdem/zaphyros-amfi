@@ -25,7 +25,7 @@ import Cizim, { type CizimModu } from '../bilesenler/Cizim'
 import { dengeliSec, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
 import PerdeNotu from '../bilesenler/PerdeNotu'
 import { oyunuAc, TAKIM_SECILEBILIR } from '../lib/oyunAc'
-import { zorlukBekleyenAl, zorlukBekleyenAyarla, zorlukYaz } from '../lib/zorluk'
+import { zorlukBekleyenAl, zorlukBekleyenAyarla, zorlukYaz, hizBekleyenAl, hizBekleyenAyarla, onerilenHiz, type Hiz } from '../lib/zorluk'
 import { GIZLI_KOD_ONEKI, oturumEtkinlikMi } from '../lib/etkinlik'
 import GirisEkrani, { Katilanlar } from '../bilesenler/GirisEkrani'
 import { BuradayimDugmesi } from '../bilesenler/Buradayim'
@@ -80,6 +80,8 @@ interface KumandaIstegi {
   adet?: number
   /** Oyun zorluğu (kolay, orta, zor) */
   zorluk?: string
+  /** Ejderha nişanı ve roket turbosu hızı (yavas, normal, hizli); boşsa zorluğa göre önerilir */
+  hiz?: string
   /** Etkinlik alanından: oyun hemen başlamaz, önce lobi (kod, katılan sayısı, ▶ Başlat) açılır */
   lobi?: boolean
   t: number
@@ -556,15 +558,17 @@ export default function Sahne() {
       id = data.id as string
     }
     // Her başlatma yeni bir oyun turudur: kendi adım satırlarını taşır, önceki turun cevapları karışmaz.
+    // Zorluk ve hız: lobiyle gelen, yoksa bekleyen seçim; hız seçilmediyse zorluğa göre önerilir (kolay yavaş, zor hızlı)
+    const secilenZorluk = lobiyle?.zorluk ?? zorlukBekleyenAl() ?? 'orta'
+    const secilenHiz: Hiz = lobiyle?.hiz ?? hizBekleyenAl() ?? onerilenHiz(secilenZorluk)
     const { data: tur, error: turHatasi } = await supabase
       .from('oyun_turlari')
-      .insert({ session_id: oturumId, lesson_id: id, paket: paketAdi.slice(0, 200), mod, grup, ...(lobiyle?.zombiBeceriKapali ? { beceri_kapali: true } : {}) })
+      .insert({ session_id: oturumId, lesson_id: id, paket: paketAdi.slice(0, 200), mod, grup, hiz: secilenHiz, ...(lobiyle?.zombiBeceriKapali ? { beceri_kapali: true } : {}) })
       .select('id')
       .single()
     if (turHatasi || !tur) throw turHatasi ?? new Error('tur')
     const turId = tur.id as string
     setZombiBeceriKapali(!!lobiyle?.zombiBeceriKapali)
-    const secilenZorluk = lobiyle?.zorluk ?? zorlukBekleyenAl() ?? 'orta'
     zorlukYaz(oturumId, secilenZorluk)
     setFinalAcik(false)
     const idler = await adimlarEkle(id, 0, sorular.map((s) => ({ tur: 'soru' as const, question_id: s.id, ayar: {}, tur_id: turId })))
@@ -713,8 +717,9 @@ export default function Sahne() {
         const secilen = havuzSirasinaDiz(dengeliSec([{ ad: grup.ad, sorular: grup.sorular }], Math.min(i.adet ?? 20, grup.sorular.length), (s) => s.id, sonSorulanlar(oturumId)), grup.sorular)
         turuKaydet(oturumId, secilen.map((s) => s.id))
         zorlukBekleyenAyarla(i.zorluk === 'kolay' || i.zorluk === 'zor' ? i.zorluk : 'orta')
+        hizBekleyenAyarla(i.hiz === 'yavas' || i.hiz === 'normal' || i.hiz === 'hizli' ? i.hiz : null)
         const grupSayisi = i.sure >= 2 && i.sure <= 10 ? i.sure : null
-        await kahootaGit(grup.ad, secilen, mod, grupSayisi, i.lobi ? { ad: grup.ad, sorular: secilen, mod, grup: grupSayisi, sureDk: null, zorluk: i.zorluk === 'kolay' || i.zorluk === 'zor' ? i.zorluk : 'orta' } : null)
+        await kahootaGit(grup.ad, secilen, mod, grupSayisi, i.lobi ? { ad: grup.ad, sorular: secilen, mod, grup: grupSayisi, sureDk: null, zorluk: i.zorluk === 'kolay' || i.zorluk === 'zor' ? i.zorluk : 'orta', hiz: i.hiz === 'yavas' || i.hiz === 'normal' || i.hiz === 'hizli' ? i.hiz : undefined } : null)
       } else {
         const secilenQ = havuzSirasinaDiz(dengeliSec([{ ad: grup.ad, sorular: grup.sorular }], Math.min(i.adet ?? 20, grup.sorular.length), (s) => s.id, sonSorulanlar(oturum.course_id)), grup.sorular)
         turuKaydet(oturum.course_id, secilenQ.map((s) => s.id))
@@ -733,8 +738,8 @@ export default function Sahne() {
     const zamanlayici = setTimeout(async () => {
       if (etkinlikBasladi.current) return
       etkinlikBasladi.current = true
-      const { data } = await supabase.from('etkinlikler').select('paket, mod, adet, zorluk, courses(kod)').eq('id', etkinlikKimligi).maybeSingle()
-      const e = data as unknown as { paket: string; mod: string; adet: number; zorluk: string; courses: { kod: string | null } | null } | null
+      const { data } = await supabase.from('etkinlikler').select('paket, mod, adet, zorluk, hiz, courses(kod)').eq('id', etkinlikKimligi).maybeSingle()
+      const e = data as unknown as { paket: string; mod: string; adet: number; zorluk: string; hiz: string | null; courses: { kod: string | null } | null } | null
       if (e) {
         const quizMi = e.courses?.kod === `${GIZLI_KOD_ONEKI}quiz`
         const istek: KumandaIstegi = {
@@ -744,6 +749,7 @@ export default function Sahne() {
           adet: e.adet,
           sure: quizMi ? Math.max(5, e.adet) : 0,
           zorluk: e.zorluk,
+          hiz: e.hiz ?? undefined,
           lobi: !quizMi,
           t: Date.now(),
         }

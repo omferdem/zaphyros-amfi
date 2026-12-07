@@ -11,12 +11,12 @@ function sonuc(toplam: number, acilan: number, deger: (i: number) => 1 | 0 | -1)
 }
 
 describe('roket yarışı', () => {
-  it('pist soru sayısı x 1,4 itki (orta), en az 8; kolayda 1,1, zorda 1,8', () => {
-    expect(roketHedefi(20)).toBe(28)
-    expect(roketHedefi(10)).toBe(14)
+  it('pist soru sayısı x 1 itki (orta), en az 8; kolayda 0,85, zorda 1,2 (simülasyonla ayarlı)', () => {
+    expect(roketHedefi(20)).toBe(20)
+    expect(roketHedefi(10)).toBe(10)
     expect(roketHedefi(2)).toBe(8)
-    expect(roketHedefi(10, 'kolay')).toBe(11)
-    expect(roketHedefi(10, 'zor')).toBe(18)
+    expect(roketHedefi(10, 'kolay')).toBe(9)
+    expect(roketHedefi(10, 'zor')).toBe(12)
   })
   it('hiç kimse iki soruda bitiremez: en iyi oyuncu soru başına 3,75 itki alır', () => {
     // her soruda doğru, hızlı, mükemmel turbo; 3. sorudan seri bonusu (+0,5), 5. sorudan +1
@@ -50,11 +50,12 @@ describe('roket yarışı', () => {
     const d = roketHesapla(sorular(20, 20), [
       { ad: 'Yavaş', sonuc: sonuc(20, 20, (i) => (i % 2 === 0 ? 1 : 0)) },
       { ad: 'Hızlı', sonuc: sonuc(20, 20, () => 1) },
-      { ad: 'Orta', sonuc: sonuc(20, 20, (i) => (i < 14 ? 1 : 0)) },
+      { ad: 'Orta', sonuc: sonuc(20, 20, (i) => (i < 8 ? 1 : 0)) },
     ])!
     expect(d.siralama.map((o) => o.ad)).toEqual(['Hızlı', 'Orta', 'Yavaş'])
     expect(d.oyuncular[2].bitirdi).toBeNull()
-    expect(d.oyuncular[1].bitirdi).toBe(16)
+    // 1, 2, 3,5, 5, 7, 9, 11, 13, 15, 17, 19, 21: pist 20, 12. soruda biter
+    expect(d.oyuncular[1].bitirdi).toBe(12)
     expect(d.bitirenler).toBe(1)
     expect(d.bitti).toBe(true)
   })

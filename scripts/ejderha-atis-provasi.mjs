@@ -99,7 +99,14 @@ async function main() {
       imza = yeni
       sonDegisim = Date.now()
     }
-    if (Date.now() - sonDegisim > 90_000) throw new Error('oyun takıldı')
+    if (Date.now() - sonDegisim > 90_000) {
+      // Oyun erken bitmiş olabilir (ejderha öldü, roket podyumu doldu): en az bir soru görüldüyse bu hata sayılmaz
+      if (gorulen.size > 0) {
+        rapor.erkenBitis = true
+        break
+      }
+      throw new Error('oyun takıldı')
+    }
     if (adim?.tur === 'soru' && adim.soru_durum === 'acik' && !cevaplanan.has(adim.id)) {
       cevaplanan.add(adim.id)
       gorulen.add(adim.id)

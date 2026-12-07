@@ -85,8 +85,8 @@ end $$;
 reset role;
 
 
--- Roket (0081 kuralları, orta zorluk): 8 soruda pist 11 itki. A her soruyu doğru ve hızlı bilir (2, 4, 6,5, 9, 11,5: 5. soruda biter, 2. soruda asla).
--- B: 1 yanlış, 2 doğru (arıza), 3-8 doğru ama yavaş (1, 2, 3,5, 5, 7, 9): bitiremez.
+-- Roket (0081/0082 kuralları, orta zorluk): 10 soruda pist 10 itki. A her soruyu doğru ve hızlı bilir (2, 4, 6,5, 9, 11,5: 5. soruda biter, 2. soruda asla).
+-- B: 1 yanlış, 2 doğru (arıza), 3-7 doğru ama yavaş (0, 0, 1, 2, 3,5, 5, 7): 7. soruya kadar bitiremez. Yalnız 7 soru cevaplanmıştır (sonraki sorularda cevap yoktur).
 insert into auth.users (id, email) values ('c7474747-7474-7474-7474-747474747402', 'hoca74r@ornek.edu.tr');
 insert into public.teachers (eposta) values ('hoca74r@ornek.edu.tr') on conflict do nothing;
 set role authenticated;
@@ -98,7 +98,7 @@ with t as (insert into oyun_turlari (session_id, lesson_id, mod) values (current
 do $$
 declare i integer; q uuid; st uuid;
 begin
-  for i in 1..8 loop
+  for i in 1..10 loop
     insert into questions (subject_id, soru, dogru, yanlislar, sure_sn) values (current_setting('t74.ricerik')::uuid, 'S' || i, 'D', array['Y'], 20) returning id into q;
     insert into lesson_steps (lesson_id, sira, tur, question_id, tur_id) values (current_setting('t74.rakis')::uuid, i, 'soru', q, current_setting('t74.rtur')::uuid) returning id into st;
     perform set_config('t74.radim' || i, st::text, false);
@@ -110,17 +110,17 @@ reset request.jwt.claims;
 reset role;
 insert into public.responses (session_id, step_id, question_id, cihaz_id, secim, dogru, puan, sure_ms)
 select current_setting('t74.rsid')::uuid, current_setting('t74.radim' || n)::uuid, current_setting('t74.rsoru' || n)::uuid, 'roket-oyuncu-a1', 0, true, 0, 1000
-from generate_series(1, 8) n;
+from generate_series(1, 7) n;
 insert into public.responses (session_id, step_id, question_id, cihaz_id, secim, dogru, puan, sure_ms)
 select current_setting('t74.rsid')::uuid, current_setting('t74.radim' || n)::uuid, current_setting('t74.rsoru' || n)::uuid, 'roket-oyuncu-b1', 0, n <> 1, 0, 15000
-from generate_series(1, 8) n;
-update public.sessions set aktif_adim = current_setting('t74.radim8')::uuid where id = current_setting('t74.rsid')::uuid;
+from generate_series(1, 7) n;
+update public.sessions set aktif_adim = current_setting('t74.radim7')::uuid where id = current_setting('t74.rsid')::uuid;
 update public.sessions set soru_durum = 'sonuc' where id = current_setting('t74.rsid')::uuid;
 do $$
 declare v_a record; v_b record; v_i integer;
 begin
   select * into v_a from ozel.roket_ilerleme(current_setting('t74.rsid')::uuid, 'roket-oyuncu-a1');
-  assert v_a.r_hedef = 11, 'HATA: 8 soruda orta pist 11 olmali ' || v_a::text;
+  assert v_a.r_hedef = 10, 'HATA: 10 soruda orta pist 10 olmali ' || v_a::text;
   assert v_a.r_bitirdi = 5, 'HATA: A 5. soruda bitirmeli ' || v_a::text;
   -- Hiç kimse 2 soruda bitiremez: A'nın ilk 2 sorudaki en iyi ilerlemesi
   select r_ilerleme into v_i from ozel.roket_ilerleme(current_setting('t74.rsid')::uuid, 'roket-oyuncu-a1', current_setting('t74.radim3')::uuid);
@@ -128,7 +128,7 @@ begin
   select r_ilerleme into v_i from ozel.roket_ilerleme(current_setting('t74.rsid')::uuid, 'roket-oyuncu-a1', current_setting('t74.radim5')::uuid);
   assert v_i = 9, 'HATA: A 4 soruda 9 itki yapmali (seri bonusu) ' || v_i;
   select * into v_b from ozel.roket_ilerleme(current_setting('t74.rsid')::uuid, 'roket-oyuncu-b1');
-  assert v_b.r_bitirdi is null and v_b.r_ilerleme = 9, 'HATA: B bitirmemeli, 9 itki olmali ' || v_b::text;
+  assert v_b.r_bitirdi is null and v_b.r_ilerleme = 7, 'HATA: B bitirmemeli, 7 itki olmali ' || v_b::text;
   select r_ilerleme into v_i from ozel.roket_ilerleme(current_setting('t74.rsid')::uuid, 'roket-oyuncu-b1', current_setting('t74.radim2')::uuid);
   assert v_i = 0, 'HATA: ilk soruda yanlis: ilerleme 0 kalir ' || v_i;
 end $$;
@@ -148,14 +148,14 @@ set role anon;
 do $$
 declare v_r jsonb;
 begin
-  v_r := beceri_at(current_setting('t74.rsid')::uuid, current_setting('t74.radim8')::uuid, 'roket-oyuncu-b1', 248, false);
+  v_r := beceri_at(current_setting('t74.rsid')::uuid, current_setting('t74.radim7')::uuid, 'roket-oyuncu-b1', 248, false);
   assert v_r ->> 'durum' = 'tamam' and (v_r ->> 'guc')::int = 100, 'HATA: turbo gucu sunucuda 100 olmali ' || v_r::text;
-  assert coalesce((v_r ->> 'bitirdi')::boolean, false) is false, 'HATA: 9,75 pistin (11) altinda, bitirmemeli ' || v_r::text;
+  assert coalesce((v_r ->> 'bitirdi')::boolean, false) is false, 'HATA: 7,75 pistin (10) altinda, bitirmemeli ' || v_r::text;
 end $$;
 reset role;
 do $$
 begin
-  assert (select r_ilerleme from ozel.roket_ilerleme(current_setting('t74.rsid')::uuid, 'roket-oyuncu-b1')) = 9.75, 'HATA: B turbodan sonra 9,75';
+  assert (select r_ilerleme from ozel.roket_ilerleme(current_setting('t74.rsid')::uuid, 'roket-oyuncu-b1')) = 7.75, 'HATA: B turbodan sonra 7,75';
   -- Turbo ibresi: tur 1000-1400 ms tohumdan, ms ile hizlanir, hep 0-100
   assert ozel.turbo_konumu(0, 0) = 0 and ozel.turbo_konumu(248, 0) = 50 and ozel.turbo_konumu(0, 4) = 0, 'HATA: turbo konumu';
   assert (select count(distinct ozel.turbo_konumu(3000, s)) from generate_series(0, 4) s) >= 4, 'HATA: tohum turlari ayirmali';

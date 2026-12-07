@@ -27,6 +27,8 @@ export interface EtkinlikSatiri {
   mod: string
   adet: number
   zorluk: 'kolay' | 'orta' | 'zor'
+  /** Ejderha ve roket hızı; boşsa zorluğa göre önerilir */
+  hiz?: 'yavas' | 'normal' | 'hizli' | null
   sira: number
   arsiv: boolean
   /** Bağlı ders akışı (slayt, video, soru adımları): doluysa etkinlik ders gibi işlenir */
@@ -53,7 +55,7 @@ export async function etkinlikAlani(bolum: EtkinlikBolumu): Promise<{ courseId: 
 export async function etkinlikleriGetir(courseId: string, arsiv = false): Promise<EtkinlikSatiri[]> {
   const { data, error } = await supabase
     .from('etkinlikler')
-    .select('id, course_id, ad, paket, mod, adet, zorluk, sira, arsiv, akis_id')
+    .select('id, course_id, ad, paket, mod, adet, zorluk, hiz, sira, arsiv, akis_id')
     .eq('course_id', courseId)
     .eq('arsiv', arsiv)
     .order('sira')
@@ -120,7 +122,7 @@ export async function etkinlikKopyala(e: EtkinlikSatiri, kaynakIcerikId: string,
     )
   }
   const mevcut = await etkinlikleriGetir(alan.courseId)
-  await etkinlikEkle(alan.courseId, { ad: e.ad, paket: e.paket, mod: hedef === 'oyun' && (e.mod === 'oneri' || e.mod === 'bireysel') ? 'ejderha' : hedef === 'zapoot' && !['oneri', 'bireysel'].includes(e.mod) ? 'oneri' : e.mod, adet: e.adet, zorluk: e.zorluk }, mevcut.length + 1)
+  await etkinlikEkle(alan.courseId, { ad: e.ad, paket: e.paket, mod: hedef === 'oyun' && (e.mod === 'oneri' || e.mod === 'bireysel') ? 'ejderha' : hedef === 'zapoot' && !['oneri', 'bireysel'].includes(e.mod) ? 'oneri' : e.mod, adet: e.adet, zorluk: e.zorluk, hiz: e.hiz ?? null }, mevcut.length + 1)
 }
 
 /** Beceri denemesi (Faz 0): atış aşaması olan üç oyun, etkinlik olarak art arda oynanır; sonuç "Beceri denemesi özeti"ne düşer. */

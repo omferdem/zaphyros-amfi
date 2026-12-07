@@ -15,7 +15,7 @@ export const ZORLUK_OYUNLARI: OyunAnahtari[] = ['zombi', 'roket', 'arena', 'ejde
 
 export const ZORLUK_ACIKLAMASI: Partial<Record<OyunAnahtari, Record<Zorluk, string>>> = {
   zombi: { kolay: 'Zombiler her 4 soruda bir kat çıkar', orta: 'Zombiler her 3 soruda bir kat çıkar', zor: 'Zombiler her 2 soruda bir kat çıkar' },
-  roket: { kolay: 'Pist kısa: soru başına 1,1 itki', orta: 'Pist orta: soru başına 1,4 itki', zor: 'Pist uzun: soru başına 1,8 itki' },
+  roket: { kolay: 'Pist kısa: soru başına 0,85 itki', orta: 'Pist orta: soru başına 1 itki', zor: 'Pist uzun: soru başına 1,2 itki' },
   arena: { kolay: "Yanlış hakkı soruların %50'si", orta: "Yanlış hakkı soruların %40'ı", zor: "Yanlış hakkı soruların %30'u" },
   ejderha: { kolay: 'Ejderha daha az canlı', orta: 'Ejderhanın canı orta', zor: 'Ejderha çok daha dayanıklı' },
   orman: { kolay: 'Kısa patika', orta: 'Orta patika', zor: 'Uzun patika' },
@@ -29,7 +29,7 @@ export const ZORLUK = {
   /** Zombi sürüsü her bu kadar soruda bir kat çıkar */
   zombiAdimi: { kolay: 4, orta: 3, zor: 2 },
   /** Roket pisti: soru sayısı × oran itki (doğru +1, hızlı +1, turbo en çok +0,75, seri +0,5 / +1; 0081) */
-  roketOrani: { kolay: 1.1, orta: 1.4, zor: 1.8 },
+  roketOrani: { kolay: 0.85, orta: 1, zor: 1.2 },
   /** Arena yanlış hakkı: soru sayısı × oran */
   arenaOrani: { kolay: 0.5, orta: 0.4, zor: 0.3 },
   /** Orman patikası: soru sayısı × oran */
@@ -37,6 +37,21 @@ export const ZORLUK = {
   /** Merdiven: bir kamp için sınıfın doğru yüzdesi */
   merdivenEsigi: { kolay: 50, orta: 60, zor: 70 },
 } as const
+
+/** Ejderha nişanı ve roket turbosunun hızı (0082): hocanın seçtiği çarpan; sunucu ve telefon aynı yüzdeyi kullanır */
+export type Hiz = 'yavas' | 'normal' | 'hizli'
+export const HIZLAR: { anahtar: Hiz; ad: string; yuzde: number }[] = [
+  { anahtar: 'yavas', ad: 'Yavaş', yuzde: 70 },
+  { anahtar: 'normal', ad: 'Normal', yuzde: 100 },
+  { anahtar: 'hizli', ad: 'Hızlı', yuzde: 130 },
+]
+/** Hız ayarı olan oyunlar */
+export const HIZ_OYUNLARI: OyunAnahtari[] = ['ejderha', 'roket']
+export const hizYuzdesi = (h: Hiz | string | null | undefined): number => HIZLAR.find((x) => x.anahtar === h)?.yuzde ?? 100
+/** Hız seçilmediyse zorluğa göre önerilir: kolay yavaş, orta normal, zor hızlı */
+export function onerilenHiz(z: Zorluk): Hiz {
+  return z === 'kolay' ? 'yavas' : z === 'zor' ? 'hizli' : 'normal'
+}
 
 const anahtar = (oturum: string) => `amfi_zorluk_${oturum}`
 
@@ -56,6 +71,17 @@ export function zorlukYaz(oturum: string, z: Zorluk): void {
   } catch {
     /* saklanamazsa orta kalır */
   }
+}
+
+let bekleyenHiz: Hiz | null = null
+/** Zorlukla aynı desen: sihirbazsız başlatmalarda seçilen hız bir sonraki başlatma tarafından alınır. */
+export function hizBekleyenAyarla(h: Hiz | null): void {
+  bekleyenHiz = h
+}
+export function hizBekleyenAl(): Hiz | null {
+  const h = bekleyenHiz
+  bekleyenHiz = null
+  return h
 }
 
 let bekleyen: Zorluk | null = null

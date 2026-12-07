@@ -19,7 +19,7 @@ export default function RoketTurbo({ oturum, durduruldu = false }: { oturum: str
   const ms = useVurusSayaci(
     hazir ? d.sifir : null,
     (t) => {
-      const k = turboKonumu(t, d.asama === 'hazir' ? d.tohum : 0)
+      const k = turboKonumu(t, d.asama === 'hazir' ? d.tohum : 0, d.asama === 'hazir' ? d.hiz : 100)
       konumRef.current = k
       msRef.current = t
       setKonum(k)

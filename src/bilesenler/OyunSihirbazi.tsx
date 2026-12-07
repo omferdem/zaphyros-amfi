@@ -6,7 +6,7 @@ import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { paketleriGrupla } from '../lib/paket'
 import { dengeliSec, elleSecilenler, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
 import SoruSecici from './SoruSecici'
-import { ZORLUKLAR, ZORLUK_ACIKLAMASI, ZORLUK_OYUNLARI, type Zorluk } from '../lib/zorluk'
+import { HIZLAR, HIZ_OYUNLARI, ZORLUKLAR, ZORLUK_ACIKLAMASI, ZORLUK_OYUNLARI, onerilenHiz, type Hiz, type Zorluk } from '../lib/zorluk'
 import type { Soru } from '../lib/tipler'
 import { useSahne } from '../lib/katmanlar'
 import { OyunKapagi } from './UiGorsel'
@@ -25,6 +25,8 @@ export interface TurIstegi {
   sureDk: number | null
   /** Oyun zorluğu (rakibi olan oyunlarda); verilmezse orta */
   zorluk?: Zorluk
+  /** Ejderha nişanı ve roket turbosunun hızı; verilmezse zorluğa göre önerilir */
+  hiz?: Hiz
   /** Her sorunun süresi (sn); boşsa soruların kendi süresi (toplu süre ayarı) */
   soruSure?: number | null
   /** Roket yarışında bitiş kuralı (varsayılan ilk 3) */
@@ -98,6 +100,7 @@ export function OyunSihirbazi({
   const [oyun, setOyun] = useState<OyunAnahtari>(baslangicOyun ?? 'zombi')
   const [oyunTakimi, setOyunTakimi] = useState(false)
   const [zorluk, setZorluk] = useState<Zorluk>('orta')
+  const [hiz, setHiz] = useState<Hiz | null>(null)
   const [secili, setSecili] = useState<string[]>([])
   const [adet, setAdet] = useState(20)
   const [sureli, setSureli] = useState(false)
@@ -163,6 +166,7 @@ export function OyunSihirbazi({
         grup: grupSayisi,
         sureDk: tur === 'oyun' && sureli ? sureDk : null,
         zorluk: tur === 'oyun' && ZORLUK_OYUNLARI.includes(oyun) ? zorluk : 'orta',
+        hiz: tur === 'oyun' && HIZ_OYUNLARI.includes(oyun) ? (hiz ?? onerilenHiz(zorluk)) : undefined,
         soruSure,
         roketKurali: tur === 'oyun' && oyun === 'roket' ? roketKurali : undefined,
         zombiBeceriKapali: tur === 'oyun' && oyun === 'zombi' && !zombiBeceri ? true : undefined,
@@ -266,6 +270,19 @@ export function OyunSihirbazi({
                     </button>
                   ))}
                   <span className="text-xs text-slate-400">{ZORLUK_ACIKLAMASI[oyun]?.[zorluk]}</span>
+                </div>
+              </div>
+            )}
+            {tur === 'oyun' && HIZ_OYUNLARI.includes(oyun) && (
+              <div className="space-y-1.5 pt-1">
+                <p className="text-xs font-bold text-slate-300">Hız (nişan ve turbo)</p>
+                <div className="flex flex-wrap gap-2 items-center">
+                  {HIZLAR.map((h) => (
+                    <button key={h.anahtar} onClick={() => setHiz(h.anahtar)} className={dugme((hiz ?? onerilenHiz(zorluk)) === h.anahtar, 'emerald')}>
+                      {h.ad}
+                    </button>
+                  ))}
+                  {hiz === null && <span className="text-xs text-slate-400">Zorluğa göre önerildi</span>}
                 </div>
               </div>
             )}

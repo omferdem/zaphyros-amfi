@@ -60,10 +60,18 @@ export interface RoketDurumu {
   /** Bitiş kuralı sağlandı (oyun sorular bitmeden podyuma hazır); oyunu kendiliğinden bitirmez */
   podyumTamam: boolean
   kural: RoketKurali
+  /** Sahnedeki ya da yeni açılan soru final sprintte mi (son 3 soru); perde bandı için */
+  sprint: boolean
 }
 
 /** Pist en az bu kadar itkidir: bir soruda en çok 3,75 kazanılabildiği için hiç kimse 2 soruda bitiremez (0081 ozel.roket_ilerleme ile aynı) */
 export const ROKET_PIST_MIN = 8
+/** Final sprint: son 3 soruda (en az 6 soruluk oyunda) kazanılan itki bu çarpanla büyür (0082 ozel.roket_ilerleme ile aynı) */
+export const ROKET_SPRINT_CARPANI = 1.5
+export const ROKET_SPRINT_SORU = 3
+export function roketSprintMi(soruIndeksi: number, toplamSoru: number): boolean {
+  return toplamSoru >= 2 * ROKET_SPRINT_SORU && soruIndeksi >= toplamSoru - ROKET_SPRINT_SORU
+}
 /** Yanlış ya da cevapsız soruda kaybedilen itki (ilerleme 0'ın altına inmez) */
 export const ROKET_YANLIS_KAYBI = 0.5
 
@@ -96,16 +104,18 @@ export function roketHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[],
         if (ariza) ariza = false
         else {
           seri++
-          ilerleme++
-          ilerleme += roketSeriBonusu(seri)
+          let kazanc = 1 + roketSeriBonusu(seri)
           // Hızlı doğru +1 ek itki (soru başına en çok 1)
-          if (o.hizli?.[idx] === 1) ilerleme++
+          if (o.hizli?.[idx] === 1) kazanc++
           // Beceri: turbo ibresini yeşil bölgede durduran ek itki kazanır (atış yoksa 0)
           const a = o.atis?.[idx]
           if (a) {
             turbo = turboDerecesi(a.g, a.o)
-            ilerleme += turbo.bonus
+            kazanc += turbo.bonus
           }
+          // Final sprint: son 3 soruda kazanç 1,5 katına çıkar
+          if (roketSprintMi(idx, toplamSoru)) kazanc *= ROKET_SPRINT_CARPANI
+          ilerleme += kazanc
         }
       } else {
         ariza = true
@@ -137,5 +147,6 @@ export function roketHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[],
     bitti: acik.length >= toplamSoru,
     podyumTamam: acik.length < toplamSoru && (kural === 'ilk3' ? bitirenler >= Math.min(3, liste.length) : kural === 'herkes' ? bitirenler >= liste.length : false) && bitirenler > 0,
     kural,
+    sprint: toplamSoru >= 2 * ROKET_SPRINT_SORU && acik.length > 0 && acik[acik.length - 1] >= toplamSoru - ROKET_SPRINT_SORU,
   }
 }

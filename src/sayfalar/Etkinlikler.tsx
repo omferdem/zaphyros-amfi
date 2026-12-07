@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
+import { HIZLAR, HIZ_OYUNLARI } from '../lib/zorluk'
+import { baslatmaOzeti, hizAdi, zorlukOzeti } from '../lib/zorlukOzeti'
 import { akisOlustur, sorulariGetir } from '../lib/akis'
 import { supabase } from '../lib/supabase'
 import { metniIndir, soruMetniYaz } from '../lib/soruBicimi'
@@ -88,6 +90,8 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
   }, [yukle])
 
   const modlar = modSecenekleri(bolum)
+  /** Satırın gerçekten oynanacak modu: "önerilen" ise paketin kendi modu */
+  const cozulenMod = (e: EtkinlikSatiri): string => (e.mod === 'oneri' ? (paketModlari[e.paket] ?? 'bireysel') : e.mod)
 
   async function ekle() {
     if (!alan || !yeniAd.trim()) return
@@ -353,7 +357,27 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                     ))}
                   </select>
                 )}
+                {!e.akis_id && bolum !== 'quiz' && HIZ_OYUNLARI.includes(cozulenMod(e) as OyunAnahtari) && (
+                  <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={e.hiz ?? ''} onChange={(ev) => degistir(e, { hiz: (ev.target.value || null) as EtkinlikSatiri['hiz'] })} aria-label="Nişan ve turbo hızı">
+                    <option value="">Hız: zorluğa göre ({hizAdi(null, e.zorluk)})</option>
+                    {HIZLAR.map((h) => (
+                      <option key={h.anahtar} value={h.anahtar}>
+                        Hız: {h.ad}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {!e.akis_id && bolum !== 'quiz' && e.paket && zorlukOzeti(cozulenMod(e), e.zorluk, e.adet) && (
+                  <span className="text-xs text-slate-300" data-denetim="zorluk-ozeti">
+                    {zorlukOzeti(cozulenMod(e), e.zorluk, e.adet)}
+                  </span>
+                )}
                 <span className="flex-1" />
+                {!e.akis_id && e.paket && !arsivde && cozulenMod(e) in OYUNLAR && (
+                  <span className="text-xs text-slate-400 hidden xl:inline" data-denetim="baslatma-ozeti">
+                    {baslatmaOzeti(OYUNLAR[cozulenMod(e) as OyunAnahtari].ad, cozulenMod(e), e.zorluk, e.hiz, e.adet)}
+                  </span>
+                )}
                 {!arsivde && (
                   <button className="dugme-birincil !py-1.5" disabled={mesgul === e.id} onClick={() => baslat(e)}>
                     {mesgul === e.id ? 'Açılıyor…' : '▶ Başlat'}

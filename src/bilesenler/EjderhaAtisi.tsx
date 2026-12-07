@@ -27,7 +27,7 @@ export default function EjderhaAtisi({ oturum, durduruldu = false }: { oturum: s
   const ms = useVurusSayaci(
     hazir ? d.sifir : null,
     (t) => {
-      const p = ejderhaNisani(t, d.asama === 'hazir' ? d.tohum : 0)
+      const p = ejderhaNisani(t, d.asama === 'hazir' ? d.tohum : 0, d.asama === 'hazir' ? d.hiz : 100)
       konumRef.current = p
       msRef.current = t
       const el = nisanRef.current

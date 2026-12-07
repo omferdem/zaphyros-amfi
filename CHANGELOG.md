@@ -1,5 +1,29 @@
 # Sürüm Geçmişi
 
+## v0.98.0 (7 Aralık 2026)
+Veritabanı değişikliği: [0082_roket_sprint_hiz.sql](supabase/migrations/0082_roket_sprint_hiz.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). **Canlıya uygulanmadı.** Etkinlikler sayfası `etkinlikler.hiz` sütununu okuduğu için bu sürüm yayına girmeden önce 0082 uygulanmalı (sıra: önce 0082, sonra push).
+
+**Eklendi**
+- Roket final sprint: en az 6 soruluk oyunda son 3 soruda kazanılan itki x1,5; perdede "FİNAL SPRINT" bandı. Kural sunucuda (`ozel.roket_ilerleme`) ve TS'de aynı.
+- Hız ayarı (Yavaş x0,7 / Normal / Hızlı x1,3) ejderha nişanı ve roket turbosu için: sihirbazda ve etkinlik satırında seçilir, seçilmezse zorluğa göre önerilir (kolay yavaş, zor hızlı). Sunucu ve telefon aynı formülü kullanır; hız atış başlarken kayda yazılır.
+- Etkinlik satırında zorluk önizlemesi (roket: "Pist N itki · tahmini ilk bitiş: soru M", ejderha: ıska ve isabet oranları) ve başlatma öncesi tek satır özet.
+- `scripts/roket-simulasyon.mjs`: sınıf doğruluğu x zorluk x 500 koşu; rapor `denetim/v0.98/roket-simulasyon.md`.
+- Sahne kalite basamakları (`src/lib/kalite.ts`): 30 oyuncuya kadar tam, 31-60 filtre ve bulanıklık yok, 60 üstü sürekli animasyon da yok.
+
+**Değişti**
+- Roket pisti simülasyonla ayarlandı: soru sayısı x 0,85 / 1,0 / 1,2 (kolay / orta / zor), en az 8. Sınıf doğruluğu %50, 20 soruda ilk 3'ün son sorudan önce bitirme oranı: kolay %93, orta %73, zor %40. Kolayda ilk bitiş %35 doğrulukta soru 14, %50'de soru 9 (hedef 10-14'ün altında kalıyor). Model kaba bir tahmindir, gerçek sınıfla doğrulanmadı.
+- Roket sahnesi: konum `transform` ile kayıyor (layout yok), kalabalıkta (60 üstü) yalnız öndeki 12 roket ad ve rozet taşıyor, iz yalnız ilk 10'da. Arena ve Zombi sahnelerine de kalite basamağı bağlandı. fps ölçümü bu sürümde yapılmadı (aşağıya bak).
+- Perde: büyük oyun sahnesi artık lobide açılmıyor (karekod ve kod görünür kalır); oyuncu ya da ilk sonuç gelince açılır. Küçült/Büyüt tercihi yenilemede korunur.
+- Sahne verisi içerik değişmediyse yeniden çizilmiyor.
+- Hızlı prova paneli kapalı başlıyor, alttaki oyuncu şeridini örtmüyor.
+- Ejderha atış prova betiği oyunun erken bitmesini hata saymıyor.
+
+**Yapılmadı**
+- `scripts/fps-testi.mjs` ve fps önce/sonra tablosu; kalite basamaklarının 100 öğrencide ≥45 fps verdiği ölçülmedi.
+- Final sprint bandı, lobi davranışı ve hız ayarı için Playwright testi; gerçek telefon ve gerçek sınıf denemesi.
+- Heyecan tablosu ve oyun başına eklemeler, ses varsayılanı doğrulaması, ders günü senaryoları (`ders-gunu-testi.mjs`), hazırlık kontrolü düğmesi, `EnerjiSeridi` yoklama aralığı, `PaketGecisi`'ne hız seçimi.
+- Zorluk önizlemesi nişancı için yok.
+
 ## v0.97.0 (7 Aralık 2026)
 Veritabanı değişikliği: [0080_ejderha_rotalari.sql](supabase/migrations/0080_ejderha_rotalari.sql) ve [0081_roket_zorlugu.sql](supabase/migrations/0081_roket_zorlugu.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). Canlıya uygulandı (7 Aralık 2026); 0081, 0080'deki tohum sütununa dayanır.
 

@@ -1,0 +1,40 @@
+[
+  {
+    "ad": "ejderha 20 oyuncu 1920x1080",
+    "gecti": true,
+    "olcum": {
+      "serit": null,
+      "sahne": {
+        "avatar": 20,
+        "ad": 20,
+        "enKucukPunto": 14,
+        "kirpik": 0
+      }
+    },
+    "eksik": []
+  },
+  {
+    "ad": "sayfa hatası yok 1920x1080",
+    "gecti": true,
+    "eksik": []
+  },
+  {
+    "ad": "ejderha 20 oyuncu 1366x768",
+    "gecti": true,
+    "olcum": {
+      "serit": null,
+      "sahne": {
+        "avatar": 20,
+        "ad": 20,
+        "enKucukPunto": 14,
+        "kirpik": 0
+      }
+    },
+    "eksik": []
+  },
+  {
+    "ad": "sayfa hatası yok 1366x768",
+    "gecti": true,
+    "eksik": []
+  }
+]

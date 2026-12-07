@@ -1,0 +1,316 @@
+{
+  "adres": "https://zapedu.app/",
+  "n": 20,
+  "oyunlar": [
+    "ejderha"
+  ],
+  "basladi": "2026-12-06T19:27:01.600Z",
+  "durduruldu": null,
+  "oyunSonuclari": [
+    {
+      "no": 1,
+      "oyun": "ejderha",
+      "sonuc": "bitti",
+      "oyunSaniye": 65,
+      "oyundaOlcum": {
+        "perde": {
+          "zamanlayici": 11,
+          "dom": 629,
+          "bellekMB": 10,
+          "kanal": 4
+        },
+        "kumanda": {
+          "zamanlayici": 6,
+          "dom": 115,
+          "bellekMB": 10,
+          "kanal": 2
+        }
+      },
+      "dersedonduktenSonra": {
+        "perde": {
+          "zamanlayici": 8,
+          "dom": 179,
+          "bellekMB": 10,
+          "kanal": 4
+        },
+        "kumanda": {
+          "zamanlayici": 6,
+          "dom": 64,
+          "bellekMB": 10,
+          "kanal": 2
+        }
+      },
+      "perde": {
+        "istek": 192,
+        "saniyede": 2.97,
+        "hata": 0,
+        "yollar": [
+          [
+            "session_players",
+            46,
+            257
+          ],
+          [
+            "sessions",
+            34,
+            270
+          ],
+          [
+            "zombi_goster",
+            29,
+            291
+          ],
+          [
+            "beceri_goster",
+            22,
+            203
+          ],
+          [
+            "sinif_goster",
+            13,
+            155
+          ],
+          [
+            "responses",
+            11,
+            222
+          ],
+          [
+            "puan_tablosu",
+            10,
+            341
+          ],
+          [
+            "ders_durumu",
+            7,
+            291
+          ],
+          [
+            "takim_oyuncu_sonuclari",
+            6,
+            354
+          ],
+          [
+            "hoca_yaris_goster",
+            5,
+            141
+          ],
+          [
+            "takim_goster",
+            5,
+            135
+          ],
+          [
+            "ders_kodu",
+            2,
+            123
+          ]
+        ]
+      },
+      "kumanda": {
+        "istek": 49,
+        "saniyede": 0.76,
+        "hata": 0,
+        "yollar": [
+          [
+            "kumanda_durumu",
+            17,
+            344
+          ],
+          [
+            "sinif_goster",
+            16,
+            165
+          ],
+          [
+            "yoklama_ozeti",
+            10,
+            140
+          ],
+          [
+            "oyun_kurali",
+            6,
+            147
+          ]
+        ]
+      },
+      "telefon": {
+        "istek": 379,
+        "saniyede": 5.85,
+        "hata": 0,
+        "yollar": [
+          [
+            "sinif_durumum",
+            47,
+            1008
+          ],
+          [
+            "takim_durumum",
+            47,
+            1017
+          ],
+          [
+            "cevap_ver",
+            40,
+            165
+          ],
+          [
+            "telefon_sonucum",
+            40,
+            944
+          ],
+          [
+            "beceri_baslat",
+            40,
+            369
+          ],
+          [
+            "beceri_at",
+            28,
+            275
+          ],
+          [
+            "oturum_bilgisi",
+            25,
+            798
+          ],
+          [
+            "benim_enerjim",
+            20,
+            933
+          ],
+          [
+            "hedef_benim",
+            20,
+            508
+          ],
+          [
+            "nisan_benim",
+            20,
+            408
+          ],
+          [
+            "benim_sonucum",
+            20,
+            740
+          ],
+          [
+            "oturum_quizi",
+            16,
+            711
+          ]
+        ]
+      },
+      "boslukPerde": {
+        "istek": 0,
+        "saniyede": 0,
+        "hata": 0,
+        "yollar": []
+      },
+      "dersedonSonrasiPerde": {
+        "istek": 20,
+        "saniyede": 2.46,
+        "hata": 0,
+        "yollar": [
+          [
+            "sessions",
+            6,
+            222
+          ],
+          [
+            "session_players",
+            4,
+            253
+          ],
+          [
+            "zombi_goster",
+            2,
+            164
+          ],
+          [
+            "ders_kodu",
+            1,
+            93
+          ],
+          [
+            "takim_oyuncu_sonuclari",
+            1,
+            160
+          ],
+          [
+            "puan_tablosu",
+            1,
+            240
+          ],
+          [
+            "takim_ayarla",
+            1,
+            190
+          ],
+          [
+            "beceri_goster",
+            1,
+            115
+          ],
+          [
+            "hoca_yaris_ayarla",
+            1,
+            119
+          ],
+          [
+            "hoca_yaris_goster",
+            1,
+            243
+          ],
+          [
+            "sinif_goster",
+            1,
+            121
+          ]
+        ]
+      },
+      "dersedonSonrasiKumanda": {
+        "istek": 6,
+        "saniyede": 0.74,
+        "hata": 0,
+        "yollar": [
+          [
+            "sinif_goster",
+            2,
+            94
+          ],
+          [
+            "kumanda_durumu",
+            2,
+            163
+          ],
+          [
+            "oyun_kurali",
+            1,
+            133
+          ],
+          [
+            "yoklama_ozeti",
+            1,
+            97
+          ]
+        ]
+      }
+    }
+  ],
+  "baslangic": {
+    "perde": {
+      "zamanlayici": 8,
+      "dom": 179,
+      "bellekMB": 10,
+      "kanal": 4
+    },
+    "kumanda": {
+      "zamanlayici": 6,
+      "dom": 64,
+      "bellekMB": 10,
+      "kanal": 2
+    }
+  },
+  "sayfaHatalari": []
+}

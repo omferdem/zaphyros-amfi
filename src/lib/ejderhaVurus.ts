@@ -69,7 +69,9 @@ export const NISAN_TOHUMU = 12544
  * Tohum yatay ve dikey salınım hızlarını, başlangıç evrelerini ve yatay yönü değiştirir; böylece iki atış aynı yolu izlemez.
  * Nişan süre ilerledikçe hızlanır (yaklaşık 1,4 kat başlar, 12. saniyede 2 kat).
  */
-export function ejderhaNisani(ms: number, tohum = 0): { x: number; y: number } {
+export function ejderhaNisani(ms: number, tohum = 0, hiz = 100): { x: number; y: number } {
+  // Hız ayarı (0082): sunucu ms yerine ms * hiz / 100 ile hesaplar (yavaş 70, normal 100, hızlı 130)
+  ms = Math.floor((ms * hiz) / 100)
   const s = Math.abs(Math.trunc(tohum)) % NISAN_TOHUMU
   const fx = 420 + (s % 7) * 35
   const fy = 600 + (Math.floor(s / 7) % 7) * 50
@@ -103,7 +105,8 @@ export function ejderhaCarpani(k: VurusKaydi | null | undefined): number {
  * Turbo ibresinin t (ms) anındaki konumu (0-100): gidip gelir, yeşil bölge ortadadır (0081 ozel.turbo_konumu ile aynı, tam sayı hesabı).
  * Her atışın turu farklıdır (tohumdan 1000-1400 ms) ve ibre süre ilerledikçe hızlanır (w = ms + ms^2 / 24000), böylece ritim ezberlenmez.
  */
-export function turboKonumu(ms: number, tohum = 0): number {
+export function turboKonumu(ms: number, tohum = 0, hiz = 100): number {
+  ms = Math.floor((ms * hiz) / 100)
   const tur = 1000 + (Math.abs(Math.trunc(tohum)) % 5) * 100
   const yarim = tur / 2
   const w = ms + Math.floor((ms * ms) / 24000)

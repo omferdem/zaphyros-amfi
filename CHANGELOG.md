@@ -7,10 +7,10 @@ Veritabanı değişikliği yok.
 - Ana sayfada "🧪 Demo / prova" düğmesi: ders başlatmadan, içeriklerdeki akışlardan biri seçilir ve akış düzenlemedeki önizleme açılır (perde ve öğrenci telefonu, "Hızlı prova", "Bu adımı dene"). Buradan girilince geri düğmesi ana sayfaya döner.
 
 ## v0.100.0 (8 Aralık 2026)
-Veritabanı: `0083_oyuna_donus.sql` yazıldı, canlıya **henüz uygulanmadı** (yalnız takım oyununa geri dönmek için gerekir).
+Veritabanı: `0083_oyuna_donus.sql` (takim_beklet) 8 Aralık 2026'da canlıya uygulandı; takım oyununa aynı takımlarla dönüş canlı veritabanında denendi.
 
 ### Eklendi
-- Yarım bırakılan oyuna geri dönme: "Derse dön"den sonra araç çubuğunda "↪ Oyuna dön" çıkar; aynı tur aynı soruda, aynı puanlar ve takımlarla açılır. Biten oyunda ya da yeni oyun başlayınca düğme kalkar. Takımlı oyunlarda 0083 uygulanana kadar düğme çıkmaz.
+- Yarım bırakılan oyuna geri dönme: "Derse dön"den sonra araç çubuğunda "↪ Oyuna dön" çıkar; aynı tur aynı soruda, aynı puanlar ve takımlarla açılır. Biten oyunda ya da yeni oyun başlayınca düğme kalkar. 0083 uygulanmamış kurulumda takımlı oyunlarda düğme çıkmaz.
 
 ### Değişti
 - Skor tablosu, podyum, takım sıralaması ve telefondaki final sırası oyun puanına göre dizilir (eşitlikte soru puanı). Kişi puanı olmayan oyunda soru puanı kullanılır. Halat çekmede takım puanı halatın konumudur.
@@ -22,7 +22,7 @@ Veritabanı: `0083_oyuna_donus.sql` yazıldı, canlıya **henüz uygulanmadı** 
 - Süreli oyundan çıkınca süre sayacı arkada çalışmaya devam etmiyor.
 
 ### Yapılmadı
-- Takım oyununa dönüş canlı veritabanında denenmedi (0083 bekliyor). Gerçek telefonda ve sınıfta denenmedi.
+- Gerçek telefonda ve sınıfta denenmedi.
 
 ## v0.99.0 (7 Aralık 2026)
 Veritabanı değişikliği yok.

@@ -1,7 +1,7 @@
 # Sürüm Geçmişi
 
 ## v0.98.0 (7 Aralık 2026)
-Veritabanı değişikliği: [0082_roket_sprint_hiz.sql](supabase/migrations/0082_roket_sprint_hiz.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). **Canlıya uygulanmadı.** Etkinlikler sayfası `etkinlikler.hiz` sütununu okuduğu için bu sürüm yayına girmeden önce 0082 uygulanmalı (sıra: önce 0082, sonra push).
+Veritabanı değişikliği: [0082_roket_sprint_hiz.sql](supabase/migrations/0082_roket_sprint_hiz.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). Canlıya uygulandı (7 Aralık 2026, Supabase MCP apply_migration ile; sütunlar, kısıtlar, fonksiyon yamaları ve yetkiler doğrulandı), ardından yayına alındı.
 
 **Eklendi**
 - Roket final sprint: en az 6 soruluk oyunda son 3 soruda kazanılan itki x1,5; perdede "FİNAL SPRINT" bandı. Kural sunucuda (`ozel.roket_ilerleme`) ve TS'de aynı.

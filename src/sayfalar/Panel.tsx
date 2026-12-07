@@ -1,4 +1,5 @@
 import HazirlikKontrolu from '../bilesenler/HazirlikKontrolu'
+import DemoSecici from '../bilesenler/DemoSecici'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BOLUMLER, GIZLI_KOD_ONEKI, type EtkinlikBolumu } from '../lib/etkinlik'
@@ -165,6 +166,7 @@ export default function Panel() {
             ))}
           </select>
         )}
+        {icerikler.length > 0 && <DemoSecici icerikler={icerikler} />}
       </div>
 
       {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">{hata}</p>}

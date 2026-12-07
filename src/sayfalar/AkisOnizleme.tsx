@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { adimlariGetir, akisGetir, sorulariGetir, sunumlariGetir } from '../lib/akis'
 import type { Adim, Akis, Soru, Sunum } from '../lib/tipler'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
@@ -47,6 +47,9 @@ function etiketAdi(a: Adim): string {
 export default function AkisOnizleme() {
   const { akisId = '' } = useParams()
   const gezin = useNavigate()
+  // Ana sayfadaki "Demo / prova"dan gelindiyse geri dönüş ana sayfayadır
+  const anaSayfadan = useSearchParams()[0].get('ana') === '1'
+  const donus = anaSayfadan ? '/panel' : `/panel/akis/${akisId}`
   const [akis, setAkis] = useState<Akis | null | undefined>(undefined)
   const [adimlar, setAdimlar] = useState<Adim[]>([])
   const [sunumlar, setSunumlar] = useState<Sunum[]>([])
@@ -100,11 +103,11 @@ export default function AkisOnizleme() {
       } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
         e.preventDefault()
         geri()
-      } else if (e.key === 'Escape') gezin(`/panel/akis/${akisId}`)
+      } else if (e.key === 'Escape') gezin(donus)
     }
     window.addEventListener('keydown', tus)
     return () => window.removeEventListener('keydown', tus)
-  }, [ileri, geri, gezin, akisId])
+  }, [ileri, geri, gezin, donus])
 
   if (akis === undefined) return <p className="p-6 text-slate-300">Yükleniyor…</p>
   if (akis === null) return <p className="p-6 text-slate-300">Akış bulunamadı.</p>
@@ -121,8 +124,8 @@ export default function AkisOnizleme() {
   return (
     <main className="min-h-screen p-3 sm:p-5 max-w-7xl mx-auto space-y-3">
       <header className="flex flex-wrap items-center gap-3">
-        <Link to={`/panel/akis/${akisId}`} className="ikincil-buton !py-1.5 text-sm">
-          ← Düzenlemeye dön
+        <Link to={donus} className="ikincil-buton !py-1.5 text-sm">
+          {anaSayfadan ? '← Ana sayfa' : '← Düzenlemeye dön'}
         </Link>
         <h1 className="font-display font-extrabold text-lg flex-1 min-w-0 truncate">👁 Önizleme: {akis.ad}</h1>
         <button className="ikincil-buton !py-1.5 text-sm" onClick={() => setProva(true)} title="Sahte öğrencilerle bir oyunu baştan sona izle (sunucuya bağlanmaz)">

@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.101.0 (8 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Ana sayfada "🧪 Demo / prova" düğmesi: ders başlatmadan, içeriklerdeki akışlardan biri seçilir ve akış düzenlemedeki önizleme açılır (perde ve öğrenci telefonu, "Hızlı prova", "Bu adımı dene"). Buradan girilince geri düğmesi ana sayfaya döner.
+
 ## v0.100.0 (8 Aralık 2026)
 Veritabanı: `0083_oyuna_donus.sql` yazıldı, canlıya **henüz uygulanmadı** (yalnız takım oyununa geri dönmek için gerekir).
 

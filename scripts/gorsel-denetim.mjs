@@ -274,6 +274,9 @@ async function main() {
     /* zaten kapandı */
   }
 
+  // Yanlış --durum adı hiçbir ekran yakalamadan "ihlal yok" diyordu: boş koşu başarısız sayılır
+  if (!sonuclar.length) ihlalToplam.push('hiç ekran yakalanmadı: --durum / --ekran adlarını denetle (oyunlar için oyun-arena gibi)')
+
   if (ihlalToplam.length) {
     console.log(`\n${ihlalToplam.length} ihlal:\n` + ihlalToplam.join('\n'))
     if (!arg('yumusak')) process.exit(1)

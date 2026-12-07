@@ -1,0 +1,24 @@
+{
+ "cpu": 1,
+ "sn": 10,
+ "sonuclar": [
+  {
+   "oyun": "arena",
+   "n": 60,
+   "fps": 59.2,
+   "p95": 17,
+   "enUzun": 117,
+   "oge": 798,
+   "hata": null
+  },
+  {
+   "oyun": "arena",
+   "n": 100,
+   "fps": 58.7,
+   "p95": 17,
+   "enUzun": 100,
+   "oge": 1287,
+   "hata": null
+  }
+ ]
+}

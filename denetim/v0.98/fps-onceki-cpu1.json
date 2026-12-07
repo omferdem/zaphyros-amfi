@@ -1,0 +1,258 @@
+{
+ "cpu": 1,
+ "sn": 10,
+ "sonuclar": [
+  {
+   "oyun": "orman",
+   "n": 60,
+   "fps": 58.9,
+   "p95": 17,
+   "enUzun": 67,
+   "oge": 1007,
+   "hata": null
+  },
+  {
+   "oyun": "orman",
+   "n": 100,
+   "fps": 58.7,
+   "p95": 17,
+   "enUzun": 150,
+   "oge": 1035,
+   "hata": null
+  },
+  {
+   "oyun": "zombi",
+   "n": 60,
+   "fps": 51.9,
+   "p95": 33,
+   "enUzun": 233,
+   "oge": 711,
+   "hata": null
+  },
+  {
+   "oyun": "zombi",
+   "n": 100,
+   "fps": 44.8,
+   "p95": 34,
+   "enUzun": 233,
+   "oge": 1129,
+   "hata": null
+  },
+  {
+   "oyun": "roket",
+   "n": 60,
+   "fps": 15.6,
+   "p95": 166,
+   "enUzun": 217,
+   "oge": 942,
+   "hata": null
+  },
+  {
+   "oyun": "roket",
+   "n": 100,
+   "fps": 9.5,
+   "p95": 250,
+   "enUzun": 367,
+   "oge": 1461,
+   "hata": null
+  },
+  {
+   "oyun": "ejderha",
+   "n": 60,
+   "fps": 58.2,
+   "p95": 17,
+   "enUzun": 83,
+   "oge": 670,
+   "hata": null
+  },
+  {
+   "oyun": "ejderha",
+   "n": 100,
+   "fps": 54.4,
+   "p95": 33,
+   "enUzun": 150,
+   "oge": 1092,
+   "hata": null
+  },
+  {
+   "oyun": "arena",
+   "n": 60,
+   "fps": 34,
+   "p95": 67,
+   "enUzun": 117,
+   "oge": 800,
+   "hata": null
+  },
+  {
+   "oyun": "arena",
+   "n": 100,
+   "fps": 31.9,
+   "p95": 83,
+   "enUzun": 133,
+   "oge": 1287,
+   "hata": null
+  },
+  {
+   "oyun": "kule",
+   "n": 60,
+   "fps": 58.7,
+   "p95": 17,
+   "enUzun": 50,
+   "oge": 712,
+   "hata": null
+  },
+  {
+   "oyun": "kule",
+   "n": 100,
+   "fps": 59.5,
+   "p95": 17,
+   "enUzun": 50,
+   "oge": 574,
+   "hata": null
+  },
+  {
+   "oyun": "kale",
+   "n": 60,
+   "fps": 56.2,
+   "p95": 17,
+   "enUzun": 84,
+   "oge": 744,
+   "hata": null
+  },
+  {
+   "oyun": "kale",
+   "n": 100,
+   "fps": 57,
+   "p95": 17,
+   "enUzun": 83,
+   "oge": 603,
+   "hata": null
+  },
+  {
+   "oyun": "halat",
+   "n": 60,
+   "fps": 54.3,
+   "p95": 17,
+   "enUzun": 200,
+   "oge": 605,
+   "hata": null
+  },
+  {
+   "oyun": "halat",
+   "n": 100,
+   "fps": 49,
+   "p95": 17,
+   "enUzun": 283,
+   "oge": 962,
+   "hata": null
+  },
+  {
+   "oyun": "merdiven",
+   "n": 60,
+   "fps": 58.3,
+   "p95": 17,
+   "enUzun": 133,
+   "oge": 840,
+   "hata": null
+  },
+  {
+   "oyun": "merdiven",
+   "n": 100,
+   "fps": 59,
+   "p95": 17,
+   "enUzun": 67,
+   "oge": 701,
+   "hata": null
+  },
+  {
+   "oyun": "hoca",
+   "n": 60,
+   "fps": 60.1,
+   "p95": 17,
+   "enUzun": 17,
+   "oge": 68,
+   "hata": null
+  },
+  {
+   "oyun": "hoca",
+   "n": 100,
+   "fps": 60,
+   "p95": 17,
+   "enUzun": 17,
+   "oge": 68,
+   "hata": null
+  },
+  {
+   "oyun": "okculuk",
+   "n": 60,
+   "fps": 60,
+   "p95": 17,
+   "enUzun": 18,
+   "oge": 278,
+   "hata": null
+  },
+  {
+   "oyun": "okculuk",
+   "n": 100,
+   "fps": 60,
+   "p95": 17,
+   "enUzun": 34,
+   "oge": 278,
+   "hata": null
+  },
+  {
+   "oyun": "dart",
+   "n": 60,
+   "fps": 60.1,
+   "p95": 17,
+   "enUzun": 17,
+   "oge": 278,
+   "hata": null
+  },
+  {
+   "oyun": "dart",
+   "n": 100,
+   "fps": 60,
+   "p95": 17,
+   "enUzun": 17,
+   "oge": 278,
+   "hata": null
+  },
+  {
+   "oyun": "nisan",
+   "n": 60,
+   "fps": 60,
+   "p95": 17,
+   "enUzun": 17,
+   "oge": 176,
+   "hata": null
+  },
+  {
+   "oyun": "nisan",
+   "n": 100,
+   "fps": 60.1,
+   "p95": 17,
+   "enUzun": 17,
+   "oge": 176,
+   "hata": null
+  },
+  {
+   "oyun": "kavga",
+   "n": 60,
+   "fps": 60.1,
+   "p95": 17,
+   "enUzun": 18,
+   "oge": 106,
+   "hata": null
+  },
+  {
+   "oyun": "kavga",
+   "n": 100,
+   "fps": 60,
+   "p95": 17,
+   "enUzun": 17,
+   "oge": 106,
+   "hata": null
+  }
+ ]
+}

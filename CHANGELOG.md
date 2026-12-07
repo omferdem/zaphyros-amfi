@@ -1,5 +1,20 @@
 # Sürüm Geçmişi
 
+## v0.98.1 (7 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Düzeltildi
+- Son Kalan Arenası kalabalıkta takılıyordu: 30 oyuncudan sonra savaşçıların boşta sallanması kapatıldı (60 oyuncuda 35 fps'ten 59'a, 100 oyuncuda 31'den 59'a).
+
+### Eklendi
+- `scripts/fps-testi.mjs`: 14 oyunun perde sahnesinde kare hızı ölçümü (giriş ve veritabanı gerekmez). Sonuç tablosu [denetim/v0.98/fps.md](denetim/v0.98/fps.md).
+
+### Denetim düzeltmesi
+- v0.98.0 görsel denetimi yanlış durum adıyla çalıştırılmış ve hiçbir ekran yakalamamıştı. Bu sürümde roket, zombi ve arena için 24 ekran yakalandı, ihlal yok; betik artık boş koşuda hata verir.
+
+### Yapılmadı
+- İşlemcisi 4 kat yavaş benzetimde roket, zombi, halat ve arena 100 oyuncuda hâlâ 35 fps altında.
+
 ## v0.98.0 (7 Aralık 2026)
 Veritabanı değişikliği: [0082_roket_sprint_hiz.sql](supabase/migrations/0082_roket_sprint_hiz.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). Canlıya uygulandı (7 Aralık 2026, Supabase MCP apply_migration ile; sütunlar, kısıtlar, fonksiyon yamaları ve yetkiler doğrulandı), ardından yayına alındı.
 

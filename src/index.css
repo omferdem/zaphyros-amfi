@@ -692,3 +692,8 @@ body::after {
   animation: none;
 }
 [data-kalite='dusuk'] .backdrop-blur-sm { backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Arena: savaşçı kutusu ve içindeki görsel ayrı ayrı sallanıyordu (fps ölçümü: 60 oyuncuda 35 fps). 30 üstünde boşta sallanma yok. */
+[data-kalite='orta'] :is(.arena-savasci, .arena-savasci .karakter-canli),
+[data-kalite='dusuk'] :is(.arena-savasci, .arena-savasci .karakter-canli) {
+  animation: none;
+}

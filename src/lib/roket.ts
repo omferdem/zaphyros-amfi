@@ -1,4 +1,6 @@
 // Roket Yarışı: her öğrenci bir roket; doğru cevap roketi ileri iter, ilk varan podyuma çıkar.
+// İtki kuralları (0081 ozel.roket_ilerleme ile aynı): doğru +1, hızlı doğru +1, turbo +0,25 / +0,5 / +0,75, seri (3. doğru +0,5, 5. ve sonrası +1);
+// yanlış ya da cevapsız -0,5 (0'ın altına inmez), seriyi sıfırlar ve ertesi sorudaki doğruyu arızaya sayar. Pist uzunluğu itkiyle ölçülür.
 // Saf kurallar (ekran ve veritabanı bilmez); zombi_goster (0023) sonuçlarından hesaplanır.
 import type { ZombiOyuncusu, ZombiSorusu } from './zombi'
 import { ZORLUK, type Zorluk } from './zorluk'
@@ -31,8 +33,10 @@ export function roketKuraliYaz(oturum: string, k: RoketKurali): void {
 
 export interface RoketOyuncusu {
   ad: string
-  /** Doğru cevap sayısı + turbo ek itkisi (bitiş çizgisinde durur) */
+  /** İtki: doğru +1, hızlı doğru +1, turbo en çok +0,75, seri bonusu; yanlışta -0,5 (bitiş çizgisinde durur) */
   ilerleme: number
+  /** Arka arkaya doğru sayısı (yanlış ya da cevapsız sıfırlar); 3 ve üzeri ek itki verir */
+  seri: number
   /** Bitiş çizgisine ulaştığı soru sırası (1'den); ulaşmadıysa null */
   bitirdi: number | null
   /** Son oynanan sorudaki sonucu (1 doğru, 0 yanlış, -1 cevapsız); animasyonlar için */
@@ -58,8 +62,19 @@ export interface RoketDurumu {
   kural: RoketKurali
 }
 
+/** Pist en az bu kadar itkidir: bir soruda en çok 3,75 kazanılabildiği için hiç kimse 2 soruda bitiremez (0081 ozel.roket_ilerleme ile aynı) */
+export const ROKET_PIST_MIN = 8
+/** Yanlış ya da cevapsız soruda kaybedilen itki (ilerleme 0'ın altına inmez) */
+export const ROKET_YANLIS_KAYBI = 0.5
+
+/** Seri bonusu: 3. doğrudan itibaren +0,5, 5. doğrudan itibaren +1 */
+export function roketSeriBonusu(seri: number): number {
+  return seri >= 5 ? 1 : seri >= 3 ? 0.5 : 0
+}
+
+/** Pist uzunluğu (itki): soru sayısı × oran, tam sayı hesabıyla yuvarlanır (SQL ile aynı sonuç) */
 export function roketHedefi(toplamSoru: number, zorluk: Zorluk = 'orta'): number {
-  return Math.max(3, Math.round(toplamSoru * ZORLUK.roketOrani[zorluk]))
+  return Math.max(ROKET_PIST_MIN, Math.floor((toplamSoru * Math.round(ZORLUK.roketOrani[zorluk] * 100) + 50) / 100))
 }
 
 export function roketHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[], zorluk: Zorluk = 'orta', kural: RoketKurali = 'ilk3'): RoketDurumu | null {
@@ -71,6 +86,7 @@ export function roketHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[],
     let ilerleme = 0
     let bitirdi: number | null = null
     let ariza = false
+    let seri = 0
     let turbo: TurboDerecesi | null = null
     acik.forEach((idx, k) => {
       if (bitirdi !== null) return
@@ -79,7 +95,9 @@ export function roketHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[],
         // Motor arızası: yanlıştan sonraki ilk soruda doğru bile ilerletmez, ama geri de gitmez
         if (ariza) ariza = false
         else {
+          seri++
           ilerleme++
+          ilerleme += roketSeriBonusu(seri)
           // Hızlı doğru +1 ek itki (soru başına en çok 1)
           if (o.hizli?.[idx] === 1) ilerleme++
           // Beceri: turbo ibresini yeşil bölgede durduran ek itki kazanır (atış yoksa 0)
@@ -89,12 +107,16 @@ export function roketHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[],
             ilerleme += turbo.bonus
           }
         }
-      } else ariza = true
+      } else {
+        ariza = true
+        seri = 0
+        ilerleme = Math.max(0, ilerleme - ROKET_YANLIS_KAYBI)
+      }
       ilerleme = Math.round(ilerleme * 100) / 100
       if (ilerleme >= hedef) bitirdi = k + 1
     })
     const sonIdx = acik[acik.length - 1]
-    return { ad: o.ad, ilerleme, bitirdi, ariza, turbo, son: sonIdx === undefined ? null : (o.sonuc[sonIdx] ?? null) }
+    return { ad: o.ad, ilerleme, seri, bitirdi, ariza, turbo, son: sonIdx === undefined ? null : (o.sonuc[sonIdx] ?? null) }
   })
   const bitirenler = liste.filter((o) => o.bitirdi !== null).length
   const siralama = [...liste].sort((a, b) => {

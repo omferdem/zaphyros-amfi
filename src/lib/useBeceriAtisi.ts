@@ -22,12 +22,13 @@ interface Hak {
   guc?: number | null
   otomatik?: boolean
   beceri?: string | null
+  tohum?: number
 }
 
 export type BeceriDurumu =
   | { asama: 'yok' }
   | { asama: 'bilgi'; metin: string }
-  | { asama: 'hazir'; sifir: number; adim: string; beceri: string | null }
+  | { asama: 'hazir'; sifir: number; adim: string; beceri: string | null; tohum: number }
   | { asama: 'atildi'; bolge: string | null; guc: number; otomatik: boolean; x: number | null; y: number | null }
 
 export function useBeceriAtisi(oturum: string, bilgiMetni: string) {
@@ -51,7 +52,7 @@ export function useBeceriAtisi(oturum: string, bilgiMetni: string) {
         return setD({ asama: 'atildi', bolge: v.bolge ?? null, guc: v.guc ?? 0, otomatik: !!v.otomatik, x: v.x ?? null, y: v.y ?? null })
       }
       if (!v.adim) return
-      setD({ asama: 'hazir', sifir: performance.now() - (v.gecen_ms ?? 0), adim: v.adim, beceri: v.beceri ?? null })
+      setD({ asama: 'hazir', sifir: performance.now() - (v.gecen_ms ?? 0), adim: v.adim, beceri: v.beceri ?? null, tohum: v.tohum ?? 0 })
     })
     return () => {
       iptal = true

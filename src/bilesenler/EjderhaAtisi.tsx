@@ -27,7 +27,7 @@ export default function EjderhaAtisi({ oturum, durduruldu = false }: { oturum: s
   const ms = useVurusSayaci(
     hazir ? d.sifir : null,
     (t) => {
-      const p = ejderhaNisani(t)
+      const p = ejderhaNisani(t, d.asama === 'hazir' ? d.tohum : 0)
       konumRef.current = p
       msRef.current = t
       const el = nisanRef.current
@@ -133,7 +133,7 @@ export default function EjderhaAtisi({ oturum, durduruldu = false }: { oturum: s
       <button type="button" className="parlak-buton rounded-2xl py-4 font-display font-extrabold text-2xl" onPointerDown={ates}>
         🏹 OK AT!
       </button>
-      <p className="text-center text-[11px] text-slate-400">👁️ Göz ×3 · 💎 Kalp ×2,5 · 🎯 Kafa ×2 · Gövde ×1,25 · Kanat ×1 · Kuyruk ×0,75 · Iska ×0,4</p>
+      <p className="text-center text-[11px] text-slate-400">👁️ Göz ×3 · 💎 Kalp ×2,5 · 🎯 Kafa ×2 · Gövde ×1,25 · Kanat ×1 · Kuyruk ×0,75 · Iska ×0,2</p>
       {hata && <p className="text-sm text-ze-danger text-center">Gönderilemedi, tekrar bas.</p>}
     </div>,
     document.body,

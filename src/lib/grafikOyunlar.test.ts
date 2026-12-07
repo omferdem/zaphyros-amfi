@@ -11,15 +11,37 @@ function sonuc(toplam: number, acilan: number, deger: (i: number) => 1 | 0 | -1)
 }
 
 describe('roket yarışı', () => {
-  it('bitiş soru sayısının yüzde yetmişi (en az 3)', () => {
-    expect(roketHedefi(20)).toBe(14)
-    expect(roketHedefi(10)).toBe(7)
-    expect(roketHedefi(2)).toBe(3)
+  it('pist soru sayısı x 1,4 itki (orta), en az 8; kolayda 1,1, zorda 1,8', () => {
+    expect(roketHedefi(20)).toBe(28)
+    expect(roketHedefi(10)).toBe(14)
+    expect(roketHedefi(2)).toBe(8)
+    expect(roketHedefi(10, 'kolay')).toBe(11)
+    expect(roketHedefi(10, 'zor')).toBe(18)
+  })
+  it('hiç kimse iki soruda bitiremez: en iyi oyuncu soru başına 3,75 itki alır', () => {
+    // her soruda doğru, hızlı, mükemmel turbo; 3. sorudan seri bonusu (+0,5), 5. sorudan +1
+    const sorular2 = sorular(4, 2)
+    const d = roketHesapla(sorular2, [{ ad: 'A', sonuc: sonuc(4, 2, () => 1), hizli: [1, 1, 0, 0], atis: [{ b: null, g: 100, o: false }, { b: null, g: 100, o: false }] }])!
+    expect(d.hedef).toBe(8)
+    expect(d.oyuncular[0].ilerleme).toBe(5.5)
+    expect(d.oyuncular[0].bitirdi).toBeNull()
+  })
+  it('seri: 3. doğruda +0,5, 5. doğruda +1; yanlış seriyi sıfırlar ve yarım itki götürür', () => {
+    const seri = roketHesapla(sorular(10, 6), [{ ad: 'S', sonuc: sonuc(10, 6, () => 1) }])!
+    // 1, 2, 3,5, 5, 7, 9
+    expect(seri.oyuncular[0].ilerleme).toBe(9)
+    expect(seri.oyuncular[0].seri).toBe(6)
+    const kesik = roketHesapla(sorular(10, 5), [{ ad: 'K', sonuc: sonuc(10, 5, (i) => (i === 3 ? 0 : 1)) }])!
+    // 1, 2, 3,5, 4. yanlış: 3, 5. arıza: 3 => seri 0
+    expect(kesik.oyuncular[0].ilerleme).toBe(3)
+    expect(kesik.oyuncular[0].seri).toBe(0)
+    // ilerleme 0'ın altına inmez
+    expect(roketHesapla(sorular(10, 1), [{ ad: 'Y', sonuc: sonuc(10, 1, () => 0) }])!.oyuncular[0].ilerleme).toBe(0)
   })
   it('yanlıştan sonraki ilk soruda roket motor arızası yapar: ilerlemez ama geri de gitmez', () => {
     const d = roketHesapla(sorular(10, 4), [{ ad: 'A', sonuc: sonuc(10, 4, (i) => (i === 1 ? 0 : 1)) }])!
-    // doğru, yanlış, (arıza) doğru, doğru => 1 + 0 + 0 + 1 = 2 adım
-    expect(d.oyuncular[0].ilerleme).toBe(2)
+    // doğru (1), yanlış (-0,5), arıza (0), doğru (+1) => 1,5
+    expect(d.oyuncular[0].ilerleme).toBe(1.5)
     expect(d.oyuncular[0].ariza).toBe(false)
     const e = roketHesapla(sorular(10, 2), [{ ad: 'B', sonuc: sonuc(10, 2, (i) => (i === 1 ? 0 : 1)) }])!
     expect(e.oyuncular[0].ariza).toBe(true)
@@ -31,14 +53,15 @@ describe('roket yarışı', () => {
       { ad: 'Orta', sonuc: sonuc(20, 20, (i) => (i < 14 ? 1 : 0)) },
     ])!
     expect(d.siralama.map((o) => o.ad)).toEqual(['Hızlı', 'Orta', 'Yavaş'])
-    expect(d.oyuncular[1].bitirdi).toBe(14)
-    expect(d.bitirenler).toBe(2)
+    expect(d.oyuncular[2].bitirdi).toBeNull()
+    expect(d.oyuncular[1].bitirdi).toBe(16)
+    expect(d.bitirenler).toBe(1)
     expect(d.bitti).toBe(true)
   })
   it('soru yoksa durum yoktur; oynanmamış sorular sayılmaz', () => {
     expect(roketHesapla([], [])).toBeNull()
     const d = roketHesapla(sorular(20, 3), [{ ad: 'A', sonuc: sonuc(20, 3, () => 1) }])!
-    expect(d.oyuncular[0].ilerleme).toBe(3)
+    expect(d.oyuncular[0].ilerleme).toBe(3.5)
     expect(d.bitti).toBe(false)
   })
 })
@@ -46,8 +69,9 @@ describe('roket yarışı', () => {
 describe('roket hızlı itki', () => {
   it('hızlı doğru +1 ek itki verir (soru başına en çok 1)', () => {
     const d = roketHesapla(sorular(10, 3), [{ ad: 'H', sonuc: sonuc(10, 3, () => 1), hizli: [1, 1, 0] }, { ad: 'Y', sonuc: sonuc(10, 3, () => 1) }])!
-    expect(d.oyuncular[0].ilerleme).toBe(5)
-    expect(d.oyuncular[1].ilerleme).toBe(3)
+    // H: 2, 4, 5,5 (3. soruda seri +0,5); Y: 1, 2, 3,5
+    expect(d.oyuncular[0].ilerleme).toBe(5.5)
+    expect(d.oyuncular[1].ilerleme).toBe(3.5)
   })
 })
 

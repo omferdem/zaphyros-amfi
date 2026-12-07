@@ -60,13 +60,28 @@ export function ejderhaBolgesi(x: number, y: number): EjderhaBolgesi {
   return 'iska'
 }
 
-/** Gezinen nişanın t (ms) anındaki konumu (0-1). Telefon çizer ve vuruşu bu fonksiyonla belirler. */
-export function ejderhaNisani(ms: number): { x: number; y: number } {
-  // Süre ilerledikçe hızlanır; iki küçük ek salınım yolu ezberlenmez kılar (0078 ozel.ejderha_nisani ile aynı formül)
-  const u = ms * (1 + ms / 30000)
+/** Rota tohumunun üst sınırı (7 x 7 x 16 x 16 x 2 yönün 2'ye bölünmüş birleşimi): sunucu 0 ile bu değer arasında seçer */
+export const NISAN_TOHUMU = 12544
+
+/**
+ * Gezinen nişanın t (ms) anındaki konumu (0-1). Telefon çizer ve vuruşu bu fonksiyonla belirler.
+ * Her atışın kendi rotası vardır: sunucu beceri_baslat'ta bir tohum seçer ve ozel.ejderha_nisani (0080) ile aynı formülü kullanır.
+ * Tohum yatay ve dikey salınım hızlarını, başlangıç evrelerini ve yatay yönü değiştirir; böylece iki atış aynı yolu izlemez.
+ * Nişan süre ilerledikçe hızlanır (yaklaşık 1,4 kat başlar, 12. saniyede 2 kat).
+ */
+export function ejderhaNisani(ms: number, tohum = 0): { x: number; y: number } {
+  const s = Math.abs(Math.trunc(tohum)) % NISAN_TOHUMU
+  const fx = 420 + (s % 7) * 35
+  const fy = 600 + (Math.floor(s / 7) % 7) * 50
+  const px = (Math.floor(s / 49) % 16) * 0.4
+  const py = (Math.floor(s / 784) % 16) * 0.4
+  const fx2 = 260 + (s % 5) * 25
+  const fy2 = 340 + (Math.floor(s / 5) % 5) * 25
+  const yon = s % 2 === 0 ? 1 : -1
+  const u = ms * (1.4 + ms / 20000)
   return {
-    x: 0.5 + 0.42 * Math.sin(u / 500) * Math.cos(u / 1800) + 0.06 * Math.sin(u / 290),
-    y: 0.5 + 0.38 * Math.sin(u / 700 + 1.1) + 0.07 * Math.sin(u / 380),
+    x: 0.5 + yon * (0.42 * Math.sin(u / fx + px) * Math.cos(u / 1800) + 0.06 * Math.sin(u / fx2)),
+    y: 0.5 + 0.38 * Math.sin(u / fy + py) + 0.07 * Math.sin(u / fy2),
   }
 }
 
@@ -84,18 +99,24 @@ export function ejderhaCarpani(k: VurusKaydi | null | undefined): number {
 
 // ----------------------------------------------------------------------------------------------- Roket
 
-/** Turbo ibresinin t (ms) anındaki konumu (0-100): sabit hızla gidip gelir, yeşil bölge ortadadır. */
-export function turboKonumu(ms: number): number {
-  const d = (ms % 1500) / 1500
-  return Math.round((d < 0.5 ? d * 2 : (1 - d) * 2) * 100)
+/**
+ * Turbo ibresinin t (ms) anındaki konumu (0-100): gidip gelir, yeşil bölge ortadadır (0081 ozel.turbo_konumu ile aynı, tam sayı hesabı).
+ * Her atışın turu farklıdır (tohumdan 1000-1400 ms) ve ibre süre ilerledikçe hızlanır (w = ms + ms^2 / 24000), böylece ritim ezberlenmez.
+ */
+export function turboKonumu(ms: number, tohum = 0): number {
+  const tur = 1000 + (Math.abs(Math.trunc(tohum)) % 5) * 100
+  const yarim = tur / 2
+  const w = ms + Math.floor((ms * ms) / 24000)
+  const k = w % tur
+  return Math.floor(((k < yarim ? k : tur - k) * 100 + yarim / 2) / yarim)
 }
 
-/** Konumdan atış gücü (0-100): ortadaki dar yeşil bölge 100. */
+/** Konumdan atış gücü (0-100): ortadaki dar yeşil bölge (merkezden +-7) 100. */
 export function turboGucu(konum: number): number {
   const u = Math.abs(Math.max(0, Math.min(100, konum)) - 50)
-  if (u <= 8) return 100
-  if (u <= 18) return 75
-  if (u <= 30) return 50
+  if (u <= 7) return 100
+  if (u <= 16) return 75
+  if (u <= 28) return 50
   return 15
 }
 

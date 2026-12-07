@@ -35,10 +35,10 @@ describe('ejderha ok atışı ve bölge çarpanları', () => {
   it('TS ve SQL aynı bölgeyi hesaplar: 240 ortak vektör (supabase/test/0074 ile aynı dosyadan)', () => {
     expect(uyum.length).toBeGreaterThanOrEqual(200)
     for (const v of uyum) {
-      const p = ejderhaNisani(v.ms)
+      const p = ejderhaNisani(v.ms, v.tohum)
       expect(p.x).toBeCloseTo(v.x, 12)
       expect(ejderhaBolgesi(p.x, p.y)).toBe(v.bolge)
-      expect(turboKonumu(v.ms)).toBe(v.konum)
+      expect(turboKonumu(v.ms, v.tohum)).toBe(v.konum)
       expect(turboGucu(v.konum)).toBe(v.guc)
     }
     // Her bölge en az bir örnekte görülür (çokgenler gerçekten kullanılıyor)
@@ -59,7 +59,15 @@ describe('ejderha ok atışı ve bölge çarpanları', () => {
 describe('roket turbo zamanlaması', () => {
   it('merkezde 100 güç ve +0,75 ek itki verir, otomatik atış bonus vermez', () => {
     expect(turboKonumu(0)).toBe(0)
-    expect(turboKonumu(750)).toBe(100)
+    // tohum 0: tur 1000 ms, 248. ms'de ibre w = 250 ile tam ortada
+    expect(turboKonumu(248)).toBe(50)
+    expect(turboKonumu(0, 4)).toBe(0)
+    // farklı tohumlar farklı tur: aynı anda farklı konum
+    expect(new Set([0, 1, 2, 3, 4].map((s) => turboKonumu(3000, s))).size).toBeGreaterThanOrEqual(4)
+    expect(turboGucu(43)).toBe(100)
+    expect(turboGucu(42)).toBe(75)
+    expect(turboGucu(33)).toBe(50)
+    expect(turboGucu(21)).toBe(15)
     expect(turboGucu(50)).toBe(100)
     expect(turboGucu(0)).toBe(15)
     expect(turboDerecesi(100)).toEqual({ etiket: '🔥 MÜKEMMEL TURBO!', bonus: 0.75, mukemmel: true })
@@ -77,20 +85,20 @@ describe('roket turbo zamanlaması', () => {
   })
 
   it('bitiş kuralı: ilk 3 bitirince podyum hazır olur ama oyun kendiliğinden bitmez; herkes ve sorular kuralları', () => {
-    // 10 soru, orta zorluk: hedef 7. Dört oyuncu ilk 7 soruyu doğru bilir (hızlı bilgisi yok), biri hiç bilmez
-    const tam = [1, 1, 1, 1, 1, 1, 1, null, null, null] as (1 | 0 | -1 | null)[]
+    // 10 soru, orta zorluk: pist 14 itki. Üç oyuncu ilk 9 soruyu doğru bilir (1, 2, 3,5, 5, 7, 9, 11, 13, 15: 9. soruda biter), biri hiç bilmez
+    const tam = [1, 1, 1, 1, 1, 1, 1, 1, 1, null] as (1 | 0 | -1 | null)[]
     const oyuncular = [
       { ad: 'A', sonuc: tam },
       { ad: 'B', sonuc: tam },
       { ad: 'C', sonuc: tam },
-      { ad: 'D', sonuc: [0, 0, 0, 0, 0, 0, 0, null, null, null] as (1 | 0 | -1 | null)[] },
+      { ad: 'D', sonuc: [0, 0, 0, 0, 0, 0, 0, 0, 0, null] as (1 | 0 | -1 | null)[] },
     ]
-    const ilk3 = roketHesapla(sorular(10, 7), oyuncular, 'orta', 'ilk3')!
+    const ilk3 = roketHesapla(sorular(10, 9), oyuncular, 'orta', 'ilk3')!
     expect(ilk3.bitirenler).toBe(3)
     expect(ilk3.podyumTamam).toBe(true)
     expect(ilk3.bitti).toBe(false)
-    expect(roketHesapla(sorular(10, 7), oyuncular, 'orta', 'herkes')!.podyumTamam).toBe(false)
-    expect(roketHesapla(sorular(10, 7), oyuncular, 'orta', 'sorular')!.podyumTamam).toBe(false)
+    expect(roketHesapla(sorular(10, 9), oyuncular, 'orta', 'herkes')!.podyumTamam).toBe(false)
+    expect(roketHesapla(sorular(10, 9), oyuncular, 'orta', 'sorular')!.podyumTamam).toBe(false)
     // Hiç bitiren yokken podyum hazır sayılmaz
     expect(roketHesapla(sorular(10, 2), oyuncular, 'orta', 'ilk3')!.podyumTamam).toBe(false)
   })

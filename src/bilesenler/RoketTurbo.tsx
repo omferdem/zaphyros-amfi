@@ -19,7 +19,7 @@ export default function RoketTurbo({ oturum, durduruldu = false }: { oturum: str
   const ms = useVurusSayaci(
     hazir ? d.sifir : null,
     (t) => {
-      const k = turboKonumu(t)
+      const k = turboKonumu(t, d.asama === 'hazir' ? d.tohum : 0)
       konumRef.current = k
       msRef.current = t
       setKonum(k)
@@ -106,13 +106,13 @@ export default function RoketTurbo({ oturum, durduruldu = false }: { oturum: str
             <span className="text-rose-400">Tutmadı</span>
           </div>
           <div className="relative h-14 rounded-2xl overflow-hidden border border-white/20 flex">
-            <div className="w-[20%] bg-rose-500/35" />
+            <div className="w-[22%] bg-rose-500/35" />
             <div className="w-[12%] bg-amber-500/35" />
-            <div className="w-[10%] bg-sky-500/45" />
-            <div className="w-[16%] bg-emerald-400/80 shadow-[0_0_24px_rgba(52,211,153,0.7)]" />
-            <div className="w-[10%] bg-sky-500/45" />
+            <div className="w-[9%] bg-sky-500/45" />
+            <div className="w-[14%] bg-emerald-400/80 shadow-[0_0_24px_rgba(52,211,153,0.7)]" />
+            <div className="w-[9%] bg-sky-500/45" />
             <div className="w-[12%] bg-amber-500/35" />
-            <div className="w-[20%] bg-rose-500/35" />
+            <div className="w-[22%] bg-rose-500/35" />
             <div className="absolute top-0 bottom-0 w-3 -ml-1.5 rounded-full bg-white shadow-[0_0_16px_#ffffff]" style={{ left: `${konum}%` }} />
           </div>
           <p className={`text-center font-display font-extrabold text-xl ${anlik.mukemmel ? 'text-emerald-300' : anlik.bonus > 0 ? 'text-sky-200' : 'text-rose-300'}`}>{anlik.etiket}</p>

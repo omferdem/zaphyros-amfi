@@ -15,7 +15,7 @@ export const ZORLUK_OYUNLARI: OyunAnahtari[] = ['zombi', 'roket', 'arena', 'ejde
 
 export const ZORLUK_ACIKLAMASI: Partial<Record<OyunAnahtari, Record<Zorluk, string>>> = {
   zombi: { kolay: 'Zombiler her 4 soruda bir kat çıkar', orta: 'Zombiler her 3 soruda bir kat çıkar', zor: 'Zombiler her 2 soruda bir kat çıkar' },
-  roket: { kolay: "Bitiş çizgisi soruların %55'i kadar doğru", orta: "Bitiş çizgisi soruların %70'i kadar doğru", zor: "Bitiş çizgisi soruların %85'i kadar doğru" },
+  roket: { kolay: 'Pist kısa: soru başına 1,1 itki', orta: 'Pist orta: soru başına 1,4 itki', zor: 'Pist uzun: soru başına 1,8 itki' },
   arena: { kolay: "Yanlış hakkı soruların %50'si", orta: "Yanlış hakkı soruların %40'ı", zor: "Yanlış hakkı soruların %30'u" },
   ejderha: { kolay: 'Ejderha daha az canlı', orta: 'Ejderhanın canı orta', zor: 'Ejderha çok daha dayanıklı' },
   orman: { kolay: 'Kısa patika', orta: 'Orta patika', zor: 'Uzun patika' },
@@ -28,8 +28,8 @@ export const ZORLUK = {
   ejderhaOrani: { kolay: 0.35, orta: 0.45, zor: 0.6 },
   /** Zombi sürüsü her bu kadar soruda bir kat çıkar */
   zombiAdimi: { kolay: 4, orta: 3, zor: 2 },
-  /** Roket bitişi: soru sayısı × oran doğru */
-  roketOrani: { kolay: 0.55, orta: 0.7, zor: 0.85 },
+  /** Roket pisti: soru sayısı × oran itki (doğru +1, hızlı +1, turbo en çok +0,75, seri +0,5 / +1; 0081) */
+  roketOrani: { kolay: 1.1, orta: 1.4, zor: 1.8 },
   /** Arena yanlış hakkı: soru sayısı × oran */
   arenaOrani: { kolay: 0.5, orta: 0.4, zor: 0.3 },
   /** Orman patikası: soru sayısı × oran */

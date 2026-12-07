@@ -7,9 +7,9 @@ import { ejderhaHesapla } from './ejderha'
 import { merdivenHesapla } from './merdiven'
 
 describe('oyun zorluğu', () => {
-  it('orta zorluk eski değerleri korur', () => {
+  it('orta zorluk varsayılan değerleri korur', () => {
     expect(zombiSeviyesi(6, 10)).toBe(zombiSeviyesi(6, 10, undefined, 'orta'))
-    expect(roketHedefi(10)).toBe(7)
+    expect(roketHedefi(10)).toBe(14)
     expect(arenaCani(10)).toBe(4)
     expect(patikaUzunlugu(10)).toBe(6)
   })

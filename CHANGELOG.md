@@ -1,5 +1,22 @@
 # Sürüm Geçmişi
 
+## v0.97.0 (7 Aralık 2026)
+Veritabanı değişikliği: [0080_ejderha_rotalari.sql](supabase/migrations/0080_ejderha_rotalari.sql) ve [0081_roket_zorlugu.sql](supabase/migrations/0081_roket_zorlugu.sql) ([kurulum.sql](supabase/kurulum.sql) güncellendi). Canlıya uygulandı (7 Aralık 2026); 0081, 0080'deki tohum sütununa dayanır.
+
+**Değişti: Ejderha nişanı her atışta farklı rotada ve daha hızlı**
+- Nişan herkes için ve her soruda aynı yolu izliyordu; ezberlenince kafadan vurmak kolaylaşıyordu. Artık sunucu her atış hakkında 12544 rotadan birini seçer (tohum): yatay ve dikey salınım hızları, başlangıç evreleri ve yatay yön değişir. Telefon tohumu `beceri_baslat` yanıtından alır, sunucu noktayı kayıtlı tohumla hesaplar.
+- Hız arttı: nişan 1,4 kat hızla başlar, 12. saniyede 2 kata çıkar (eskiden 1 kat ile 1,4 kat).
+- Rastgele zaman ve tohumlarda dağılım: ıska %28,8, gövde %32,3, kanat %25,3, kuyruk %4,5, kafa %7,5, göz %0,8, kalp %0,9.
+- Telefondaki çarpan satırı ıska için ×0,2 yazıyor (eskiden ×0,4 kalmıştı).
+- Gerçek telefonla denenmedi.
+
+**Değişti: Roket yarışı zorlaştı ve çekişmeli oldu**
+- Sorun: bitiş çizgisi "doğru sayısı" olarak tanımlıydı (soruların %70'i, en az 3) ama bir soruda 1 + 1 (hızlı) + 0,75 (turbo) = 2,75 itki kazanılabildiği için iyi bir oyuncu 2. soruda bitiriyordu.
+- Pist artık itkiyle ölçülür: soru sayısı x 1,1 / 1,4 / 1,8 (kolay / orta / zor), en az 8. Bir soruda en çok 3,75 itki kazanıldığından hiç kimse 2 soruda bitiremez; orta zorlukta en iyi oyuncu bile soruların yarısından önce varamaz. 10 soruluk oyunda pist 14 itki (eskiden 7 doğru).
+- Seri bonusu: arka arkaya 3. doğrudan itibaren +0,5, 5. doğrudan itibaren +1. Perdede serideki roketin yanında 🔥 ve seri sayısı görünür.
+- Yanlış ya da cevapsız soru -0,5 itki götürür (0'ın altına inmez), seriyi sıfırlar; motor arızası eskisi gibi sürer.
+- Turbo ibresi zorlaştı: her atışın turu 1000-1400 ms arasında rastgele, süre ilerledikçe ibre hızlanır, yeşil bölge merkezden +-7 (eskiden +-8, sabit 1500 ms tur). Telefondaki bölge çubuğu buna göre yeniden çizildi.
+- Perde ve zorluk metinleri "doğru" yerine "itki" diyor. Ayrıntılı kural yukarıdaki sürümde: src/lib/roket.ts ve 0081.
 ## v0.96.2 (7 Aralık 2026)
 **Düzeltildi: bireysel oyunda perdede sahte "Bağlantı sorunu" bandı**
 - Takımsız oyunda sunucu takım sayısını 0 döndürür; perdedeki enerji paneli bunu hata sayıp art arda başarısız isteğe çeviriyor ve "Bağlantı sorunu, son bilinen değerler gösteriliyor" bandını çıkarıyordu. Ejderha provasında iki perde görüntüsünde de görünen bu bandın nedeni budur. Yanıt geldiyse takımsız da başarılı sayılır; gerçek ağ hatasında band yine çıkar. Veritabanı değişikliği yok.

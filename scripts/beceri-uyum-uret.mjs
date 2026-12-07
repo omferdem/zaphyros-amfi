@@ -22,8 +22,9 @@ const bolgeCase = SIRA.map((b) => `    when ozel.nokta_poligonda(p_x, p_y, ${diz
 const vek = []
 for (let i = 0; i < 240; i++) {
   const ms = 59 * i + 7
-  const p = V.ejderhaNisani(ms)
-  vek.push({ ms, x: p.x, y: p.y, bolge: V.ejderhaBolgesi(p.x, p.y), konum: V.turboKonumu(ms), guc: V.turboGucu(V.turboKonumu(ms)) })
+  const tohum = (i * 977 + 13) % 12544
+  const p = V.ejderhaNisani(ms, tohum)
+  vek.push({ ms, tohum, x: p.x, y: p.y, bolge: V.ejderhaBolgesi(p.x, p.y), konum: V.turboKonumu(ms, tohum), guc: V.turboGucu(V.turboKonumu(ms, tohum)) })
 }
 writeFileSync('src/lib/ejderhaUyum.json', JSON.stringify(vek))
 
@@ -38,7 +39,7 @@ const ek = (() => {
 sablon = sablon.replace('@@ROKET_BITIRDI@@', () => ek)
 writeFileSync('supabase/migrations/0074_beceri_sunucu_hesabi.sql', sablon)
 
-const degerler = vek.map((v) => `(${v.ms}, '${v.bolge}', ${v.konum}, ${v.guc})`).join(',\n  ')
+const degerler = vek.map((v) => `(${v.ms}, ${v.tohum}, '${v.bolge}', ${v.konum}, ${v.guc})`).join(',\n  ')
 const testSablon = readFileSync('scripts/0074-test-sablon.sql', 'utf8').replace('@@VEKTORLER@@', () => degerler)
 writeFileSync('supabase/test/0074_beceri_sunucu_test.sql', testSablon)
 const sayac = {}

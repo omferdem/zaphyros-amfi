@@ -1,6 +1,6 @@
 -- ZAPEDU kurulum SQL'i (bu dosya otomatik üretilir, elle düzenleme; kaynağı supabase/migrations)
 -- Yeni bir Supabase projesinde SQL Editor'e bu dosyanın tamamını yapıştırıp bir kez çalıştır.
--- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql, 0059_gec_gelen_ve_kayip.sql, 0060_keskin_nisanci.sql, 0061_mahalle_kapismasi.sql, 0062_bitis_nedeni.sql, 0063_rozetler.sql, 0064_beceri_gunlugu.sql, 0065_oyuncu_anahtari_prova.sql, 0066_oyun_kurali.sql, 0067_puan_anahtari_prova_adimi.sql, 0068_durum_onbellek.sql, 0069_sure_ayari.sql, 0070_sure_ezme.sql, 0071_nisan_zorluk.sql, 0072_kale_kusatma.sql, 0073_beceri_atislari.sql, 0074_beceri_sunucu_hesabi.sql, 0075_yayin_temizligi.sql, 0076_yabanci_anahtar_indeksleri.sql, 0077_zombi_becerisi.sql, 0078_ejderha_zorluk.sql, 0079_otomatik_atis_dagilimi.sql
+-- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql, 0059_gec_gelen_ve_kayip.sql, 0060_keskin_nisanci.sql, 0061_mahalle_kapismasi.sql, 0062_bitis_nedeni.sql, 0063_rozetler.sql, 0064_beceri_gunlugu.sql, 0065_oyuncu_anahtari_prova.sql, 0066_oyun_kurali.sql, 0067_puan_anahtari_prova_adimi.sql, 0068_durum_onbellek.sql, 0069_sure_ayari.sql, 0070_sure_ezme.sql, 0071_nisan_zorluk.sql, 0072_kale_kusatma.sql, 0073_beceri_atislari.sql, 0074_beceri_sunucu_hesabi.sql, 0075_yayin_temizligi.sql, 0076_yabanci_anahtar_indeksleri.sql, 0077_zombi_becerisi.sql, 0078_ejderha_zorluk.sql, 0079_otomatik_atis_dagilimi.sql, 0080_ejderha_rotalari.sql, 0081_roket_zorlugu.sql
 
 -- ===========================================================================
 -- 0001_saglik.sql
@@ -11790,3 +11790,206 @@ $$;
 select pg_temp.yama('public.beceri_at(uuid,uuid,text,integer,boolean)',
   'from ozel.ejderha_nisani(v_ms) n;',
   'from ozel.ejderha_nisani(case when v_oto then ((hashtext(p_cihaz)::bigint & 2147483647) % 12000)::integer else v_ms end) n;');
+
+-- ===========================================================================
+-- 0080_ejderha_rotalari.sql
+-- ===========================================================================
+
+-- 0080: Ejderha nişanı her atışta farklı rotada ve daha hızlı (v0.97)
+-- Nişan herkes için ve her soruda aynı yolu izliyordu; yol ezberlenince kafadan vurmak kolaylaştı. Artık beceri_baslat atış kaydına
+-- 0-12543 arası rastgele bir tohum (beceri_atislari.tohum) yazar ve telefona bildirir. Tohum yatay ve dikey salınım hızlarını,
+-- başlangıç evrelerini ve yatay yönü değiştirir (12544 farklı rota). Hız da arttı: 1,4 kat ile başlar, 12. saniyede 2 kat.
+-- Sunucu atış anını (ms) ve kaydın tohumunu kullanarak noktayı kendisi hesaplar; istemci yalnız ekranı çizer.
+-- src/lib/ejderhaVurus.ts ejderhaNisani ile aynı formül; uyum vektörleri src/lib/ejderhaUyum.json.
+-- Eski tek parametreli ozel.ejderha_nisani(integer) kaldırılır; beceri_at ve beceri_baslat gövdeleri yamayla güncellenir.
+-- Süresi dolan (otomatik) atışın dağılımı 0079'daki gibi cihaz kimliğinden türer, yalnız artık kaydın tohumuyla birlikte kullanılır.
+
+alter table public.beceri_atislari add column if not exists tohum integer;
+
+create or replace function ozel.ejderha_nisani(p_ms integer, p_tohum integer)
+returns table (x double precision, y double precision)
+language sql
+immutable
+set search_path = ''
+as $$
+  select 0.5 + k.yon * (0.42 * sin(k.u / k.fx + k.px) * cos(k.u / 1800.0::double precision) + 0.06 * sin(k.u / k.fx2)),
+         0.5 + 0.38 * sin(k.u / k.fy + k.py) + 0.07 * sin(k.u / k.fy2)
+  from (
+    select p_ms::double precision * (1.4::double precision + p_ms::double precision / 20000.0::double precision) as u,
+           (420 + (s.s % 7) * 35)::double precision as fx,
+           (600 + ((s.s / 7) % 7) * 50)::double precision as fy,
+           (((s.s / 49) % 16)::double precision * 0.4::double precision) as px,
+           (((s.s / 784) % 16)::double precision * 0.4::double precision) as py,
+           (260 + (s.s % 5) * 25)::double precision as fx2,
+           (340 + ((s.s / 5) % 5) * 25)::double precision as fy2,
+           (case when s.s % 2 = 0 then 1 else -1 end)::double precision as yon
+    from (select abs(coalesce(p_tohum, 0)) % 12544 as s) s
+  ) k
+$$;
+revoke all on function ozel.ejderha_nisani(integer, integer) from public;
+
+create or replace function pg_temp.yama(p_fn text, p_eski text, p_yeni text)
+returns void
+language plpgsql
+as $$
+declare
+  v_tanim text;
+begin
+  v_tanim := pg_get_functiondef(p_fn::regprocedure);
+  if position(p_yeni in v_tanim) > 0 then
+    return;
+  end if;
+  if position(p_eski in v_tanim) = 0 then
+    raise exception 'yama: eski metin % icinde bulunamadi: %', p_fn, left(p_eski, 80);
+  end if;
+  execute replace(v_tanim, p_eski, p_yeni);
+end;
+$$;
+
+-- beceri_baslat: atış kaydı açılırken tohum seçilir ve telefona döner
+select pg_temp.yama('public.beceri_baslat(uuid,text)', '(session_id, step_id, cihaz_id, oyun, beceri)', '(session_id, step_id, cihaz_id, oyun, beceri, tohum)');
+select pg_temp.yama('public.beceri_baslat(uuid,text)', 'values (p_session, r.adim, p_cihaz, r.mod, v_beceri)', 'values (p_session, r.adim, p_cihaz, r.mod, v_beceri, floor(random() * 12544)::integer)');
+select pg_temp.yama('public.beceri_baslat(uuid,text)', '''atildi'', v_a.atildi is not null,', '''tohum'', coalesce(v_a.tohum, 0), ''atildi'', v_a.atildi is not null,');
+
+-- beceri_at: nokta kaydın tohumuyla hesaplanır
+select pg_temp.yama('public.beceri_at(uuid,uuid,text,integer,boolean)',
+  'else v_ms end) n;',
+  'else v_ms end, coalesce(v_a.tohum, 0)) n;');
+
+drop function ozel.ejderha_nisani(integer);
+
+-- ===========================================================================
+-- 0081_roket_zorlugu.sql
+-- ===========================================================================
+
+-- 0081: Roket yarışı daha zor ve daha çekişmeli (v0.97)
+-- Sorun: bitiş çizgisi "doğru sayısı" olarak (soruların %70'i, en az 3) tanımlıydı, ama bir soruda 1 + 1 (hızlı) + 0,75 (turbo) = 2,75 itki
+-- kazanılabildiği için iyi bir oyuncu 4 soruluk bir oyunda 2. soruda bitiriyordu. Değişiklikler:
+--   * Pist itkiyle ölçülür ve uzundur: soru sayısı x 1,1 / 1,4 / 1,8 (kolay / orta / zor), en az 8. Bir soruda en çok 3,75 itki
+--     kazanıldığından hiç kimse 2 soruda bitiremez; orta zorlukta en iyi oyuncu bile sorunun yarısından önce varamaz.
+--   * Seri bonusu: arka arkaya 3. doğrudan itibaren +0,5, 5. doğrudan itibaren +1 (yanlış ya da cevapsız seriyi sıfırlar).
+--   * Yanlış ya da cevapsız soru -0,5 itki götürür (0'ın altına inmez); motor arızası (ertesi doğru ilerletmez) aynen durur.
+--   * Turbo ibresi zorlaştı: her atışın turu tohumdan 1000-1400 ms (eskiden sabit 1500), ibre süre ilerledikçe hızlanır
+--     (w = ms + ms^2 / 24000) ve yeşil bölge merkezden +-7 (eskiden +-8; iyi +-16, hafif +-28).
+-- src/lib/roket.ts ve src/lib/ejderhaVurus.ts ile aynı formüller; uyum vektörleri src/lib/ejderhaUyum.json.
+-- 0080'deki beceri_atislari.tohum sütununa dayanır (turbo turu oradan seçilir).
+
+create or replace function ozel.turbo_konumu(p_ms integer, p_tohum integer)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select ((case when k.k < k.yarim then k.k else k.tur - k.k end) * 100 + k.yarim / 2) / k.yarim
+  from (
+    select t.tur, t.tur / 2 as yarim, (p_ms + (p_ms::bigint * p_ms / 24000)::integer) % t.tur as k
+    from (select 1000 + (abs(coalesce(p_tohum, 0)) % 5) * 100 as tur) t
+  ) k
+$$;
+revoke all on function ozel.turbo_konumu(integer, integer) from public;
+
+create or replace function ozel.turbo_gucu(p_konum integer)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select case when abs(least(100, greatest(0, p_konum)) - 50) <= 7 then 100
+              when abs(least(100, greatest(0, p_konum)) - 50) <= 16 then 75
+              when abs(least(100, greatest(0, p_konum)) - 50) <= 28 then 50 else 15 end
+$$;
+
+create or replace function pg_temp.yama(p_fn text, p_eski text, p_yeni text)
+returns void
+language plpgsql
+as $$
+declare
+  v_tanim text;
+begin
+  v_tanim := pg_get_functiondef(p_fn::regprocedure);
+  if position(p_yeni in v_tanim) > 0 then
+    return;
+  end if;
+  if position(p_eski in v_tanim) = 0 then
+    raise exception 'yama: eski metin % icinde bulunamadi: %', p_fn, left(p_eski, 80);
+  end if;
+  execute replace(v_tanim, p_eski, p_yeni);
+end;
+$$;
+
+-- beceri_at: turbo gücü kaydın tohumuyla hesaplanır
+select pg_temp.yama('public.beceri_at(uuid,uuid,text,integer,boolean)', 'ozel.turbo_konumu(v_ms)', 'ozel.turbo_konumu(v_ms, coalesce(v_a.tohum, 0))');
+drop function ozel.turbo_konumu(integer);
+
+create or replace function ozel.roket_ilerleme(p_session uuid, p_cihaz text, p_once uuid default null)
+returns table (r_ilerleme numeric, r_bitirdi integer, r_hedef integer)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_tur      uuid;
+  v_aktif    uuid;
+  v_durum    text;
+  v_zor      text;
+  v_toplam   integer;
+  v_hedef    integer;
+  v_ilerleme numeric := 0;
+  v_bitirdi  integer := null;
+  v_ariza    boolean := false;
+  v_seri     integer := 0;
+  v_k        integer := 0;
+  r          record;
+begin
+  select s.aktif_tur, s.aktif_adim, s.soru_durum, s.oyun_zorluk into v_tur, v_aktif, v_durum, v_zor from public.sessions s where s.id = p_session;
+  select count(*)::integer into v_toplam
+  from public.lesson_steps st join public.sessions s on s.id = p_session
+  where st.lesson_id = s.lesson_id and st.tur = 'soru' and st.tur_id is not distinct from v_tur;
+  -- Pist: soru sayısı x yüzde / 100 (tam sayı hesabı, TS roketHedefi ile aynı), en az 8
+  v_hedef := greatest(8, (v_toplam * (case v_zor when 'kolay' then 110 when 'zor' then 180 else 140 end) + 50) / 100);
+  for r in
+    select st.id, c.dogru, c.sure_ms, q.sure_sn, a.guc, a.otomatik, a.atildi
+    from public.sessions s
+    join public.lesson_steps st on st.lesson_id = s.lesson_id and st.tur = 'soru' and st.tur_id is not distinct from v_tur
+    join public.questions q on q.id = st.question_id
+    left join public.responses c on c.session_id = p_session and c.step_id = st.id and c.cihaz_id = p_cihaz
+    left join public.beceri_atislari a on a.session_id = p_session and a.step_id = st.id and a.cihaz_id = p_cihaz
+    where s.id = p_session
+      and (st.id is distinct from v_aktif or v_durum = 'sonuc')
+      and exists (select 1 from public.responses x where x.session_id = p_session and x.step_id = st.id)
+    order by st.sira, st.id
+  loop
+    exit when p_once is not null and r.id = p_once;
+    v_k := v_k + 1;
+    if v_bitirdi is not null then
+      continue;
+    end if;
+    if r.dogru is true then
+      if v_ariza then
+        v_ariza := false;
+      else
+        v_seri := v_seri + 1;
+        v_ilerleme := v_ilerleme + 1;
+        v_ilerleme := v_ilerleme + case when v_seri >= 5 then 1 when v_seri >= 3 then 0.5 else 0 end;
+        if r.sure_ms <= ozel.etkin_sure(p_session, r.sure_sn) * 1000 / 3 then
+          v_ilerleme := v_ilerleme + 1;
+        end if;
+        if r.atildi is not null and not coalesce(r.otomatik, false) then
+          v_ilerleme := v_ilerleme + case when r.guc >= 100 then 0.75 when r.guc >= 75 then 0.5 when r.guc >= 50 then 0.25 else 0 end;
+        end if;
+      end if;
+    else
+      v_ariza := true;
+      v_seri := 0;
+      v_ilerleme := greatest(0, v_ilerleme - 0.5);
+    end if;
+    v_ilerleme := round(v_ilerleme, 2);
+    if v_ilerleme >= v_hedef then
+      v_bitirdi := v_k;
+    end if;
+  end loop;
+  return query select v_ilerleme, v_bitirdi, v_hedef;
+end;
+$$;
+revoke all on function ozel.roket_ilerleme(uuid, text, uuid) from public;

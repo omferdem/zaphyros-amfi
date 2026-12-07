@@ -299,7 +299,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
         <span className="text-sm text-slate-300">
           Biten soru {d.oynanan} / {d.toplamSoru}
         </span>
-        <span className="text-sm text-slate-300">Bitiş çizgisi: {d.hedef} doğru</span>
+        <span className="text-sm text-slate-300" title="Doğru +1, hızlı +1, turbo en çok +0,75, 3 ve 5 seri +0,5 / +1; yanlış -0,5 ve motor arızası">Pist: {d.hedef} itki</span>
         <button className="ikincil-buton ml-auto !py-1.5 kucult-dugmesi" onClick={kucult}>
           Küçült
         </button>
@@ -325,7 +325,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
               }}
               className={`absolute -translate-y-1/2 transition-all duration-[1400ms] ease-out flex items-center ${aktifRaund && o.son === 1 ? 'roket-hizlan' : ''}`}
               style={{ left: `${4 + oran * 84}%`, top: `${8 + (serit / seritSayisi) * 84 + 4}%` }}
-              title={`${o.ad}: ${hasarYazi(o.ilerleme)} doğru`}
+              title={`${o.ad}: ${hasarYazi(o.ilerleme)} itki`}
             >
               <span className="roket-iz" style={{ width: `${Math.max(1, oran * 14)}vw` }} aria-hidden />
               <span className={`relative inline-block ${bitti ? 'roket-varti' : 'roket-ucus'}`}>
@@ -335,6 +335,11 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
                   <Gorsel ad={`roket-${adIndeksi(o.ad, 6)}.webp`} emoji={karakter(o.ad, ROKETLER)} className={n > 60 ? 'w-8 h-8' : n > 30 ? 'w-11 h-11' : 'w-14 h-14'} emojiClass={`${boy} inline-block`} />
                 </span>
               </span>
+              {o.seri >= 3 && !bitti && (
+                <span className="ml-1 text-xs font-extrabold text-amber-300" title={`${o.seri} doğru art arda: seri bonusu`} aria-label="Seri">
+                  🔥{o.seri}
+                </span>
+              )}
               {o.ariza && !bitti && (
                 <span className="ml-1 text-lg" title="Motor arızası: bu soruda ilerleyemez" aria-label="Motor arızası">
                   💨
@@ -381,7 +386,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
           </div>
         )}
       </div>
-      <p className="sahne-aciklama text-xs text-slate-500 text-center">Her doğru cevap roketi ileri iter; telefonda turbo ibresini yeşilde tutturan ek itki kazanır. Yanlış bilen yerinde kalır ve motoru arızalanır.</p>
+      <p className="sahne-aciklama text-xs text-slate-500 text-center">Doğru cevap roketi iter, hızlı cevap bir itki daha verir, telefonda turbo ibresini yeşilde tutturan ek itki kazanır. 3 ve 5 doğru art arda gelirse seri bonusu eklenir. Yanlış bilen yarım itki kaybeder ve motoru arızalanır.</p>
     </div>
   )
 }
@@ -418,7 +423,7 @@ function RoketFinali({ siralama, podyum, hedef }: { siralama: RoketDurumu['siral
                   <p className="text-xl font-bold">
                     {['🥇', '🥈', '🥉'][i]} {o.ad}
                   </p>
-                  <p className="text-xs text-slate-400">{o.bitirdi !== null ? `${o.bitirdi}. soruda vardı` : `${hasarYazi(o.ilerleme)} / ${hedef} doğru`}</p>
+                  <p className="text-xs text-slate-400">{o.bitirdi !== null ? `${o.bitirdi}. soruda vardı` : `${hasarYazi(o.ilerleme)} / ${hedef} itki`}</p>
                 </div>
               ))}
             </div>
@@ -463,7 +468,7 @@ function yedekNokta(): { x: number; y: number } {
   return { x: 0.52, y: 0.72 }
 }
 
-const hasarYazi = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1).replace('.', ','))
+const hasarYazi = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',')
 
 export function EjderhaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
   return (

@@ -161,6 +161,49 @@ const gizle = (s, gizli) =>
   }, gizli)
 
 const SENARYOLAR = {
+  // 13 yalnız istenince koşar (--senaryo 13): klavye ve sunum kumandası tuşları
+  async 13() {
+    const s = await sahneKur('13')
+    await yaz(s.id, { aktif_adim: s.adimlar[0].id })
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await perde.getByText('Gün sorusu 1?').first().waitFor({ timeout: 15000 })
+    const nerede = async () => {
+      await bekle(1200)
+      const o = await oturumOku(s.id)
+      return s.adimlar.findIndex((a) => a.id === o.aktif_adim) + 1
+    }
+    for (const [tus, beklenen] of [['ArrowRight', 2], ['ArrowLeft', 1], ['PageDown', 2], ['PageUp', 1], ['Space', 2], ['ArrowLeft', 1]]) {
+      await perde.keyboard.press(tus)
+      const n = await nerede()
+      denetle(`${tus} ${beklenen}. adıma götürür`, n === beklenen, `adım ${n}`)
+    }
+
+    // Videoya tıkladıktan sonra da tuşlar çalışır
+    const video = tamam(await hoca.from('lesson_steps').insert({ lesson_id: s.akis.id, sira: 10, tur: 'video', ayar: { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', baslik: 'Deneme videosu' } }).select('id').single())
+    await perde.reload()
+    await yaz(s.id, { aktif_adim: video.id })
+    const cerceve = perde.locator('iframe[title="Deneme videosu"]')
+    await cerceve.waitFor({ timeout: 15000 })
+    await bekle(2500)
+    await cerceve.click({ position: { x: 40, y: 40 } })
+    await bekle(1500)
+    await perde.keyboard.press('PageUp')
+    await bekle(1500)
+    const o = await oturumOku(s.id)
+    denetle('videoya tıkladıktan sonra kumanda çalışır', o.aktif_adim === s.adimlar[2].id)
+
+    // Oyun lobisinde "ileri" oyundan çıkarmaz
+    await yaz(s.id, { kumanda_istek: { tur: 'kahoot', paket: 'Gun', mod: 'zombi', adet: 6, zorluk: 'orta', sure: 0, lobi: true, t: Date.now() } })
+    await perde.getByRole('button', { name: /Başlat/ }).first().waitFor({ timeout: 20000 })
+    const once = await oturumOku(s.id)
+    await perde.locator('body').press('PageDown')
+    await perde.keyboard.press('ArrowRight')
+    await bekle(2500)
+    const sonra = await oturumOku(s.id)
+    denetle('oyun lobisinde ileri tuşu oyundan çıkarmaz', sonra.lesson_id === once.lesson_id && sonra.aktif_tur === once.aktif_tur && sonra.aktif_adim === once.aktif_adim)
+  },
+
   // 12 yalnız istenince koşar (--senaryo 12): hazırlık kontrolü, soru başı 3-2-1, FİNAL, lider bandı, final gerilimi, ses varsayılanı
   async 12() {
     const s = await sahneKur('12')

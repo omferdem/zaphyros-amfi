@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.101.1 (8 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Düzeltildi
+- Perdedeki not kutusuna yazarken boşluk ve ok tuşları artık slaytı kaydırmıyor.
+- Oyun lobisinde ve podyumda ileri/geri tuşları adım değiştirmiyor (lobide "ileri" oyundan atıp ders akışına geçirebiliyordu).
+- Videoya tıkladıktan sonra klavye ve sunum kumandası çalışmaya devam ediyor.
+- Menüdeki bir onay kutusu ya da kaydırıcı odaktayken kumanda çalışıyor.
+
+### Yapılmadı
+- Gerçek sunum kumandasıyla denenmedi; kumandaların gönderdiği PageDown/PageUp ve ok tuşları tarayıcıda denendi.
+
 ## v0.101.0 (8 Aralık 2026)
 Veritabanı değişikliği yok.
 

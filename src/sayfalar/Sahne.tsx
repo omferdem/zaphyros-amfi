@@ -27,6 +27,7 @@ import { dengeliSec, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/
 import PerdeNotu from '../bilesenler/PerdeNotu'
 import { oyunuAc, TAKIM_SECILEBILIR } from '../lib/oyunAc'
 import { yarimMi, yarimOku, yarimYaz, type YarimOyun } from '../lib/oyunDevam'
+import { adimTusu, yazidaMi } from '../lib/tuslar'
 import { zorlukBekleyenAl, zorlukBekleyenAyarla, zorlukOku, zorlukYaz, hizBekleyenAl, hizBekleyenAyarla, onerilenHiz, type Hiz } from '../lib/zorluk'
 import { GIZLI_KOD_ONEKI, oturumEtkinlikMi } from '../lib/etkinlik'
 import GirisEkrani, { Katilanlar } from '../bilesenler/GirisEkrani'
@@ -499,15 +500,16 @@ export default function Sahne() {
   const geri = useCallback(() => git(adimlar[aktifSira - 1]), [git, adimlar, aktifSira])
 
   // Klavye ve sunum kumandası (clicker): sağ ok, PageDown, boşluk ileri; sol ok, PageUp geri.
+  // Oyun lobisinde ve podyumda adım değişmez: "ileri" oyundan atıp ders akışına geçirmesin.
+  const tusKapali = !!lobi || finalAcik
   useEffect(() => {
     function tus(e: KeyboardEvent) {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return
-      if (['ArrowRight', 'PageDown', ' ', 'ArrowDown'].includes(e.key)) {
+      if (yazidaMi(e.target) || e.ctrlKey || e.metaKey || e.altKey) return
+      const yon = adimTusu(e)
+      if (yon) {
+        if (tusKapali) return
         e.preventDefault()
-        ileri()
-      } else if (['ArrowLeft', 'PageUp', 'ArrowUp'].includes(e.key)) {
-        e.preventDefault()
-        geri()
+        void (yon === 'ileri' ? ileri() : geri())
       } else if (e.key === 'k' || e.key === 'K') {
         setKodGoster((g) => !g)
       } else if (e.key === 'f' || e.key === 'F') {
@@ -518,7 +520,29 @@ export default function Sahne() {
     }
     window.addEventListener('keydown', tus)
     return () => window.removeEventListener('keydown', tus)
-  }, [ileri, geri])
+  }, [ileri, geri, tusKapali])
+
+  // Videoya tıklanınca klavye odağı oynatıcıda kalır ve kumanda çalışmaz; tıklama işlendikten sonra odak sahneye alınır
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined
+    const geriAl = () => {
+      clearTimeout(t)
+      t = setTimeout(() => {
+        const a = document.activeElement
+        if (a instanceof HTMLIFrameElement && !document.fullscreenElement?.matches('iframe')) {
+          a.blur()
+          window.focus()
+        }
+      }, 400)
+    }
+    window.addEventListener('blur', geriAl)
+    document.addEventListener('fullscreenchange', geriAl)
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('blur', geriAl)
+      document.removeEventListener('fullscreenchange', geriAl)
+    }
+  }, [])
 
   /** Akış seçici: yoklama ekranı (akışsız) ya da bir akış; akış seçilince ilk adımı açılır. Yoklama akıştan bağımsız kalır. */
   async function akisSec(deger: string) {

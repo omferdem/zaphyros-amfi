@@ -7,6 +7,7 @@ import { geridekiVar } from '../lib/geride'
 import { supabase } from '../lib/supabase'
 import type { Adim, Ders, DersDurumu, Oturum, PuanSatiri, Sunum } from '../lib/tipler'
 import { bitirOnayi, oturumGetir, oturumYokla, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
+import { aracCubuguSigdir } from '../lib/aracCubugu'
 import Konfeti from '../bilesenler/Konfeti'
 import Halka from '../bilesenler/Halka'
 import SureAyari from '../bilesenler/SureAyari'
@@ -330,6 +331,14 @@ export default function Sahne() {
       .catch(() => setAkislar([]))
   }, [icerikId])
   const aktifTur = oturum?.aktif_tur ?? null
+  // Oyun sonu podyumu açıkken sayfa yenilenirse podyum geri gelir (hoca kapatınca unutulur)
+  const finalAnahtari = aktifTur ? `zapedu_final_${aktifTur}` : null
+  useEffect(() => {
+    if (finalAnahtari && sessionStorage.getItem(finalAnahtari) === '1') setFinalAcik(true)
+  }, [finalAnahtari])
+  useEffect(() => {
+    if (finalAnahtari && finalAcik) sessionStorage.setItem(finalAnahtari, '1')
+  }, [finalAnahtari, finalAcik])
   useEffect(() => {
     if (!akisId) {
       setAdimlar([])
@@ -826,7 +835,7 @@ export default function Sahne() {
   const etkinlikMi = oturumEtkinlikMi(oturum)
 
   const araclar = (
-    <div className="flex w-full min-w-0 flex-nowrap items-center gap-1.5 [&_button]:whitespace-nowrap [&_button]:shrink-0 [&_button]:!py-1 [&_button]:!min-h-10 [&_button]:!min-w-10 [&_summary]:!py-1 [&_summary]:!min-h-10 [&_summary]:!min-w-10 [&_summary]:flex [&_summary]:items-center [&_summary]:justify-center">
+    <div ref={aracCubuguSigdir} className="flex w-full min-w-0 flex-nowrap items-center gap-1.5 [&_button]:whitespace-nowrap [&_button]:shrink-0 [&_button]:!py-1 [&_button]:!min-h-10 [&_button]:!min-w-10 [&_summary]:!py-1 [&_summary]:!min-h-10 [&_summary]:!min-w-10 [&_summary]:flex [&_summary]:items-center [&_summary]:justify-center">
       <span
         data-denetim="mod"
         className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide whitespace-nowrap hidden @[900px]:inline ${etkinlikMi ? 'border-fuchsia-300/60 text-fuchsia-200' : 'border-emerald-300/60 text-emerald-200'}`}
@@ -892,27 +901,27 @@ export default function Sahne() {
       ) : (
         <>
           <button className="ikincil-buton" onClick={() => tekAc('kahoot')} title="Zapoot: bireysel ya da takım, hızlı bilgi yarışması">
-            🎮<span className="hidden @[1180px]:inline"> Zapoot</span>
+            🎮<span data-etiket="2" className="hidden @[1180px]:inline"> Zapoot</span>
           </button>
           <button className="ikincil-buton" onClick={() => tekAc('oyun')} title="Oyunlar: zombi, roket, halat, kale ve daha fazlası">
-            🕹️<span className="hidden @[1180px]:inline"> Oyunlar</span>
+            🕹️<span data-etiket="2" className="hidden @[1180px]:inline"> Oyunlar</span>
           </button>
           <button className="ikincil-buton" onClick={() => tekAc('quiz')} title="Ciddi quizi başlat; bitince sonuçlar açıklanır">
-            📝<span className="hidden @[1180px]:inline"> Quiz</span>
+            📝<span data-etiket="2" className="hidden @[1180px]:inline"> Quiz</span>
           </button>
         </>
       )}
       <button className="ikincil-buton" onClick={() => setNotAcik((a) => !a)} title="Not al: şubenin not defterine kaydedilir">
-        📓<span className="hidden @[1180px]:inline"> Not</span>
+        📓<span data-etiket="1" className="hidden @[1180px]:inline"> Not</span>
       </button>
       <button className="ikincil-buton" onClick={() => setCizimModu((m) => (m === 'tahta' ? 'kapali' : 'tahta'))} title="Boş tahta aç (beyaz ya da kara)">
-        🖍️<span className="hidden @[1180px]:inline"> Tahta</span>
+        🖍️<span data-etiket="1" className="hidden @[1180px]:inline"> Tahta</span>
       </button>
       <button className="ikincil-buton" onClick={() => setCizimModu((m) => (m === 'kalem' ? 'kapali' : 'kalem'))} title="Kalem: slaytın üstüne yaz ve çiz">
-        ✏️<span className="hidden @[1180px]:inline"> Kalem</span>
+        ✏️<span data-etiket="1" className="hidden @[1180px]:inline"> Kalem</span>
       </button>
       <button className="ikincil-buton" onClick={() => setCizimModu((m) => (m === 'lazer' ? 'kapali' : 'lazer'))} title="Lazer: yalnızca kırmızı nokta, çizmez; videoya ve düğmelere tıklanır (L tuşu)">
-        🔴<span className="hidden @[1180px]:inline"> Lazer</span>
+        🔴<span data-etiket="1" className="hidden @[1180px]:inline"> Lazer</span>
       </button>
       {adimlar.length > 0 && (
         <>
@@ -938,7 +947,7 @@ export default function Sahne() {
       <button className="ikincil-buton" onClick={() => tekAc('kumanda')} title="Kumanda: telefondan yönetmek için karekod" aria-label="Kumanda">
         📱
       </button>
-      <span className="hidden @[1100px]:block"><DersSayaci oturum={oturum.id} /></span>
+      <span data-etiket="3" className="hidden @[1100px]:block"><DersSayaci oturum={oturum.id} /></span>
       {oturum.sure_ezme ? (
         <span data-denetim="sure-rozeti-arac" className="rounded-full bg-fuchsia-600/80 px-2 py-1 text-xs font-bold whitespace-nowrap" title={`Süre: ${oturum.sure_ezme} sn (hoca ayarı); ⋯ menüsünden değiştirilir`}>
           ⏱ {oturum.sure_ezme} sn
@@ -1049,7 +1058,7 @@ export default function Sahne() {
         <button className="rounded-xl bg-amber-400 text-slate-950 font-bold text-sm px-3" onClick={() => void kodYoklamaAyarla(0)} title="Kodla yoklama açık. Kapatmak için dokun">
           ⌨ {yoklamaOzeti.kod_kalan_sn === null ? '' : `${kalanYazisi(yoklamaOzeti.kod_kalan_sn)} · `}
           {yoklamaOzeti.kod_sayi}
-          <span className="hidden @[1180px]:inline"> kodla · Kapat</span>
+          <span data-etiket="1" className="hidden @[1180px]:inline"> kodla · Kapat</span>
         </button>
       )}
       <button className="tehlike-buton whitespace-nowrap" onClick={dersiBitir} title={etkinlikMi ? 'Etkinliği bitir' : 'Dersi bitir'}>
@@ -1213,7 +1222,10 @@ export default function Sahne() {
           {geriAl.kural && <p className="rounded-2xl bg-slate-950/90 border border-white/15 px-4 py-2 text-center font-bold text-lg" data-denetim="kural">{geriAl.kural}</p>}
         </div>
       )}
-      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} beceri={zapootOyunu === 'nisan' ? 'nisan' : hedefBicimiMi(zapootOyunu) ? 'hedef' : null} kavga={zapootOyunu === 'kavga'} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={() => setFinalAcik(false)} />}
+      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} beceri={zapootOyunu === 'nisan' ? 'nisan' : hedefBicimiMi(zapootOyunu) ? 'hedef' : null} kavga={zapootOyunu === 'kavga'} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={() => {
+        if (finalAnahtari) sessionStorage.removeItem(finalAnahtari)
+        setFinalAcik(false)
+      }} />}
       {quizAcik && icerikId && <QuizPaneli dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
       <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="perde" />

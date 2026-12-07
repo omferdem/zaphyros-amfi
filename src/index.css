@@ -697,3 +697,10 @@ body::after {
 [data-kalite='dusuk'] :is(.arena-savasci, .arena-savasci .karakter-canli) {
   animation: none;
 }
+
+/* Sahne araç çubuğu sığdırma kademeleri (src/lib/aracCubugu.ts) */
+[data-sikisik='1'] [data-etiket='1'],
+[data-sikisik='2'] :is([data-etiket='1'], [data-etiket='2']),
+[data-sikisik='3'] :is([data-etiket='1'], [data-etiket='2'], [data-etiket='3']) { display: none !important; }
+[data-sikisik='3'] > :is(button, details > summary) { padding-inline: 0.4rem !important; }
+[data-sikisik='3'] { gap: 0.25rem; }

@@ -1,0 +1,540 @@
+#!/usr/bin/env node
+// Ders günü senaryoları (v0.98, hoca gözüyle 10 senaryo). Yerel üretim derlemesi + canlı veritabanı; test hocasıyla
+// "TEST-BOT Gun" verisi kurar ve siler. DERS SAATİ DIŞINDA koşulur (10. senaryo 251 sanal oyuncu yazar).
+// Kullanım: node scripts/ders-gunu-testi.mjs [--senaryo 1,2,5] [--hazir] [--etiket v0.98]
+import { chromium } from '@playwright/test'
+import { createClient } from '@supabase/supabase-js'
+import { spawn, execSync } from 'node:child_process'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import { randomUUID } from 'node:crypto'
+
+const KOK = join(dirname(fileURLToPath(import.meta.url)), '..')
+const AYAR = JSON.parse(readFileSync(join(KOK, 'public', 'ayarlar.json'), 'utf8'))
+const arg = (a, v) => {
+  const i = process.argv.indexOf(`--${a}`)
+  return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : v
+}
+const SECILEN = arg('senaryo', '1,2,3,4,5,6,7,8,9,10').split(',').map(Number)
+const ETIKET = arg('etiket', 'v0.98')
+const CIKTI = join(KOK, 'denetim', ETIKET, 'ders-gunu')
+mkdirSync(CIKTI, { recursive: true })
+const SIFRE = readFileSync(join(KOK, 'denetim', '.gizli-sifre'), 'utf8').trim()
+const PORT = 4195
+const BASE = `http://localhost:${PORT}/`
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms))
+const hoca = createClient(AYAR.supabaseUrl, AYAR.supabaseKey, { auth: { persistSession: false } })
+const anon = createClient(AYAR.supabaseUrl, AYAR.supabaseKey, { auth: { persistSession: false } })
+const tamam = ({ data, error }) => {
+  if (error) throw error
+  return data
+}
+
+const sonuclar = []
+let senaryoNo = 0
+function denetle(ad, gecti, not = '') {
+  sonuclar.push({ senaryo: senaryoNo, ad, gecti: !!gecti, not })
+  console.log(gecti ? 'GEÇTİ' : 'KALDI', `${senaryoNo}.`, ad, not)
+}
+/** Uygulamada olmayan bir yol: hata değil, rapora "yok" diye yazılır */
+function yok(ad, not) {
+  sonuclar.push({ senaryo: senaryoNo, ad, gecti: null, not })
+  console.log('YOK  ', `${senaryoNo}.`, ad, not)
+}
+
+async function temizle() {
+  const { data } = await hoca.from('courses').select('id, subject_id').like('ad', 'TEST-BOT Gun%')
+  for (const d of data ?? []) await hoca.from('courses').delete().eq('id', d.id)
+  for (const d of data ?? []) await hoca.from('subjects').delete().eq('id', d.subject_id)
+  await hoca.from('terms').delete().eq('ad', 'TEST-GUN')
+}
+
+let tarayici
+let girisOturumu
+const sayfaHatalari = []
+const acikBaglamlar = []
+async function sayfaAc(w, h, { girisli = false, indirme = false } = {}) {
+  const b = await tarayici.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500, acceptDownloads: indirme })
+  acikBaglamlar.push(b)
+  if (girisli) {
+    const anahtar = `sb-${new URL(AYAR.supabaseUrl).hostname.split('.')[0]}-auth-token`
+    await b.addInitScript(
+      ([k, v]) => {
+        localStorage.setItem(k, v)
+        localStorage.setItem('amfi_oto_ileri', '0')
+        localStorage.setItem('amfi_oto_gec', '0')
+      },
+      [anahtar, JSON.stringify(girisOturumu)],
+    )
+  }
+  const s = await b.newPage()
+  s.on('pageerror', (e) => sayfaHatalari.push(`${senaryoNo}: ${e.message}`))
+  return s
+}
+
+const gorunur = (yer, ms = 10000) =>
+  yer
+    .first()
+    .waitFor({ state: 'visible', timeout: ms })
+    .then(() => true)
+    .catch(() => false)
+const oturumOku = async (id) => tamam(await hoca.from('sessions').select('bitti, yoklama_acik, lesson_id, aktif_adim, soru_durum, aktif_tur').eq('id', id).single())
+const yaz = async (id, degisiklik) => tamam(await hoca.from('sessions').update(degisiklik).eq('id', id).select('id'))
+const kodAl = async (id) => tamam(await hoca.rpc('ders_kodu', { p_session: id })).kod
+const yoklamaSayisi = async (id) => tamam(await hoca.from('attendance').select('student_id').eq('session_id', id)).length
+
+/** Her senaryonun kendi şubesi: 4 öğrenci, 6 soruluk paket, 3 soru adımlı akış, bir oturum */
+async function sahneKur(ek, oturumEk = {}) {
+  const ders = tamam(await hoca.from('courses').insert({ ad: `TEST-BOT Gun ${ek}`, donem: 'TEST-GUN' }).select('id, subject_id').single())
+  tamam(await hoca.from('students').insert([1, 2, 3, 4].map((i) => ({ course_id: ders.id, ogrenci_no: `90${i}`, ad_soyad: `Deneme Öğrenci${i}` }))).select('id'))
+  const sorular = tamam(
+    await hoca
+      .from('questions')
+      .insert(Array.from({ length: 6 }, (_, i) => ({ subject_id: ders.subject_id, soru: `Gün sorusu ${i + 1}?`, dogru: `Doğru ${i + 1}`, yanlislar: ['Bir', 'İki', 'Üç'], sure_sn: 90, ek: { paket: 'Gun' } })))
+      .select('id'),
+  )
+  const akis = tamam(await hoca.from('lessons').insert({ subject_id: ders.subject_id, ad: 'Gün Akışı', sira: 0 }).select('id').single())
+  const adimlar = tamam(await hoca.from('lesson_steps').insert(sorular.slice(0, 3).map((q, i) => ({ lesson_id: akis.id, sira: i, tur: 'soru', question_id: q.id }))).select('id, sira'))
+  adimlar.sort((a, b) => a.sira - b.sira)
+  const o = tamam(await hoca.from('sessions').insert({ course_id: ders.id, lesson_id: akis.id, baslik: `Gün ${ek}`, yoklama_acik: false, ...oturumEk }).select('id').single())
+  return { ders, akis, adimlar, id: o.id }
+}
+
+/** Kumanda isteğiyle oyun başlatır; perde açık olmalı. Gizli oyun akışı yazılana kadar bekler. */
+async function oyunBaslat(s, mod) {
+  const once = await oturumOku(s.id)
+  await yaz(s.id, { kumanda_istek: { tur: 'kahoot', paket: 'Gun', mod, adet: 6, zorluk: 'orta', sure: 0, t: Date.now() } })
+  for (let i = 0; i < 30; i++) {
+    await bekle(500)
+    const o = await oturumOku(s.id)
+    if (o.lesson_id !== once.lesson_id && o.aktif_adim) return o
+  }
+  throw new Error(`${mod} oyunu başlamadı`)
+}
+
+async function sanalOyuncular(oturum, n, eszamanli = 5) {
+  const cihazlar = Array.from({ length: n }, () => randomUUID())
+  let katilan = 0
+  for (let i = 0; i < n; i += eszamanli) {
+    await Promise.all(
+      cihazlar.slice(i, i + eszamanli).map(async (c, k) => {
+        const { data, error } = await anon.rpc('takma_ad_al', { p_session: oturum, p_cihaz: c, p_ad: `Sanal ${i + k + 1}` })
+        if (!error && !data?.hata) katilan++
+      }),
+    )
+  }
+  return { cihazlar, katilan }
+}
+async function sanalCevaplar(oturum, cihazlar, eszamanli = 5) {
+  const dogru = (await anon.rpc('test_dogru_index', { p_session: oturum })).data?.dogru_index ?? 0
+  let kabul = 0
+  const sonHata = []
+  for (let i = 0; i < cihazlar.length; i += eszamanli) {
+    await Promise.all(
+      cihazlar.slice(i, i + eszamanli).map(async (c, k) => {
+        const { data, error } = await anon.rpc('cevap_ver', { p_session: oturum, p_cihaz: c, p_secim: (i + k) % 3 ? dogru : (dogru + 1) % 4 })
+        if (!error && !data?.hata) kabul++
+        else sonHata[0] = error?.message ?? data?.hata
+      }),
+    )
+  }
+  return { kabul, hata: sonHata[0] }
+}
+
+/** Telefon: ders koduyla ve öğrenci numarasıyla girer */
+async function telefonKatil(kod, no) {
+  const t = await sayfaAc(390, 844)
+  await t.goto(`${BASE}#/katil?kod=${kod}`)
+  const kutu = t.getByPlaceholder('Öğrenci numarası')
+  await kutu.waitFor({ timeout: 15000 })
+  await kutu.fill(no)
+  await t.getByRole('button', { name: 'Katıl', exact: true }).click()
+  await t.getByText('olarak girdin').first().waitFor({ timeout: 15000 })
+  return t
+}
+const gizle = (s, gizli) =>
+  s.evaluate((g) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (g ? 'hidden' : 'visible') })
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => g })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, gizli)
+
+const SENARYOLAR = {
+  async 1() {
+    const s = await sahneKur('1', { yoklama_acik: true, lesson_id: null })
+    const perde = await sayfaAc(1920, 1080, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    const qr = perde.locator('img[alt="Yoklama QR kodu"]').locator('visible=true').first()
+    await qr.waitFor({ timeout: 15000 })
+    const ilk = await qr.getAttribute('src')
+    await bekle(8000)
+    denetle('karekod 8 sn içinde değişti (pencere 6 sn)', ilk !== (await qr.getAttribute('src')))
+    await yaz(s.id, { yoklama_acik: false })
+    const t = await telefonKatil(await kodAl(s.id), '901')
+    await bekle(1500)
+    denetle('yoklama kapalıyken kodla gelen derse girer', await gorunur(t.getByText('olarak girdin')))
+    denetle('kodla gelen yoklamaya yazılmaz', (await yoklamaSayisi(s.id)) === 0)
+  },
+
+  async 2() {
+    const s = await sahneKur('2', { yoklama_acik: true })
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    await perde.reload()
+    denetle('lobi (yoklama ekranı) yenilenince karekod görünür', await gorunur(perde.locator('img[alt="Yoklama QR kodu"]')))
+
+    await yaz(s.id, { yoklama_acik: false, aktif_adim: s.adimlar[0].id })
+    await bekle(2000)
+    await perde.reload()
+    let o = (await bekle(3000), await oturumOku(s.id))
+    denetle('soru ortasında yenileme: aynı soru, süre sürüyor', (await gorunur(perde.getByText('Gün sorusu 1?'))) && o.aktif_adim === s.adimlar[0].id && o.soru_durum !== 'sonuc')
+
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    await bekle(2000)
+    await perde.reload()
+    o = (await bekle(3000), await oturumOku(s.id))
+    denetle('sonuç ekranında yenileme: sonuç açık kalır', (await gorunur(perde.getByText('✓'))) && o.soru_durum === 'sonuc')
+
+    await oyunBaslat(s, 'roket')
+    await bekle(3000)
+    await perde.reload()
+    await bekle(4000)
+    const sahne = perde.locator('[data-denetim="sahne"]')
+    denetle('oyun başında (oyuncu yok) yenileme: boş pist tam ekran açılmaz', (await sahne.count()) === 0)
+
+    const { cihazlar } = await sanalOyuncular(s.id, 6)
+    await sanalCevaplar(s.id, cihazlar)
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    denetle('oyuncu gelince büyük sahne açılır', await gorunur(sahne, 15000))
+    await perde.reload()
+    denetle('oyun ortasında yenileme: sahne geri gelir', await gorunur(sahne, 15000))
+    await perde.getByRole('button', { name: 'Küçült' }).first().click()
+    await bekle(1000)
+    await perde.reload()
+    await bekle(5000)
+    denetle('"Küçült" tercihi yenilemede korunur', (await sahne.count()) === 0)
+
+    await perde.getByRole('button', { name: /Bitir/ }).filter({ hasText: '🏁' }).click()
+    const podyum = perde.getByRole('button', { name: 'Tümünü göster' })
+    denetle('oyun bitirilince podyum açılır', await gorunur(podyum, 20000))
+    await perde.screenshot({ path: join(CIKTI, '2-oyun-sonu.png') })
+    await perde.reload()
+    denetle('oyun sonunda yenileme: podyum geri gelir', await gorunur(podyum, 20000))
+    await perde.screenshot({ path: join(CIKTI, '2-oyun-sonu-yenileme.png') })
+    o = await oturumOku(s.id)
+    denetle('oyun sonunda yenileme: oyun durumu korunur', o.lesson_id !== s.akis.id)
+  },
+
+  async 3() {
+    const s = await sahneKur('3')
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    const t = await telefonKatil(await kodAl(s.id), '901')
+    const oyun = await oyunBaslat(s, 'ejderha')
+    denetle('telefon soruyu görür', await gorunur(t.getByRole('radio'), 15000))
+    await gizle(t, true)
+    await t.context().setOffline(true)
+    const adimlar = tamam(await hoca.from('lesson_steps').select('id, sira').eq('lesson_id', oyun.lesson_id).order('sira'))
+    const sira = adimlar.findIndex((a) => a.id === oyun.aktif_adim)
+    await yaz(s.id, { aktif_adim: adimlar[sira + 1].id, soru_durum: 'acik' })
+    await bekle(5000)
+    await t.context().setOffline(false)
+    await gizle(t, false)
+    const soruMetni = tamam(await hoca.from('lesson_steps').select('questions(soru)').eq('id', adimlar[sira + 1].id).single()).questions.soru
+    denetle('kilit / sekme dönüşünde telefon güncel soruyu gösterir', soruMetni && (await gorunur(t.getByText(soruMetni), 20000)), soruMetni)
+    await t.getByRole('radio').filter({ hasText: 'Doğru' }).first().click()
+    await bekle(1500)
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    const atis = t.locator('[data-denetim="ejderha-atis"]')
+    denetle('doğru cevaptan sonra beceri (atış) ekranı açılır', await gorunur(atis, 20000))
+    await gizle(t, true)
+    await bekle(2000)
+    await gizle(t, false)
+    denetle('sekme dönüşünde atış ekranı ya da sonucu durur', await gorunur(t.locator('[data-denetim^="ejderha-"], [data-denetim^="atis-"]')))
+    await t.reload()
+    const geri = t.locator('[data-denetim^="ejderha-"], [data-denetim^="atis-"]')
+    denetle('telefon yenilenince beceri aşaması doğru durumda döner', await gorunur(geri, 20000), await geri.first().getAttribute('data-denetim').catch(() => ''))
+  },
+
+  async 4() {
+    const s = await sahneKur('4')
+    await yaz(s.id, { aktif_adim: s.adimlar[1].id })
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await perde.getByText('Gün sorusu 2?').first().waitFor({ timeout: 15000 })
+    await perde.context().setOffline(true)
+    const uyari = perde.getByRole('alert').filter({ hasText: 'İnternet bağlantısı yok' })
+    denetle('internet kopunca uyarı bandı çıkar', await gorunur(uyari, 6000))
+    await bekle(12000)
+    await perde.screenshot({ path: join(CIKTI, '4-kopuk.png') })
+    await perde.context().setOffline(false)
+    await bekle(8000)
+    await perde.screenshot({ path: join(CIKTI, '4-geri-geldi.png') })
+    denetle('bağlantı gelince bant kaybolur', (await uyari.count()) === 0 && (await perde.getByText(/Bağlantı sorunu/).count()) === 0)
+    denetle('aynı soru korunur', (await perde.getByText('Gün sorusu 2?').count()) > 0 && (await oturumOku(s.id)).aktif_adim === s.adimlar[1].id)
+  },
+
+  async 5() {
+    const s = await sahneKur('5')
+    await yaz(s.id, { aktif_adim: s.adimlar[1].id })
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await perde.getByText('Gün sorusu 2?').first().waitFor({ timeout: 15000 })
+    const bitir = perde.locator('button[title="Dersi bitir"]')
+    await bitir.click()
+    const pencere = perde.locator('[data-denetim="pencere"]')
+    denetle('"Bitir" onay penceresi açar', await gorunur(pencere))
+    await pencere.getByRole('button', { name: /Vazgeç|İptal/ }).click()
+    await bekle(1000)
+    denetle('vazgeçince ders açık kalır', (await oturumOku(s.id)).bitti === null)
+    await bitir.click()
+    await pencere.getByRole('button', { name: 'Dersi bitir' }).click()
+    const yeniden = perde.getByRole('button', { name: 'Dersi yeniden aç' })
+    denetle('onaylayınca ders biter ve "Dersi yeniden aç" görünür', (await gorunur(yeniden)) && (await oturumOku(s.id)).bitti !== null)
+    await yeniden.click()
+    await bekle(2500)
+    const o = await oturumOku(s.id)
+    denetle('yeniden açınca kaldığı soruya döner', o.bitti === null && o.aktif_adim === s.adimlar[1].id && (await gorunur(perde.getByText('Gün sorusu 2?'))))
+
+    await oyunBaslat(s, 'zombi')
+    const geriAl = perde.getByRole('button', { name: /Geri al/ })
+    const vardi = await gorunur(geriAl, 6000)
+    if (vardi) await geriAl.click()
+    await bekle(3000)
+    const son = await oturumOku(s.id)
+    const turlar = tamam(await hoca.from('oyun_turlari').select('id').eq('session_id', s.id))
+    denetle('yanlış başlatılan oyun "↶ Geri al" ile kalkar, aynı adıma dönülür', vardi && son.lesson_id === s.akis.id && son.aktif_adim === s.adimlar[1].id && turlar.length === 0, `tur ${turlar.length}`)
+  },
+
+  async 6() {
+    const s = await sahneKur('6')
+    await yaz(s.id, { aktif_adim: s.adimlar[1].id })
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    await oyunBaslat(s, 'zombi')
+    const { cihazlar } = await sanalOyuncular(s.id, 4)
+    const { kabul } = await sanalCevaplar(s.id, cihazlar)
+    await bekle(5500)
+    await perde.getByRole('button', { name: /Derse dön/ }).click()
+    await bekle(3000)
+    const o = await oturumOku(s.id)
+    denetle('"Derse dön" kaldığı adıma döner', o.lesson_id === s.akis.id && o.aktif_adim === s.adimlar[1].id)
+    const cevaplar = tamam(await hoca.from('responses').select('cihaz_id').eq('session_id', s.id))
+    denetle('çıkılan oyunun cevapları saklanır', kabul > 0 && cevaplar.length === kabul, `${cevaplar.length}/${kabul}`)
+    yok('çıkılan oyuna geri dönme', 'Arayüzde böyle bir yol yok: "Derse dön" turu kapatır, tekrar açılan oyun baştan başlar.')
+  },
+
+  async 7() {
+    const bos = tamam(await hoca.from('courses').insert({ ad: 'TEST-BOT Gun Bos', donem: 'TEST-GUN' }).select('id, term_id').single())
+    const dolu = tamam(await hoca.from('courses').insert({ ad: 'TEST-BOT Gun Dolu', donem: 'TEST-GUN' }).select('id').single())
+    const ogrenciler = tamam(await hoca.from('students').insert(Array.from({ length: 250 }, (_, i) => ({ course_id: dolu.id, ogrenci_no: String(100001 + i), ad_soyad: `Deneme Kişi ${i + 1}` }))).select('id'))
+    for (let h = 1; h <= 5; h++) {
+      const o = tamam(await hoca.from('sessions').insert({ course_id: dolu.id, baslik: `Hafta ${h}`, hafta_no: h, yoklama_acik: false, bitti: new Date().toISOString() }).select('id').single())
+      tamam(await hoca.from('attendance').insert(ogrenciler.map((g) => ({ session_id: o.id, student_id: g.id, yontem: 'elle' }))).select('student_id'))
+    }
+    const s = await sayfaAc(1366, 900, { girisli: true, indirme: true })
+    const indir = async (dugme, ad) => {
+      const [d] = await Promise.all([s.waitForEvent('download', { timeout: 30000 }), dugme.click()])
+      const yol = join(CIKTI, ad)
+      await d.saveAs(yol)
+      return yol
+    }
+    const yukle = async (yol) => {
+      await s.goto(`${BASE}#/panel`)
+      await s.reload()
+      await s.getByText('Şube yedeğini geri yükle').click({ timeout: 15000 })
+      await s.getByLabel('Yedek dosyası').setInputFiles(yol)
+      await s.getByLabel('Hangi döneme?').selectOption({ label: 'TEST-GUN' })
+      await s.getByRole('button', { name: 'Yedeği yükle' }).click()
+      await s.locator('[data-denetim="pencere"]').getByRole('button', { name: 'Yükle', exact: true }).click()
+      const bilgi = s.getByText(/^Yüklendi:/)
+      await bilgi.waitFor({ timeout: 60000 })
+      return bilgi.innerText()
+    }
+
+    await s.goto(`${BASE}#/panel/ders/${bos.id}`)
+    const bosDosya = await indir(s.getByRole('button', { name: /Şubeyi yedekle/ }), 'bos.amfi-yedek')
+    const bosYedek = JSON.parse(readFileSync(bosDosya, 'utf8'))
+    denetle('boş şube yedeği iner', bosYedek.subeler.length === 1 && bosYedek.subeler[0].ogrenciler.length === 0)
+    await s.getByRole('button', { name: 'Yoklama raporu' }).click()
+    denetle('boş şubede rapor açıklama gösterir, hata vermez', await gorunur(s.getByText('Rapor için en az bir oturum gerekli')))
+    denetle('boş yedek geri yüklenir', /1 şube, 0 öğrenci/.test(await yukle(bosDosya)))
+
+    await s.goto(`${BASE}#/panel/ders/${dolu.id}`)
+    const doluDosya = await indir(s.getByRole('button', { name: /Şubeyi yedekle/ }), 'dolu.amfi-yedek')
+    const y = JSON.parse(readFileSync(doluDosya, 'utf8')).subeler[0]
+    const kayit = y.oturumlar.reduce((t, o) => t + o.yoklamalar.length, 0)
+    denetle('250 öğrencili şube yedeği eksiksiz (1000 satırı aşan yoklama)', y.ogrenciler.length === 250 && y.oturumlar.length === 5 && kayit === 1250, `${y.ogrenciler.length} öğrenci, ${y.oturumlar.length} oturum, ${kayit} yoklama`)
+    await s.getByRole('button', { name: 'Yoklama raporu' }).click()
+    await s.getByRole('button', { name: "Excel'e aktar" }).waitFor({ timeout: 20000 })
+    await bekle(3000)
+    const excel = await indir(s.getByRole('button', { name: "Excel'e aktar" }), 'yoklama.xlsx')
+    const { default: excelOku } = await import('read-excel-file/node')
+    const okunan = await excelOku(excel)
+    const satirlar = okunan[0]?.data ?? okunan
+    denetle('Excel dışa aktarımında 250 öğrencinin hepsi var', satirlar.filter((r) => String(r[1] ?? r[0]).startsWith('Deneme Kişi')).length === 250, `${satirlar.length} satır`)
+    const metin = await yukle(doluDosya)
+    denetle('250 öğrencili yedek geri yüklenir', /250 öğrenci, 5 oturum, 1250 yoklama/.test(metin), metin)
+  },
+
+  async 8() {
+    const s = await sahneKur('8', { yoklama_acik: true })
+    await yaz(s.id, { aktif_adim: s.adimlar[0].id })
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    await oyunBaslat(s, 'zombi')
+    await bekle(5500)
+    await perde.getByRole('button', { name: /Bitir/ }).filter({ hasText: '🏁' }).click()
+    await bekle(2000)
+    await perde.getByRole('button', { name: /Derse dön/ }).first().click()
+    await bekle(3000)
+    denetle('oyun bitirilip derse dönülür', (await oturumOku(s.id)).lesson_id === s.akis.id)
+    const kod = await kodAl(s.id)
+    await perde.locator('button[title="Dersi bitir"]').click()
+    await perde.locator('[data-denetim="pencere"]').getByRole('button', { name: 'Dersi bitir' }).click()
+    await bekle(2000)
+    let o = await oturumOku(s.id)
+    denetle('ders bitince yoklama da kapanır', o.bitti !== null && o.yoklama_acik === false)
+    const gec = (await anon.rpc('kodla_katil', { p_kod: kod, p_cihaz: randomUUID() })).data
+    denetle('biten derse kodla girilemez', !gec?.oturum || !!gec?.hata, JSON.stringify(gec))
+    const ertesi = await sayfaAc(1366, 768, { girisli: true })
+    await ertesi.goto(`${BASE}#/sahne/${s.id}`)
+    await ertesi.getByRole('button', { name: 'Dersi yeniden aç' }).click()
+    await bekle(2500)
+    o = await oturumOku(s.id)
+    denetle('ertesi gün yeniden açılır, yoklama kapalı kalır', o.bitti === null && o.yoklama_acik === false)
+    await ertesi.locator('summary[title^="Yoklama, kod"]').click()
+    await ertesi.getByRole('button', { name: /Yoklamayı aç/ }).click()
+    await bekle(2500)
+    denetle('yoklama menüden yeniden açılır', (await oturumOku(s.id)).yoklama_acik === true)
+  },
+
+  async 9() {
+    const s = await sahneKur('9')
+    await yaz(s.id, { aktif_adim: s.adimlar[0].id })
+    for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+      const perde = await sayfaAc(w, h, { girisli: true })
+      await perde.goto(`${BASE}#/sahne/${s.id}`)
+      await perde.getByText('Gün sorusu').first().waitFor({ timeout: 15000 })
+      await bekle(1500)
+      const bitir = await perde.locator('button[title="Dersi bitir"]').boundingBox()
+      const tasma = await perde.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      denetle(`${w}x${h}: araç çubuğu ekrana sığar`, bitir && bitir.x + bitir.width <= w && tasma <= 0, `taşma ${tasma}px`)
+      const kod = await kodAl(s.id)
+      const kodDeseni = new RegExp(`${kod.slice(0, 3)}\\s*${kod.slice(3)}`)
+      const kodGorunur = async () => kodDeseni.test(await perde.locator('body').innerText())
+      const once = await kodGorunur()
+      await perde.locator('summary[title^="Yoklama, kod"]').click()
+      await perde.getByRole('button', { name: /Kodu gizle/ }).click()
+      await bekle(1000)
+      await perde.screenshot({ path: join(CIKTI, `9-${w}-kod-gizli.png`) })
+      denetle(`${w}x${h}: "Kodu gizle" ders kodunu kaldırır`, once && !(await kodGorunur()))
+      await perde.getByRole('button', { name: /Tam ekran/ }).click()
+      await bekle(1000)
+      denetle(`${w}x${h}: tam ekran düğmesi çalışır`, await perde.evaluate(() => !!document.fullscreenElement))
+      await perde.evaluate(() => document.fullscreenElement && document.exitFullscreen())
+      const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
+      const kumanda = await sayfaAc(390, 844)
+      await kumanda.goto(`${BASE}#/kumanda?s=${s.id}&k=${anahtar}`)
+      await kumanda.getByRole('button', { name: 'Sonraki ▶' }).click({ timeout: 15000 })
+      denetle(`${w}x${h}: kumandadan ileri`, (await gorunur(perde.getByText('Gün sorusu 2?'))) && (await oturumOku(s.id)).aktif_adim === s.adimlar[1].id)
+      await bekle(1000)
+      await kumanda.getByRole('button', { name: '◀ Önceki' }).click()
+      denetle(`${w}x${h}: kumandadan geri`, (await gorunur(perde.getByText('Gün sorusu 1?'))) && (await oturumOku(s.id)).aktif_adim === s.adimlar[0].id)
+      await perde.context().close()
+      await kumanda.context().close()
+    }
+  },
+
+  async 10() {
+    const s = await sahneKur('10')
+    await yaz(s.id, { aktif_adim: s.adimlar[0].id })
+    const perde = await sayfaAc(1920, 1080, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    await oyunBaslat(s, 'roket')
+    const { cihazlar, katilan } = await sanalOyuncular(s.id, 251)
+    denetle('251. öğrenci de katılabilir', katilan === 251, `${katilan}/251`)
+    const { kabul, hata } = await sanalCevaplar(s.id, cihazlar)
+    denetle('251 cevabın hepsi kabul edilir', kabul === 251, `${kabul}/251 ${hata ?? ''}`)
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    denetle('perdede 250 sınırı uyarı bandı çıkar', await gorunur(perde.getByText('250 oyuncu sınırına ulaşıldı'), 30000))
+    await bekle(3000)
+    await perde.screenshot({ path: join(CIKTI, '10-250.png') })
+  },
+}
+
+const BASLIKLAR = ['Ders açma, karekod, geç gelen', 'Hoca sayfasını yenileme', 'Telefon kilidi / sekme dönüşü', 'Hoca internetinin kopması', 'Yanlışlıkla Bitir / Geri al', 'Oyundan çıkıp derse dönme', 'Yedek ve yoklama dışa aktarımı', 'Kapatma sırası ve yeniden açma', 'Projeksiyon ve kumanda', '250 oyuncu sınırı']
+
+function tabloYaz() {
+  const say = (v) => sonuclar.filter((s) => s.gecti === v).length
+  const satirlar = sonuclar.map((s) => `| ${s.senaryo}. ${BASLIKLAR[s.senaryo - 1]} | ${s.ad} | ${s.gecti === null ? 'yok' : s.gecti ? 'geçti' : '**kaldı**'} | ${String(s.not).replaceAll('|', '/')} |`)
+  const metin = [
+    '# Ders günü senaryoları',
+    '',
+    '`node scripts/ders-gunu-testi.mjs`: yerel üretim derlemesi, canlı veritabanı, test hocası, Chromium. Gerçek telefon ve gerçek sınıf denemesi değildir (ekran kilidi ve internet kopması benzetimdir).',
+    '',
+    `Sonuç: ${say(true)} geçti, ${say(false)} kaldı, ${say(null)} yol arayüzde yok; sayfa hatası ${sayfaHatalari.length}.`,
+    '',
+    '| Senaryo | Kontrol | Sonuç | Not |',
+    '|---|---|---|---|',
+    ...satirlar,
+    '',
+  ].join('\n')
+  writeFileSync(join(KOK, 'denetim', ETIKET, 'ders-gunu.md'), metin)
+}
+
+async function main() {
+  if (!process.argv.includes('--hazir')) execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
+  const sunucu = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: KOK, shell: true, stdio: 'ignore' })
+  try {
+    for (let i = 0; i < 40; i++) {
+      try {
+        if ((await fetch(BASE)).ok) break
+      } catch {
+        /* bekle */
+      }
+      await bekle(500)
+    }
+    girisOturumu = tamam(await hoca.auth.signInWithPassword({ email: 'gorsel-denetim@ornek.test', password: SIFRE })).session
+    await temizle()
+    tarayici = await chromium.launch()
+    for (const no of SECILEN) {
+      senaryoNo = no
+      try {
+        await SENARYOLAR[no]()
+      } catch (e) {
+        denetle('senaryo tamamlandı', false, String(e.message).split('\n')[0])
+        let i = 0
+        for (const b of acikBaglamlar) for (const p of b.pages()) await p.screenshot({ path: join(CIKTI, `hata-${no}-${i++}.png`) }).catch(() => {})
+      }
+      for (const b of acikBaglamlar.splice(0)) await b.close().catch(() => {})
+    }
+  } finally {
+    await tarayici?.close()
+    await temizle()
+    try {
+      execSync(`taskkill /F /T /PID ${sunucu.pid}`, { stdio: 'ignore' })
+    } catch {
+      sunucu.kill()
+    }
+  }
+  writeFileSync(join(CIKTI, 'rapor.json'), JSON.stringify({ sonuclar, sayfaHatalari }, null, 2))
+  // Denemede inen yedek ve Excel dosyaları saklanmaz
+  for (const ad of ['bos.amfi-yedek', 'dolu.amfi-yedek', 'yoklama.xlsx']) rmSync(join(CIKTI, ad), { force: true })
+  // Tablo yalnız 10 senaryonun hepsi koşulunca yazılır; kısmi koşu tam raporu ezmez
+  if (SECILEN.length === Object.keys(SENARYOLAR).length) tabloYaz()
+  const kalan = sonuclar.filter((s) => s.gecti === false).length
+  console.log(`\n${sonuclar.filter((s) => s.gecti).length} geçti, ${kalan} kaldı, ${sonuclar.filter((s) => s.gecti === null).length} yok; sayfa hatası ${sayfaHatalari.length}`)
+  if (sayfaHatalari.length) console.log(sayfaHatalari.slice(0, 5).join('\n'))
+  process.exit(kalan ? 1 : 0)
+}
+main().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})

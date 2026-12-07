@@ -3,7 +3,7 @@
 // Girmeyenler: ders içeriği (akış, sunum, soru; onun için .amfi paketi), quiz ve oyun puanları, misafir öğrenci bağları.
 import { supabase } from './supabase'
 import { oturumlariGetir, ogrencileriGetir, dersYoklamalari, dersGetir } from './veri'
-import { YEDEK_SURUMU, YEDEK_TURU, type SubeYedegi, type YedekOzeti, type YedekSube } from './yedekBicimi'
+import { YEDEK_SURUMU, YEDEK_TURU, yedekSubeAdi, type SubeYedegi, type YedekOzeti, type YedekSube } from './yedekBicimi'
 
 export { yedegiIndir, yedegiOku, yedekOzeti } from './yedekBicimi'
 export type { SubeYedegi, YedekOzeti, YedekSube, YedekOturum } from './yedekBicimi'
@@ -55,20 +55,28 @@ export async function yedegiGeriYukle(yedek: SubeYedegi, donemId: string, icerik
   let icerik = icerikId
   const ozet: YedekOzeti = { sube: 0, ogrenci: 0, oturum: 0, yoklama: 0 }
   for (const s of yedek.subeler) {
-    const { data: ders, error } = await supabase
-      .from('courses')
-      .insert({
-        ad: s.ad,
-        kod: s.kod,
-        sube: s.sube,
-        term_id: donemId,
-        subject_id: icerik,
-        yoklama_sayisi: Math.min(60, Math.max(1, s.yoklama_sayisi || 15)),
-        yoklama_birimi: s.yoklama_birimi === 'ders' ? 'ders' : 'hafta',
-      })
-      .select('id, subject_id')
-      .single()
-    if (error || !ders) throw error ?? new Error('ders')
+    // Aynı dönemde aynı içeriğin aynı adlı şubesi varsa (courses_sube_tekil) yedek "(yedek)" ekiyle yeni şube olur
+    let ders: unknown = null
+    let sube = s.sube
+    for (let deneme = 1; !ders; deneme++) {
+      const { data, error } = await supabase
+        .from('courses')
+        .insert({
+          ad: s.ad,
+          kod: s.kod,
+          sube,
+          term_id: donemId,
+          subject_id: icerik,
+          yoklama_sayisi: Math.min(60, Math.max(1, s.yoklama_sayisi || 15)),
+          yoklama_birimi: s.yoklama_birimi === 'ders' ? 'ders' : 'hafta',
+        })
+        .select('id, subject_id')
+        .single()
+      if (data) ders = data
+      else if (error?.code === '23505' && deneme < 10) sube = yedekSubeAdi(s.sube, deneme)
+      else throw error ?? new Error('ders')
+    }
+    if (sube !== s.sube) ozet.yeniAdlar = [...(ozet.yeniAdlar ?? []), sube ?? '']
     icerik = (ders as { subject_id: string }).subject_id
     const dersId = (ders as { id: string }).id
     ozet.sube++

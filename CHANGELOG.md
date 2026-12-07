@@ -1,5 +1,20 @@
 # Sürüm Geçmişi
 
+## v0.98.2 (7 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Düzeltildi
+- 1181-1390 px genişlikte (1366x768 dahil) sahne araç çubuğunda "Bitir" düğmesi ekran dışında kalıyordu. Çubuk sığmayınca etiketleri kademeli gizler; kodla yoklama ve süre rozeti açıkken de sığar.
+- Aynı dönemde aynı şube varken yedek geri yüklenemiyor, ekran nedenini söylemiyordu. Artık "(yedek)" ekiyle yeni şube olarak yüklenir ve yeni ad yazılır.
+- Oyun sonu podyumu açıkken sayfa yenilenince podyum kayboluyordu; artık geri gelir.
+
+### Eklendi
+- `scripts/ders-gunu-testi.mjs`: 10 ders günü senaryosu. Sonuç tablosu [denetim/v0.98/ders-gunu.md](denetim/v0.98/ders-gunu.md): 52 kontrol geçti.
+
+### Yapılmadı
+- Çıkılan oyuna geri dönme yolu arayüzde yok ("Derse dön" turu kapatır).
+- Gerçek telefonda ekran kilidi ve gerçek sınıf ağında kopma denenmedi (benzetimle sınandı).
+
 ## v0.98.1 (7 Aralık 2026)
 Veritabanı değişikliği yok.
 

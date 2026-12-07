@@ -62,11 +62,21 @@ export async function yedegiOku(dosya: File): Promise<SubeYedegi> {
   return y as SubeYedegi
 }
 
+/** Aynı adlı şube varken geri yüklenen yedeğin şube adı: "A (yedek)", "A (yedek 2)"; şubesiz derste "yedek" */
+export function yedekSubeAdi(sube: string | null | undefined, deneme: number): string {
+  const ek = deneme === 1 ? 'yedek' : `yedek ${deneme}`
+  const ad = (sube ?? '').trim()
+  // Şube adı veritabanında en çok 40 karakterdir
+  return ad ? `${ad.slice(0, 37 - ek.length).trim()} (${ek})` : ek
+}
+
 export interface YedekOzeti {
   sube: number
   ogrenci: number
   oturum: number
   yoklama: number
+  /** Ad çakıştığı için değiştirilerek yüklenen şube adları */
+  yeniAdlar?: string[]
 }
 
 export function yedekOzeti(y: SubeYedegi): YedekOzeti {

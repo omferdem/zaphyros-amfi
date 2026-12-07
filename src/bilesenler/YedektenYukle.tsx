@@ -38,7 +38,7 @@ export default function YedektenYukle({ donemler, secili, icerikler, tamam }: { 
     setHata(null)
     try {
       const s = await yedegiGeriYukle(yedek, donemId, icerikId || null)
-      setBilgi(`Yüklendi: ${s.sube} şube, ${s.ogrenci} öğrenci, ${s.oturum} oturum, ${s.yoklama} yoklama kaydı.`)
+      setBilgi(`Yüklendi: ${s.sube} şube, ${s.ogrenci} öğrenci, ${s.oturum} oturum, ${s.yoklama} yoklama kaydı.${s.yeniAdlar ? ` Aynı adlı şube zaten olduğu için yeni şube adı: ${s.yeniAdlar.join(', ')}.` : ''}`)
       setYedek(null)
       tamam()
     } catch {

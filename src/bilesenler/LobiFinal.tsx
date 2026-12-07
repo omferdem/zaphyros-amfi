@@ -21,6 +21,7 @@ import { RozetSeridi } from './Rozetler'
 import UiGorsel, { OyunKapagi, TakimAmblemi } from './UiGorsel'
 import { gorselAdresi } from './Gorsel'
 import { tazeleGonder } from '../lib/tazele'
+import { skorBulucu, useOyunSkoru } from '../lib/oyunSkoru'
 
 const takimliMi = (mod: OyunAnahtari | null) => mod === 'halat' || (mod !== null && GRUPLU_OYUNLAR.includes(mod))
 const TAKIM_RENKLERI = TAKIMLAR.map((t) => t.yazi)
@@ -286,7 +287,7 @@ interface TakimSatiri {
   sira: number
 }
 
-/** Oyun sonu özeti (yalnız hoca perdesinde): doğru oranı, ortalama enerji ve en çok gelişen. Cevaplar gelişim raporunda zaten saklanır. */
+/** Oyun sonu özeti (yalnız hoca perdesinde): doğru oranı ve en çok gelişen. Cevaplar gelişim raporunda zaten saklanır. */
 function OyunOzetKarti({ oturumId }: { oturumId: string }) {
   const [o, setO] = useState<OyunOzetiSonucu | null>(null)
   useEffect(() => {
@@ -297,14 +298,10 @@ function OyunOzetKarti({ oturumId }: { oturumId: string }) {
   }, [oturumId])
   if (!o) return null
   return (
-    <div className="glass-panel max-w-2xl mx-auto p-4 grid grid-cols-3 gap-3 text-center" data-denetim="ozet">
+    <div className="glass-panel max-w-2xl mx-auto p-4 grid grid-cols-2 gap-3 text-center" data-denetim="ozet">
       <p>
         <b className="block text-3xl font-display">%{o.dogruOrani}</b>
-        <span className="text-xs text-slate-300">sınıfın doğru oranı</span>
-      </p>
-      <p>
-        <b className="block text-3xl font-display">⚡ {o.ortalamaEnerji}</b>
-        <span className="text-xs text-slate-300">ortalama enerji ({o.oyuncu} kişi)</span>
+        <span className="text-xs text-slate-300">sınıfın doğru oranı ({o.oyuncu} kişi)</span>
       </p>
       <p>
         <b className="block text-2xl font-display truncate">{o.gelisen ? o.gelisen.ad : '-'}</b>
@@ -325,9 +322,22 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
   const [hepsi, setHepsi] = useState(false)
   // Podyumdan önce 2 saniyelik gerilim anı
   const [gerilim, setGerilim] = useState(true)
+  // İki puan ayrı yazılır: soru puanı (puan_tablosu) ve oyunun kendi puanı
+  const skor = useOyunSkoru()
+  const skorBul = skorBulucu(skor)
+  const [soruPuanlari, setSoruPuanlari] = useState<PuanSatiri[]>([])
+  const ikinciPuan = (p: PuanSatiri): string => {
+    if (beceri) {
+      const s = soruPuanlari.filter((x) => x.ad === p.ad)
+      return s.length === 1 ? `soru puanı ${s[0].puan}` : ''
+    }
+    const x = skorBul(p)
+    return x && skor ? `${skor.baslik.toLocaleLowerCase('tr')} ${x.yazi}` : ''
+  }
 
   useEffect(() => {
     if (beceri) {
+      void supabase.rpc('puan_tablosu', { p_session: oturumId, p_limit: 200 }).then(({ data }) => setSoruPuanlari((data as PuanSatiri[] | null) ?? []))
       void supabase.rpc(`${beceri}_goster`, { p_session: oturumId, p_anahtar: null }).then(({ data }) => {
         const h = data as Partial<HedefDurumu> | null
         setPuanlar((h?.oyuncular ?? []).map((o, i) => ({ sira: i + 1, ad: o.ad, puan: o.puan, dogru: o.atis })))
@@ -452,8 +462,9 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
                   </p>
                   <p className="font-display font-extrabold text-2xl truncate px-1">{d.p.ad}</p>
                   <p className="font-mono text-slate-300 mb-2">
-                    {d.p.puan} puan · {d.p.dogru} {beceri ? 'atış' : 'doğru'}
+                    {d.p.puan} {beceri ? 'atış puanı' : 'soru puanı'} · {d.p.dogru} {beceri ? 'atış' : 'doğru'}
                   </p>
+                  {ikinciPuan(d.p) && <p className="font-mono text-cyan-200 -mt-1 mb-2" data-ikinci-puan>{ikinciPuan(d.p)}</p>}
                   <div className={`${d.yukseklik} rounded-t-2xl bg-linear-to-b ${d.renk} shadow-lg`} />
                 </div>
               ) : (
@@ -489,6 +500,7 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
                     <span className="font-mono">
                       {p.puan}
                       {p.seri && p.seri >= 3 ? ` · 🔥${p.seri}` : ''}
+                      {ikinciPuan(p) && <span className="text-cyan-200"> · {ikinciPuan(p)}</span>}
                     </span>
                   </li>
                 ))}

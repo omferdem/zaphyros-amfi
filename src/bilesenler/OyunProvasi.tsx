@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { sahteOyuncular } from '../lib/oyunMotoru'
 import { oyunSahnesiUret } from './OyunOnizleme'
-import { EnerjiSaglayici } from './KarakterEnerjisi'
 import { SahneIcinde, useSahne } from '../lib/katmanlar'
 
 const TOPLAM = 20
@@ -61,12 +60,10 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
   )
 
   const katman = useSahne('yardim')
-  const enerjiVerisi = useMemo(() => oyuncular.map((o) => ({ ad: o.ad, sonuc: o.sonuc.map((s, q) => (q < k ? s : null)) })), [oyuncular, k])
-
   return (
     <div {...katman} className="contents">
       <SahneIcinde.Provider value>
-        <EnerjiSaglayici oyuncular={enerjiVerisi}>{sahne}</EnerjiSaglayici>
+        {sahne}
       </SahneIcinde.Provider>
       <button
         data-denetim="prova-kapat"

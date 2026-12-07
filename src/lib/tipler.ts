@@ -183,6 +183,8 @@ export interface DersDurumu {
 
 export interface PuanSatiri {
   ad: string
+  /** Sunucunun oyuncu anahtarı (0065) */
+  k?: string
   puan: number
   dogru: number
   /** En uzun doğru serisi */

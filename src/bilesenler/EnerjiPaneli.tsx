@@ -2,14 +2,13 @@ import { zombiGoster } from '../lib/zombiGoster'
 import { useEffect, useMemo, useState } from 'react'
 import { takimEnerjileri, type EnerjiliOyuncu, type TakimEnerjisi } from '../lib/takimEnerjisi'
 import { ortakKaynak, type KaynakDurumu } from '../lib/ortakKaynak'
-import { takimBilgisi } from '../lib/takim'
 import { kaleHaritaVerisi } from './KaleHaritasi'
 import { usePerdeDegiskeni } from './PerdeKabugu'
 import type { OyuncuSonucu } from '../lib/oyunMotoru'
 import { KATMAN, useUstKatman } from '../lib/katmanlar'
 import SiralamaKutusu from './SiralamaKutusu'
 import { useKadroPuanlari } from '../lib/kadroPuanlari'
-import UiGorsel, { TakimAmblemi } from './UiGorsel'
+import { useOyunSkoru } from '../lib/oyunSkoru'
 
 
 export interface Enerjiler {
@@ -50,12 +49,12 @@ export function useEnerjiler(oturum: string, anahtar: string | null, etkin = tru
 }
 
 /**
- * Oyun sahnesinin sağındaki sıralama kutusu: takım toplam ve ortalamaları, ilk 10 ve son 5. Her öğrencinin enerjisi alttaki
- * avatar şeridinde (SahneKadro). Enerji yalnız göstergedir; kazanan hesabını değiştirmez.
+ * Oyun sahnesinin sağındaki skor tablosu: takım puanları, öğrencinin cevapları, soru puanı ve oyun puanı.
  */
 export default function EnerjiPaneli({ oturum }: { oturum: string }) {
   const { oyuncular, takimlar, takimsiz, baglantiSorunu } = useEnerjiler(oturum, null)
   const puanlar = useKadroPuanlari(oturum)
+  const skor = useOyunSkoru()
   const [genis, setGenis] = useState(() => window.innerWidth >= 900)
   useEffect(() => {
     const f = () => setGenis(window.innerWidth >= 900)
@@ -64,7 +63,13 @@ export default function EnerjiPaneli({ oturum }: { oturum: string }) {
   }, [])
   const ortulu = useUstKatman() >= KATMAN.menu
   const panel = genis && !ortulu && oyuncular.length > 0
-  usePerdeDegiskeni('--enerji-sag', panel ? 'clamp(13rem, 19vw, 21rem)' : '0px')
+  usePerdeDegiskeni('--enerji-sag', panel ? 'clamp(16rem, 21vw, 23rem)' : '0px')
+  // Tablo görünürken sahnelerin kendi lider listeleri gizlenir (aynı bilgi iki kez durmasın)
+  useEffect(() => {
+    if (!panel) return
+    document.body.classList.add('skor-paneli')
+    return () => document.body.classList.remove('skor-paneli')
+  }, [panel])
   const uyari = baglantiSorunu && !ortulu && (
     <p
       role="status"
@@ -82,44 +87,30 @@ export default function EnerjiPaneli({ oturum }: { oturum: string }) {
       {uyari}
       <aside
         data-denetim="enerji"
-        aria-label="Sıralama"
+        aria-label="Skor tablosu"
         className="fixed z-[41] overflow-hidden bg-slate-950/95 border-l border-white/10 p-2 space-y-1"
         style={{ top: 'var(--perde-ust, 0px)', right: 'var(--perde-sag, 0px)', bottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))', width: 'var(--enerji-sag, 0px)' }}
       >
-        <SiralamaKutusu oyuncular={oyuncular} takimlar={takimlar} takimsiz={takimsiz} puanlar={puanlar} />
+        <SiralamaKutusu oyuncular={oyuncular} takimlar={takimlar} takimsiz={takimsiz} puanlar={puanlar} skor={skor} />
       </aside>
     </>
   )
 }
 
-/** Telefon kumandası: takım toplamları ve en düşük enerjili üç öğrenci (yalnız hoca görür). */
+/** Telefon kumandası: en az doğrusu olan üç öğrenci ve katılmayanlar (yalnız hoca görür). */
 export function EnerjiOzeti({ oturum, anahtar }: { oturum: string; anahtar: string }) {
-  const { oyuncular, takimlar } = useEnerjiler(oturum, anahtar)
+  const { oyuncular } = useEnerjiler(oturum, anahtar)
   const oynayan = oyuncular.filter((o) => o.oynadi)
   const katilmayan = oyuncular.length - oynayan.length
   if (oynayan.length === 0) return null
-  const dusuk = [...oynayan].sort((a, b) => a.enerji - b.enerji).slice(0, 3)
+  const dusuk = [...oynayan].sort((a, b) => a.dogru - b.dogru || a.ad.localeCompare(b.ad, 'tr')).slice(0, 3)
   return (
     <section className="cam-panel rounded-2xl p-3 space-y-2" data-denetim="enerji-ozeti">
-      <p className="text-xs font-bold text-slate-300">
-        <UiGorsel ad="enerji-pil" boyut={18} /> Enerji
-      </p>
-      {takimlar.map((t) => (
-        <p key={t.takim} className="flex justify-between gap-2 text-sm" data-takim={t.takim} data-enerji={t.toplam}>
-          <span className={takimBilgisi(t.takim).yazi}>
-            <TakimAmblemi no={t.takim} /> {takimBilgisi(t.takim).ad}
-          </span>
-          <span className="font-mono">
-            <span className="text-slate-400 text-xs">{t.uyeler.length} kişi · toplam enerji </span>
-            {t.toplam} <span className="text-slate-500">· ort. {t.ortalama}</span>
-          </span>
-        </p>
-      ))}
       <p className="text-xs font-bold text-amber-200">Yardım gereken</p>
       {dusuk.map((o, i) => (
         <p key={`${o.ad}-${i}`} className="flex justify-between text-sm">
           <span className="truncate">{o.ad}</span>
-          <span className="font-mono">{o.enerji}</span>
+          <span className="font-mono">{o.dogru} doğru</span>
         </p>
       ))}
       {katilmayan > 0 && (

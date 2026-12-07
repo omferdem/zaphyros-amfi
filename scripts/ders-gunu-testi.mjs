@@ -187,19 +187,19 @@ const SENARYOLAR = {
     let final = false
     for (let i = 0; i < adimlar.length; i++) {
       if (i > 0) await yaz(s.id, { aktif_adim: adimlar[i].id })
-      await bekle(1200)
       if (i === adimlar.length - 1) {
-        final = (await perde.locator('.soru-basi-final').count()) > 0
-        await bekle(700)
+        // Perde soruyu en geç bir sonraki yoklamada (2 sn) görür; sabit süre yerine öğenin gelmesi beklenir
+        final = await perde.locator('.soru-basi-final').waitFor({ state: 'attached', timeout: 6000 }).then(() => true, () => false)
+        await bekle(2000)
         await perde.screenshot({ path: join(CIKTI, '12-final-soru.png') })
-      }
+      } else await bekle(1200)
       // İlk soruda yalnız 1. oyuncu, sonrakilerde yalnız 2. oyuncu bilir: lider el değiştirir
       const dogru = (await anon.rpc('test_dogru_index', { p_session: s.id })).data?.dogru_index ?? 0
       const bilen = i === 0 ? 0 : 1
       await Promise.all(cihazlar.map((c, k) => anon.rpc('cevap_ver', { p_session: s.id, p_cihaz: c, p_secim: k === bilen ? dogru : (dogru + 1) % 4 })))
       await yaz(s.id, { soru_durum: 'sonuc' })
       if (i < adimlar.length - 1 && !bant) {
-        const b = perde.getByText('1. sıraya çıktı')
+        const b = perde.getByText('oyunda öne geçti')
         if (await gorunur(b, 3500)) {
           bant = await b.first().innerText()
           await perde.screenshot({ path: join(CIKTI, '12-lider.png') })
@@ -213,6 +213,7 @@ const SENARYOLAR = {
     await bekle(10000)
     denetle('gerilim kalkar, podyum görünür', (await perde.locator('[data-final-gerilim]').count()) === 0 && (await gorunur(perde.getByRole('heading', { name: 'Final' }))))
     await perde.screenshot({ path: join(CIKTI, '12-podyum.png') })
+    denetle('podyumda soru puanının yanında oyun puanı yazar', (await perde.locator('[data-ikinci-puan]').count()) > 0)
   },
 
   // 11 yalnız istenince koşar (--senaryo 11): perdenin sunucuya kaç istek attığı. Sanal öğrenci yazmaz.
@@ -292,11 +293,7 @@ const SENARYOLAR = {
     denetle('oyuncu gelince büyük sahne açılır', await gorunur(sahne, 15000))
     await perde.reload()
     denetle('oyun ortasında yenileme: sahne geri gelir', await gorunur(sahne, 15000))
-    await perde.getByRole('button', { name: 'Küçült' }).first().click()
-    await bekle(1000)
-    await perde.reload()
-    await bekle(5000)
-    denetle('"Küçült" tercihi yenilemede korunur', (await sahne.count()) === 0)
+    denetle('oyun modunda "Küçült" düğmesi görünmez', (await perde.getByRole('button', { name: 'Küçült' }).count()) === 0)
 
     await perde.getByRole('button', { name: /Bitir/ }).filter({ hasText: '🏁' }).click()
     const podyum = perde.getByRole('button', { name: 'Tümünü göster' })
@@ -332,6 +329,8 @@ const SENARYOLAR = {
     await yaz(s.id, { soru_durum: 'sonuc' })
     const atis = t.locator('[data-denetim="ejderha-atis"]')
     denetle('doğru cevaptan sonra beceri (atış) ekranı açılır', await gorunur(atis, 20000))
+    denetle('telefonun üst şeridinde puan ve doğru sayısı yazar', await gorunur(t.locator('[data-denetim="telefon-enerji"]').getByText(/puan · \d+ doğru/), 15000))
+    await t.screenshot({ path: join(CIKTI, '3-telefon.png') })
     await gizle(t, true)
     await bekle(2000)
     await gizle(t, false)

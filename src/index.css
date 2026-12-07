@@ -356,7 +356,11 @@ h1, h2, h3, .baslik {
 }
 
 /* Zapoot oyun modunda sahne perdede kilitlidir: "Küçült" düğmeleri gizlenir */
-body.oyun-kilitli .kucult-dugmesi { display: none !important; }
+body.oyun-kilitli .kucult-dugmesi,
+.onizleme-sahne .kucult-dugmesi { display: none !important; }
+
+/* Perdede skor tablosu açıkken sahnelerin kendi lider listeleri gizlenir */
+body.skor-paneli .sahne-liderleri { display: none !important; }
 
 /* Arka plan görseli (Antigravity): geniş ekranda sahne, telefonda telefon arka planı; aurora üstte kalır */
 body::after {

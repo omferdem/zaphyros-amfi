@@ -113,7 +113,7 @@ export default function KavgaSahnesi({ d, soru, toplam, bekleyen = 0, kucult }: 
                   <TakimAmblemi no={x.takim} boyut="1.25em" /> {b.ad}
                 </span>
                 <span className="font-mono tabular-nums whitespace-nowrap">
-                  <UiGorsel ad="enerji-kalp" boyut={22} className="max-sm:!hidden" /> {x.can}
+                  <UiGorsel ad="enerji-kalp" boyut={22} className="max-xl:!hidden" /> {x.can}
                 </span>
               </p>
               <div className="h-3 rounded-full bg-white/10 overflow-hidden">

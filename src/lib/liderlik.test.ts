@@ -9,7 +9,7 @@ describe('lider değişimi', () => {
     expect(ilk).toEqual({ lider: 'Ali', yorum: null })
     const sonra = liderDegisimi(ilk.lider, [a('Ali', 2), a('Zeynep', 3)])
     expect(sonra.lider).toBe('Zeynep')
-    expect(sonra.yorum?.metin).toContain('Zeynep 1. sıraya çıktı')
+    expect(sonra.yorum?.metin).toContain('Zeynep oyunda öne geçti')
     expect(sonra.yorum?.oncelikli).toBe(true)
   })
   it('eşitlik, sıfır puan ve boş liste lideri değiştirmez', () => {

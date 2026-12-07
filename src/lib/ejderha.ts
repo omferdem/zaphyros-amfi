@@ -14,6 +14,8 @@ export interface Kahraman {
   /** Savaş dışı kaldığı soru sırası (1'den); hâlâ ayaktaysa null */
   dustu: number | null
   vurus: number
+  /** Ejderhaya verdiği toplam hasar (ok bölgesinin çarpanıyla) */
+  hasar: number
   /** Son oynanan sorudaki sonucu (1 doğru, 0 yanlış, -1 cevapsız); sonuç yoksa null. Perde animasyonları bunu kullanır. */
   son: 1 | 0 | -1 | null
   /** Son soruda okunun saplandığı bölge (atış yoksa null); perde oku oraya uçurur */
@@ -44,7 +46,7 @@ export function ejderhaHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[
   if (toplamSoru === 0 || oyuncular.length === 0) return null
   const enCok = Math.max(1, Math.ceil(oyuncular.length * toplamSoru * ZORLUK.ejderhaOrani[zorluk]))
   const acik = sorular.map((s, i) => (s.acildi ? i : -1)).filter((i) => i >= 0)
-  const kahramanlar: Kahraman[] = oyuncular.map((o) => ({ ad: o.ad, kalan: KAHRAMAN_CANI, dustu: null, vurus: 0, son: null, sonBolge: null, sonNokta: null, sonCarpan: 1, sonOtomatik: false }))
+  const kahramanlar: Kahraman[] = oyuncular.map((o) => ({ ad: o.ad, kalan: KAHRAMAN_CANI, dustu: null, vurus: 0, hasar: 0, son: null, sonBolge: null, sonNokta: null, sonCarpan: 1, sonOtomatik: false }))
   const hasarlar: number[] = []
   const sonIdx = acik[acik.length - 1]
   oyuncular.forEach((o, j) => {
@@ -67,7 +69,9 @@ export function ejderhaHesapla(sorular: ZombiSorusu[], oyuncular: ZombiOyuncusu[
       if (h.dustu !== null) return
       if (o.sonuc[idx] === 1) {
         // Kayıtlı atışın bölge çarpanı hasarı belirler; atış yoksa 1 (eski davranış)
-        hasar += ejderhaCarpani(o.atis?.[idx])
+        const carpan = ejderhaCarpani(o.atis?.[idx])
+        hasar += carpan
+        h.hasar = Math.round((h.hasar + carpan) * 100) / 100
         h.vurus++
       } else {
         h.kalan--

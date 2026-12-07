@@ -1,5 +1,24 @@
 # Sürüm Geçmişi
 
+## v0.99.0 (7 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Değişti
+- Perdedeki skor tablosu üç şey gösterir: öğrencinin cevapları (son cevap ✓/✗ ve doğru sayısı), soru puanı ve oyun puanı (Roket'te itki, Ejderha'da hasar, Zombi'de kat, Arena'da can, atışlı oyunlarda atış puanı). Takımlı oyunda üstte takımların soru ortalaması ve oyun puanı (blok, kale, can, atış) durur.
+- Enerji göstergeleri kaldırıldı: tablodaki ve karakterlerin üstündeki çubuklar, telefondaki ⚡ ve "Enerjin düşük" uyarısı, oyun sonundaki "ortalama enerji". Alttaki avatar şeridindeki çizgi artık son cevabın rengidir. Kumandada "Yardım gereken" doğru sayısına bakar.
+- Tablo açıkken sahnelerin ayrı lider listeleri (Roket "Liderler", "Nişancılar") gizlenir.
+- Final ekranında soru puanının yanında oyun puanı da yazar.
+- Lider bandının metni "… oyunda öne geçti" oldu.
+
+### Düzeltildi
+- Oyun açıkken sağ üstte kalan işlevsiz "Küçült" düğmesi gizlendi (lobi önizlemesi kapanırken oyun kilidini de siliyordu).
+- Kale kuşatması ve Mahalle Kapışması'nda büyük sahne kendiliğinden açılmıyordu; küçük kart da skor tablosunun altında kalıyordu.
+- Yorum bandı sahne başlığının üstüne binmiyor.
+- Yoklama kapalıyken perde yoklama bilgisini 6 yerine 30 saniyede bir soruyor; oyun sahnesinin yedek sorgusu gizli sekmede duruyor.
+
+### Yapılmadı
+- Gerçek telefonda ve sınıfta denenmedi. Telefonun üst kimlik şeridinin metni testle doğrulandı, görünümü gözle incelenmedi.
+
 ## v0.98.3 (7 Aralık 2026)
 Veritabanı değişikliği yok.
 

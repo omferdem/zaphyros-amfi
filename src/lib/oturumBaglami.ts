@@ -5,6 +5,7 @@ import { supabase } from './supabase'
 import { aralik } from './yoklamaAraligi'
 import { periyodik } from './yukKalkani'
 import { tazeleGonder } from './tazele'
+import { DURUM_OLAYI } from './oturumYazimi'
 
 export type OturumTuru = 'ders' | 'etkinlik'
 
@@ -56,7 +57,7 @@ export interface YoklamaOzeti {
   mevcut: number
 }
 
-/** Hoca perdesi ve kumanda için yoklama özeti; yedek mod açıkken 2 saniyede, değilse 6 saniyede bir yenilenir. */
+/** Hoca perdesi ve kumanda için yoklama özeti; yedek mod açıkken 2, yoklama açıkken 6, kapalıyken 30 saniyede bir yenilenir. */
 export function useYoklamaOzeti(oturum: string, anahtar: string | null, etkin = true): [YoklamaOzeti | null, (dk: number) => Promise<boolean>] {
   const [ozet, setOzet] = useState<YoklamaOzeti | null>(null)
   const sor = useCallback(async () => {
@@ -65,15 +66,22 @@ export function useYoklamaOzeti(oturum: string, anahtar: string | null, etkin = 
     if (v && !v.hata) setOzet(v)
   }, [oturum, anahtar])
   const kodAcik = !!ozet?.kod_acik
+  const kapali = !!ozet && !ozet.acik && !ozet.kod_acik
   useEffect(() => {
     if (!etkin) return
     void sor()
     // Sekme gizliyken sorulmaz; ±%10 sapma istemcileri aynı saniyeden ayırır
     const t = setInterval(() => {
       if (!document.hidden) void sor()
-    }, (kodAcik ? 2000 : 6000) * (0.9 + Math.random() * 0.2))
-    return () => clearInterval(t)
-  }, [sor, etkin, kodAcik])
+    }, (kodAcik ? 2000 : kapali ? 30000 : 6000) * (0.9 + Math.random() * 0.2))
+    // Oturum bu sayfadan değişince (yoklama açma gibi) beklemeden sorulur
+    const hemen = () => void sor()
+    window.addEventListener(DURUM_OLAYI, hemen)
+    return () => {
+      clearInterval(t)
+      window.removeEventListener(DURUM_OLAYI, hemen)
+    }
+  }, [sor, etkin, kodAcik, kapali])
   const kodAyarla = useCallback(
     async (dk: number) => {
       const { data, error } = await supabase.rpc('kod_yoklama_ayarla', { p_session: oturum, p_dk: dk, p_anahtar: anahtar })

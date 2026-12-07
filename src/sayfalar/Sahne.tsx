@@ -407,6 +407,11 @@ export default function Sahne() {
   }, [etkinlikOturumu, oturum?.bitti, gelenleriYukle])
 
   const bekleyen = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const yoklamaAcikRef = useRef(false)
+  yoklamaAcikRef.current = !!oturum?.yoklama_acik
+  useEffect(() => {
+    if (oturum?.yoklama_acik) void gelenleriYukle()
+  }, [oturum?.yoklama_acik, gelenleriYukle])
   useEffect(() => {
     gelenleriYukle()
     const tetikle = () => {
@@ -445,7 +450,12 @@ export default function Sahne() {
     void yokla()
     const hemen = () => void yokla()
     window.addEventListener(PERDE_OLAYI, hemen)
-    const gelen = setInterval(tetikle, 6000)
+    // Yoklama kapalıyken liste pek değişmez: 30 saniyede bir yeter (açılınca aşağıdaki etki hemen sorar)
+    let tik = 0
+    const gelen = setInterval(() => {
+      tik++
+      if (!document.hidden && (yoklamaAcikRef.current || tik % 5 === 0)) tetikle()
+    }, 6000)
     return () => {
       iptal = true
       clearTimeout(zamanlayici)

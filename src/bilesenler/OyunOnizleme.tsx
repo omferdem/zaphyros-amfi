@@ -20,7 +20,6 @@ import { KaleHaritaSahnesi } from './KaleHaritasi'
 import { Merdiven } from './MerdivenPaneli'
 import { HalatSahnesi } from './HalatSahnesi'
 import { HocaYarisSahnesi } from './HocaYarisSahnesi'
-import { EnerjiSaglayici } from './KarakterEnerjisi'
 import HedefSahnesi from './HedefSahnesi'
 import { hedefHalkasi, type HedefAtisi, type HedefBicimi, type HedefDurumu } from '../lib/hedef'
 import { KATMAN, SahneIcinde, useSahne, useUstKatman } from '../lib/katmanlar'
@@ -316,17 +315,10 @@ export default function OyunOnizleme({ oyun, adlar, demo, takimSayisi }: { oyun:
     return () => clearTimeout(t)
   }, [k, demo])
 
-  useEffect(() => {
-    // Önizlemede sahnenin "Küçült" düğmesi anlamsızdır
-    document.body.classList.add('oyun-kilitli')
-    return () => document.body.classList.remove('oyun-kilitli')
-  }, [])
-
   const sahne = useMemo(
     () => oyunSahnesiUret({ oyun, oyuncular, k, toplam: ONIZLEME_TOPLAM, kapat: () => {}, cevapBekle, takimSayisi, kadroGoster: demo }),
     [oyun, oyuncular, k, cevapBekle, takimSayisi, demo],
   )
-  const enerji = useMemo(() => oyuncular.map((o) => ({ ad: o.ad, sonuc: o.sonuc.map((s, q) => (q < k ? s : null)) })), [oyuncular, k])
   // Gerçek oyun sahnesi açılınca önizleme gizlenmekle kalmaz, hiç çizilmez: gizli kopyanın aynı adlı SVG maske ve
   // kırpmaları gerçek sahnenin görsellerini de yok ediyordu
   const yerineGelen = useUstKatman() >= KATMAN.oyun && !demo
@@ -335,9 +327,9 @@ export default function OyunOnizleme({ oyun, adlar, demo, takimSayisi }: { oyun:
   // Katılımcı adı yokken (ör. yalnızca takma adla girenler) ve veri gelmeden hiçbir şey çizilmez; gerçek sahne veriyle kendisi açılır
   if (!sahne || yerineGelen || (!demo && oyuncular.length === 0)) return null
   return (
-    <div {...katman} data-denetim="sahne" className="perde-alan z-[20]">
+    <div {...katman} data-denetim="sahne" className="onizleme-sahne perde-alan z-[20]">
       <SahneIcinde.Provider value>
-      <EnerjiSaglayici oyuncular={enerji as unknown as { ad: string; sonuc: (1 | 0 | -1 | null)[] }[]}>{sahne}</EnerjiSaglayici>
+      {sahne}
       </SahneIcinde.Provider>
     </div>
   )

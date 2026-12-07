@@ -36,10 +36,6 @@ const STIL = `
 @keyframes halat-camur { 0%,100% { transform: scale(1) } 50% { transform: scale(1.04, .94) } }
 `
 
-function renk(e: number): string {
-  return e >= 60 ? 'bg-emerald-400' : e >= 30 ? 'bg-amber-400' : 'bg-rose-500'
-}
-
 /** 16:9 perde varsayımıyla karakterin en büyük çıkacağı sütun sayısını seçer (genişlik 41vw, yükseklik 26vw'ye sığmalı). */
 function takimDizilimi(n: number): { sutun: number; satir: number } {
   let en = { sutun: Math.max(1, n), satir: 1 }
@@ -55,7 +51,7 @@ function takimDizilimi(n: number): { sutun: number; satir: number } {
   return en
 }
 
-/** Halat çekme tam ekran sahnesi: perdede yalnızca halat ve iki takım; her öğrenci adı ve enerji barıyla halatın üstünde durur. */
+/** Halat çekme tam ekran sahnesi: perdede yalnızca halat ve iki takım; her öğrenci adıyla halatın üstünde durur. */
 export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSahneDurumu; oyuncular: KaleOyuncusu[]; zorlaniyor: boolean; kucult: () => void }) {
   const katman = useSahne('oyun')
   useOyunSesi(h.oynanan, h.kazanan !== null, true, 'halat')
@@ -108,16 +104,13 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
               data-onder={k === onder ? '' : undefined}
               style={{ width: boy, ['--egim' as string]: `${yon * -8}deg`, transformOrigin: '50% 100%', animation: hareket, transform: sinif ? undefined : `rotate(${yon * -8}deg)` }}
             >
-              <div className="relative w-[88%] h-[4px] sm:h-[5px] rounded-full bg-black/55 overflow-hidden" style={{ minHeight: 3 }} title={`Enerji ${k.enerji}`}>
-                <div className={`h-full ${renk(k.enerji)} transition-all duration-700`} style={{ width: `${k.enerji}%` }} />
-              </div>
               {!zorlaniyor && k.son && k.son !== 'bos' && (
                 <span
                   key={`yuk-${h.oynanan}`}
                   className={`absolute -top-3 font-display font-extrabold drop-shadow ${k.son === 'arti' ? 'text-emerald-300' : 'text-rose-300'}`}
                   style={{ fontSize: `max(10px, calc(${boy} * 0.26))`, animation: 'halat-yuk 1.8s ease-out forwards' }}
                 >
-                  {k.son === 'arti' ? '+1' : '−1'}
+                  {k.son === 'arti' ? '✓' : '✗'}
                   {k.son === 'arti' && k.seri > 0 && k.seri % 3 === 0 ? '🔥' : ''}
                 </span>
               )}

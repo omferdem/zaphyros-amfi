@@ -1,6 +1,5 @@
 import { isimYaz } from '../lib/isimKurali'
 import { kaliteSeviyesi } from '../lib/kalite'
-import { KarakterEnerjisi } from './KarakterEnerjisi'
 import { useEffect, useMemo, useRef } from 'react'
 import { KURTULMA_ORANI, zombiHesapla, type ZombiDurumu, type ZombiOyuncuDurumu } from '../lib/zombi'
 import Konfeti from './Konfeti'
@@ -42,6 +41,7 @@ export default function ZombiPaneli({ oturum, anahtar, mod }: { oturum: string; 
       hesapla={(v) => zombiHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
       // Zombide sıra piramitteki kattır; yakalananlar yarışta sayılmaz
       liderlik={(d) => d.oyuncular.map((o) => ({ ad: o.ad, deger: o.durum === 'yakalandi' ? 0 : o.seviye }))}
+      skor={(d, v) => ({ baslik: 'Kat', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: o.durum === 'yakalandi' ? 0 : o.seviye, yazi: o.durum === 'yakalandi' ? '🧟' : String(o.seviye) })) })}
       konum="bottom-28"
       buyutMetni="⛶ Piramidi büyüt"
       ozet={(d) => (
@@ -244,7 +244,6 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
               >
                 {aktif && zombi && o.bittigiSoru === d.oynanan && <Gorsel ad="efekt-yakalandi.webp" emoji="💥" className="ej-patla absolute inset-0 m-auto w-24 h-24 pointer-events-none z-10" emojiClass="ej-patla absolute inset-0 text-4xl" />}
                 {aktif && !zombi && o.durum === 'zirve' && o.bittigiSoru === d.oynanan && <Gorsel ad="efekt-kurtuldu.webp" emoji="✨" className="ej-patla absolute inset-0 m-auto w-24 h-24 pointer-events-none z-10" emojiClass="ej-patla absolute inset-0 text-4xl" />}
-                {!zombi && <KarakterEnerjisi ad={o.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-12" />}
                 <div className={`relative ${boy} ${o.tehlike ? 'ring-2 ring-rose-500/80 rounded-full animate-pulse' : ''}`}>
                   <KimlikRozeti ad={o.ad} />
                   {o.panzehir && <span className="absolute -top-2 -right-2 text-sm bg-emerald-950/90 border border-emerald-400/60 rounded-full px-1 shadow z-10" title="Panzehirle kurtuldu">💉</span>}

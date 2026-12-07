@@ -210,16 +210,13 @@ export default function ZirveSahnesi({ d, sonSonuc, jokerler, sonOran, oyuncular
                 key={`${o.ad}-${i}`}
                 className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition-all duration-[1500ms] z-[11]"
                 style={{ left: `${(q.x / DAG_GENISLIK) * 100 + ((sira % 2 ? -1 : 1) * Math.ceil(sira / 2) % 7) * 2.6 - 4}%`, top: `${(q.y / DAG_YUKSEKLIK) * 100 + Math.floor(sira / 14) * 4 + 4}%` }}
-                title={`${o.ad}: ${o.dogru} doğru, enerji ${o.enerji}`}
+                title={`${o.ad}: ${o.dogru} doğru`}
                 data-tirmanici
                 data-oyuncu
               >
                 <span className="relative block rounded-full p-[0.15cqw]" style={{ boxShadow: o.takim ? `0 0 0 0.22cqw ${takimBilgisi(o.takim).hex}` : undefined }}>
                   <KimlikRozeti ad={o.ad} />
                   <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} poz={o.son === 'eksi' ? 'dus' : 'tirman'} emoji="🧗" className="w-[2.4cqw] h-[2.4cqw] drop-shadow-[0_2px_2px_rgba(0,0,0,0.7)]" emojiClass="text-[1.6cqw]" />
-                </span>
-                <span className="block w-[2.6cqw] h-[0.35cqw] rounded-full bg-black/70 overflow-hidden">
-                  <span className={`block h-full ${o.enerji >= 60 ? 'bg-emerald-400' : o.enerji >= 30 ? 'bg-amber-400' : 'bg-rose-500'}`} style={{ width: `${o.enerji}%` }} />
                 </span>
                 <span data-oyuncu-ad className="whitespace-nowrap rounded bg-slate-950/75 px-0.5 font-bold leading-none" style={{ fontSize: 'max(11px, 1.1cqw)' }}>
                   {isimYaz(o.ad, 41)}

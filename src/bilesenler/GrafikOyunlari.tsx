@@ -31,11 +31,10 @@ import { useEnerjiler } from './EnerjiPaneli'
 import HedefSahnesi from './HedefSahnesi'
 import type { HedefBicimi, HedefDurumu } from '../lib/hedef'
 import { BuyukVurgu, HavaiFisek } from './FinalEfekti'
-import { type SeritOyuncusu } from './EnerjiSeridi'
-import { EnerjiSaglayici, KarakterEnerjisi } from './KarakterEnerjisi'
 import { sesCal, useOyunSesi } from '../lib/ses'
 import { yorumYayinla } from './YorumBandi'
 import { liderDegisimi, type LiderAdayi } from '../lib/liderlik'
+import { oyunSkoruSil, oyunSkoruYayinla, skorYazi, type OyunSkoru } from '../lib/oyunSkoru'
 import { zorlukOku } from '../lib/zorluk'
 import gsap from 'gsap'
 import { oyuncuYorumlari } from '../lib/yorum'
@@ -74,8 +73,11 @@ export function OyunKabugu<D, V = Veri>({
   buyutMetni = '⛶ Sahneyi büyüt',
   beceri = false,
   liderlik,
+  skor,
 }: {
-  /** Verilirse perdede lider değişince "… 1. sıraya çıktı" bandı çıkar (oyunun kendi puanıyla) */
+  /** Oyunun kendi puanı (sorular ve beceri birlikte); perdedeki skor tablosuna ve finale yazılır */
+  skor?: (d: D, v: V) => OyunSkoru
+  /** Verilirse perdede lider değişince "… oyunda öne geçti" bandı çıkar (oyunun kendi puanıyla) */
   liderlik?: (d: D) => LiderAdayi[]
   oyun: OyunAnahtari
   baslik: string
@@ -157,7 +159,9 @@ export function OyunKabugu<D, V = Veri>({
     if (!acik) return
     yenile()
     // Yedek yoklama; asıl güncelleme aşağıdaki olaydan gelir
-    const t = setInterval(yenile, aralik)
+    const t = setInterval(() => {
+      if (!document.hidden) void yenile()
+    }, aralik)
     // Olay odaklı: soru açılıp kapanınca ve adım değişince veri hemen çekilir (sahne 3,5 saniye beklemez)
     let gecikmeli: ReturnType<typeof setTimeout> | undefined
     const hemen = () => {
@@ -202,7 +206,8 @@ export function OyunKabugu<D, V = Veri>({
 
   const oyuncuSayisi = (veri as unknown as { oyuncular?: unknown[] } | null)?.oyuncular?.length ?? 0
   const oynananSoru = (veri as unknown as { sorular?: { acildi?: boolean }[] } | null)?.sorular?.filter((s) => s.acildi).length ?? 0
-  const baslamis = oyuncuSayisi > 0 || oynananSoru > 0
+  // Takım oyunlarının verisinde oyuncu listesi yoktur (kale, kapışma): oynanan soru sayısı da başladığını gösterir
+  const baslamis = oyuncuSayisi > 0 || oynananSoru > 0 || ((d as { oynanan?: number } | null)?.oynanan ?? 0) > 0
   const buyuk = tercih !== null ? tercih === '1' : mod === 'perde' && baslamis
 
   // Oyun soru sayısı dolmadan bitebilir (ejderha öldü, herkes bitişe vardı): sahne bunu duyurur, ortak final açılır
@@ -212,6 +217,15 @@ export function OyunKabugu<D, V = Veri>({
     if (bitti && !bittiBildirildi.current) window.dispatchEvent(new Event('amfi-oyun-bitti'))
     bittiBildirildi.current = bitti
   }, [d])
+
+  useEffect(() => {
+    if (mod === 'perde' && acik && d && veri && skor) oyunSkoruYayinla(oyun, skor(d, veri))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d, acik])
+  useEffect(() => {
+    if (!acik) return
+    return () => oyunSkoruSil(oyun)
+  }, [acik, oyun])
 
   const lider = useRef<string | null>(null)
   useEffect(() => {
@@ -244,7 +258,7 @@ export function OyunKabugu<D, V = Veri>({
     <>
       {perdeEtkisi?.(d)}
       {!buyuk && (
-        <div className={`fixed ${konum} z-30 w-[min(22rem,90vw)]`} style={{ right: 'calc(var(--perde-sag, 0px) + 16px)', marginBottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))' }}>
+        <div className={`fixed ${konum} z-30 w-[min(22rem,90vw)]`} style={{ right: 'calc(var(--perde-sag, 0px) + var(--enerji-sag, 0px) + 16px)', marginBottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))' }}>
           <div className="cam-panel rounded-2xl p-3 space-y-2">
             <div className="flex items-center gap-2 text-sm">
               <b>{baslik}</b>
@@ -260,7 +274,7 @@ export function OyunKabugu<D, V = Veri>({
         </div>
       )}
       {buyuk && oyuncuSayisi >= 250 && <p className="fixed left-1/2 -translate-x-1/2 top-16 z-[57] rounded-full bg-amber-400 text-slate-950 px-4 py-1 text-sm font-bold">250 oyuncu sınırına ulaşıldı; fazlası perdede çizilmiyor</p>}
-      {buyuk && <EnerjiSaglayici oyuncular={(veri as unknown as { oyuncular?: SeritOyuncusu[] } | null)?.oyuncular}>{sahne(d, () => setBuyuk(false))}</EnerjiSaglayici>}
+      {buyuk && sahne(d, () => setBuyuk(false))}
     </>
   )
 }
@@ -281,6 +295,7 @@ export function RoketPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       hesapla={(v) => roketHesapla(v.sorular, v.oyuncular, zorlukOku(oturum), roketKuraliOku(oturum))}
       // Bitiren her zaman yoldakinin önündedir; erken bitiren daha öndedir
       liderlik={(d) => d.oyuncular.map((o) => ({ ad: o.ad, deger: o.bitirdi === null ? o.ilerleme : 1000000 - o.bitirdi }))}
+      skor={(d, v) => ({ baslik: 'İtki', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: o.ilerleme, yazi: `${o.bitirdi === null ? '' : '🏁'}${skorYazi(o.ilerleme)}` })) })}
       konum="bottom-28"
       ozet={(d) => (
         <p className="text-sm">
@@ -397,7 +412,6 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
               {izli && <span className="roket-iz" style={{ width: `${Math.max(1, oran * 14)}vw` }} aria-hidden />}
               <span className={`relative inline-block ${aktifRaund && o.son === 1 ? 'roket-hizlan' : ''}`}>
                 <span className={`relative inline-block ${bitti ? 'roket-varti' : 'roket-ucus'}`}>
-                  {onde && <KarakterEnerjisi ad={o.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-10" />}
                   {onde && <KimlikRozeti ad={o.ad} className="left-0 -bottom-1" />}
                   <span className="inline-block" style={{ transform: 'rotate(90deg)' }}>
                     <Gorsel ad={`roket-${adIndeksi(o.ad, 6)}.webp`} emoji={karakter(o.ad, ROKETLER)} className={n > 60 ? 'w-8 h-8' : n > 30 ? 'w-11 h-11' : 'w-14 h-14'} emojiClass={`${boy} inline-block`} />
@@ -419,7 +433,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
           )
         })}
         {podyum.length > 0 && podyum[0].ilerleme > 0 && (
-          <div className="absolute left-3 bottom-3 cam-panel rounded-2xl p-3 text-sm space-y-0.5 z-10">
+          <div className="sahne-liderleri absolute left-3 bottom-3 cam-panel rounded-2xl p-3 text-sm space-y-0.5 z-10">
             <p className="font-bold text-xs text-slate-300">Liderler</p>
             {podyum.map((o, i) => (
               <p key={`${o.ad}-${i}`}>
@@ -549,7 +563,8 @@ export function EjderhaPaneli({ oturum, anahtar, mod }: { oturum: string; anahta
       mod={mod}
       beceri
       hesapla={(v) => ejderhaHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
-      liderlik={(d) => d.kahramanlar.map((k) => ({ ad: k.ad, deger: k.vurus }))}
+      liderlik={(d) => d.kahramanlar.map((k) => ({ ad: k.ad, deger: k.hasar }))}
+      skor={(d, v) => ({ baslik: 'Hasar', kisiler: d.kahramanlar.map((h, i) => ({ k: v.oyuncular[i]?.k, ad: h.ad, deger: h.hasar, yazi: skorYazi(h.hasar) })) })}
       konum="bottom-28"
       ozet={(d) => (
         <div className="space-y-1.5 text-sm">
@@ -797,7 +812,6 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
                   className={`relative text-center leading-none transition-opacity duration-700 ${dustu ? 'opacity-40 grayscale' : 'ejderha-kahraman'}`}
                 >
                   {!dustu && <span className="absolute -right-1 top-0 text-base sm:text-xl pointer-events-none" aria-hidden>{SILAHLAR[adIndeksi(h.ad, SILAHLAR.length) - 1]}</span>}
-                  {!dustu && <KarakterEnerjisi ad={h.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-[min(100%,3.5rem)]" />}
                   <div className={`relative ${boy}`}><KimlikRozeti ad={h.ad} />{dustu ? '💤' : <Gorsel ad={`kahraman-${adIndeksi(h.ad, 8)}.webp`} poz={d.kazandi ? 'sevin' : 'vur'} emoji={karakter(h.ad, KAHRAMANLAR)} className={n > 60 ? 'w-9 h-9' : n > 40 ? 'w-11 h-11' : n > 20 ? 'w-16 h-16' : 'w-20 h-20'} emojiClass={boy} />}</div>
                   <div data-oyuncu-ad className={`${n <= 40 ? adBoy : 'text-[11px] max-w-16'} font-bold whitespace-nowrap overflow-hidden mx-auto`}>{isimYaz(h.ad, n)}</div>
                   <div className={n > 40 ? "text-[9px] tracking-tighter" : "text-xs tracking-tighter"}>{'❤️'.repeat(Math.max(0, h.kalan)) + '🖤'.repeat(KAHRAMAN_CANI - Math.max(0, h.kalan))}</div>
@@ -848,6 +862,7 @@ export function ArenaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
   return (
     <OyunKabugu<ArenaDurumu>
       oyun="arena"
+      skor={(d, v) => ({ baslik: 'Can', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: Math.max(0, o.kalan), yazi: o.elendi === null ? String(o.kalan) : '✖' })) })}
       baslik={`${OYUNLAR.arena.emoji} ${OYUNLAR.arena.ad}`}
       oturum={oturum}
       anahtar={anahtar}
@@ -974,7 +989,6 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
                 }}
                 className="relative text-center leading-none arena-savasci"
               >
-                <KarakterEnerjisi ad={o.ad} className="absolute -top-3 left-1/2 -translate-x-1/2 w-[min(100%,3.5rem)]" />
                 <div className={`relative ${boy} ${o.kalkan ? 'ring-2 ring-sky-400/80 rounded-full shadow-[0_0_14px_rgba(56,189,248,0.5)]' : ''}`}>
                   <KimlikRozeti ad={o.ad} />
                   {o.kalkan && (
@@ -1029,6 +1043,14 @@ async function hedefVerisi(oturum: string, anahtar: string | null): Promise<Hede
 
 const hedefHesapla = (v: HedefDurumu) => v
 
+/** Okçuluk, dart ve nişancı: oyun puanı atışlardan gelir; takımınki üye atışlarının toplamıdır */
+const atisSkoru = (d: { oyuncular: { ad: string; puan: number }[]; takimlar: { takim: number; puan: number }[] }): OyunSkoru => ({
+  baslik: 'Atış',
+  sirala: true,
+  kisiler: d.oyuncular.map((o) => ({ ad: o.ad, deger: o.puan, yazi: String(o.puan) })),
+  takimlar: d.takimlar.map((t) => ({ takim: t.takim, yazi: String(t.puan) })),
+})
+
 /** Atışlar soru durumu değişmeden geldiği için veri 1,5 saniyede bir çekilir. */
 export function HedefPaneli({ bicim, oturum, anahtar, mod }: { bicim: HedefBicimi; oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
   return (
@@ -1039,6 +1061,7 @@ export function HedefPaneli({ bicim, oturum, anahtar, mod }: { bicim: HedefBicim
       anahtar={anahtar}
       mod={mod}
       getir={hedefVerisi}
+      skor={atisSkoru}
       hesapla={hedefHesapla}
       konum="bottom-28"
       aralik={1500}
@@ -1072,6 +1095,7 @@ export function NisanPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       anahtar={anahtar}
       mod={mod}
       getir={nisanVerisi}
+      skor={atisSkoru}
       hesapla={nisanHesapla}
       liderlik={(d) => d.oyuncular.map((o) => ({ ad: o.ad, deger: o.puan }))}
       konum="bottom-28"
@@ -1106,6 +1130,7 @@ export function KavgaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       anahtar={anahtar}
       mod={mod}
       getir={kavgaVerisi}
+      skor={(d) => ({ baslik: 'Can', takimlar: d.dovusculer.map((x) => ({ takim: x.takim, yazi: String(x.can) })) })}
       hesapla={kavgaDurumu}
       konum="bottom-28"
       aralik={1500}
@@ -1137,6 +1162,7 @@ export function KulePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
       anahtar={anahtar}
       mod={mod}
       getir={kuleOzeti}
+      skor={(d) => ({ baslik: 'Blok', takimlar: d.satirlar.map((s) => ({ takim: s.takim, yazi: skorYazi(s.blok) })) })}
       hesapla={(v) => kuleTurHesapla(v)}
       konum="bottom-28"
       ozet={(d) => {
@@ -1224,6 +1250,7 @@ export function KalePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
       anahtar={anahtar}
       mod={mod}
       getir={kaleKusatmaVerisi}
+      skor={(d) => ({ baslik: 'Kale', takimlar: d.kaleler.map((k) => ({ takim: k.takim, yazi: String(k.kalanCan) })) })}
       hesapla={kaleKusatmaDurumu}
       konum="bottom-28"
       aralik={1500}

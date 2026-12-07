@@ -1,67 +1,109 @@
-// Oyun anındaki canlı sıralama kutusu (sağda): takım toplam ve ortalamaları, sınıfın ilk 10'u ve son 5'i. Tam sıralama oyun
-// sonu podyumunda ("Tümünü göster"). Her öğrencinin enerjisi alttaki avatar şeridinde.
+// Oyun anındaki skor tablosu (sağda). Üç şey gösterir: öğrencinin cevapları (son cevabı ve toplam doğrusu), soru puanı ve
+// süren oyunun kendi puanı. Takımlı oyunda üstte takım puanları durur. Sınıfın ilk 10'u ve son 5'i görünür; tamamı oyun sonu
+// podyumunda ("Tümünü göster").
 import { takimBilgisi } from '../lib/takim'
 import { ILK_SAYISI, SON_SAYISI, siralamaBolumleri, tumKadro } from '../lib/siralama'
+import { skorBulucu, type KisiSkoru, type OyunSkoru } from '../lib/oyunSkoru'
 import type { KadroPuani } from '../lib/kadroPuanlari'
 import type { KadroOyuncusu } from '../lib/kadro'
 import type { EnerjiliOyuncu, TakimEnerjisi } from '../lib/takimEnerjisi'
 import AvatarSimgesi from './Avatar'
-import UiGorsel, { TakimAmblemi } from './UiGorsel'
+import { TakimAmblemi } from './UiGorsel'
 
-const renk = (e: number) => (e >= 60 ? 'bg-emerald-400' : e >= 30 ? 'bg-amber-400' : 'bg-rose-500')
+const CEVAP = {
+  arti: { im: '✓', renk: 'text-emerald-300', ad: 'son cevabı doğru' },
+  eksi: { im: '✗', renk: 'text-rose-300', ad: 'son cevabı yanlış' },
+  bos: { im: '–', renk: 'text-slate-500', ad: 'son soruyu cevaplamadı' },
+}
 
-function Satir({ o }: { o: KadroOyuncusu }) {
-  const puanli = o.sira !== null
+const SUTUN = { cevap: 'w-8 shrink-0 text-right', soru: 'w-10 shrink-0 text-right', oyun: 'w-9 shrink-0 text-right' }
+
+function Satir({ o, oyun, baslik }: { o: KadroOyuncusu; oyun: KisiSkoru | undefined; baslik: string | null }) {
+  const c = o.son ? CEVAP[o.son] : null
   return (
-    <li className="relative flex items-center gap-1.5 min-w-0 h-[17px] px-1" data-siralama-satir data-sira={o.sira ?? ''} data-puan={o.puan} data-enerji={o.enerji} title={`${o.ad}: ${o.puan} puan, enerji ${o.enerji}`}>
-      <span className="w-[22px] shrink-0 text-right text-[11px] tabular-nums text-slate-400">{puanli ? `${o.sira}.` : ''}</span>
+    <li
+      className="flex items-center gap-1.5 min-w-0 h-[17px] px-1 text-[12px] leading-none tabular-nums"
+      data-siralama-satir
+      data-sira={o.sira ?? ''}
+      data-puan={o.puan}
+      data-dogru={o.dogru}
+      data-oyun-puani={oyun?.deger}
+      title={`${o.ad}: ${o.dogru} doğru${c ? `, ${c.ad}` : ''}, soru puanı ${o.puan}${baslik && oyun ? `, ${baslik.toLocaleLowerCase('tr')} ${oyun.yazi}` : ''}`}
+    >
+      <span className="w-[22px] shrink-0 text-right text-[11px] text-slate-400">{o.sira !== null ? `${o.sira}.` : ''}</span>
       <AvatarSimgesi ad={o.ad} className="w-[14px] h-[14px] text-[8px]" />
-      <span className="min-w-0 flex-1 truncate text-[12px] leading-none font-semibold text-white" data-siralama-ad>
+      <span className="min-w-0 flex-1 truncate font-semibold text-white" data-siralama-ad>
         {o.ad}
       </span>
-      <span className="shrink-0 text-[12px] leading-none tabular-nums text-amber-200">{o.puan}</span>
-      <span className="absolute inset-x-1 bottom-0 h-[2px] rounded-full bg-white/10 overflow-hidden" aria-hidden>
-        <span className={`block h-full ${renk(o.enerji)}`} style={{ width: `${o.enerji}%` }} />
+      <span className={`${SUTUN.cevap} ${c?.renk ?? 'text-slate-500'}`}>
+        {c?.im} {o.dogru}
       </span>
+      <span className={`${SUTUN.soru} text-amber-200`}>{o.puan}</span>
+      {baslik && <span className={`${SUTUN.oyun} font-bold text-cyan-200`}>{oyun?.yazi ?? ''}</span>}
     </li>
   )
 }
 
-export default function SiralamaKutusu({ oyuncular, takimlar, takimsiz, puanlar }: { oyuncular: EnerjiliOyuncu[]; takimlar: TakimEnerjisi[]; takimsiz: EnerjiliOyuncu[]; puanlar: KadroPuani[] }) {
+export default function SiralamaKutusu({ oyuncular, takimlar, takimsiz, puanlar, skor }: { oyuncular: EnerjiliOyuncu[]; takimlar: TakimEnerjisi[]; takimsiz: EnerjiliOyuncu[]; puanlar: KadroPuani[]; skor: OyunSkoru | null }) {
   const takimli = takimlar.length > 0
-  const sirali = tumKadro({ oyuncular, takimlar, takimsiz }, puanlar)
+  const bul = skorBulucu(skor)
+  const baslik = skor?.kisiler ? skor.baslik : null
+  let sirali = tumKadro({ oyuncular, takimlar, takimsiz }, puanlar)
+  // Atışlı oyunlarda sıra atış puanınadır (final de öyle sıralar)
+  if (skor?.sirala) {
+    const deger = (o: KadroOyuncusu) => bul(o)?.deger ?? 0
+    const yeni = [...sirali].sort((a, b) => deger(b) - deger(a))
+    sirali = yeni.map((o) => ({ ...o, sira: yeni.findIndex((x) => deger(x) === deger(o)) + 1 }))
+  }
   const { ilk, son, gizli } = siralamaBolumleri(sirali)
-  const toplamEnerji = oyuncular.reduce((a, o) => a + o.enerji, 0)
-  const ortalama = oyuncular.length ? Math.round(toplamEnerji / oyuncular.length) : 0
+  const puani = new Map(sirali.map((o) => [o.k ?? o.ad, o.puan]))
+  const ortalama = (t: TakimEnerjisi) => (t.uyeler.length ? Math.round(t.uyeler.reduce((a, u) => a + (puani.get(u.k ?? u.ad) ?? 0), 0) / t.uyeler.length) : 0)
+  const takimOyunu = skor?.takimlar && skor.takimlar.length > 0 ? new Map(skor.takimlar.map((t) => [t.takim, t.yazi])) : null
   return (
     <>
-      <p className="text-[11px] font-bold text-slate-200 tabular-nums leading-tight" data-enerji-ozet title="Enerji toplamı ve ortalaması">
-        <UiGorsel ad="enerji-pil" boyut={14} /> {takimli ? 'Herkes' : 'Sınıf'}: {oyuncular.length} kişi · enerji {toplamEnerji}, ort. {ortalama}
-      </p>
+      {takimli && (
+        <section className="space-y-0.5 pb-1" aria-label="Takım puanları">
+          <p className="flex gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+            <span className="flex-1">Takımlar</span>
+            <span title="Üye başına ortalama soru puanı">Soru ort.</span>
+            {takimOyunu && <span className="w-12 text-right">{skor!.baslik}</span>}
+          </p>
+          {takimlar.map((t) => {
+            const b = takimBilgisi(t.takim)
+            return (
+              <p key={t.takim} className="flex items-center gap-1.5 rounded-md bg-white/[0.05] px-1 py-0.5 leading-none tabular-nums" data-takim={t.takim} data-takim-puan={ortalama(t)} style={{ borderLeft: `3px solid ${b.hex}` }} title={`${b.ad}: ${t.uyeler.length} kişi`}>
+                <span className={`flex-1 truncate font-display font-extrabold text-[13px] ${b.yazi}`}>
+                  <TakimAmblemi no={t.takim} boyut={12} /> {b.ad}
+                </span>
+                <span className="font-display font-extrabold text-[13px] text-amber-200">{ortalama(t)}</span>
+                {takimOyunu && <span className="w-12 text-right font-display font-extrabold text-[13px] text-cyan-200">{takimOyunu.get(t.takim) ?? 0}</span>}
+              </p>
+            )
+          })}
+        </section>
+      )}
       {takimsiz.length > 0 && (
         <p data-takimsiz={takimsiz.length} className="rounded-full bg-white/10 px-2 text-center text-[11px] font-semibold text-slate-200">
           {takimsiz.length} kişi takımsız
         </p>
       )}
-      {takimli && (
-        <div className="flex flex-wrap gap-1">
-          {takimlar.map((t) => {
-            const b = takimBilgisi(t.takim)
-            return (
-              <section key={t.takim} className="rounded-md bg-white/[0.05] px-1.5 py-0.5 leading-none" data-takim={t.takim} data-enerji={t.toplam} data-takim-enerji={t.toplam} style={{ borderLeft: `3px solid ${b.hex}` }} title={`${b.ad}: ${t.uyeler.length} kişi, enerji toplam ${t.toplam}, ortalama ${t.ortalama}`} data-takim-ort={t.ortalama}>
-                <span className={`font-display font-extrabold text-[12px] ${b.yazi}`}>
-                  <TakimAmblemi no={t.takim} boyut={12} /> {b.ad}
-                </span>{' '}
-                <span className="font-display font-extrabold text-[13px] tabular-nums">{t.toplam}</span>
-              </section>
-            )
-          })}
-        </div>
-      )}
-      <p className="pt-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">{son.length ? `İlk ${ILK_SAYISI}` : 'Sıralama'}</p>
+      <p className="flex gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wide text-slate-400" data-skor-basligi>
+        <span className="flex-1 truncate">{son.length ? `İlk ${ILK_SAYISI}` : `${oyuncular.length} kişi`}</span>
+        <span className={SUTUN.cevap} title="Son cevap ve toplam doğru sayısı">
+          Doğru
+        </span>
+        <span className={SUTUN.soru} title="Sorulardan alınan puan">
+          Soru
+        </span>
+        {baslik && (
+          <span className={`${SUTUN.oyun} text-cyan-200`} title="Oyundaki puan: sorular ve beceri birlikte">
+            {baslik}
+          </span>
+        )}
+      </p>
       <ol data-siralama="ilk">
         {ilk.map((o) => (
-          <Satir key={o.k ?? o.ad} o={o} />
+          <Satir key={o.k ?? o.ad} o={o} oyun={bul(o)} baslik={baslik} />
         ))}
       </ol>
       {son.length > 0 && (
@@ -71,7 +113,7 @@ export default function SiralamaKutusu({ oyuncular, takimlar, takimsiz, puanlar 
           </p>
           <ol data-siralama="son">
             {son.map((o) => (
-              <Satir key={o.k ?? o.ad} o={o} />
+              <Satir key={o.k ?? o.ad} o={o} oyun={bul(o)} baslik={baslik} />
             ))}
           </ol>
         </>

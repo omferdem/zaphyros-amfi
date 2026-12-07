@@ -5,7 +5,6 @@ import { tohumluRastgele } from '../lib/oyunMotoru'
 import { sesCal, useOyunSesi } from '../lib/ses'
 import { useAkiskanSayilar } from '../lib/akiskan'
 import Gorsel, { adIndeksi, gorselAdresi } from './Gorsel'
-import { KarakterEnerjisi } from './KarakterEnerjisi'
 import Konfeti from './Konfeti'
 import { EvIsigi, HavaiFisek } from './FinalEfekti'
 import { useSahne } from '../lib/katmanlar'
@@ -303,7 +302,6 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
                 style={{ left: `${x}%`, top: `${y / DIKEY}%`, width: `${boy}%`, transform: 'translate(-50%, -88%)', zIndex: Math.round(y) }}
                 title={`${o.ad}: ${o.adim} adım, ${o.kalp} kalp`}
               >
-                <KarakterEnerjisi ad={o.ad} className="relative w-[80%] mb-[3%]" />
                 <div className="relative w-full" style={yuruyor ? { animation: `orman-yuru ${0.55 + (i % 5) * 0.04}s ease-in-out infinite`, transformOrigin: '50% 100%' } : undefined}>
                   <KimlikRozeti ad={o.ad} />
                   <Gorsel ad={`ogrenci-${adIndeksi(o.ad, 8)}.webp`} emoji="🧒" poz="kos" className="w-full aspect-square drop-shadow-[0_2px_2px_rgba(0,0,0,0.6)]" emojiClass="text-2xl" />

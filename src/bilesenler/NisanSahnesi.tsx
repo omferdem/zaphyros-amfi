@@ -135,7 +135,7 @@ export default function NisanSahnesi({ d, soru, toplam, kucult }: { d: NisanDuru
           )}
           {d.atislar.length === 0 && <p className="absolute left-1/2 -translate-x-1/2 bottom-2 w-max max-w-[94%] text-center rounded-full bg-slate-950/85 px-4 py-1.5 text-sm sm:text-lg font-bold">Doğru bilen mermi kazanır, telefonundan nişan alır</p>}
         </div>
-        <aside className="md:w-[min(22rem,28%)] max-h-[38%] md:max-h-none shrink-0 overflow-y-auto cam-panel rounded-2xl p-3 space-y-3" aria-label="Skor tablosu">
+        <aside className={`${takimli ? '' : 'sahne-liderleri '}md:w-[min(22rem,28%)] max-h-[38%] md:max-h-none shrink-0 overflow-y-auto cam-panel rounded-2xl p-3 space-y-3`} aria-label="Skor tablosu">
           {takimli && (
             <ul className="space-y-2">
               {d.takimlar.map((t) => {
@@ -156,6 +156,7 @@ export default function NisanSahnesi({ d, soru, toplam, kucult }: { d: NisanDuru
               })}
             </ul>
           )}
+          <div className="sahne-liderleri space-y-3">
           <p className="text-xs font-bold text-slate-300">{takimli ? 'En iyi nişancılar' : 'Nişancılar'}</p>
           {d.oyuncular.length === 0 && <p className="text-sm text-slate-400">Henüz atış yok.</p>}
           <ol className="space-y-1">
@@ -169,6 +170,7 @@ export default function NisanSahnesi({ d, soru, toplam, kucult }: { d: NisanDuru
             ))}
           </ol>
           {d.oyuncular.length > kac && <p className="text-xs text-slate-400">+{d.oyuncular.length - kac} nişancı daha</p>}
+          </div>
         </aside>
       </div>
     </div>

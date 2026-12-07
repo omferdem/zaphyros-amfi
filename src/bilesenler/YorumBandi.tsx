@@ -39,7 +39,10 @@ export default function YorumBandi() {
 
   if (!yorum) return null
   return (
-    <div key={yorum.id} className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-[58] max-w-[92vw] pop" role="status">
+    <div key={yorum.id} className="pointer-events-none fixed -translate-x-1/2 z-[58] max-w-[min(92vw,40rem)] w-max pop"
+      style={{ top: 'calc(var(--perde-ust, 0px) + 11rem)', left: 'calc((100vw - var(--perde-sag, 0px) - var(--enerji-sag, 0px)) / 2)' }}
+      role="status"
+    >
       <p className="cam-panel rounded-full px-6 py-2 text-lg sm:text-xl font-display font-extrabold text-center shadow-2xl">{yorum.metin}</p>
     </div>
   )

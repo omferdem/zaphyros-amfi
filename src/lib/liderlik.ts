@@ -1,4 +1,4 @@
-// Lider değişimi: perdede "Zeynep 1. sıraya çıktı" bandı. Saf kural; ekranın gösterdiği oyunun kendi puanıyla çalışır.
+// Lider değişimi: perdede "Zeynep oyunda öne geçti" bandı. Saf kural; ekranın gösterdiği oyunun kendi puanıyla çalışır.
 import type { Yorum } from './yorum'
 
 export interface LiderAdayi {
@@ -21,5 +21,5 @@ export function liderDegisimi(onceki: string | null, liste: LiderAdayi[]): { lid
   }
   if (!ilk || ilk.deger <= 0 || esit) return { lider: onceki, yorum: null }
   if (onceki === null || onceki === ilk.ad) return { lider: ilk.ad, yorum: null }
-  return { lider: ilk.ad, yorum: { anahtar: `lider-${ilk.ad}`, metin: `🚀 ${ilk.ad} 1. sıraya çıktı`, oncelikli: true } }
+  return { lider: ilk.ad, yorum: { anahtar: `lider-${ilk.ad}`, metin: `🚀 ${ilk.ad} oyunda öne geçti`, oncelikli: true } }
 }

@@ -14,6 +14,8 @@ export interface ZombiSorusu {
 
 export interface ZombiOyuncusu {
   ad: string
+  /** Sunucunun oyuncu anahtarı (0065); aynı görünen adlı iki öğrenciyi ayırır */
+  k?: string
   /** Soru sırasıyla: 1 doğru, 0 yanlış, -1 cevapsız; sonucu açılmamış soruda null */
   sonuc: (1 | 0 | -1 | null)[]
   /** Soru sırasıyla 1: doğru ve sürenin ilk üçte birinde cevaplandı (0044) */

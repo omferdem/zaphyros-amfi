@@ -20,9 +20,12 @@ export default function YorumBandi() {
   useEffect(() => {
     let sayac = 0
     let zaman: ReturnType<typeof setTimeout> | undefined
+    let oncelikliBitis = 0
     function dinle(e: Event) {
       const y = (e as CustomEvent<Yorum>).detail
       if (!y?.metin) return
+      if (!y.oncelikli && Date.now() < oncelikliBitis) return
+      oncelikliBitis = y.oncelikli ? Date.now() + 6000 : 0
       setYorum({ metin: y.metin, id: ++sayac })
       clearTimeout(zaman)
       zaman = setTimeout(() => setYorum(null), 6000)

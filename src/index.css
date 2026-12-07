@@ -704,3 +704,37 @@ body::after {
 [data-sikisik='3'] :is([data-etiket='1'], [data-etiket='2'], [data-etiket='3']) { display: none !important; }
 [data-sikisik='3'] > :is(button, details > summary) { padding-inline: 0.4rem !important; }
 [data-sikisik='3'] { gap: 0.25rem; }
+
+/* Soru başı 3-2-1 / FİNAL ve final öncesi gerilim: yalnız transform ve opacity */
+.soru-basi b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 4.5rem;
+  line-height: 1;
+  color: #fde047;
+  text-shadow: 0 4px 18px rgb(0 0 0 / 0.7);
+  animation: soru-basi 0.6s ease-out both;
+}
+.soru-basi b.soru-basi-final {
+  color: #fb7185;
+  animation-duration: 1.4s;
+}
+@keyframes soru-basi {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(1.6); }
+  20%, 75% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+}
+.final-gerilim { animation: final-gerilim 0.5s ease-in-out infinite alternate; }
+@keyframes final-gerilim {
+  from { transform: scale(1); opacity: 0.75; }
+  to { transform: scale(1.08); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soru-basi { display: none; }
+  .final-gerilim { animation: none; }
+}

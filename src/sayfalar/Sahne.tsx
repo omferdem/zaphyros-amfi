@@ -1938,6 +1938,11 @@ function SoruSahnesi({
         {(sonuc ? toplamCevap === 0 : (durum?.sira ?? 1) === 1) && <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar.length > 0 ? oyunKilitli.adlar : takmaAdlar} demo={false} />}
         <YorumBandi />
         {durum?.final_turu && !sonuc && !beceriOyunuMu(oyunKilitli.oyun) && <FinalTuruDuyurusu />}
+        {durum && !sonuc && (() => {
+          const say = ['roket', 'ejderha', 'zombi', 'nisan'].includes(oyunKilitli.oyun)
+          const final = durum.toplam > 1 && durum.sira === durum.toplam
+          return (say || final) && <SoruBasi key={adimId} say={say} final={final} />
+        })()}
         {!sonuc && kalan !== null && kalan > 0 && kalan <= 5000 && <div className={`pointer-events-none fixed inset-0 ${SERIT_SINIFI.gerilim} gerilim-nabiz`} aria-hidden />}
         <AltSerit>
         {soruGoster && (
@@ -2280,6 +2285,24 @@ function PuanTablosu({ oturumId, kapat }: { oturumId: string; kapat: () => void 
           Kapat
         </button>
       </div>
+    </div>
+  )
+}
+
+/** Soru açılırken kısa 3-2-1 vurgusu; son soruda "FİNAL". Süreyi durdurmaz, tıklamayı engellemez, yalnız transform ve opacity oynar. */
+function SoruBasi({ final, say }: { final: boolean; say: boolean }) {
+  return (
+    <div className={`soru-basi pointer-events-none fixed left-1/2 top-44 ${SERIT_SINIFI.rozet}`} aria-hidden data-soru-basi>
+      {say && ['3', '2', '1'].map((n, i) => (
+        <b key={n} style={{ animationDelay: `${i * 0.6}s` }}>
+          {n}
+        </b>
+      ))}
+      {final && (
+        <b className="soru-basi-final" style={{ animationDelay: say ? '1.8s' : '0s' }}>
+          FİNAL
+        </b>
+      )}
     </div>
   )
 }

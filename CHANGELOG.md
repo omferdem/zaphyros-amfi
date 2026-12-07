@@ -1,5 +1,24 @@
 # Sürüm Geçmişi
 
+## v0.98.3 (7 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Roket, Ejderha, Zombi ve Keskin Nişancı: her soru açılırken 3-2-1 (süreyi durdurmaz) ve tek başına öne geçen için "… 1. sıraya çıktı" bandı.
+- Bütün oyunlar: son soruda "FİNAL" yazısı, podyumdan önce 2 saniyelik "Ve kazanan…" anı.
+- Telefonda sonuç ekranında "Titreşimi kapat" düğmesi.
+- Hoca panelinde tek tıklık "Hazırlık kontrolü": sunucu, canlı bağlantı, ses, tam ekran, her şubenin öğrenci ve soru paketi sayısı, açık dersin kodu. Yeşil, sarı, kırmızı.
+- [Heyecan tablosu](denetim/v0.98/heyecan-tablosu.md) ve [perde yükü ölçümü](denetim/v0.98/yuk.md).
+
+### Düzeltildi
+- Yeni cihazda ses ve müzik artık kapalı gelir. Daha önce menüden seçim yapılmış tarayıcıda tercih korunur.
+- Hiçbir yerde kullanılmayan enerji şeridi ve 3,5 saniyelik yoklaması kaldırıldı (canlıda istek üretmiyordu).
+
+### Yapılmadı
+- Gerçek telefon ve gerçek sınıf denemesi.
+- 100 gerçek botla sunucu yükü ölçümü (istenmedi).
+- Heyecan tablosunda boş kalan hücreler.
+
 ## v0.98.2 (7 Aralık 2026)
 Veritabanı değişikliği yok.
 

@@ -323,6 +323,8 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
   const [takimlar, setTakimlar] = useState<TakimSatiri[]>([])
   const [asama, setAsama] = useState(0)
   const [hepsi, setHepsi] = useState(false)
+  // Podyumdan önce 2 saniyelik gerilim anı
+  const [gerilim, setGerilim] = useState(true)
 
   useEffect(() => {
     if (beceri) {
@@ -349,14 +351,16 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
 
   useEffect(() => {
     if (!puanlar) return
-    const zamanlar = [900, 2800, 4800, 7000]
+    const zamanlar = [2900, 4800, 6800, 9000]
+    const perde = setTimeout(() => setGerilim(false), 2000)
+    sesCal('baslat')
     const t = zamanlar.map((ms, i) =>
       setTimeout(() => {
         setAsama(i + 1)
         sesCal(i < 2 ? 'alkis' : i === 2 ? 'zafer' : 'baslat')
       }, ms),
     )
-    return () => t.forEach(clearTimeout)
+    return () => [perde, ...t].forEach(clearTimeout)
   }, [puanlar])
 
   const ilk3 = puanlar?.slice(0, 3) ?? []
@@ -398,6 +402,11 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
   return (
     <div {...finalKatmani} className="fixed inset-0 z-[62] bg-slate-950/95 backdrop-blur overflow-y-auto p-6 pt-20">
       {asama >= 3 && <Konfeti adet={90} />}
+      {gerilim && (!puanlar || puanlar.some((p) => p.puan > 0)) && (
+        <div className="fixed inset-0 z-10 grid place-items-center bg-slate-950" data-final-gerilim role="status">
+          <p className="final-gerilim font-display font-extrabold text-5xl sm:text-7xl text-center">🥁 Ve kazanan…</p>
+        </div>
+      )}
       <div className="mx-auto max-w-4xl space-y-6 text-center">
         <h2 className="font-display font-extrabold text-5xl flex items-center justify-center gap-3">
           <UiGorsel ad="kupa" boyut={72} /> Final

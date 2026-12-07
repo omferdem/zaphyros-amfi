@@ -24,9 +24,10 @@ const provaAyari = new Map<string, boolean>()
 function oku(anahtar: string): boolean {
   if (provaPerdesi) return provaAyari.get(anahtar) ?? false
   try {
-    return localStorage.getItem(anahtar) !== '0'
+    // Yeni cihazda ses ve müzik KAPALIDIR; hoca açarsa tercih bu tarayıcıda kalır
+    return localStorage.getItem(anahtar) === '1'
   } catch {
-    return true
+    return false
   }
 }
 

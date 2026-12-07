@@ -40,6 +40,8 @@ export default function ZombiPaneli({ oturum, anahtar, mod }: { oturum: string; 
       mod={mod}
       beceri
       hesapla={(v) => zombiHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
+      // Zombide sıra piramitteki kattır; yakalananlar yarışta sayılmaz
+      liderlik={(d) => d.oyuncular.map((o) => ({ ad: o.ad, deger: o.durum === 'yakalandi' ? 0 : o.seviye }))}
       konum="bottom-28"
       buyutMetni="⛶ Piramidi büyüt"
       ozet={(d) => (

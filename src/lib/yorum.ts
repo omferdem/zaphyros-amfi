@@ -14,6 +14,8 @@ export interface Yorum {
   /** Aynı türün tekrarını önlemek için sabit anahtar */
   anahtar: string
   metin: string
+  /** Lider değişimi gibi haberler: banttayken sıradan yorum üstüne yazmaz */
+  oncelikli?: boolean
 }
 
 /** Oyuncunun `oynanan` soruya kadar olan sonundaki doğru serisi. */

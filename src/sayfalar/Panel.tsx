@@ -1,3 +1,4 @@
+import HazirlikKontrolu from '../bilesenler/HazirlikKontrolu'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BOLUMLER, GIZLI_KOD_ONEKI, type EtkinlikBolumu } from '../lib/etkinlik'
@@ -188,6 +189,7 @@ export default function Panel() {
         <p className="text-sm text-slate-400">Bu dönemde henüz ders yok. Aşağıdan ekle ya da bir önceki dönemin yapısını kopyala.</p>
       ) : (
         <div className="space-y-3">
+          <HazirlikKontrolu dersler={(dersler ?? []).map((d) => ({ id: d.id, ad: [d.ad, d.sube].filter(Boolean).join(' · ') }))} />
           {gruplar.map((g) => (
             <DersKarti key={g[0].subject_id} subeler={g} donem={donem!} degisti={() => secili && dersleriYukle(secili)} hataVer={setHata} />
           ))}

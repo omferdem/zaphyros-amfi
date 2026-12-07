@@ -19,7 +19,7 @@ import IsinmaKarti, { isinmaGoruldu } from './IsinmaKarti'
 import type { OyunAnahtari } from '../lib/oyun'
 import type { KaleTelefonOzeti, KaleTelefonSatiri } from '../lib/atisKanali'
 import { takimBilgisi } from '../lib/takim'
-import { titret } from '../lib/titresim'
+import { titresimAcikMi, titresimAyarla, titret } from '../lib/titresim'
 import { PUANIM_OLAYI } from '../lib/yoklamaAraligi'
 import { ENERJIM_OLAYI, SONUC_YAYILIMI, telefonSonucu } from '../lib/telefonSonucu'
 
@@ -426,6 +426,7 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
       )}
 
       {hata && <p className="text-sm text-ze-danger bg-ze-danger/15 border border-ze-danger/40 rounded-xl p-3">{hata}</p>}
+      {sonucta && sonucum && <TitresimDugmesi />}
     </div>
   )
 }
@@ -481,5 +482,24 @@ function TakmaAdFormu({ oturum, tamam, numarali = false }: { oturum: string; tam
       </button>
       {hata && <p className="text-sm text-rose-200 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
     </form>
+  )
+}
+
+/** Sonuçta çalışan titreşimi öğrenci buradan kapatır; tercih yalnız o telefonda saklanır. */
+function TitresimDugmesi() {
+  const [acik, setAcik] = useState(titresimAcikMi)
+  if (typeof navigator === 'undefined' || !('vibrate' in navigator)) return null
+  return (
+    <button
+      type="button"
+      className="block mx-auto text-xs text-slate-400 underline py-1"
+      aria-pressed={!acik}
+      onClick={() => {
+        titresimAyarla(!acik)
+        setAcik(!acik)
+      }}
+    >
+      {acik ? 'Titreşimi kapat' : 'Titreşim kapalı. Aç'}
+    </button>
   )
 }

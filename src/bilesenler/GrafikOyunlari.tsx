@@ -35,6 +35,7 @@ import { type SeritOyuncusu } from './EnerjiSeridi'
 import { EnerjiSaglayici, KarakterEnerjisi } from './KarakterEnerjisi'
 import { sesCal, useOyunSesi } from '../lib/ses'
 import { yorumYayinla } from './YorumBandi'
+import { liderDegisimi, type LiderAdayi } from '../lib/liderlik'
 import { zorlukOku } from '../lib/zorluk'
 import gsap from 'gsap'
 import { oyuncuYorumlari } from '../lib/yorum'
@@ -72,7 +73,10 @@ export function OyunKabugu<D, V = Veri>({
   aralik = 6000,
   buyutMetni = '⛶ Sahneyi büyüt',
   beceri = false,
+  liderlik,
 }: {
+  /** Verilirse perdede lider değişince "… 1. sıraya çıktı" bandı çıkar (oyunun kendi puanıyla) */
+  liderlik?: (d: D) => LiderAdayi[]
   oyun: OyunAnahtari
   baslik: string
   oturum: string
@@ -209,6 +213,15 @@ export function OyunKabugu<D, V = Veri>({
     bittiBildirildi.current = bitti
   }, [d])
 
+  const lider = useRef<string | null>(null)
+  useEffect(() => {
+    if (!d || !liderlik || mod !== 'perde') return
+    const s = liderDegisimi(lider.current, liderlik(d))
+    lider.current = s.lider
+    if (s.yorum) yorumYayinla([s.yorum])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d])
+
   // Yorumcu bandı: her yeni sonuçta (oynanan soru sayısı artınca) doğru serisi lideri anılır
   const oncekiOynanan = useRef<number | null>(null)
   useEffect(() => {
@@ -266,6 +279,8 @@ export function RoketPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       mod={mod}
       beceri
       hesapla={(v) => roketHesapla(v.sorular, v.oyuncular, zorlukOku(oturum), roketKuraliOku(oturum))}
+      // Bitiren her zaman yoldakinin önündedir; erken bitiren daha öndedir
+      liderlik={(d) => d.oyuncular.map((o) => ({ ad: o.ad, deger: o.bitirdi === null ? o.ilerleme : 1000000 - o.bitirdi }))}
       konum="bottom-28"
       ozet={(d) => (
         <p className="text-sm">
@@ -534,6 +549,7 @@ export function EjderhaPaneli({ oturum, anahtar, mod }: { oturum: string; anahta
       mod={mod}
       beceri
       hesapla={(v) => ejderhaHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
+      liderlik={(d) => d.kahramanlar.map((k) => ({ ad: k.ad, deger: k.vurus }))}
       konum="bottom-28"
       ozet={(d) => (
         <div className="space-y-1.5 text-sm">
@@ -1057,6 +1073,7 @@ export function NisanPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       mod={mod}
       getir={nisanVerisi}
       hesapla={nisanHesapla}
+      liderlik={(d) => d.oyuncular.map((o) => ({ ad: o.ad, deger: o.puan }))}
       konum="bottom-28"
       aralik={1500}
       ozet={(d) => (

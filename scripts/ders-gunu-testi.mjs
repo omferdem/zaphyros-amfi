@@ -161,6 +161,88 @@ const gizle = (s, gizli) =>
   }, gizli)
 
 const SENARYOLAR = {
+  // 12 yalnız istenince koşar (--senaryo 12): hazırlık kontrolü, soru başı 3-2-1, FİNAL, lider bandı, final gerilimi, ses varsayılanı
+  async 12() {
+    const s = await sahneKur('12')
+    const donem = tamam(await hoca.from('courses').select('term_id').eq('id', s.ders.id).single()).term_id
+    const panel = await sayfaAc(1366, 768, { girisli: true })
+    await panel.addInitScript((d) => localStorage.setItem('amfi_secili_donem', d), donem)
+    await panel.goto(`${BASE}#/panel`)
+    await panel.getByRole('button', { name: /Hazırlık kontrolü/ }).click({ timeout: 15000 })
+    const genel = panel.locator('[data-genel]')
+    await genel.waitFor({ timeout: 20000 })
+    const metin = await panel.locator('[data-denetim="hazirlik"]').innerText()
+    denetle('hazırlık kontrolü: sunucu ve canlı bağlantı tamam, öğrenci ve paket sayılır', (await genel.getAttribute('data-genel')) !== 'kirmizi' && metin.includes('4 öğrenci, 1 soru paketi') && /kodu \d{6}/.test(metin), metin.replace(/\n/g, ' | ').slice(0, 400))
+    denetle('yeni tarayıcıda ses ve müzik kapalı', metin.includes('Ses ve müzik kapalı'))
+    await panel.screenshot({ path: join(CIKTI, '12-hazirlik.png') })
+
+    const perde = await sayfaAc(1920, 1080, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    const o = await oyunBaslat(s, 'roket')
+    denetle('soru açılınca 3-2-1 çıkar', await gorunur(perde.locator('[data-soru-basi] b').first().locator('xpath=..'), 8000) || (await perde.locator('[data-soru-basi]').count()) > 0)
+    const adimlar = tamam(await hoca.from('lesson_steps').select('id, sira').eq('lesson_id', o.lesson_id).order('sira'))
+    const { cihazlar } = await sanalOyuncular(s.id, 3)
+    let bant = ''
+    let final = false
+    for (let i = 0; i < adimlar.length; i++) {
+      if (i > 0) await yaz(s.id, { aktif_adim: adimlar[i].id })
+      await bekle(1200)
+      if (i === adimlar.length - 1) {
+        final = (await perde.locator('.soru-basi-final').count()) > 0
+        await bekle(700)
+        await perde.screenshot({ path: join(CIKTI, '12-final-soru.png') })
+      }
+      // İlk soruda yalnız 1. oyuncu, sonrakilerde yalnız 2. oyuncu bilir: lider el değiştirir
+      const dogru = (await anon.rpc('test_dogru_index', { p_session: s.id })).data?.dogru_index ?? 0
+      const bilen = i === 0 ? 0 : 1
+      await Promise.all(cihazlar.map((c, k) => anon.rpc('cevap_ver', { p_session: s.id, p_cihaz: c, p_secim: k === bilen ? dogru : (dogru + 1) % 4 })))
+      await yaz(s.id, { soru_durum: 'sonuc' })
+      if (i < adimlar.length - 1 && !bant) {
+        const b = perde.getByText('1. sıraya çıktı')
+        if (await gorunur(b, 3500)) {
+          bant = await b.first().innerText()
+          await perde.screenshot({ path: join(CIKTI, '12-lider.png') })
+        }
+      } else if (i < adimlar.length - 1) await bekle(1500)
+    }
+    denetle('lider değişince bant çıkar', bant, bant)
+    denetle('son soruda FİNAL yazısı çıkar', final)
+    const gerilim = await gorunur(perde.locator('[data-final-gerilim]'), 20000)
+    denetle('podyumdan önce gerilim anı çıkar', gerilim)
+    await bekle(10000)
+    denetle('gerilim kalkar, podyum görünür', (await perde.locator('[data-final-gerilim]').count()) === 0 && (await gorunur(perde.getByRole('heading', { name: 'Final' }))))
+    await perde.screenshot({ path: join(CIKTI, '12-podyum.png') })
+  },
+
+  // 11 yalnız istenince koşar (--senaryo 11): perdenin sunucuya kaç istek attığı. Sanal öğrenci yazmaz.
+  async 11() {
+    const s = await sahneKur('11', { yoklama_acik: true, lesson_id: null })
+    const perde = await sayfaAc(1920, 1080, { girisli: true })
+    let sayim = null
+    perde.on('request', (r) => {
+      if (!sayim || !r.url().startsWith(AYAR.supabaseUrl) || r.method() === 'OPTIONS') return
+      const ad = new URL(r.url()).pathname.split('/v1/').pop()
+      sayim[ad] = (sayim[ad] ?? 0) + 1
+    })
+    const olc = async (baslik) => {
+      await bekle(5000)
+      sayim = {}
+      await bekle(60000)
+      const toplam = Object.values(sayim).reduce((a, b) => a + b, 0)
+      console.log('YÜK', baslik, toplam, JSON.stringify(sayim))
+      sayim = null
+    }
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await olc('yoklama ekranı')
+    await yaz(s.id, { yoklama_acik: false })
+    await oyunBaslat(s, 'roket')
+    await olc('roket oyunu, soru açık')
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    await olc('roket oyunu, sonuç açık')
+    denetle('yük ölçümü alındı', true)
+  },
+
   async 1() {
     const s = await sahneKur('1', { yoklama_acik: true, lesson_id: null })
     const perde = await sayfaAc(1920, 1080, { girisli: true })

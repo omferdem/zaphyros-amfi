@@ -81,7 +81,7 @@ export default function TelefonKimlik({ oturum, adYedek }: { oturum: string; adY
             {ad}
           </p>
           <p className="text-[11px] text-amber-200 tabular-nums whitespace-nowrap" data-puan={puan?.toplam ?? 0} data-sira={puan?.sira ?? ''}>
-            {puan?.sira ? `${puan.sira}. sıra · ` : ''}
+            {puan?.sira ? `soruda ${puan.sira}. · ` : ''}
             {puan?.toplam ?? 0} puan · {dogru} doğru
           </p>
         </div>

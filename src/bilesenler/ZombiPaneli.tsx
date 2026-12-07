@@ -41,7 +41,7 @@ export default function ZombiPaneli({ oturum, anahtar, mod }: { oturum: string; 
       hesapla={(v) => zombiHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
       // Zombide sıra piramitteki kattır; yakalananlar yarışta sayılmaz
       liderlik={(d) => d.oyuncular.map((o) => ({ ad: o.ad, deger: o.durum === 'yakalandi' ? 0 : o.seviye }))}
-      skor={(d, v) => ({ baslik: 'Kat', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: o.durum === 'yakalandi' ? 0 : o.seviye, yazi: o.durum === 'yakalandi' ? '🧟' : String(o.seviye) })) })}
+      skor={(d, v) => ({ baslik: 'Kat', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: o.durum === 'yakalandi' ? 0 : o.seviye, yazi: o.durum === 'yakalandi' ? '🧟' : String(o.seviye), sira: o.durum === 'zirve' ? 1000000 - (o.bittigiSoru ?? 0) : o.durum === 'yakalandi' ? -1 : o.seviye })) })}
       konum="bottom-28"
       buyutMetni="⛶ Piramidi büyüt"
       ozet={(d) => (

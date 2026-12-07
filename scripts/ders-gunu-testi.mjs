@@ -179,10 +179,13 @@ const SENARYOLAR = {
     const perde = await sayfaAc(1920, 1080, { girisli: true })
     await perde.goto(`${BASE}#/sahne/${s.id}`)
     await bekle(3000)
+    const telefon = await telefonKatil(await kodAl(s.id), '901')
     const o = await oyunBaslat(s, 'roket')
     denetle('soru açılınca 3-2-1 çıkar', await gorunur(perde.locator('[data-soru-basi] b').first().locator('xpath=..'), 8000) || (await perde.locator('[data-soru-basi]').count()) > 0)
     const adimlar = tamam(await hoca.from('lesson_steps').select('id, sira').eq('lesson_id', o.lesson_id).order('sira'))
     const { cihazlar } = await sanalOyuncular(s.id, 3)
+    // Gerçek bir telefon da oyuna girer; cevapları sanal oyuncularla birlikte gider
+    cihazlar.push(await telefon.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((k) => /cihaz/i.test(k)))))
     let bant = ''
     let final = false
     for (let i = 0; i < adimlar.length; i++) {
@@ -214,6 +217,11 @@ const SENARYOLAR = {
     denetle('gerilim kalkar, podyum görünür', (await perde.locator('[data-final-gerilim]').count()) === 0 && (await gorunur(perde.getByRole('heading', { name: 'Final' }))))
     await perde.screenshot({ path: join(CIKTI, '12-podyum.png') })
     denetle('podyumda soru puanının yanında oyun puanı yazar', (await perde.locator('[data-ikinci-puan]').count()) > 0)
+    const telefonda = await gorunur(telefon.getByText('soru puanı').first(), 10000)
+    await bekle(5000)
+    await telefon.screenshot({ path: join(CIKTI, '12-telefon-final.png') })
+    const telefonMetni = await telefon.locator('body').innerText()
+    denetle('telefonda sıra oyun puanına göre ve oyun puanıyla yazar', telefonda && /[İi]tki/.test(telefonMetni), telefonMetni.replace(/\n/g, ' | ').slice(0, 300))
   },
 
   // 11 yalnız istenince koşar (--senaryo 11): perdenin sunucuya kaç istek attığı. Sanal öğrenci yazmaz.
@@ -299,6 +307,8 @@ const SENARYOLAR = {
     const podyum = perde.getByRole('button', { name: 'Tümünü göster' })
     denetle('oyun bitirilince podyum açılır', await gorunur(podyum, 20000))
     await perde.screenshot({ path: join(CIKTI, '2-oyun-sonu.png') })
+    const tamamKutu = await perde.getByRole('button', { name: 'Tamam' }).boundingBox()
+    denetle('1366x768: podyumda "Tamam" düğmesi ekranda', !!tamamKutu && tamamKutu.y + tamamKutu.height <= 768, `alt kenar ${Math.round((tamamKutu?.y ?? 0) + (tamamKutu?.height ?? 0))}`)
     await perde.reload()
     denetle('oyun sonunda yenileme: podyum geri gelir', await gorunur(podyum, 20000))
     await perde.screenshot({ path: join(CIKTI, '2-oyun-sonu-yenileme.png') })
@@ -396,7 +406,7 @@ const SENARYOLAR = {
     const perde = await sayfaAc(1366, 768, { girisli: true })
     await perde.goto(`${BASE}#/sahne/${s.id}`)
     await bekle(3000)
-    await oyunBaslat(s, 'zombi')
+    const oyunda = await oyunBaslat(s, 'zombi')
     const { cihazlar } = await sanalOyuncular(s.id, 4)
     const { kabul } = await sanalCevaplar(s.id, cihazlar)
     await bekle(5500)
@@ -406,7 +416,48 @@ const SENARYOLAR = {
     denetle('"Derse dön" kaldığı adıma döner', o.lesson_id === s.akis.id && o.aktif_adim === s.adimlar[1].id)
     const cevaplar = tamam(await hoca.from('responses').select('cihaz_id').eq('session_id', s.id))
     denetle('çıkılan oyunun cevapları saklanır', kabul > 0 && cevaplar.length === kabul, `${cevaplar.length}/${kabul}`)
-    yok('çıkılan oyuna geri dönme', 'Arayüzde böyle bir yol yok: "Derse dön" turu kapatır, tekrar açılan oyun baştan başlar.')
+    const don = perde.locator('[data-oyuna-don]')
+    const vardi = await gorunur(don, 6000)
+    if (vardi) await don.click()
+    await bekle(4000)
+    const d = await oturumOku(s.id)
+    denetle('"Oyuna dön" aynı turu aynı soruda açar', vardi && d.lesson_id === oyunda.lesson_id && d.aktif_adim === oyunda.aktif_adim && d.aktif_tur === oyunda.aktif_tur)
+    denetle('dönüşte perdede oyun görünür, "Oyuna dön" düğmesi kalkar', (await gorunur(perde.getByRole('button', { name: /Derse dön/ }))) && (await don.count()) === 0)
+    const sonra = tamam(await hoca.from('responses').select('cihaz_id').eq('session_id', s.id))
+    denetle('dönüşte eski cevaplar yerinde', sonra.length === kabul, `${sonra.length}/${kabul}`)
+    await perde.screenshot({ path: join(CIKTI, '6-oyuna-donus.png') })
+    await perde.getByRole('button', { name: /Derse dön/ }).click()
+    await bekle(3000)
+    const e = await oturumOku(s.id)
+    denetle('ikinci çıkışta yine kaldığı slayta döner', e.aktif_adim === s.adimlar[1].id && (await gorunur(don)))
+    for (const w of [1366, 1024]) {
+      await perde.setViewportSize({ width: w, height: 768 })
+      await bekle(800)
+      const kutu = await don.boundingBox()
+      denetle(`"Oyuna dön" ${w} genişlikte ekrana sığar`, !!kutu && kutu.x >= 0 && kutu.x + kutu.width <= w)
+      await perde.screenshot({ path: join(CIKTI, `6-oyuna-don-dugmesi-${w}.png`) })
+    }
+    await perde.setViewportSize({ width: 1366, height: 768 })
+
+    // Takım oyunu: üyelikler çıkışta korunur (0083 uygulanmış kurulumda)
+    const var0083 = !(await hoca.rpc('takim_beklet', { p_session: s.id, p_anahtar: null })).error
+    const kuleOyunu = await oyunBaslat(s, 'kule')
+    for (const c of cihazlar) await anon.rpc('takim_otomatik', { p_session: s.id, p_cihaz: c })
+    const uye = async () => tamam(await hoca.from('takim_uyeleri').select('cihaz_id, takim').eq('session_id', s.id)).map((u) => `${u.cihaz_id}:${u.takim}`).sort().join()
+    const once = await uye()
+    await bekle(3000)
+    await perde.getByRole('button', { name: /Derse dön/ }).click()
+    await bekle(3000)
+    if (!var0083) {
+      denetle('0083 yokken takım oyununa dönüş önerilmez', (await don.count()) === 0)
+      yok('takım oyununa geri dönme', '0083 bu veritabanına henüz uygulanmadı.')
+      return
+    }
+    const gorundu = await gorunur(don, 6000)
+    if (gorundu) await don.click()
+    await bekle(4000)
+    const t = await oturumOku(s.id)
+    denetle('takım oyununa aynı takımlarla dönülür', gorundu && t.aktif_tur === kuleOyunu.aktif_tur && once.length > 0 && (await uye()) === once)
   },
 
   async 7() {

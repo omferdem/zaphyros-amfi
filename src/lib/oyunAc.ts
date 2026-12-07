@@ -14,10 +14,11 @@ export const grupSayilari = (mod: string | null): readonly number[] => (mod === 
  * kapatılır: perdede yalnızca seçilen oyun kalır. Takımlı oyunlarda grup sayısı verilebilir (varsayılan 3; halat 2).
  * Hata varsa false döner.
  */
-export async function oyunuAc(oturumId: string, anahtar: OyunAnahtari | null, grup: number | null = null): Promise<boolean> {
+export async function oyunuAc(oturumId: string, anahtar: OyunAnahtari | null, grup: number | null = null, takimiKoru = false): Promise<boolean> {
   const takimli = anahtar === 'takim' || anahtar === 'halat' || anahtar === 'kule' || anahtar === 'kale' || anahtar === 'kavga' || (anahtar !== null && TAKIM_SECILEBILIR.includes(anahtar) && grup !== null)
   // Seçilmeyen kipler kapanır (hata önemsenmez, zaten kapalı olabilir)
-  if (!takimli) await supabase.rpc('takim_ayarla', { p_session: oturumId, p_anahtar: null, p_sayi: 0 })
+  // takimiKoru: yarım bırakılan takım oyununun üyelikleri silinmez (takim_beklet kipi zaten kapatmıştır)
+  if (!takimli && !takimiKoru) await supabase.rpc('takim_ayarla', { p_session: oturumId, p_anahtar: null, p_sayi: 0 })
   if (anahtar !== 'hoca') await supabase.rpc('hoca_yaris_ayarla', { p_session: oturumId, p_anahtar: null, p_acik: false })
   if (anahtar === null) {
     window.dispatchEvent(new CustomEvent(OYUN_OLAYI, { detail: { oyun: '__kapat' } }))

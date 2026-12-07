@@ -1,5 +1,5 @@
 import { zombiGoster } from '../lib/zombiGoster'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { takimEnerjileri, type EnerjiliOyuncu, type TakimEnerjisi } from '../lib/takimEnerjisi'
 import { ortakKaynak, type KaynakDurumu } from '../lib/ortakKaynak'
 import { kaleHaritaVerisi } from './KaleHaritasi'
@@ -51,9 +51,12 @@ export function useEnerjiler(oturum: string, anahtar: string | null, etkin = tru
 /**
  * Oyun sahnesinin sağındaki skor tablosu: takım puanları, öğrencinin cevapları, soru puanı ve oyun puanı.
  */
-export default function EnerjiPaneli({ oturum }: { oturum: string }) {
+export default function EnerjiPaneli({ oturum, soruAcik = false }: { oturum: string; /** Soru açıkken puanlar dondurulur: tablo kimin doğru bildiğini sonuçtan önce ele vermesin */ soruAcik?: boolean }) {
   const { oyuncular, takimlar, takimsiz, baglantiSorunu } = useEnerjiler(oturum, null)
-  const puanlar = useKadroPuanlari(oturum)
+  const canliPuanlar = useKadroPuanlari(oturum)
+  const sonKapali = useRef<typeof canliPuanlar>([])
+  if (!soruAcik) sonKapali.current = canliPuanlar
+  const puanlar = sonKapali.current
   const skor = useOyunSkoru()
   const [genis, setGenis] = useState(() => window.innerWidth >= 900)
   useEffect(() => {

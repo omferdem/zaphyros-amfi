@@ -7,6 +7,8 @@ export interface KisiSkoru {
   k?: string
   ad: string
   deger: number
+  /** Sıralama değeri; verilmezse deger (ör. roketi önce bitiren öndedir) */
+  sira?: number
   /** Tabloda görünen hâli (ör. "4,5", "🏁", "🧟") */
   yazi: string
 }
@@ -15,9 +17,7 @@ export interface OyunSkoru {
   /** Sütun başlığı: İtki, Hasar, Kat, Can, Atış */
   baslik: string
   kisiler?: KisiSkoru[]
-  takimlar?: { takim: number; yazi: string }[]
-  /** Tablo soru puanı yerine bu puana göre sıralanır (atışlı oyunlar) */
-  sirala?: boolean
+  takimlar?: { takim: number; deger: number; yazi: string }[]
 }
 
 let sahip: string | null = null
@@ -57,6 +57,21 @@ export function skorBulucu(s: OyunSkoru | null): (o: { ad: string; k?: string })
     adla.set(x.ad, adla.has(x.ad) ? null : x)
   }
   return (o) => (o.k ? anahtarla.get(o.k) : undefined) ?? adla.get(o.ad) ?? undefined
+}
+
+/**
+ * Oyun puanına göre sıralar; eşitlikte soru puanı (esitlik) öne geçirir. Her satıra sırası yazılır, iki ölçüde de eşit
+ * olanlar aynı sırayı paylaşır. Kişi puanı olmayan oyunda liste olduğu gibi döner.
+ */
+export function oyunaGoreSirala<T extends { ad: string; k?: string }>(liste: T[], s: OyunSkoru | null, esitlik: (t: T) => number): T[] | (T & { sira: number })[] {
+  if (!s?.kisiler) return liste
+  const bul = skorBulucu(s)
+  const olcu = (t: T) => {
+    const x = bul(t)
+    return x ? (x.sira ?? x.deger) : -Number.MAX_SAFE_INTEGER
+  }
+  const yeni = [...liste].sort((a, b) => olcu(b) - olcu(a) || esitlik(b) - esitlik(a) || a.ad.localeCompare(b.ad, 'tr'))
+  return yeni.map((t) => ({ ...t, sira: yeni.findIndex((u) => olcu(u) === olcu(t) && esitlik(u) === esitlik(t)) + 1 }))
 }
 
 /** Küsuratlı oyun puanı Türkçe virgülle */

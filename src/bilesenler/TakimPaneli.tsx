@@ -10,6 +10,7 @@ import { TAKIM_SAYILARI, takimBilgisi, type HalatDurumu, type TakimDurumu } from
 import { halatTurHesapla, type TakimOzeti } from '../lib/takimOyunlari'
 import { TakimAmblemi } from './UiGorsel'
 import { tazeleGonder, useTazele } from '../lib/tazele'
+import { oyunSkoruSil, oyunSkoruYayinla } from '../lib/oyunSkoru'
 
 /** Takım yarışması: hoca takım sayısını seçer, takımların üye başına ortalama puanı canlı görünür. */
 export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir = false, oyun = null }: { /** Süren oyun: takım sayısı seçenekleri ona göre daralır */ oyun?: string | null; oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda'; dugme?: boolean; /** Perdede enerji paneli açıkken düğme panelin soluna alınır */ kaydir?: boolean }) {
@@ -98,6 +99,15 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
     setMenu(false)
     await yenile()
   }
+
+  // Halatın konumu takımların oyun puanıdır (skor tablosu ve final buna göre sıralar)
+  const konum = halat && mod === 'perde' && d?.sayi === 2 ? snap?.konum : undefined
+  useEffect(() => {
+    if (konum === undefined) return
+    const taraf = (takim: number, k: number) => ({ takim, deger: k, yazi: String(Math.round(Math.max(0, k) * 100)) })
+    oyunSkoruYayinla('halat', { baslik: 'Halat', takimlar: [taraf(1, -konum), taraf(2, konum)] })
+    return () => oyunSkoruSil('halat')
+  }, [konum])
 
   if (!d) return null
   const acik = d.sayi > 0

@@ -3,7 +3,7 @@
 // podyumunda ("Tümünü göster").
 import { takimBilgisi } from '../lib/takim'
 import { ILK_SAYISI, SON_SAYISI, siralamaBolumleri, tumKadro } from '../lib/siralama'
-import { skorBulucu, type KisiSkoru, type OyunSkoru } from '../lib/oyunSkoru'
+import { oyunaGoreSirala, skorBulucu, type KisiSkoru, type OyunSkoru } from '../lib/oyunSkoru'
 import type { KadroPuani } from '../lib/kadroPuanlari'
 import type { KadroOyuncusu } from '../lib/kadro'
 import type { EnerjiliOyuncu, TakimEnerjisi } from '../lib/takimEnerjisi'
@@ -48,17 +48,13 @@ export default function SiralamaKutusu({ oyuncular, takimlar, takimsiz, puanlar,
   const takimli = takimlar.length > 0
   const bul = skorBulucu(skor)
   const baslik = skor?.kisiler ? skor.baslik : null
-  let sirali = tumKadro({ oyuncular, takimlar, takimsiz }, puanlar)
-  // Atışlı oyunlarda sıra atış puanınadır (final de öyle sıralar)
-  if (skor?.sirala) {
-    const deger = (o: KadroOyuncusu) => bul(o)?.deger ?? 0
-    const yeni = [...sirali].sort((a, b) => deger(b) - deger(a))
-    sirali = yeni.map((o) => ({ ...o, sira: yeni.findIndex((x) => deger(x) === deger(o)) + 1 }))
-  }
+  // Sıra oyun puanınadır (final de öyle sıralar); kişi puanı olmayan oyunda soru puanına
+  const sirali: KadroOyuncusu[] = oyunaGoreSirala(tumKadro({ oyuncular, takimlar, takimsiz }, puanlar), skor, (o) => o.puan)
   const { ilk, son, gizli } = siralamaBolumleri(sirali)
   const puani = new Map(sirali.map((o) => [o.k ?? o.ad, o.puan]))
   const ortalama = (t: TakimEnerjisi) => (t.uyeler.length ? Math.round(t.uyeler.reduce((a, u) => a + (puani.get(u.k ?? u.ad) ?? 0), 0) / t.uyeler.length) : 0)
-  const takimOyunu = skor?.takimlar && skor.takimlar.length > 0 ? new Map(skor.takimlar.map((t) => [t.takim, t.yazi])) : null
+  const takimOyunu = skor?.takimlar && skor.takimlar.length > 0 ? new Map(skor.takimlar.map((t) => [t.takim, t])) : null
+  const takimSirali = takimOyunu ? [...takimlar].sort((a, b) => (takimOyunu.get(b.takim)?.deger ?? 0) - (takimOyunu.get(a.takim)?.deger ?? 0)) : takimlar
   return (
     <>
       {takimli && (
@@ -68,7 +64,7 @@ export default function SiralamaKutusu({ oyuncular, takimlar, takimsiz, puanlar,
             <span title="Üye başına ortalama soru puanı">Soru ort.</span>
             {takimOyunu && <span className="w-12 text-right">{skor!.baslik}</span>}
           </p>
-          {takimlar.map((t) => {
+          {takimSirali.map((t) => {
             const b = takimBilgisi(t.takim)
             return (
               <p key={t.takim} className="flex items-center gap-1.5 rounded-md bg-white/[0.05] px-1 py-0.5 leading-none tabular-nums" data-takim={t.takim} data-takim-puan={ortalama(t)} style={{ borderLeft: `3px solid ${b.hex}` }} title={`${b.ad}: ${t.uyeler.length} kişi`}>
@@ -76,7 +72,7 @@ export default function SiralamaKutusu({ oyuncular, takimlar, takimsiz, puanlar,
                   <TakimAmblemi no={t.takim} boyut={12} /> {b.ad}
                 </span>
                 <span className="font-display font-extrabold text-[13px] text-amber-200">{ortalama(t)}</span>
-                {takimOyunu && <span className="w-12 text-right font-display font-extrabold text-[13px] text-cyan-200">{takimOyunu.get(t.takim) ?? 0}</span>}
+                {takimOyunu && <span className="w-12 text-right font-display font-extrabold text-[13px] text-cyan-200">{takimOyunu.get(t.takim)?.yazi ?? 0}</span>}
               </p>
             )
           })}

@@ -26,7 +26,8 @@ import Cizim, { type CizimModu } from '../bilesenler/Cizim'
 import { dengeliSec, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
 import PerdeNotu from '../bilesenler/PerdeNotu'
 import { oyunuAc, TAKIM_SECILEBILIR } from '../lib/oyunAc'
-import { zorlukBekleyenAl, zorlukBekleyenAyarla, zorlukYaz, hizBekleyenAl, hizBekleyenAyarla, onerilenHiz, type Hiz } from '../lib/zorluk'
+import { yarimMi, yarimOku, yarimYaz, type YarimOyun } from '../lib/oyunDevam'
+import { zorlukBekleyenAl, zorlukBekleyenAyarla, zorlukOku, zorlukYaz, hizBekleyenAl, hizBekleyenAyarla, onerilenHiz, type Hiz } from '../lib/zorluk'
 import { GIZLI_KOD_ONEKI, oturumEtkinlikMi } from '../lib/etkinlik'
 import GirisEkrani, { Katilanlar } from '../bilesenler/GirisEkrani'
 import { BuradayimDugmesi } from '../bilesenler/Buradayim'
@@ -606,6 +607,11 @@ export default function Sahne() {
     // 0071_nisan_zorluk: sunucuda oyun_zorluk sütunu varsa günceller (eski şemada ana akışı bozmaz)
     void supabase.from('sessions').update({ oyun_zorluk: secilenZorluk }).eq('id', oturumId)
     setOturum((o) => (o ? { ...o, lesson_id: id, aktif_adim: lobiyle ? null : (idler[0] ?? null), aktif_tur: turId } : o))
+    // Yeni oyun yarım kalanın yerini alır; bekleyen takım üyelikleri de silinir ki takımlar baştan kurulsun
+    if (yarim) {
+      if (yarim.takim > 0) await supabase.rpc('takim_ayarla', { p_session: oturumId, p_anahtar: null, p_sayi: 0 })
+      yarimAyarla(null)
+    }
     await oyunuAc(oturumId, mod, grup)
     tazeleGonder(oturumId, 'oyun', 'sinif')
     const grafik = mod !== null && GRAFIK_OYUNLAR.includes(mod) ? mod : null
@@ -675,12 +681,98 @@ export default function Sahne() {
     setGeriAl(null)
     setLobi(null)
     setTurBitis(null)
-    await dersedon()
+    await dersedon({ sakla: false })
     await supabase.from('oyun_turlari').delete().eq('id', tur)
   }
 
+  const [yarim, setYarim] = useState<YarimOyun | null>(() => yarimOku(oturumId))
+  function yarimAyarla(k: YarimOyun | null) {
+    setYarim(k)
+    yarimYaz(oturumId, k)
+  }
+  // Finali açılan tur bitmiştir; podyum kapatılsa da "Oyuna dön" önerilmez
+  const finaliGorulen = useRef<string | null>(null)
+  useEffect(() => {
+    if (finalAcik && aktifTur) finaliGorulen.current = aktifTur
+  }, [finalAcik, aktifTur])
+
+  /** Çıkılan oyun yarımsa geri dönülebilsin diye hazırlanır; değilse null. */
+  async function yarimHazirla(): Promise<YarimOyun | null> {
+    const o = oturum
+    if (!o?.lesson_id || !kahootAkisi) return null
+    const sonucta = o.soru_durum === 'sonuc'
+    if (!yarimMi({ tur: aktifTur, adim: o.aktif_adim, sira: aktifSira, toplam: adimlar.length, sonucta, finalGoruldu: finalAcik || finaliGorulen.current === aktifTur })) return null
+    const [tur, takim] = await Promise.all([
+      supabase.from('oyun_turlari').select('mod').eq('id', aktifTur!).maybeSingle(),
+      supabase.from('takim_ayar').select('sayi').eq('session_id', oturumId).maybeSingle(),
+    ])
+    if (!tur.data) return null
+    const mod = (tur.data.mod as OyunAnahtari | null) ?? null
+    const sayi = (takim.data?.sayi as number | undefined) ?? 0
+    if (sayi > 0) {
+      // Üyelikler silinmeden kip kapatılır; bunu yapamayan (eski şemalı) kurulumda takım oyununa dönüş önerilmez
+      const { data, error } = await supabase.rpc('takim_beklet', { p_session: oturumId, p_anahtar: null })
+      if (error || (data as { hata?: string })?.hata) return null
+    }
+    return {
+      tur: aktifTur!,
+      akis: o.lesson_id,
+      adim: o.aktif_adim!,
+      sonucta,
+      mod,
+      oyun: zapootOyunu,
+      takim: sayi,
+      takimli: turTakimli,
+      zorluk: zorlukOku(oturumId),
+      beceriKapali: zombiBeceriKapali,
+      kalanMs: turBitis ? Math.max(0, turBitis - Date.now()) : null,
+      ad: mod ? OYUNLAR[mod].ad : 'Zapoot',
+      soru: aktifSira + 1,
+      toplam: adimlar.length,
+    }
+  }
+
+  /** Yarım bırakılan oyunu aynı tur, aynı takımlar ve aynı soruyla yeniden açar. */
+  async function oyunaDon() {
+    const k = yarim
+    if (!k || !oturum) return
+    tekAc(null)
+    const { data: tur } = await supabase.from('oyun_turlari').select('id').eq('id', k.tur).maybeSingle()
+    const { data: adim } = await supabase.from('lesson_steps').select('id').eq('id', k.adim).maybeSingle()
+    if (!tur || !adim) {
+      yarimAyarla(null)
+      return void bildir('Bu oyun artık açılamıyor. Yeni bir oyun başlatabilirsin.')
+    }
+    try {
+      localStorage.setItem(donusAnahtari, JSON.stringify({ lesson_id: oturum.lesson_id ?? null, aktif_adim: oturum.aktif_adim ?? null, ad: akislar.find((a) => a.id === oturum.lesson_id)?.ad ?? null }))
+      if (k.oyun) localStorage.setItem(oyunKaydi, k.oyun)
+      else localStorage.removeItem(oyunKaydi)
+    } catch {
+      /* önemsiz */
+    }
+    finaliGorulen.current = null
+    setFinalAcik(false)
+    zorlukYaz(oturumId, k.zorluk)
+    const degisiklik = { lesson_id: k.akis, aktif_adim: k.adim, aktif_tur: k.tur }
+    const { error } = await supabase.from('sessions').update(degisiklik).eq('id', oturumId)
+    if (error) return void bildir('Oyuna dönülemedi. Bağlantını kontrol edip tekrar dene.')
+    // Adım değişince sunucu soruyu açar; sonuçta bırakıldıysa ikinci güncellemeyle sonuç geri gelir
+    if (k.sonucta) await supabase.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', oturumId)
+    void supabase.from('sessions').update({ oyun_zorluk: k.zorluk }).eq('id', oturumId)
+    setOturum((o) => (o ? { ...o, ...degisiklik, soru_durum: k.sonucta ? 'sonuc' : 'acik' } : o))
+    await oyunuAc(oturumId, k.mod, k.takim > 0 ? k.takim : null)
+    tazeleGonder(oturumId, 'oyun', 'sinif')
+    setZapootOyunu(k.oyun)
+    setTurModu(k.mod)
+    setTurTakimli(k.takimli)
+    setZombiBeceriKapali(k.beceriKapali)
+    setTurBitis(k.kalanMs !== null ? Date.now() + k.kalanMs : null)
+    yarimAyarla(null)
+  }
+
   /** Zapoot bitince: kaldığın akışa ve slayta döner. */
-  async function dersedon() {
+  async function dersedon(secenek: { sakla?: boolean } = {}) {
+    const bekleyen = secenek.sakla === false ? null : await yarimHazirla().catch(() => null)
     setFinalAcik(false)
     const kayit = donusKaydi()
     const hedefAkis = kayit?.lesson_id && akislar.some((a) => a.id === kayit.lesson_id) ? kayit.lesson_id : null
@@ -701,8 +793,10 @@ export default function Sahne() {
     if (error) return void bildir(`${etkinlikMi ? 'Akışa' : 'Derse'} dönülemedi. Bağlantını kontrol edip tekrar dene.`)
     setOturum((o) => (o ? { ...o, ...degisiklik } : o))
     // Zapoot bitti: oyun panelleri kapanır, perdede yalnızca ders akışı kalır
-    await oyunuAc(oturumId, null)
+    await oyunuAc(oturumId, null, null, !!bekleyen?.takim)
     setZapootOyunu(null)
+    setTurBitis(null)
+    yarimAyarla(bekleyen)
     try {
       localStorage.removeItem(oyunKaydi)
       localStorage.removeItem(donusAnahtari)
@@ -902,7 +996,7 @@ export default function Sahne() {
         </button>
         <button
           className={`parlak-buton rounded-xl px-4 py-1.5 text-sm font-bold ${aktifSira === adimlar.length - 1 ? 'nabiz' : ''}`}
-          onClick={dersedon}
+          onClick={() => void dersedon()}
           title="Zapoottan çık, kaldığın slayta dön"
         >
           ↩ {etkinlikMi ? 'Oyundan çık' : 'Derse dön'}
@@ -910,6 +1004,11 @@ export default function Sahne() {
         </>
       ) : (
         <>
+          {yarim && (
+            <button className="ikincil-buton !border-amber-300/60 !text-amber-100" data-oyuna-don onClick={() => void oyunaDon()} title={`${yarim.ad}: ${yarim.soru}. soruda kaldı (${yarim.toplam} soru). Aynı puanlar ve takımlarla devam eder.`}>
+              ↪<span data-etiket="2" className="hidden @[1180px]:inline"> Oyuna dön</span>
+            </button>
+          )}
           <button className="ikincil-buton" onClick={() => tekAc('kahoot')} title="Zapoot: bireysel ya da takım, hızlı bilgi yarışması">
             🎮<span data-etiket="2" className="hidden @[1180px]:inline"> Zapoot</span>
           </button>
@@ -1164,7 +1263,7 @@ export default function Sahne() {
         />
       )}
       {/* Sahnesi olmayan takım yarışmasında takım toplamları ve üyeler sağdaki panelde görünür */}
-      {kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} />}
+      {kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} soruAcik={oturum.soru_durum === 'acik'} />}
       {/* Her yarışmada (sahneli ya da sahnesiz, takımlı ya da bireysel) öğrencilerin tamamı alttaki kadro şeridindedir */}
       {kahootAkisi && zapootOyunu === null && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
       <Cizim oturum={oturum.id} anahtar={oturum.aktif_adim ?? 'yok'} mod={cizimModu} kapat={() => setCizimModu('kapali')} bitti={!!oturum.bitti} ac={() => setCizimModu('lazer')} modDegistir={setCizimModu} kodDegistir={() => setKodGoster((g) => !g)} />
@@ -1253,7 +1352,7 @@ export default function Sahne() {
       <HedefPaneli bicim="dart" oturum={oturum.id} anahtar={null} mod="perde" />
       <NisanPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <KavgaPaneli oturum={oturum.id} anahtar={null} mod="perde" />
-      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} />}
+      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} soruAcik={oturum.soru_durum === 'acik'} />}
       {/* Ejderha, arena, zombi ve roket her oyuncuyu enerji barıyla zaten sahnede gösterir; altta ikinci bir kadro şeridi açılmaz */}
       {oyunKilitli && zapootOyunu && !['ejderha', 'arena', 'zombi', 'roket'].includes(zapootOyunu) && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
     </>

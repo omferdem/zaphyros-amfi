@@ -21,7 +21,8 @@ import { RozetSeridi } from './Rozetler'
 import UiGorsel, { OyunKapagi, TakimAmblemi } from './UiGorsel'
 import { gorselAdresi } from './Gorsel'
 import { tazeleGonder } from '../lib/tazele'
-import { skorBulucu, useOyunSkoru } from '../lib/oyunSkoru'
+import { oyunaGoreSirala, skorBulucu, useOyunSkoru } from '../lib/oyunSkoru'
+import { finalKanali } from './TelefonFinali'
 
 const takimliMi = (mod: OyunAnahtari | null) => mod === 'halat' || (mod !== null && GRUPLU_OYUNLAR.includes(mod))
 const TAKIM_RENKLERI = TAKIMLAR.map((t) => t.yazi)
@@ -373,7 +374,35 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
     return () => [perde, ...t].forEach(clearTimeout)
   }, [puanlar])
 
-  const ilk3 = puanlar?.slice(0, 3) ?? []
+  // Podyum oyun puanına göredir (atışlı oyunlarda puanlar zaten atış puanıyla gelir)
+  const liste: PuanSatiri[] | null = puanlar && !beceri ? oyunaGoreSirala(puanlar, skor, (p) => p.puan) : puanlar
+  // Telefonlar da aynı sırayı görsün: yalnız oyuncu anahtarı ve sıra yayınlanır (ad gitmez)
+  const telefonSirasi = !beceri && skor?.kisiler && liste ? JSON.stringify(liste.filter((p) => p.k).map((p) => [p.k, p.sira, skorBul(p)?.yazi ?? ''])) : ''
+  useEffect(() => {
+    if (!telefonSirasi) return
+    const kanal = supabase.channel(finalKanali(oturumId), { config: { broadcast: { self: false } } })
+    const gonder = () => void kanal.httpSend('sira', { baslik: skor?.baslik ?? '', liste: JSON.parse(telefonSirasi) }).catch(() => {})
+    // Telefon "final" haberinden sonra kendi sonucunu sorarken ilk gönderim kaçabilir: bir kez daha yollanır
+    gonder()
+    const t = setTimeout(gonder, 4000)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [telefonSirasi, oturumId])
+  // Takım oyunlarında takımlar da oyundaki durumlarına göre sıralanır (kapışma ve atış kendi sırasıyla gelir)
+  const oyunTakimi = !kavga && !beceri && skor?.takimlar?.length ? new Map(skor.takimlar.map((t) => [t.takim, t])) : null
+  const oyunOlcusu = (no: number) => oyunTakimi?.get(no)?.deger ?? 0
+  const takimListe = oyunTakimi
+    ? [...takimlar]
+        .sort((a, b) => oyunOlcusu(b.takim) - oyunOlcusu(a.takim) || b.ortalama - a.ortalama)
+        .map((t, _, hepsi) => ({ ...t, sira: hepsi.findIndex((u) => oyunOlcusu(u.takim) === oyunOlcusu(t.takim) && u.ortalama === t.ortalama) + 1 }))
+    : takimlar
+  const takimYazisi = (t: TakimSatiri) => {
+    if (kavga) return `can ${t.ortalama}`
+    if (beceri) return `toplam ${t.ortalama}`
+    const o = oyunTakimi?.get(t.takim)
+    return o && skor ? `${skor.baslik.toLocaleLowerCase('tr')} ${o.yazi} · soru ort. ${t.ortalama}` : `üye başı ${t.ortalama}`
+  }
+  const ilk3 = liste?.slice(0, 3) ?? []
   const duzen = [
     {
       p: ilk3[2],
@@ -401,23 +430,23 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
     },
   ]
   const sirali = [duzen[1], duzen[2], duzen[0]]
-  const kazananTakim = takimlar[0]
+  const kazananTakim = takimListe[0]
   // Eşit sırada birden çok takım varsa tek bir kazanan yazılmaz
-  const berabere = takimlar.filter((t) => t.sira === 1)
+  const berabere = takimListe.filter((t) => t.sira === 1)
   // Puan alan yoksa (cevap gelmediyse ya da hepsi yanlışsa) kazanan yazılmaz
   const puanVar = !!puanlar?.some((p) => p.puan > 0)
   // Takımların hiçbiri puan almadıysa (ör. oyuncular takımsız kaldıysa) kazanan ya da beraberlik yazılmaz
   const takimPuaniVar = puanVar && (kavga || (kazananTakim?.ortalama ?? 0) > 0)
 
   return (
-    <div {...finalKatmani} className="fixed inset-0 z-[62] bg-slate-950/95 backdrop-blur overflow-y-auto p-6 pt-20">
+    <div {...finalKatmani} className="fixed inset-0 z-[62] bg-slate-950/95 backdrop-blur overflow-y-auto p-6 pt-20 [@media(max-height:800px)]:pt-14">
       {asama >= 3 && <Konfeti adet={90} />}
       {gerilim && (!puanlar || puanlar.some((p) => p.puan > 0)) && (
         <div className="fixed inset-0 z-10 grid place-items-center bg-slate-950" data-final-gerilim role="status">
           <p className="final-gerilim font-display font-extrabold text-5xl sm:text-7xl text-center">🥁 Ve kazanan…</p>
         </div>
       )}
-      <div className="mx-auto max-w-4xl space-y-6 text-center">
+      <div className="mx-auto max-w-4xl space-y-6 [@media(max-height:800px)]:space-y-3 text-center">
         <h2 className="font-display font-extrabold text-5xl flex items-center justify-center gap-3">
           <UiGorsel ad="kupa" boyut={72} /> Final
         </h2>
@@ -426,19 +455,19 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
         {kavga && puanVar && ilk3[0] && asama >= 3 && <p className="text-3xl font-display font-extrabold text-ze-cyan animate-pop">🥋 Mahalle Kahramanı: {ilk3[0].ad}</p>}
         {takimli && takimPuaniVar && berabere.length > 1 && (
           <p className="text-2xl font-bold text-ze-yellow animate-pop">
-            Berabere: {berabere.map((t) => takimBilgisi(t.takim).ad).join(', ')} · üye başı {berabere[0].ortalama} puan
+            Berabere: {berabere.map((t) => takimBilgisi(t.takim).ad).join(', ')} · {takimYazisi(berabere[0])}
           </p>
         )}
         {takimli && kazananTakim && takimPuaniVar && berabere.length <= 1 && (
           <p className="text-2xl font-bold text-ze-yellow animate-pop">
-            Kazanan takım: <TakimAmblemi no={kazananTakim.takim} boyut={40} /> {takimBilgisi(kazananTakim.takim).ad} · {kavga ? 'kalan can' : beceri ? 'toplam' : 'üye başı'} {kazananTakim.ortalama}{kavga ? '' : ' puan'}
+            Kazanan takım: <TakimAmblemi no={kazananTakim.takim} boyut={40} /> {takimBilgisi(kazananTakim.takim).ad} · {takimYazisi(kazananTakim)}
           </p>
         )}
         {takimli && takimPuaniVar && takimlar.length > 1 && asama >= 3 && (
           <div className="relative mx-auto w-56 h-56" data-denetim="takim-podyumu">
             <UiGorsel ad="podyum" boyut={224} />
             {/* Görseldeki basamakların üstü: ortada birinci, solda ikinci, sağda üçüncü */}
-            {takimlar.slice(0, 3).map((t, i) => (
+            {takimListe.slice(0, 3).map((t, i) => (
               <span key={t.takim} className="absolute -translate-x-1/2" style={{ left: ['50%', '19%', '81%'][i], top: ['30%', '42%', '47%'][i] }}>
                 <TakimAmblemi no={t.takim} boyut={[56, 46, 40][i]} alt={`${i + 1}. ${takimBilgisi(t.takim).ad}`} />
               </span>
@@ -465,7 +494,7 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
                     {d.p.puan} {beceri ? 'atış puanı' : 'soru puanı'} · {d.p.dogru} {beceri ? 'atış' : 'doğru'}
                   </p>
                   {ikinciPuan(d.p) && <p className="font-mono text-cyan-200 -mt-1 mb-2" data-ikinci-puan>{ikinciPuan(d.p)}</p>}
-                  <div className={`${d.yukseklik} rounded-t-2xl bg-linear-to-b ${d.renk} shadow-lg`} />
+                  <div className={`${d.yukseklik} [@media(max-height:800px)]:[zoom:0.6] rounded-t-2xl bg-linear-to-b ${d.renk} shadow-lg`} />
                 </div>
               ) : (
                 <div key={d.yer} />
@@ -475,12 +504,12 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
         )}
         {takimli && takimlar.length > 0 && asama >= 4 && (
           <ul className="space-y-1 text-left max-w-md mx-auto">
-            {takimlar.map((t) => (
+            {takimListe.map((t) => (
               <li key={t.takim} className="glass-panel px-4 py-2 flex justify-between">
                 <span className="font-bold">
                   {t.sira}. <TakimAmblemi no={t.takim} boyut={26} /> {takimBilgisi(t.takim).ad}
                 </span>
-                <span className="font-mono">{kavga ? 'can' : beceri ? 'toplam' : 'üye başı'} {t.ortalama}</span>
+                <span className="font-mono">{takimYazisi(t)}</span>
               </li>
             ))}
           </ul>
@@ -492,7 +521,7 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
             </button>
             {hepsi && (
               <ol className="max-w-md mx-auto text-left space-y-1">
-                {puanlar.slice(3).map((p, i) => (
+                {liste!.slice(3).map((p, i) => (
                   <li key={i} className="glass-panel px-4 py-1.5 flex justify-between text-sm">
                     <span>
                       {p.sira}. {p.ad}
@@ -514,7 +543,7 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
           <button
             className="ikincil-buton"
             onClick={async () => {
-              const blob = await skorKartiOlustur(paylasim, puanlar.map((p, i) => ({ sira: p.sira ?? i + 1, ad: p.ad, puan: p.puan })))
+              const blob = await skorKartiOlustur(paylasim, (liste ?? []).map((p, i) => ({ sira: p.sira ?? i + 1, ad: p.ad, puan: p.puan })))
               if (blob) await kartiKaydet(blob, 'zapedu-skor.png')
             }}
           >

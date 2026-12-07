@@ -295,7 +295,7 @@ export function RoketPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       hesapla={(v) => roketHesapla(v.sorular, v.oyuncular, zorlukOku(oturum), roketKuraliOku(oturum))}
       // Bitiren her zaman yoldakinin önündedir; erken bitiren daha öndedir
       liderlik={(d) => d.oyuncular.map((o) => ({ ad: o.ad, deger: o.bitirdi === null ? o.ilerleme : 1000000 - o.bitirdi }))}
-      skor={(d, v) => ({ baslik: 'İtki', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: o.ilerleme, yazi: `${o.bitirdi === null ? '' : '🏁'}${skorYazi(o.ilerleme)}` })) })}
+      skor={(d, v) => ({ baslik: 'İtki', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: o.ilerleme, yazi: `${o.bitirdi === null ? '' : '🏁'}${skorYazi(o.ilerleme)}`, sira: o.bitirdi === null ? o.ilerleme : 1000000 - o.bitirdi })) })}
       konum="bottom-28"
       ozet={(d) => (
         <p className="text-sm">
@@ -760,14 +760,15 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
           Küçült
         </button>
       </div>
-      <div className="relative flex-1 min-h-0 rounded-3xl overflow-hidden ejderha-magara border border-white/10 flex flex-col" style={arkaPlan('arka-ejderha.webp')}>
-        <div className="relative flex flex-col items-center pt-4 pb-2 gap-2">
+      <div className="relative flex-1 min-h-0 rounded-3xl overflow-hidden ejderha-magara border border-white/10 flex flex-col" style={{ ...arkaPlan('arka-ejderha.webp'), containerType: 'size' }}>
+        {/* Ölçüler oyun alanının yüksekliğine göredir: alçak perdede de kahramanlar tam görünür */}
+        <div className="relative shrink-0 flex flex-col items-center pt-2 pb-1 gap-1">
           <div ref={ejderhaRef} className={`relative leading-none ${d.kazandi ? 'ejderha-oldu' : 'ejderha-nefes'}`}>
             <Gorsel
               ad={d.kazandi ? 'ejderha-oldu.webp' : kor ? 'ejderha-nisan-kor.webp' : oran < 0.4 ? 'ejderha-nisan-yaralandi.webp' : 'ejderha-nisan.webp'}
               emoji={d.kazandi ? '💀' : '🐉'}
-              className="h-[min(34vh,22rem)] w-auto"
-              emojiClass="text-[11rem] leading-none"
+              className={`${n > 14 ? 'h-[min(30cqh,22rem)]' : n > 8 ? 'h-[min(35cqh,22rem)]' : 'h-[min(42cqh,22rem)]'} w-auto`}
+              emojiClass="text-[min(11rem,36cqh)] leading-none"
             />
             {/* Canlı bölge sayacı */}
             {Object.keys(bolgeSayaci).length > 0 && (
@@ -789,7 +790,7 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
             ))}
           </div>
           <div className="w-[min(40rem,86%)] space-y-1">
-            <div className="h-6 rounded-full bg-black/50 border border-white/15 overflow-hidden">
+            <div className="h-[min(1.5rem,5cqh)] rounded-full bg-black/50 border border-white/15 overflow-hidden">
               <div className="h-full bg-linear-to-r from-rose-600 via-orange-500 to-amber-300 transition-[width] duration-1000 ease-out" style={{ width: `${Math.max(0, oran) * 100}%` }} />
             </div>
             <p className="text-center text-sm tabular-nums">
@@ -797,8 +798,8 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
             </p>
           </div>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-4">
-          <ul className={`flex flex-wrap justify-center ${n > 40 ? 'gap-x-2 gap-y-3' : 'gap-x-5 gap-y-4'}`}>
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-1">
+          <ul className={`flex flex-wrap justify-center ${n > 40 ? 'gap-x-2 gap-y-2' : 'gap-x-2 gap-y-1'}`}>
             {d.kahramanlar.map((h, i) => {
               const dustu = h.dustu !== null
               return (
@@ -812,7 +813,7 @@ export function EjderhaSahnesi({ d, kucult }: { d: EjderhaDurumu; kucult: () => 
                   className={`relative text-center leading-none transition-opacity duration-700 ${dustu ? 'opacity-40 grayscale' : 'ejderha-kahraman'}`}
                 >
                   {!dustu && <span className="absolute -right-1 top-0 text-base sm:text-xl pointer-events-none" aria-hidden>{SILAHLAR[adIndeksi(h.ad, SILAHLAR.length) - 1]}</span>}
-                  <div className={`relative ${boy}`}><KimlikRozeti ad={h.ad} />{dustu ? '💤' : <Gorsel ad={`kahraman-${adIndeksi(h.ad, 8)}.webp`} poz={d.kazandi ? 'sevin' : 'vur'} emoji={karakter(h.ad, KAHRAMANLAR)} className={n > 60 ? 'w-9 h-9' : n > 40 ? 'w-11 h-11' : n > 20 ? 'w-16 h-16' : 'w-20 h-20'} emojiClass={boy} />}</div>
+                  <div className={`relative ${boy}`}><KimlikRozeti ad={h.ad} />{dustu ? '💤' : <Gorsel ad={`kahraman-${adIndeksi(h.ad, 8)}.webp`} poz={d.kazandi ? 'sevin' : 'vur'} emoji={karakter(h.ad, KAHRAMANLAR)} className={n > 60 ? 'w-9 h-9' : n > 40 ? 'w-11 h-11' : n > 14 ? 'w-[min(3.5rem,11cqh)] h-[min(3.5rem,11cqh)]' : 'w-[min(5rem,13cqh)] h-[min(5rem,13cqh)]'} emojiClass={boy} />}</div>
                   <div data-oyuncu-ad className={`${n <= 40 ? adBoy : 'text-[11px] max-w-16'} font-bold whitespace-nowrap overflow-hidden mx-auto`}>{isimYaz(h.ad, n)}</div>
                   <div className={n > 40 ? "text-[9px] tracking-tighter" : "text-xs tracking-tighter"}>{'❤️'.repeat(Math.max(0, h.kalan)) + '🖤'.repeat(KAHRAMAN_CANI - Math.max(0, h.kalan))}</div>
                 </li>
@@ -862,7 +863,7 @@ export function ArenaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
   return (
     <OyunKabugu<ArenaDurumu>
       oyun="arena"
-      skor={(d, v) => ({ baslik: 'Can', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: Math.max(0, o.kalan), yazi: o.elendi === null ? String(o.kalan) : '✖' })) })}
+      skor={(d, v) => ({ baslik: 'Can', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: Math.max(0, o.kalan), yazi: o.elendi === null ? String(o.kalan) : '✖', sira: o.elendi === null ? 1000000 + o.dogru : o.elendi * 1000 + o.dogru })) })}
       baslik={`${OYUNLAR.arena.emoji} ${OYUNLAR.arena.ad}`}
       oturum={oturum}
       anahtar={anahtar}
@@ -1046,9 +1047,8 @@ const hedefHesapla = (v: HedefDurumu) => v
 /** Okçuluk, dart ve nişancı: oyun puanı atışlardan gelir; takımınki üye atışlarının toplamıdır */
 const atisSkoru = (d: { oyuncular: { ad: string; puan: number }[]; takimlar: { takim: number; puan: number }[] }): OyunSkoru => ({
   baslik: 'Atış',
-  sirala: true,
   kisiler: d.oyuncular.map((o) => ({ ad: o.ad, deger: o.puan, yazi: String(o.puan) })),
-  takimlar: d.takimlar.map((t) => ({ takim: t.takim, yazi: String(t.puan) })),
+  takimlar: d.takimlar.map((t) => ({ takim: t.takim, deger: t.puan, yazi: String(t.puan) })),
 })
 
 /** Atışlar soru durumu değişmeden geldiği için veri 1,5 saniyede bir çekilir. */
@@ -1130,7 +1130,7 @@ export function KavgaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       anahtar={anahtar}
       mod={mod}
       getir={kavgaVerisi}
-      skor={(d) => ({ baslik: 'Can', takimlar: d.dovusculer.map((x) => ({ takim: x.takim, yazi: String(x.can) })) })}
+      skor={(d) => ({ baslik: 'Can', takimlar: d.siralama.map((x, i) => ({ takim: x.takim, deger: -i, yazi: String(x.can) })) })}
       hesapla={kavgaDurumu}
       konum="bottom-28"
       aralik={1500}
@@ -1162,7 +1162,7 @@ export function KulePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
       anahtar={anahtar}
       mod={mod}
       getir={kuleOzeti}
-      skor={(d) => ({ baslik: 'Blok', takimlar: d.satirlar.map((s) => ({ takim: s.takim, yazi: skorYazi(s.blok) })) })}
+      skor={(d) => ({ baslik: 'Blok', takimlar: d.satirlar.map((s) => ({ takim: s.takim, deger: s.blok, yazi: skorYazi(s.blok) })) })}
       hesapla={(v) => kuleTurHesapla(v)}
       konum="bottom-28"
       ozet={(d) => {
@@ -1250,7 +1250,7 @@ export function KalePaneli({ oturum, anahtar, mod }: { oturum: string; anahtar: 
       anahtar={anahtar}
       mod={mod}
       getir={kaleKusatmaVerisi}
-      skor={(d) => ({ baslik: 'Kale', takimlar: d.kaleler.map((k) => ({ takim: k.takim, yazi: String(k.kalanCan) })) })}
+      skor={(d) => ({ baslik: 'Kale', takimlar: d.siralama.map((k, i) => ({ takim: k.takim, deger: -i, yazi: String(k.kalanCan) })) })}
       hesapla={kaleKusatmaDurumu}
       konum="bottom-28"
       aralik={1500}

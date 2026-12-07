@@ -1,5 +1,23 @@
 # Sürüm Geçmişi
 
+## v0.100.0 (8 Aralık 2026)
+Veritabanı: `0083_oyuna_donus.sql` yazıldı, canlıya **henüz uygulanmadı** (yalnız takım oyununa geri dönmek için gerekir).
+
+### Eklendi
+- Yarım bırakılan oyuna geri dönme: "Derse dön"den sonra araç çubuğunda "↪ Oyuna dön" çıkar; aynı tur aynı soruda, aynı puanlar ve takımlarla açılır. Biten oyunda ya da yeni oyun başlayınca düğme kalkar. Takımlı oyunlarda 0083 uygulanana kadar düğme çıkmaz.
+
+### Değişti
+- Skor tablosu, podyum, takım sıralaması ve telefondaki final sırası oyun puanına göre dizilir (eşitlikte soru puanı). Kişi puanı olmayan oyunda soru puanı kullanılır. Halat çekmede takım puanı halatın konumudur.
+
+### Düzeltildi
+- Ejderha savaşında kahramanlar alçak ekranda alttan kesilmiyor.
+- Soru açıkken skor tablosunun puanları değişmiyor; kimin doğru bildiği sonuçtan önce anlaşılmıyor.
+- 768 yükseklikte podyumdaki "Tamam" düğmesi ekranda.
+- Süreli oyundan çıkınca süre sayacı arkada çalışmaya devam etmiyor.
+
+### Yapılmadı
+- Takım oyununa dönüş canlı veritabanında denenmedi (0083 bekliyor). Gerçek telefonda ve sınıfta denenmedi.
+
 ## v0.99.0 (7 Aralık 2026)
 Veritabanı değişikliği yok.
 

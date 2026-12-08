@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.105.0 (9 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Bir derste 100 kalp gelince hoca ekranın ortasında kocaman belirir, elindeki buketi uzatır ve öğrencilere çiçek saçar ("Bu çiçekler size"). Yaklaşık 11 saniye sürer, ders başına bir kez çıkar. Soru süresi işliyorsa sonuç açılana kadar bekler.
+- Hoca karakteri öteki tepkilere de karşılık verir: 👏 selam verir, 🤔 düşünür, 😂 güler, 😮 şaşırır, 👍 başını sallar.
+
+### Değişti
+- Sakin hâldeki hoca karakteri perdede daha büyük (64 yerine 96 piksel).
+- Hoca tepki verirken oyun ekranlarının önüne çıkar; önceden oyun sırasında alttaki şeritlerin arkasında kalıyordu.
+
 ## v0.104.0 (9 Aralık 2026)
 Veritabanı değişikliği yok.
 

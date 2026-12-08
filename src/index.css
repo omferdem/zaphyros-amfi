@@ -594,11 +594,39 @@ body::after {
 }
 /* Hoca karakteri: sevinince taşarak büyür (yaylanma), gövde ezilip esneyerek hoplar */
 .hoca { transform-origin: 50% 100%; transition: scale 0.45s cubic-bezier(0.34, 2.2, 0.64, 1), translate 0.45s cubic-bezier(0.34, 1.6, 0.64, 1); }
-.hoca-gulumse { scale: 1.7; translate: -1.2rem 0; }
-.hoca-ziplar { scale: 2.4; translate: -2.8rem 0; }
+.hoca-gulumse { scale: 1.4; translate: -0.8rem 0; }
+.hoca-ziplar { scale: 1.9; translate: -2rem 0; }
+.hoca-selam, .hoca-dusun, .hoca-gul, .hoca-saskin, .hoca-onay { scale: 1.25; translate: -0.6rem 0; }
 .hoca-govde { position: absolute; inset: 0; transform-origin: 50% 100%; }
 .hoca-poz { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
-.hoca-sakin .hoca-poz-normal, .hoca-gulumse .hoca-poz-mutlu, .hoca-ziplar .hoca-poz-ziplar { opacity: 1; }
+.hoca-poz-acik { opacity: 1; }
+/* Öteki tepkiler: alkışa selam (öne eğilir), düşünme, gülme, şaşırma, baş sallama */
+.hoca-selam .hoca-govde { animation: hoca-selam 1.3s ease-in-out 2; }
+.hoca-dusun .hoca-govde { animation: hoca-dusun 2.6s ease-in-out; }
+.hoca-gul .hoca-govde { animation: hoca-gul 0.32s ease-in-out infinite; }
+.hoca-saskin .hoca-govde { animation: hoca-saskin 1.3s cubic-bezier(0.34, 1.6, 0.64, 1) 2; }
+.hoca-onay .hoca-govde { animation: hoca-onay 0.65s ease-in-out 4; }
+@keyframes hoca-selam { 0%, 100% { transform: scale(1); } 35%, 65% { transform: translateY(6%) scale(1.14, 0.68) rotate(-4deg); } }
+@keyframes hoca-dusun { 0%, 100% { transform: rotate(0); } 25%, 55% { transform: rotate(-13deg); } 70%, 85% { transform: rotate(9deg); } }
+@keyframes hoca-gul { 0%, 100% { transform: translateY(0) rotate(-5deg) scale(1.06, 0.94); } 50% { transform: translateY(-9%) rotate(5deg) scale(0.95, 1.06); } }
+@keyframes hoca-saskin { 0%, 100% { transform: scale(1); } 20% { transform: translateY(-28%) scale(0.82, 1.28); } 45%, 70% { transform: translateY(0) scale(1.1, 0.9); } }
+@keyframes hoca-onay { 0%, 100% { transform: scale(1); } 50% { transform: translateY(4%) scale(1.05, 0.88); } }
+.hoca-balon { position: absolute; right: 58%; top: 6%; font-size: 1.7rem; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); animation: hoca-balon 0.4s cubic-bezier(0.34, 2.2, 0.64, 1); }
+@keyframes hoca-balon { from { transform: scale(0); } to { transform: scale(1); } }
+/* Yüzüncü kalp: hoca alttan fırlayıp gelir, buketi izleyiciye uzatır */
+.cicek-sahne { animation: cicek-solma 11s ease-in forwards; }
+@keyframes cicek-solma { 0% { opacity: 0; } 4%, 93% { opacity: 1; } 100% { opacity: 0; } }
+.cicek-hoca { transform-origin: 50% 100%; animation: cicek-giris 1.2s cubic-bezier(0.34, 1.5, 0.64, 1) both, cicek-egil 3s ease-in-out 1.4s infinite; }
+@keyframes cicek-giris { from { transform: translateY(80vh) scale(0.2) rotate(-25deg); } to { transform: translateY(0) scale(1) rotate(0); } }
+@keyframes cicek-egil { 0%, 100% { transform: rotate(0) scale(1); } 45%, 65% { transform: rotate(-4deg) scale(1.03, 0.96); } }
+.cicek-buket { transform-origin: 50% 82%; animation: cicek-uzat 3s ease-in-out 1.4s infinite; rotate: 14deg; }
+@keyframes cicek-uzat { 0%, 100% { transform: scale(1) translate(0, 0); } 45%, 65% { transform: scale(1.28) translate(4%, 3%); } }
+.cicek-ucan { position: absolute; left: 60%; top: 40%; font-size: 5vh; opacity: 0; animation-name: cicek-uc; animation-timing-function: ease-in; animation-fill-mode: forwards; }
+@keyframes cicek-uc {
+  0% { transform: translate(0, 0) scale(0.2) rotate(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(2.4) rotate(var(--don)); opacity: 0; }
+}
 .hoca-golge { position: absolute; left: 18%; right: 18%; bottom: -3px; height: 8px; border-radius: 50%; background: rgba(0, 0, 0, 0.45); filter: blur(2px); opacity: 0; }
 .hoca-gulumse .hoca-golge, .hoca-ziplar .hoca-golge { opacity: 1; }
 .hoca-gulumse .hoca-govde { animation: hoca-hopla 0.75s ease-in-out infinite; }
@@ -635,7 +663,8 @@ body::after {
 }
 @media (prefers-reduced-motion: reduce) {
   .tepki-yol, .tepki-kalp { animation-duration: 1.5s !important; }
-  .hoca, .hoca * { animation: none !important; transition: none !important; }
+  .hoca, .hoca *, .cicek-hoca, .cicek-buket { animation: none !important; transition: none !important; }
+  .cicek-ucan { display: none; }
 }
 
 /* Bilgi merdiveni tırmanıcısı */

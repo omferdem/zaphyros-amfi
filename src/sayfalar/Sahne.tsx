@@ -1301,7 +1301,7 @@ export default function Sahne() {
       {kahootAkisi && zapootOyunu === null && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
       <Cizim oturum={oturum.id} anahtar={oturum.aktif_adim ?? 'yok'} mod={cizimModu} kapat={() => setCizimModu('kapali')} bitti={!!oturum.bitti} ac={() => setCizimModu('lazer')} modDegistir={setCizimModu} kodDegistir={() => setKodGoster((g) => !g)} />
       {notAcik && <PerdeNotu key={oturum.id} dersId={oturum.course_id} baglam={`${new Date().toLocaleString('tr-TR')} · ${oturum.courses.ad}${oturum.baslik ? ` · ${oturum.baslik}` : ''}`} kapat={() => setNotAcik(false)} />}
-      <TepkiKatmani oturum={oturum.id} etkin={tepkiAcik && !quizAcik && !lobi && !finalAcik} ayar={tepkiAyarla} />
+      <TepkiKatmani oturum={oturum.id} etkin={tepkiAcik && !quizAcik && !lobi && !finalAcik} beklet={aktif?.tur === 'soru' && oturum.soru_durum === 'acik'} ayar={tepkiAyarla} />
       {quizLobi && !lobi && (
         <Lobi
           oturumId={oturum.id}

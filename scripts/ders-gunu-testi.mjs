@@ -199,6 +199,48 @@ const SENARYOLAR = {
     denetle('kalp hocaya varınca etrafa kalp saçılır ve sevinç sürüyordur', patladi && (await durum()) !== 'sakin')
     await bekle(8000)
     denetle('sonra sakinleşir', (await durum()) === 'sakin', await durum())
+
+    for (const [e, hal] of [['👏', 'selam'], ['🤔', 'dusun'], ['😂', 'gul'], ['😮', 'saskin'], ['👍', 'onay']]) {
+      await kanal.httpSend('tepki', { e, k: `t-${hal}` })
+      const oldu = await perde.locator(`[data-hoca="${hal}"]`).waitFor({ timeout: 5000 }).then(() => true, () => false)
+      denetle(`${e} gelince hoca karşılık verir (${hal})`, oldu)
+      await bekle(600)
+      await kare(`15-${hal}.png`)
+      await perde.locator('[data-hoca="sakin"]').waitFor({ timeout: 5000 }).catch(() => {})
+    }
+
+    // Yüzüncü kalp: sayaç 97'den başlatılır, üç gerçek kalp yollanır. Soru süresi işlerken sahne açılmaz.
+    await perde.evaluate((id) => localStorage.setItem(`zapedu_kalp_${id}`, '97'), s.id)
+    await perde.reload()
+    await hoca_.waitFor({ timeout: 15000 })
+    await bekle(3000)
+    for (const k of ['y1', 'y2', 'y3']) await kalp(k)
+    await bekle(7000)
+    const cicek = perde.locator('[data-denetim="cicek"]')
+    denetle('soru açıkken çiçek sahnesi bekler', (await cicek.count()) === 0)
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    const acildi = await cicek.waitFor({ timeout: 12000 }).then(() => true, () => false)
+    denetle('100. kalpte hoca ortada çiçek sunar', acildi)
+    for (const [i, ms] of [600, 1800, 1500, 2000].entries()) {
+      await bekle(ms)
+      await perde.screenshot({ path: join(CIKTI, `15-cicek-${i}.png`) })
+    }
+    await bekle(7000)
+    denetle('sahne kendiliğinden kapanır, küçük hoca döner', (await cicek.count()) === 0 && (await hoca_.count()) === 1)
+    await perde.reload()
+    await hoca_.waitFor({ timeout: 15000 })
+    await bekle(8000)
+    denetle('aynı derste ikinci kez açılmaz', (await cicek.count()) === 0)
+
+    // Oyun ekranında da sevinen hoca öndedir
+    await perde.setViewportSize({ width: 1024, height: 768 })
+    await oyunBaslat(s, 'halat')
+    await bekle(5000)
+    for (const k of ['o1', 'o2', 'o3']) await kalp(k)
+    await perde.locator('[data-hoca="ziplar"]').waitFor({ timeout: 5000 }).catch(() => {})
+    await bekle(900)
+    denetle('oyun sırasında sevinen hoca öne çıkar', (await hoca_.evaluate((el) => getComputedStyle(el).zIndex)) === '46')
+    await perde.screenshot({ path: join(CIKTI, '15-oyunda.png') })
   },
 
   // 14 yalnız istenince koşar (--senaryo 14): takımlı okçulukta takım puanı üye başı yetenek + soru

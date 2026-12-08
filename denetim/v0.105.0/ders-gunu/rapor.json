@@ -1,0 +1,89 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 15,
+      "ad": "ilk kalpte hoca sevinir",
+      "gecti": true,
+      "not": "gulumse"
+    },
+    {
+      "senaryo": 15,
+      "ad": "üç kalpte coşar",
+      "gecti": true,
+      "not": "ziplar"
+    },
+    {
+      "senaryo": 15,
+      "ad": "kalp hocaya varınca etrafa kalp saçılır ve sevinç sürüyordur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "sonra sakinleşir",
+      "gecti": true,
+      "not": "sakin"
+    },
+    {
+      "senaryo": 15,
+      "ad": "👏 gelince hoca karşılık verir (selam)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "🤔 gelince hoca karşılık verir (dusun)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "😂 gelince hoca karşılık verir (gul)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "😮 gelince hoca karşılık verir (saskin)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "👍 gelince hoca karşılık verir (onay)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "soru açıkken çiçek sahnesi bekler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "100. kalpte hoca ortada çiçek sunar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "sahne kendiliğinden kapanır, küçük hoca döner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "aynı derste ikinci kez açılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "oyun sırasında sevinen hoca öne çıkar",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

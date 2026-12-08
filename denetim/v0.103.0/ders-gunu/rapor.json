@@ -1,0 +1,131 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 12,
+      "ad": "hazırlık kontrolü: sunucu ve canlı bağlantı tamam, öğrenci ve paket sayılır",
+      "gecti": true,
+      "not": "🩺 Hazırlık kontrolü | Ders yapılabilir; sarı satırlara bak. | Kapat | Sunucu bağlantısı: Veritabanı yanıt veriyor. | Canlı bağlantı: Telefonlar perdeyi anında izleyebilir. | Ses: Ses ve müzik kapalı. İstersen sahnedeki menüden aç. | Tam ekran: Bu tarayıcı destekliyor. | TEST-BOT Gun 12: 4 öğrenci, 1 soru paketi. Açık dersin kodu 286932."
+    },
+    {
+      "senaryo": 12,
+      "ad": "yeni tarayıcıda ses ve müzik kapalı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "ana sayfada \"Demo / prova\" içerik akışlarını listeler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "seçilen akış önizlemede açılır (hızlı prova ve adımı dene)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "önizlemeden ana sayfaya dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "soru açılınca 3-2-1 çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "lider değişince bant çıkar",
+      "gecti": true,
+      "not": "🚀 Sanal 2 oyunda öne geçti"
+    },
+    {
+      "senaryo": 12,
+      "ad": "son soruda FİNAL yazısı çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "podyumdan önce gerilim anı çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "gerilim kalkar, podyum görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "podyumda yetenek + soru toplamı yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "iki ayrı sıralama var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "finalde sıralamanın ilk onu görünür",
+      "gecti": true,
+      "not": "10 satır"
+    },
+    {
+      "senaryo": 12,
+      "ad": "turbo puanı toplamda soru puanına eklenir",
+      "gecti": true,
+      "not": "1. Sanal 2 8198 + 1000 9198"
+    },
+    {
+      "senaryo": 12,
+      "ad": "\"Tümünü göster\" herkesi gösterir",
+      "gecti": true,
+      "not": "14 satır"
+    },
+    {
+      "senaryo": 12,
+      "ad": "1366x768: uzun listede \"Tamam\" ekranda kalır",
+      "gecti": true,
+      "not": "alt kenar 752"
+    },
+    {
+      "senaryo": 12,
+      "ad": "kapatılan final kendiliğinden geri gelmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "telefonda sıra yetenek + soru toplamına göre yazar",
+      "gecti": true,
+      "not": "ZAPHYROS |  | Deneme Ö. |  | soruda 3. · 0 puan · 0 doğru |  | TEST-BOT Gun 12 |  | Gün 12 |  | Deneme Ö. olarak girdin | Ben değilim |  | SORU 6 / 6 · HIZLI YARIŞMA🔥 FİNAL TURU ×2 PUAN | Gün sorusu 5? | YANLIŞ SEÇİM · DOĞRU: D |  | +0 puan |  | Toplam puanın | 0 |  | 🚀 Bu soruda turbo hakkın yok."
+    },
+    {
+      "senaryo": 14,
+      "ad": "sahnede takım puanının ne olduğu yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 14,
+      "ad": "yan tabloda takım toplamı üye başı yetenek + soru",
+      "gecti": true,
+      "not": "tablo {\"1\":1240,\"2\":1569} beklenen {\"1\":1240,\"2\":1569}"
+    },
+    {
+      "senaryo": 14,
+      "ad": "finalde takımlar yetenek + soru ile sıralanır",
+      "gecti": true,
+      "not": "1.  Mavi üye başı yetenek + soru 1569 | 2.  Kırmızı üye başı yetenek + soru 1240"
+    }
+  ],
+  "sayfaHatalari": []
+}

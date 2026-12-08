@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.103.0 (8 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Değişti
+- Takımlı okçuluk, dart ve nişancıda takım puanı artık atış puanlarının toplamı değil, üye başı "yetenek + soru" puanıdır. Perdedeki takım çubukları, sağdaki skor tablosu ve final aynı sayıyı gösterir. Atış yapmayan üye de bölene girer, böylece kalabalık takım avantajlı olmaz.
+
+### Düzeltildi
+- Finalde alttaki "Tamam" çubuğunun altından liste görünmüyor.
+
 ## v0.102.0 (8 Aralık 2026)
 Veritabanı değişikliği yok.
 

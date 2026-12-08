@@ -102,9 +102,9 @@ async function sahneKur(ek, oturumEk = {}) {
 }
 
 /** Kumanda isteğiyle oyun başlatır; perde açık olmalı. Gizli oyun akışı yazılana kadar bekler. */
-async function oyunBaslat(s, mod) {
+async function oyunBaslat(s, mod, grup = 0) {
   const once = await oturumOku(s.id)
-  await yaz(s.id, { kumanda_istek: { tur: 'kahoot', paket: 'Gun', mod, adet: 6, zorluk: 'orta', sure: 0, t: Date.now() } })
+  await yaz(s.id, { kumanda_istek: { tur: 'kahoot', paket: 'Gun', mod, adet: 6, zorluk: 'orta', sure: grup, t: Date.now() } })
   for (let i = 0; i < 30; i++) {
     await bekle(500)
     const o = await oturumOku(s.id)
@@ -161,6 +161,48 @@ const gizle = (s, gizli) =>
   }, gizli)
 
 const SENARYOLAR = {
+  // 14 yalnız istenince koşar (--senaryo 14): takımlı okçulukta takım puanı üye başı yetenek + soru
+  async 14() {
+    const s = await sahneKur('14')
+    const perde = await sayfaAc(1920, 1080, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    const o = await oyunBaslat(s, 'okculuk', 2)
+    const adimlar = tamam(await hoca.from('lesson_steps').select('id, sira').eq('lesson_id', o.lesson_id).order('sira'))
+    const { cihazlar } = await sanalOyuncular(s.id, 5)
+    // 1. takım 2 kişi, 2. takım 3 kişi: üye başı hesabı eşit olmayan takımlarda da denensin
+    for (const [i, c] of cihazlar.entries()) await anon.rpc('takim_sec', { p_session: s.id, p_cihaz: c, p_takim: i < 2 ? 1 : 2 })
+    for (let i = 0; i < 2; i++) {
+      if (i > 0) await yaz(s.id, { aktif_adim: adimlar[i].id })
+      await bekle(1200)
+      const dogru = (await anon.rpc('test_dogru_index', { p_session: s.id })).data?.dogru_index ?? 0
+      const bilenler = [cihazlar[0], cihazlar[2], cihazlar[3]]
+      await Promise.all(cihazlar.map((c) => anon.rpc('cevap_ver', { p_session: s.id, p_cihaz: c, p_secim: bilenler.includes(c) ? dogru : (dogru + 1) % 4 })))
+      await yaz(s.id, { soru_durum: 'sonuc' })
+      for (const c of bilenler) await anon.rpc('hedef_baslat', { p_session: s.id, p_cihaz: c })
+      await bekle(1500)
+      for (const [k, c] of bilenler.entries()) await anon.rpc('hedef_at', { p_session: s.id, p_cihaz: c, p_ms: 600 + k * 400 + i * 150 })
+      await bekle(1500)
+    }
+    await bekle(8000)
+    const soru = tamam(await hoca.rpc('takim_goster', { p_session: s.id, p_anahtar: null })).takimlar
+    const atis = tamam(await hoca.rpc('hedef_goster', { p_session: s.id, p_anahtar: null }))
+    const beklenen = Object.fromEntries(soru.map((t) => [t.takim, Math.round((t.puan + atis.oyuncular.filter((p) => p.takim === t.takim).reduce((a, p) => a + Math.min(p.atis * 500, Math.round(p.puan * 5)), 0)) / t.uye)]))
+    const baslik = await gorunur(perde.getByText('Takım puanı: üye başı yetenek + soru').first())
+    denetle('sahnede takım puanının ne olduğu yazar', baslik)
+    const tablo = {}
+    for (const t of [1, 2]) tablo[t] = Number((await perde.locator(`[data-denetim="enerji"] [data-takim="${t}"] span`).last().innerText()).trim())
+    denetle('yan tabloda takım toplamı üye başı yetenek + soru', tablo[1] === beklenen[1] && tablo[2] === beklenen[2], `tablo ${JSON.stringify(tablo)} beklenen ${JSON.stringify(beklenen)}`)
+    await perde.screenshot({ path: join(CIKTI, '14-sahne.png') })
+    await perde.getByRole('button', { name: /Bitir/ }).first().click()
+    await bekle(11000)
+    const satirlar = await perde.locator('li', { hasText: 'üye başı yetenek + soru' }).allInnerTexts()
+    const finalde = satirlar.map((x) => Number(/yetenek \+ soru\s*(\d+)/.exec(x)?.[1]))
+    const sirali = Object.values(beklenen).sort((a, b) => b - a)
+    denetle('finalde takımlar yetenek + soru ile sıralanır', JSON.stringify(finalde) === JSON.stringify(sirali), satirlar.join(' | ').replace(/\n/g, ' '))
+    await perde.screenshot({ path: join(CIKTI, '14-final.png') })
+  },
+
   // 13 yalnız istenince koşar (--senaryo 13): klavye ve sunum kumandası tuşları
   async 13() {
     const s = await sahneKur('13')

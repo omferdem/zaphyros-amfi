@@ -33,3 +33,24 @@ export function beceriToplami(sorular: ZombiSorusu[], o: ZombiOyuncusu | undefin
 export function atisPuani(puan: number, atis: number, enIyi: number): number {
   return Math.min(atis * BECERI_EN_COK, Math.round((puan * BECERI_EN_COK) / enIyi))
 }
+
+export interface AtisTakimi {
+  takim: number
+  /** Takım puanı: üye başına yetenek + soru (yuvarlanmış) */
+  puan: number
+  sira: number
+}
+
+/**
+ * Okçuluk, dart ve nişancıda takım sıralaması. Soru puanı ve üye sayısı takim_goster'den, atışlar oyunun kendi
+ * verisinden gelir; atış yapmayan üye de bölene girer. Eşitlikte soru ortalaması öne geçirir, ikisi de eşitse sıra paylaşılır.
+ */
+export function atisTakimlari(soru: { takim: number; puan: number; uye: number }[], atanlar: { takim?: number | null; puan: number; atis: number }[], enIyi: number): AtisTakimi[] {
+  const satirlar = soru.map((t) => {
+    const yetenek = atanlar.filter((o) => o.takim === t.takim).reduce((a, o) => a + atisPuani(o.puan, o.atis, enIyi), 0)
+    const bol = (n: number) => (t.uye > 0 ? Math.round(n / t.uye) : 0)
+    return { takim: t.takim, puan: bol(t.puan + yetenek), soruOrt: bol(t.puan) }
+  })
+  satirlar.sort((a, b) => b.puan - a.puan || b.soruOrt - a.soruOrt || a.takim - b.takim)
+  return satirlar.map((t) => ({ takim: t.takim, puan: t.puan, sira: satirlar.findIndex((u) => u.puan === t.puan && u.soruOrt === t.soruOrt) + 1 }))
+}

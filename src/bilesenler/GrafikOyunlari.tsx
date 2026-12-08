@@ -36,6 +36,7 @@ import { yorumYayinla } from './YorumBandi'
 import { liderDegisimi, type LiderAdayi } from '../lib/liderlik'
 import { oyunSkoruSil, oyunSkoruYayinla, skorYazi, type OyunSkoru } from '../lib/oyunSkoru'
 import { zorlukOku } from '../lib/zorluk'
+import { atisVerisi } from '../lib/atisVerisi'
 import { atisPuani, beceriToplami, ejderhaPuani, HEDEF_EN_IYI, NISAN_EN_IYI, turboPuani } from '../lib/beceriPuani'
 import gsap from 'gsap'
 import { oyuncuYorumlari } from '../lib/yorum'
@@ -1016,17 +1017,13 @@ export function ArenaSahnesi({ d, kucult }: { d: ArenaDurumu; kucult: () => void
 
 // ---------------------------------------------------------------------------------------------- Hedefi Vur
 
-async function hedefVerisi(oturum: string, anahtar: string | null): Promise<HedefDurumu | null> {
-  const { data } = await supabase.rpc('hedef_goster', { p_session: oturum, p_anahtar: anahtar })
-  const v = data as (HedefDurumu & { hata?: string }) | null
-  return v && !v.hata && v.atislar ? v : null
-}
+const hedefVerisi = (oturum: string, anahtar: string | null) => atisVerisi<HedefDurumu>('hedef', oturum, anahtar)
 
 const hedefHesapla = (v: HedefDurumu) => v
 
-/** Okçuluk, dart ve nişancı: beceri puanı atışlardan gelir; takımınki üye atış puanlarının toplamıdır */
+/** Okçuluk, dart ve nişancı: beceri puanı atışlardan gelir; takım puanı üye başı yetenek + soru (lib/atisVerisi) */
 const atisSkoru = (enIyi: number) => (d: { oyuncular: { ad: string; puan: number; atis: number }[]; takimlar: { takim: number; puan: number }[] }): OyunSkoru => ({
-  baslik: 'Atış',
+  baslik: 'Toplam',
   kisiler: d.oyuncular.map((o) => ({ ad: o.ad, deger: atisPuani(o.puan, o.atis, enIyi) })),
   takimlar: d.takimlar.map((t) => ({ takim: t.takim, deger: t.puan, yazi: String(t.puan) })),
 })
@@ -1060,11 +1057,7 @@ export function HedefPaneli({ bicim, oturum, anahtar, mod }: { bicim: HedefBicim
 
 // ---------------------------------------------------------------------------------------------- Keskin Nişancı
 
-async function nisanVerisi(oturum: string, anahtar: string | null): Promise<NisanDurumu | null> {
-  const { data } = await supabase.rpc('nisan_goster', { p_session: oturum, p_anahtar: anahtar })
-  const v = data as (NisanDurumu & { hata?: string }) | null
-  return v && !v.hata && v.atislar ? v : null
-}
+const nisanVerisi = (oturum: string, anahtar: string | null) => atisVerisi<NisanDurumu>('nisan', oturum, anahtar)
 
 const nisanHesapla = (v: NisanDurumu) => v
 

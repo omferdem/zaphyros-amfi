@@ -12,6 +12,8 @@ import { supabase } from '../lib/supabase'
 import type { PuanSatiri } from '../lib/tipler'
 import Konfeti from './Konfeti'
 import type { HedefDurumu } from '../lib/hedef'
+import { atisVerisi } from '../lib/atisVerisi'
+import type { AtisTakimi } from '../lib/beceriPuani'
 import { useSahne } from '../lib/katmanlar'
 import { oyunOzeti, type OyunOzetiSonucu } from '../lib/oyunOzeti'
 import { useMuzik } from '../lib/ses'
@@ -334,7 +336,7 @@ function SiraListesi({ baslik, satirlar, hepsi, ad }: { baslik: string; satirlar
 }
 
 /** Final töreni: 3. sonra 2. sonra 1. davul sesiyle ve konfetiyle; altta ilk on (beceri oyununda iki ayrı sıralama). Takım modunda önce kazanan takım. */
-export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasim, kapat }: { oturumId: string; takimli: boolean; /** Mahalle Kapışması: takım sıralaması kalan cana göre */ kavga?: boolean; /** Atışlı oyunlar: sıralama nişan puanına göre, takım puanı üye atışlarının toplamı */ beceri?: 'hedef' | 'nisan' | null; /** Ders dışı etkinlikte paylaşılabilir skor görselinin başlığı */ paylasim?: string; kapat: () => void }) {
+export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasim, kapat }: { oturumId: string; takimli: boolean; /** Mahalle Kapışması: takım sıralaması kalan cana göre */ kavga?: boolean; /** Atışlı oyunlar: nişancı ödülü verilir, takım puanı üye başı yetenek + soru */ beceri?: 'hedef' | 'nisan' | null; /** Ders dışı etkinlikte paylaşılabilir skor görselinin başlığı */ paylasim?: string; kapat: () => void }) {
   // Final açıkken zafer müziği çalar (alttaki oyunun müziği örtülü olduğu için susar)
   useMuzik(true, undefined, 'final')
   const finalKatmani = useSahne('final')
@@ -353,9 +355,8 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
     void supabase.rpc('puan_tablosu', { p_session: oturumId, p_limit: 200 }).then(({ data }) => setPuanlar((data as PuanSatiri[] | null) ?? []))
     if (beceri) {
       if (takimli)
-        void supabase.rpc(`${beceri}_goster`, { p_session: oturumId, p_anahtar: null }).then(({ data }) => {
-          const h = data as Partial<HedefDurumu> | null
-          setTakimlar((h?.takimlar ?? []).map((t, i) => ({ takim: t.takim, puan: t.puan, ortalama: t.puan, sira: i + 1 })))
+        void atisVerisi<HedefDurumu>(beceri, oturumId, null, 0).then((h) => {
+          setTakimlar((h?.takimlar as AtisTakimi[] | undefined)?.map((t) => ({ takim: t.takim, puan: t.puan, ortalama: t.puan, sira: t.sira })) ?? [])
         })
     } else if (kavga) {
       void supabase.rpc('kavga_goster', { p_session: oturumId }).then(({ data }) => {
@@ -410,7 +411,7 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
     : takimlar
   const takimYazisi = (t: TakimSatiri) => {
     if (kavga) return `can ${t.ortalama}`
-    if (beceri) return `toplam ${t.ortalama}`
+    if (beceri) return `üye başı yetenek + soru ${t.ortalama}`
     const o = oyunTakimi?.get(t.takim)
     return o && skor ? `${skor.baslik.toLocaleLowerCase('tr')} ${o.yazi} · soru ort. ${t.ortalama}` : `üye başı ${t.ortalama}`
   }
@@ -546,7 +547,7 @@ export function Final({ oturumId, takimli, beceri = null, kavga = false, paylasi
           </button>
         )}
         {/* Liste uzasa da düğmeler ekranın altında kalır */}
-        <div className="sticky bottom-0 flex flex-wrap items-center justify-center gap-3 py-2 bg-slate-950/90">
+        <div className="sticky -bottom-6 flex flex-wrap items-center justify-center gap-3 pt-2 pb-4 bg-slate-950">
           {puanlar && puanlar.length > ILK_SIRA && asama >= 4 && (
             <button className="ikincil-buton" onClick={() => setHepsi((h) => !h)}>
               {hepsi ? `İlk ${ILK_SIRA}` : `Tümünü göster (${puanlar.length} kişi)`}

@@ -17,9 +17,16 @@ interface Ucan {
   kalp: boolean
 }
 
+const HOCA_POZLARI = [
+  ['normal', '🧑‍🏫'],
+  ['mutlu', '😊'],
+  ['ziplar', '🥳'],
+] as const
+
 /**
  * Perde: öğrencilerin emojileri alttan yukarı kıvrımlı bir yolda yükselip solar. ❤️ sağ alttaki hoca karakterine uçar;
- * hoca gülümser, kalpler üst üste gelirse mutlu zıplar. Aynı anda en çok 25 emoji uçar, fazlası "×N" olarak birleşir.
+ * hoca büyüyüp sevinçle hoplar, kalpler üst üste gelirse havada dönerek zıplar; kalp ona varınca etrafa kalp saçılır.
+ * Aynı anda en çok 25 emoji uçar, fazlası "×N" olarak birleşir.
  */
 export default function TepkiKatmani({ oturum, etkin, ayar }: { oturum: string; etkin: boolean; ayar?: (acik: boolean) => void }) {
   const [ucanlar, setUcanlar] = useState<Ucan[]>([])
@@ -27,15 +34,22 @@ export default function TepkiKatmani({ oturum, etkin, ayar }: { oturum: string; 
   const sayac = useRef(0)
   const kalpler = useRef<number[]>([])
   const hocaZamanlayici = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const sevincBitisi = useRef(0)
+  // Hocaya varan son kalp: her varışta etrafa yeniden kalp saçılır
+  const [patlama, setPatlama] = useState(0)
 
   const geldi = useCallback((emoji: Tepki) => {
     const id = ++sayac.current
+    const sure = 4.2 + Math.random() * 1.6
     if (emoji === '❤️') {
       const simdi = Date.now()
       kalpler.current = [...kalpler.current.filter((t) => simdi - t < 4000), simdi]
       setHocaDurumu(kalpler.current.length >= 3 ? 'ziplar' : 'gulumse')
+      // Sevinç kalp ona varana kadar ve biraz sonrasına sürer
+      sevincBitisi.current = Math.max(sevincBitisi.current, simdi + sure * 1000 + 1600)
       if (hocaZamanlayici.current) clearTimeout(hocaZamanlayici.current)
-      hocaZamanlayici.current = setTimeout(() => setHocaDurumu('sakin'), 2200)
+      hocaZamanlayici.current = setTimeout(() => setHocaDurumu('sakin'), sevincBitisi.current - simdi)
+      setTimeout(() => setPatlama(id), sure * 920)
     }
     setUcanlar((liste) => {
       // Kalabalıkta aynı emoji birleşir: en yeni uçanın sayısı artar
@@ -47,7 +61,7 @@ export default function TepkiKatmani({ oturum, etkin, ayar }: { oturum: string; 
       const kalp = emoji === '❤️'
       return [
         ...liste,
-        { id, emoji, x: 8 + Math.random() * 70, s1: (Math.random() - 0.5) * 18, s2: (Math.random() - 0.5) * 18, sure: 4.2 + Math.random() * 1.6, adet: 1, kalp },
+        { id, emoji, x: 8 + Math.random() * 70, s1: (Math.random() - 0.5) * 18, s2: (Math.random() - 0.5) * 18, sure, adet: 1, kalp },
       ]
     })
     setTimeout(() => setUcanlar((l) => l.filter((u) => u.id !== id)), 6200)
@@ -76,8 +90,25 @@ export default function TepkiKatmani({ oturum, etkin, ayar }: { oturum: string; 
           {u.adet > 1 && <b className="text-sm align-top text-white bg-black/50 rounded-full px-1.5 ml-0.5">×{u.adet}</b>}
         </span>
       ))}
-      <div className={`fixed bottom-28 text-4xl select-none ${hocaDurumu === 'ziplar' ? 'tepki-hoca-zipla' : ''}`} style={{ right: 'calc(var(--perde-sag, 0px) + 12px)' }} title="Hoca">
-        <Gorsel ad="hoca.webp" poz={hocaDurumu === 'sakin' ? 'normal' : hocaDurumu === 'gulumse' ? 'mutlu' : 'ziplar'} emoji={hocaDurumu === 'sakin' ? '🧑‍🏫' : hocaDurumu === 'gulumse' ? '😊' : '🥳'} className="w-16 h-16" emojiClass="text-4xl" />
+      <div className={`fixed bottom-28 w-16 h-16 text-4xl select-none hoca hoca-${hocaDurumu}`} style={{ right: 'calc(var(--perde-sag, 0px) + 12px)' }} title="Hoca" data-hoca={hocaDurumu}>
+        <span className="hoca-golge" />
+        {/* Üç poz üst üste yüklü durur: zıplarken yerde "mutlu", havada "zıplar" gecikmesiz değişir */}
+        <div className="hoca-govde">
+          {HOCA_POZLARI.map(([poz, emoji]) => (
+            <span key={poz} className={`hoca-poz hoca-poz-${poz}`}>
+              <Gorsel ad="hoca.webp" poz={poz} emoji={emoji} className="w-full h-full" emojiClass="text-4xl" />
+            </span>
+          ))}
+        </div>
+        {hocaDurumu !== 'sakin' && patlama > 0 && (
+          <span key={patlama} className="hoca-kalpler">
+            {Array.from({ length: 9 }, (_, i) => (
+              <span key={i} style={{ ['--a' as string]: `${-100 + i * 25}deg`, animationDelay: `${(i % 3) * 0.07}s` }}>
+                ❤️
+              </span>
+            ))}
+          </span>
+        )}
       </div>
     </div>
   )

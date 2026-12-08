@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.104.0 (9 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Değişti
+- Kalp gelince perdedeki hoca karakteri daha coşkulu sevinir: büyür, ezilip esneyerek hoplar; kalpler üst üste gelirse kollarını kaldırıp yükseğe zıplar ve havada döner. Kalp ona ulaştığında etrafa kalp saçılır, sevinç o ana kadar sürer.
+
 ## v0.103.0 (8 Aralık 2026)
 Veritabanı değişikliği yok.
 

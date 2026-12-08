@@ -161,6 +161,46 @@ const gizle = (s, gizli) =>
   }, gizli)
 
 const SENARYOLAR = {
+  // 15 yalnız istenince koşar (--senaryo 15): kalp gelince hocanın sevinmesi
+  async 15() {
+    const s = await sahneKur('15')
+    await yaz(s.id, { aktif_adim: s.adimlar[0].id })
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    const hoca_ = perde.locator('[data-hoca]')
+    await hoca_.waitFor({ timeout: 15000 })
+    await bekle(3000)
+    const kanal = anon.channel(`tepki:${s.id}`)
+    const kalp = (k) => kanal.httpSend('tepki', { e: '❤️', k })
+    const durum = () => hoca_.getAttribute('data-hoca')
+    const kare = async (ad) => {
+      const k = await perde.evaluate(() => ({ w: innerWidth, h: innerHeight }))
+      const r = await hoca_.boundingBox()
+      await perde.screenshot({ path: join(CIKTI, ad), clip: { x: Math.max(0, k.w - 460), y: Math.max(0, r.y + r.height - 320), width: 460, height: 340 } })
+    }
+    await kare('15-sakin.png')
+    await kalp('a')
+    await perde.locator('[data-hoca="gulumse"]').waitFor({ timeout: 5000 }).catch(() => {})
+    denetle('ilk kalpte hoca sevinir', (await durum()) === 'gulumse', await durum())
+    await bekle(700)
+    await kare('15-gulumse.png')
+    await kalp('b')
+    await kalp('c')
+    await perde.locator('[data-hoca="ziplar"]').waitFor({ timeout: 5000 }).catch(() => {})
+    denetle('üç kalpte coşar', (await durum()) === 'ziplar', await durum())
+    await bekle(600)
+    for (let i = 0; i < 6; i++) {
+      await kare(`15-ziplar-${i}.png`)
+      await bekle(190)
+    }
+    const patladi = await perde.locator('.hoca-kalpler').waitFor({ state: 'attached', timeout: 8000 }).then(() => true, () => false)
+    await bekle(300)
+    await kare('15-patlama.png')
+    denetle('kalp hocaya varınca etrafa kalp saçılır ve sevinç sürüyordur', patladi && (await durum()) !== 'sakin')
+    await bekle(8000)
+    denetle('sonra sakinleşir', (await durum()) === 'sakin', await durum())
+  },
+
   // 14 yalnız istenince koşar (--senaryo 14): takımlı okçulukta takım puanı üye başı yetenek + soru
   async 14() {
     const s = await sahneKur('14')

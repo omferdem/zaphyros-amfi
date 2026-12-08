@@ -1,0 +1,29 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 15,
+      "ad": "ilk kalpte hoca sevinir",
+      "gecti": true,
+      "not": "gulumse"
+    },
+    {
+      "senaryo": 15,
+      "ad": "üç kalpte coşar",
+      "gecti": true,
+      "not": "ziplar"
+    },
+    {
+      "senaryo": 15,
+      "ad": "kalp hocaya varınca etrafa kalp saçılır ve sevinç sürüyordur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "sonra sakinleşir",
+      "gecti": true,
+      "not": "sakin"
+    }
+  ],
+  "sayfaHatalari": []
+}

@@ -202,6 +202,15 @@ const SENARYOLAR = {
     await bekle(2500)
     const sonra = await oturumOku(s.id)
     denetle('oyun lobisinde ileri tuşu oyundan çıkarmaz', sonra.lesson_id === once.lesson_id && sonra.aktif_tur === once.aktif_tur && sonra.aktif_adim === once.aktif_adim)
+
+    // Demo / provada da kumanda tuşları çalışır
+    await perde.goto(`${BASE}#/panel/akis/${s.akis.id}/onizle`)
+    await perde.getByText('Gün sorusu 1?').first().waitFor({ timeout: 15000 })
+    for (const [tus, soru] of [['PageDown', 2], ['PageUp', 1], ['ArrowDown', 2], ['ArrowUp', 1]]) {
+      await perde.keyboard.press(tus)
+      const gorundu = await perde.getByText(`Gün sorusu ${soru}?`).first().waitFor({ timeout: 5000 }).then(() => true, () => false)
+      denetle(`provada ${tus} ${soru}. adıma götürür`, gorundu)
+    }
   },
 
   // 12 yalnız istenince koşar (--senaryo 12): hazırlık kontrolü, soru başı 3-2-1, FİNAL, lider bandı, final gerilimi, ses varsayılanı

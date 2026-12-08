@@ -1,4 +1,5 @@
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
+import { adimTusu, yazidaMi } from '../lib/tuslar'
 import { useEffect, useState } from 'react'
 import { SlaytCizimi } from './Slayt'
 import type { PdfBelgesi } from '../lib/pdf'
@@ -40,10 +41,12 @@ export default function SlaytOnizleme({
 
   useEffect(() => {
     function tus(e: KeyboardEvent) {
-      if ((e.target as HTMLElement)?.tagName === 'TEXTAREA') return
-      if (e.key === 'Escape') kapat()
-      else if (e.key === 'ArrowRight') setKonum((k) => Math.min(slaytlar.length - 1, k + 1))
-      else if (e.key === 'ArrowLeft') setKonum((k) => Math.max(0, k - 1))
+      if (yazidaMi(e.target)) return
+      const yon = adimTusu(e)
+      if (yon) {
+        e.preventDefault()
+        setKonum((k) => (yon === 'ileri' ? Math.min(slaytlar.length - 1, k + 1) : Math.max(0, k - 1)))
+      } else if (e.key === 'Escape') kapat()
     }
     window.addEventListener('keydown', tus)
     return () => window.removeEventListener('keydown', tus)

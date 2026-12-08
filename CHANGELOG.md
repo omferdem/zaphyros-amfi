@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.101.2 (8 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Düzeltildi
+- Akış düzenlemedeki büyük slayt önizlemesi sunum kumandasının ileri/geri düğmelerine de yanıt veriyor.
+- Demo / prova ekranında yukarı ve aşağı ok tuşu gönderen kumandalar da çalışıyor.
+
+### Yapılmadı
+- Slayt önizlemesi tarayıcıda denenmedi (aynı tuş eşlemesini kullanıyor). Görsel denetim çalıştırılmadı; görünüm değişmedi.
+
 ## v0.101.1 (8 Aralık 2026)
 Veritabanı değişikliği yok.
 

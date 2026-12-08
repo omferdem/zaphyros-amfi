@@ -1,0 +1,77 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 13,
+      "ad": "ArrowRight 2. adıma götürür",
+      "gecti": true,
+      "not": "adım 2"
+    },
+    {
+      "senaryo": 13,
+      "ad": "ArrowLeft 1. adıma götürür",
+      "gecti": true,
+      "not": "adım 1"
+    },
+    {
+      "senaryo": 13,
+      "ad": "PageDown 2. adıma götürür",
+      "gecti": true,
+      "not": "adım 2"
+    },
+    {
+      "senaryo": 13,
+      "ad": "PageUp 1. adıma götürür",
+      "gecti": true,
+      "not": "adım 1"
+    },
+    {
+      "senaryo": 13,
+      "ad": "Space 2. adıma götürür",
+      "gecti": true,
+      "not": "adım 2"
+    },
+    {
+      "senaryo": 13,
+      "ad": "ArrowLeft 1. adıma götürür",
+      "gecti": true,
+      "not": "adım 1"
+    },
+    {
+      "senaryo": 13,
+      "ad": "videoya tıkladıktan sonra kumanda çalışır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "oyun lobisinde ileri tuşu oyundan çıkarmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada PageDown 2. adıma götürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada PageUp 1. adıma götürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada ArrowDown 2. adıma götürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada ArrowUp 1. adıma götürür",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

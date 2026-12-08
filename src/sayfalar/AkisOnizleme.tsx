@@ -10,6 +10,7 @@ import OyunProvasi from '../bilesenler/OyunProvasi'
 import DeneDugmesi from '../bilesenler/DeneDugmesi'
 import OyunOnizleme from '../bilesenler/OyunOnizleme'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
+import { adimTusu, yazidaMi } from '../lib/tuslar'
 import { SimKontrol, SimPerde, SimTelefon, etkilesimli, ilkSim, simSuresi, useSimSayaci, type Sim } from './OnizlemeSimulasyonu'
 
 type Gorunum = 'perde' | 'telefon' | 'ikisi'
@@ -96,13 +97,12 @@ export default function AkisOnizleme() {
 
   useEffect(() => {
     function tus(e: KeyboardEvent) {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) return
-      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) {
+      if (yazidaMi(e.target) || (e.target as HTMLElement)?.tagName === 'SELECT') return
+      const yon = adimTusu(e)
+      if (yon) {
         e.preventDefault()
-        ileri()
-      } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
-        e.preventDefault()
-        geri()
+        if (yon === 'ileri') ileri()
+        else geri()
       } else if (e.key === 'Escape') gezin(donus)
     }
     window.addEventListener('keydown', tus)

@@ -1,21 +1,19 @@
-// Süren oyunun kendi puanı (sorular ve beceri birlikte): oyun sahnesi yayınlar, perdedeki skor tablosu ve final okur.
-// Soru puanı ayrıdır ve puan_tablosu'ndan gelir.
+// Süren oyunun puanları: oyun sahnesi yayınlar, perdedeki skor tablosu ve final okur.
+// Kişilerde beceri (yetenek) puanı taşınır; soru puanı puan_tablosu'ndan gelir, "Yetenek + Soru" ikisinin toplamıdır.
 import { useSyncExternalStore } from 'react'
 
 export interface KisiSkoru {
   /** Sunucunun oyuncu anahtarı (varsa); yoksa adla eşlenir */
   k?: string
   ad: string
+  /** Beceri puanı (lib/beceriPuani) */
   deger: number
-  /** Sıralama değeri; verilmezse deger (ör. roketi önce bitiren öndedir) */
-  sira?: number
-  /** Tabloda görünen hâli (ör. "4,5", "🏁", "🧟") */
-  yazi: string
 }
 
 export interface OyunSkoru {
-  /** Sütun başlığı: İtki, Hasar, Kat, Can, Atış */
+  /** Takım sütununun başlığı: Halat, Can, Blok, Kale, Atış */
   baslik: string
+  /** Yalnız bireysel beceri aşaması olan oyunlarda */
   kisiler?: KisiSkoru[]
   takimlar?: { takim: number; deger: number; yazi: string }[]
 }
@@ -48,7 +46,7 @@ const abone = (f: () => void) => {
 
 export const useOyunSkoru = (): OyunSkoru | null => useSyncExternalStore(abone, () => skor)
 
-/** Bir öğrencinin oyun puanını bulur: önce anahtarla, yoksa adla. Aynı ad iki kişideyse yanlış puan yazmaktansa boş döner. */
+/** Bir öğrencinin beceri puanını bulur: önce anahtarla, yoksa adla. Aynı ad iki kişideyse yanlış puan yazmaktansa boş döner. */
 export function skorBulucu(s: OyunSkoru | null): (o: { ad: string; k?: string }) => KisiSkoru | undefined {
   const anahtarla = new Map<string, KisiSkoru>()
   const adla = new Map<string, KisiSkoru | null>()
@@ -60,19 +58,15 @@ export function skorBulucu(s: OyunSkoru | null): (o: { ad: string; k?: string })
 }
 
 /**
- * Oyun puanına göre sıralar; eşitlikte soru puanı (esitlik) öne geçirir. Her satıra sırası yazılır, iki ölçüde de eşit
- * olanlar aynı sırayı paylaşır. Kişi puanı olmayan oyunda liste olduğu gibi döner.
+ * "Yetenek + Soru" sıralaması: her satıra toplam ve sıra yazılır. Toplam eşitse soru puanı öne geçirir; ikisi de eşit
+ * olanlar aynı sırayı paylaşır. Beceri puanı olmayan oyunda toplam soru puanıdır.
  */
-export function oyunaGoreSirala<T extends { ad: string; k?: string }>(liste: T[], s: OyunSkoru | null, esitlik: (t: T) => number): T[] | (T & { sira: number })[] {
-  if (!s?.kisiler) return liste
+export function toplamaGoreSirala<T extends { ad: string; k?: string }>(liste: T[], s: OyunSkoru | null, soru: (t: T) => number): (T & { sira: number; toplam: number })[] {
   const bul = skorBulucu(s)
-  const olcu = (t: T) => {
-    const x = bul(t)
-    return x ? (x.sira ?? x.deger) : -Number.MAX_SAFE_INTEGER
-  }
-  const yeni = [...liste].sort((a, b) => olcu(b) - olcu(a) || esitlik(b) - esitlik(a) || a.ad.localeCompare(b.ad, 'tr'))
-  return yeni.map((t) => ({ ...t, sira: yeni.findIndex((u) => olcu(u) === olcu(t) && esitlik(u) === esitlik(t)) + 1 }))
+  const yeni = liste.map((t) => ({ ...t, toplam: soru(t) + (bul(t)?.deger ?? 0) }))
+  yeni.sort((a, b) => b.toplam - a.toplam || soru(b) - soru(a) || a.ad.localeCompare(b.ad, 'tr'))
+  return yeni.map((t) => ({ ...t, sira: yeni.findIndex((u) => u.toplam === t.toplam && soru(u) === soru(t)) + 1 }))
 }
 
-/** Küsuratlı oyun puanı Türkçe virgülle */
+/** Küsuratlı takım puanı Türkçe virgülle */
 export const skorYazi = (n: number): string => (Math.round(n * 100) / 100).toString().replace('.', ',')

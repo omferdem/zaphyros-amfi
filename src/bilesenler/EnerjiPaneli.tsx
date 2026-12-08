@@ -49,7 +49,7 @@ export function useEnerjiler(oturum: string, anahtar: string | null, etkin = tru
 }
 
 /**
- * Oyun sahnesinin sağındaki skor tablosu: takım puanları, öğrencinin cevapları, soru puanı ve oyun puanı.
+ * Oyun sahnesinin sağındaki skor tablosu: takım puanları, öğrencinin cevapları, soru puanı ve yetenek + soru toplamı.
  */
 export default function EnerjiPaneli({ oturum, soruAcik = false }: { oturum: string; /** Soru açıkken puanlar dondurulur: tablo kimin doğru bildiğini sonuçtan önce ele vermesin */ soruAcik?: boolean }) {
   const { oyuncular, takimlar, takimsiz, baglantiSorunu } = useEnerjiler(oturum, null)

@@ -1,5 +1,24 @@
 # Sürüm Geçmişi
 
+## v0.102.0 (8 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Değişti
+- Oyun sonu finalinde podyumun altında sıralamanın ilk 10'u doğrudan görünür; "Tümünü göster" herkesi listeler. Liste uzasa da "Tamam" düğmesi ekranda kalır.
+- Beceri aşaması olan oyunlarda (ejderha, roket, zombi, okçuluk, dart, nişancı) iki ayrı sıralama var: "Soru" (soru puanı ve doğru sayısı) ve "Yetenek + Soru" (toplam). Podyum ve telefondaki sıra toplama göredir.
+- Yetenek puanı: en iyi vuruş ya da turbo 500 puan (bir soru en çok 1000). Ejderhada göz 500, kalp 417, kafa 333; rokette mükemmel 500, iyi 333, hafif 167; zombide tutan barikat/kurtarma 500; okçuluk ve dartta tam isabet 500; nişancıda altın hedef 500.
+- Sağdaki skor tablosunda eski itki/hasar/kat sütunu yerine "Toplam" var. "Soru" ya da "Toplam" başlığına basınca sıralama ona göre yapılır.
+- Arena gibi beceri aşaması olmayan oyunlarda sıralama soru puanınadır.
+
+### Düzeltildi
+- Kapatılan final ekranı artık kendiliğinden geri açılmıyor.
+- Roket yarışının kendi bitiş ekranındaki ikinci "Tümünü göster" listesi kaldırıldı.
+
+### Değişmedi / yapılmadı
+- Takım kazananını belirleyen kurallar aynı (ör. okçulukta takım atış puanı, kalede kalan can).
+- Kale ve mahalle kapışmasında kişi başı beceri verisi tutulmadığı için tek (soru) sıralama gösterilir.
+- Gerçek telefonda ve sınıfta denenmedi. Görsel denetimde oyun ekranlarının 56 görüntüsü temizdi; betik en sonda tarayıcı çökmesiyle durdu, rapor dosyası yazılmadı.
+
 ## v0.101.2 (8 Aralık 2026)
 Veritabanı değişikliği yok.
 

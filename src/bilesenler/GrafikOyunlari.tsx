@@ -36,6 +36,7 @@ import { yorumYayinla } from './YorumBandi'
 import { liderDegisimi, type LiderAdayi } from '../lib/liderlik'
 import { oyunSkoruSil, oyunSkoruYayinla, skorYazi, type OyunSkoru } from '../lib/oyunSkoru'
 import { zorlukOku } from '../lib/zorluk'
+import { atisPuani, beceriToplami, ejderhaPuani, HEDEF_EN_IYI, NISAN_EN_IYI, turboPuani } from '../lib/beceriPuani'
 import gsap from 'gsap'
 import { oyuncuYorumlari } from '../lib/yorum'
 import { useSahne } from '../lib/katmanlar'
@@ -295,7 +296,7 @@ export function RoketPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       hesapla={(v) => roketHesapla(v.sorular, v.oyuncular, zorlukOku(oturum), roketKuraliOku(oturum))}
       // Bitiren her zaman yoldakinin önündedir; erken bitiren daha öndedir
       liderlik={(d) => d.oyuncular.map((o) => ({ ad: o.ad, deger: o.bitirdi === null ? o.ilerleme : 1000000 - o.bitirdi }))}
-      skor={(d, v) => ({ baslik: 'İtki', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: o.ilerleme, yazi: `${o.bitirdi === null ? '' : '🏁'}${skorYazi(o.ilerleme)}`, sira: o.bitirdi === null ? o.ilerleme : 1000000 - o.bitirdi })) })}
+      skor={(d, v) => ({ baslik: 'İtki', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: beceriToplami(v.sorular, v.oyuncular[i], turboPuani) })) })}
       konum="bottom-28"
       ozet={(d) => (
         <p className="text-sm">
@@ -474,10 +475,9 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
   )
 }
 
-/** Roket finali: bitişe varanlar uzaya fırlar, sırayla gezegenlere iner; ardından podyum ve tam sıralama. */
+/** Roket finali: bitişe varanlar uzaya fırlar, sırayla gezegenlere iner. Puan sıralaması ardından açılan ortak finaldedir. */
 function RoketFinali({ siralama, podyum, hedef }: { siralama: RoketDurumu['siralama']; podyum: RoketDurumu['siralama']; hedef: number }) {
   const [asama, setAsama] = useState(0)
-  const [hepsi, setHepsi] = useState(false)
   useEffect(() => {
     const t = [1200, 3200, 5200].map((ms, i) => setTimeout(() => setAsama(i + 1), ms))
     return () => t.forEach(clearTimeout)
@@ -512,25 +512,6 @@ function RoketFinali({ siralama, podyum, hedef }: { siralama: RoketDurumu['siral
             </div>
           </>
         )}
-        {asama >= 3 && siralama.length > 3 && (
-          <div className="space-y-2">
-            <button className="ikincil-buton" onClick={() => setHepsi((h) => !h)}>
-              {hepsi ? 'Gizle' : 'Tümünü göster'}
-            </button>
-            {hepsi && (
-              <ol className="max-w-md text-left space-y-1">
-                {siralama.slice(3).map((o, i) => (
-                  <li key={`${o.ad}-${i}`} className="glass-panel px-4 py-1 flex justify-between text-sm">
-                    <span>
-                      {i + 4}. {o.ad}
-                    </span>
-                    <span className="font-mono">{o.bitirdi !== null ? `${o.bitirdi}. soru` : `${hasarYazi(o.ilerleme)} doğru`}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        )}
       </div>
     </div>
   )
@@ -564,7 +545,7 @@ export function EjderhaPaneli({ oturum, anahtar, mod }: { oturum: string; anahta
       beceri
       hesapla={(v) => ejderhaHesapla(v.sorular, v.oyuncular, zorlukOku(oturum))}
       liderlik={(d) => d.kahramanlar.map((k) => ({ ad: k.ad, deger: k.hasar }))}
-      skor={(d, v) => ({ baslik: 'Hasar', kisiler: d.kahramanlar.map((h, i) => ({ k: v.oyuncular[i]?.k, ad: h.ad, deger: h.hasar, yazi: skorYazi(h.hasar) })) })}
+      skor={(d, v) => ({ baslik: 'Hasar', kisiler: d.kahramanlar.map((h, i) => ({ k: v.oyuncular[i]?.k, ad: h.ad, deger: beceriToplami(v.sorular, v.oyuncular[i], ejderhaPuani) })) })}
       konum="bottom-28"
       ozet={(d) => (
         <div className="space-y-1.5 text-sm">
@@ -863,7 +844,6 @@ export function ArenaPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
   return (
     <OyunKabugu<ArenaDurumu>
       oyun="arena"
-      skor={(d, v) => ({ baslik: 'Can', kisiler: d.oyuncular.map((o, i) => ({ k: v.oyuncular[i]?.k, ad: o.ad, deger: Math.max(0, o.kalan), yazi: o.elendi === null ? String(o.kalan) : '✖', sira: o.elendi === null ? 1000000 + o.dogru : o.elendi * 1000 + o.dogru })) })}
       baslik={`${OYUNLAR.arena.emoji} ${OYUNLAR.arena.ad}`}
       oturum={oturum}
       anahtar={anahtar}
@@ -1044,12 +1024,14 @@ async function hedefVerisi(oturum: string, anahtar: string | null): Promise<Hede
 
 const hedefHesapla = (v: HedefDurumu) => v
 
-/** Okçuluk, dart ve nişancı: oyun puanı atışlardan gelir; takımınki üye atışlarının toplamıdır */
-const atisSkoru = (d: { oyuncular: { ad: string; puan: number }[]; takimlar: { takim: number; puan: number }[] }): OyunSkoru => ({
+/** Okçuluk, dart ve nişancı: beceri puanı atışlardan gelir; takımınki üye atış puanlarının toplamıdır */
+const atisSkoru = (enIyi: number) => (d: { oyuncular: { ad: string; puan: number; atis: number }[]; takimlar: { takim: number; puan: number }[] }): OyunSkoru => ({
   baslik: 'Atış',
-  kisiler: d.oyuncular.map((o) => ({ ad: o.ad, deger: o.puan, yazi: String(o.puan) })),
+  kisiler: d.oyuncular.map((o) => ({ ad: o.ad, deger: atisPuani(o.puan, o.atis, enIyi) })),
   takimlar: d.takimlar.map((t) => ({ takim: t.takim, deger: t.puan, yazi: String(t.puan) })),
 })
+const hedefSkoru = atisSkoru(HEDEF_EN_IYI)
+const nisanSkoru = atisSkoru(NISAN_EN_IYI)
 
 /** Atışlar soru durumu değişmeden geldiği için veri 1,5 saniyede bir çekilir. */
 export function HedefPaneli({ bicim, oturum, anahtar, mod }: { bicim: HedefBicimi; oturum: string; anahtar: string | null; mod: 'perde' | 'kumanda' }) {
@@ -1061,7 +1043,7 @@ export function HedefPaneli({ bicim, oturum, anahtar, mod }: { bicim: HedefBicim
       anahtar={anahtar}
       mod={mod}
       getir={hedefVerisi}
-      skor={atisSkoru}
+      skor={hedefSkoru}
       hesapla={hedefHesapla}
       konum="bottom-28"
       aralik={1500}
@@ -1095,7 +1077,7 @@ export function NisanPaneli({ oturum, anahtar, mod }: { oturum: string; anahtar:
       anahtar={anahtar}
       mod={mod}
       getir={nisanVerisi}
-      skor={atisSkoru}
+      skor={nisanSkoru}
       hesapla={nisanHesapla}
       liderlik={(d) => d.oyuncular.map((o) => ({ ad: o.ad, deger: o.puan }))}
       konum="bottom-28"

@@ -339,8 +339,17 @@ export default function Sahne() {
     if (finalAnahtari && sessionStorage.getItem(finalAnahtari) === '1') setFinalAcik(true)
   }, [finalAnahtari])
   useEffect(() => {
-    if (finalAnahtari && finalAcik) sessionStorage.setItem(finalAnahtari, '1')
+    if (!finalAnahtari || !finalAcik) return
+    sessionStorage.setItem(finalAnahtari, '1')
+    sessionStorage.setItem(`${finalAnahtari}_acildi`, '1')
   }, [finalAnahtari, finalAcik])
+  // Oyun bitişi birkaç yerden haber verilir (son soru, erken bitiş, süre): hepsi buradan geçer
+  const finalAnahtariRef = useRef(finalAnahtari)
+  finalAnahtariRef.current = finalAnahtari
+  const otoFinal = useCallback(() => {
+    const k = finalAnahtariRef.current
+    if (!k || !sessionStorage.getItem(`${k}_acildi`)) setFinalAcik(true)
+  }, [])
   useEffect(() => {
     if (!akisId) {
       setAdimlar([])
@@ -580,7 +589,7 @@ export default function Sahne() {
     let t: ReturnType<typeof setTimeout> | undefined
     function bitti() {
       clearTimeout(t)
-      t = setTimeout(() => setFinalAcik(true), 9000)
+      t = setTimeout(otoFinal, 9000)
     }
     window.addEventListener('amfi-oyun-bitti', bitti)
     return () => {
@@ -1225,7 +1234,7 @@ export default function Sahne() {
           otoGec={otoGec}
           ileri={aktifSira < adimlar.length - 1 ? ileri : undefined}
           otoIleri={otoIleri && !!kahootAkisi && !lobi && !finalAcik && ustKatman < KATMAN.menu && (cevrimici > 0 || gelenler.length > 0) && aktifSira < adimlar.length - 1 ? ileri : undefined}
-          oyunKilitli={oyunKilitli && zapootOyunu ? { ad: OYUNLAR[zapootOyunu].ad, emoji: OYUNLAR[zapootOyunu].emoji, oyun: zapootOyunu, adlar: gelenler.map((g) => g.ad).filter(Boolean), zombiBeceri: !zombiBeceriKapali, ileri: aktifSira < adimlar.length - 1 ? ileri : undefined, geri: aktifSira > 0 ? geri : undefined, final: () => setFinalAcik(true) } : undefined}
+          oyunKilitli={oyunKilitli && zapootOyunu ? { ad: OYUNLAR[zapootOyunu].ad, emoji: OYUNLAR[zapootOyunu].emoji, oyun: zapootOyunu, adlar: gelenler.map((g) => g.ad).filter(Boolean), zombiBeceri: !zombiBeceriKapali, ileri: aktifSira < adimlar.length - 1 ? ileri : undefined, geri: aktifSira > 0 ? geri : undefined, final: otoFinal } : undefined}
         />
       ) : aktif && (aktif.tur === 'fikir' || aktif.tur === 'oylama' || aktif.tur === 'video') ? (
         <EtkinlikSahnesi

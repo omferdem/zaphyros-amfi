@@ -249,7 +249,7 @@ const SENARYOLAR = {
     const o = await oyunBaslat(s, 'roket')
     denetle('soru açılınca 3-2-1 çıkar', await gorunur(perde.locator('[data-soru-basi] b').first().locator('xpath=..'), 8000) || (await perde.locator('[data-soru-basi]').count()) > 0)
     const adimlar = tamam(await hoca.from('lesson_steps').select('id, sira').eq('lesson_id', o.lesson_id).order('sira'))
-    const { cihazlar } = await sanalOyuncular(s.id, 3)
+    const { cihazlar } = await sanalOyuncular(s.id, 13)
     // Gerçek bir telefon da oyuna girer; cevapları sanal oyuncularla birlikte gider
     cihazlar.push(await telefon.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((k) => /cihaz/i.test(k)))))
     let bant = ''
@@ -267,6 +267,11 @@ const SENARYOLAR = {
       const bilen = i === 0 ? 0 : 1
       await Promise.all(cihazlar.map((c, k) => anon.rpc('cevap_ver', { p_session: s.id, p_cihaz: c, p_secim: k === bilen ? dogru : (dogru + 1) % 4 })))
       await yaz(s.id, { soru_durum: 'sonuc' })
+      // Bilen oyuncu turbo da atar; atış anı sorudan soruya değişir ki en az biri yeşile denk gelsin
+      const hak = (await anon.rpc('beceri_baslat', { p_session: s.id, p_cihaz: cihazlar[bilen] })).data
+      await bekle(1700)
+      const atis = (await anon.rpc('beceri_at', { p_session: s.id, p_adim: hak?.adim ?? adimlar[i].id, p_cihaz: cihazlar[bilen], p_ms: 250 + i * 270, p_otomatik: false })).data
+      console.log('      turbo', i + 1, atis?.guc ?? JSON.stringify(atis))
       if (i < adimlar.length - 1 && !bant) {
         const b = perde.getByText('oyunda öne geçti')
         if (await gorunur(b, 3500)) {
@@ -282,12 +287,32 @@ const SENARYOLAR = {
     await bekle(10000)
     denetle('gerilim kalkar, podyum görünür', (await perde.locator('[data-final-gerilim]').count()) === 0 && (await gorunur(perde.getByRole('heading', { name: 'Final' }))))
     await perde.screenshot({ path: join(CIKTI, '12-podyum.png') })
-    denetle('podyumda soru puanının yanında oyun puanı yazar', (await perde.locator('[data-ikinci-puan]').count()) > 0)
+    denetle('podyumda yetenek + soru toplamı yazar', (await perde.locator('[data-toplam-puan]').count()) > 0)
+    denetle('iki ayrı sıralama var', (await perde.locator('[data-final-liste="soru"]').count()) === 1 && (await perde.locator('[data-final-liste="toplam"]').count()) === 1)
     const telefonda = await gorunur(telefon.getByText('soru puanı').first(), 10000)
     await bekle(5000)
     await telefon.screenshot({ path: join(CIKTI, '12-telefon-final.png') })
     const telefonMetni = await telefon.locator('body').innerText()
-    denetle('telefonda sıra oyun puanına göre ve oyun puanıyla yazar', telefonda && /[İi]tki/.test(telefonMetni), telefonMetni.replace(/\n/g, ' | ').slice(0, 300))
+    const satirlar = () => perde.locator('[data-final-liste="soru"] [data-final-satir]').count()
+    const ilkOn = await satirlar()
+    denetle('finalde sıralamanın ilk onu görünür', ilkOn === 10, `${ilkOn} satır`)
+    const birinci = await perde.locator('[data-final-liste="toplam"] [data-final-satir]').first().innerText()
+    const [, soruPuani, yetenek] = /(\d+) \+ (\d+)/.exec(birinci) ?? []
+    denetle('turbo puanı toplamda soru puanına eklenir', Number(yetenek) > 0 && birinci.includes(String(Number(soruPuani) + Number(yetenek))), birinci.replace(/\n/g, ' '))
+    await perde.getByRole('button', { name: /Tümünü göster/ }).click()
+    const tumu = await satirlar()
+    denetle('"Tümünü göster" herkesi gösterir', tumu === 14 && (await perde.locator('[data-final-liste="toplam"] [data-final-satir]').count()) === 14, `${tumu} satır`)
+    await perde.locator('[data-final-liste="soru"]').scrollIntoViewIfNeeded()
+    await perde.screenshot({ path: join(CIKTI, '12-tumu.png') })
+    await perde.setViewportSize({ width: 1366, height: 768 })
+    const dugme = await perde.getByRole('button', { name: 'Tamam' }).boundingBox()
+    denetle('1366x768: uzun listede "Tamam" ekranda kalır', !!dugme && dugme.y + dugme.height <= 768, `alt kenar ${Math.round((dugme?.y ?? 0) + (dugme?.height ?? 0))}`)
+    await perde.screenshot({ path: join(CIKTI, '12-tumu-1366.png') })
+    await perde.getByRole('button', { name: 'Tamam' }).click()
+    await bekle(15000)
+    denetle('kapatılan final kendiliğinden geri gelmez', (await perde.getByRole('heading', { name: 'Final' }).count()) === 0)
+    await perde.screenshot({ path: join(CIKTI, '12-kapandi.png') })
+    denetle('telefonda sıra yetenek + soru toplamına göre yazar', telefonda && /Yetenek \+ Soru/.test(telefonMetni), telefonMetni.replace(/\n/g, ' | ').slice(0, 300))
   },
 
   // 11 yalnız istenince koşar (--senaryo 11): perdenin sunucuya kaç istek attığı. Sanal öğrenci yazmaz.
@@ -370,7 +395,7 @@ const SENARYOLAR = {
     denetle('oyun modunda "Küçült" düğmesi görünmez', (await perde.getByRole('button', { name: 'Küçült' }).count()) === 0)
 
     await perde.getByRole('button', { name: /Bitir/ }).filter({ hasText: '🏁' }).click()
-    const podyum = perde.getByRole('button', { name: 'Tümünü göster' })
+    const podyum = perde.locator('[data-final-liste="soru"]')
     denetle('oyun bitirilince podyum açılır', await gorunur(podyum, 20000))
     await perde.screenshot({ path: join(CIKTI, '2-oyun-sonu.png') })
     const tamamKutu = await perde.getByRole('button', { name: 'Tamam' }).boundingBox()

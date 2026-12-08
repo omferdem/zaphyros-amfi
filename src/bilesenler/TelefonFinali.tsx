@@ -17,18 +17,11 @@ export const finalKanali = (oturum: string) => `final:${oturum}`
 /** Perdede final açılınca telefonda kendi sırasını, puanını, doğru sayısını ve en iyi serisini gösterir (kanal herkese açık, veri RPC'den gelir). */
 export default function TelefonFinali({ oturum }: { oturum: string }) {
   const [sonuc, setSonuc] = useState<Sonuc | null>(null)
-  // Atışlı oyunlarda sıralama nişan puanına göredir (perdedeki final ile aynı)
-  const [nisan, setNisan] = useState<{ puan: number; atis: number; isabet: string; sira: number | null; oyuncu: number } | null>(null)
-  // Oyunlu turda perde sırayı oyun puanına göre yollar
+  // Beceri aşaması olan oyunda perde "yetenek + soru" sırasını ve toplamını yollar
   const [oyunSirasi, setOyunSirasi] = useState<{ sira: number; oyuncu: number; baslik: string; yazi: string } | null>(null)
   useEffect(() => {
     const kanal = supabase.channel(finalKanali(oturum), { config: { broadcast: { self: false } } })
     kanal.on('broadcast', { event: 'final' }, async () => {
-      type Benim = { puan?: number; atis?: number; onluk?: number; isabet?: number; sira?: number | null; oyuncu?: number } | null
-      const sor = async (ad: 'hedef_benim' | 'nisan_benim') => (await supabase.rpc(ad, { p_session: oturum, p_cihaz: cihazKimligi() })).data as Benim
-      let n = await sor('hedef_benim')
-      if (typeof n?.puan !== 'number') n = await sor('nisan_benim')
-      setNisan(n && typeof n.puan === 'number' ? { puan: n.puan, atis: n.atis ?? 0, isabet: n.isabet === undefined ? `${n.onluk ?? 0} tam isabet` : `${n.isabet} isabet`, sira: n.sira ?? null, oyuncu: n.oyuncu ?? 0 } : null)
       const { data } = await supabase.rpc('benim_sonucum', { p_session: oturum, p_cihaz: cihazKimligi() })
       const d = data as Partial<Sonuc> | null
       if (d && typeof d.toplam === 'number') setSonuc({ sira: d.sira ?? null, toplam: d.toplam, oyuncu: d.oyuncu ?? 0, dogru_say: d.dogru_say ?? 0, seri: d.seri ?? 0 })
@@ -49,8 +42,8 @@ export default function TelefonFinali({ oturum }: { oturum: string }) {
     }
   }, [oturum])
   if (!sonuc) return null
-  const sira = nisan ? nisan.sira : (oyunSirasi?.sira ?? sonuc.sira)
-  const oyuncu = nisan ? nisan.oyuncu : (oyunSirasi?.oyuncu ?? sonuc.oyuncu)
+  const sira = oyunSirasi?.sira ?? sonuc.sira
+  const oyuncu = oyunSirasi?.oyuncu ?? sonuc.oyuncu
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-6" role="dialog" aria-label="Yarışma sonucun">
       <div className="glass-panel rounded-3xl p-6 text-center space-y-3 max-w-sm w-full animate-pop">
@@ -60,19 +53,15 @@ export default function TelefonFinali({ oturum }: { oturum: string }) {
         <h2 className="font-display font-extrabold text-2xl">Yarışma bitti</h2>
         {sira ? (
           <p className="text-lg">
-            {oyuncu} {nisan ? 'nişancı' : 'kişi'} arasında <b className="text-ze-cyan">{sira}. oldun</b>
+            {oyuncu} kişi arasında <b className="text-ze-cyan">{sira}. oldun</b>
           </p>
         ) : (
-          <p className="text-slate-300">{nisan ? 'Bu turda atış yapmadın.' : 'Bu turda cevap vermedin.'}</p>
+          <p className="text-slate-300">Bu turda cevap vermedin.</p>
         )}
-        {nisan && (
-          <p className="font-display font-extrabold text-xl">
-            🎯 {nisan.puan} nişan puanı <span className="block text-xs font-normal text-slate-300">{nisan.atis} atış · {nisan.isabet}</span>
-          </p>
-        )}
-        {!nisan && oyunSirasi && (
+        {oyunSirasi && (
           <p className="font-display font-extrabold text-xl text-cyan-200">
             {oyunSirasi.baslik}: {oyunSirasi.yazi}
+            {sonuc.sira && <span className="block text-xs font-normal text-slate-300">Soru sıralamasında {sonuc.sira}. oldun</span>}
           </p>
         )}
         <div className="grid grid-cols-3 gap-2 text-center">

@@ -431,7 +431,7 @@ export default function AkisDuzenle() {
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
           aria-label="Akışın adı"
         />
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-400 mt-1">
           {adimlar.length} adım. Derste bu sırayla ilerlersin. Bu akış ders içeriğine aittir; içeriğe bağlı bütün
           dönemlerde aynı görünür.
         </p>
@@ -517,7 +517,7 @@ export default function AkisDuzenle() {
                     />
                     <span className="flex-1">
                       {q.soru}
-                      {adimlar.some((a) => a.question_id === q.id) && <span className="text-xs text-slate-500"> (bu akışta var)</span>}
+                      {adimlar.some((a) => a.question_id === q.id) && <span className="text-xs text-slate-400"> (bu akışta var)</span>}
                     </span>
                   </label>
                 </li>
@@ -578,7 +578,7 @@ export default function AkisDuzenle() {
                   </option>
                 ))}
               </select>
-              <span className="text-slate-500">Süre bitince cevap alınmaz; açık uçlu soruda cevapları sen yansıtırsın.</span>
+              <span className="text-slate-400">Süre bitince cevap alınmaz; açık uçlu soruda cevapları sen yansıtırsın.</span>
             </label>
           )}
           {etkinlikTuru === 'oyun' ? (
@@ -652,7 +652,7 @@ export default function AkisDuzenle() {
           </button>
         </form>
         {yukleme && <p className="text-sm text-indigo-300">{yukleme}</p>}
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-400">
           Sunumun her sayfası ayrı bir adım olur. Sırayı satırları sürükleyerek ya da oklarla değiştirebilirsin.
         </p>
       </section>
@@ -714,7 +714,7 @@ export default function AkisDuzenle() {
                 className={`cam-panel rounded-2xl p-3 flex flex-wrap items-center gap-3 cursor-grab ${suruklenen === i ? 'opacity-40' : ''} ${secim.has(a.id) ? 'ring-2 ring-indigo-400/60' : ''}`}
               >
                 <input type="checkbox" className="accent-indigo-500 w-4 h-4" checked={secim.has(a.id)} onChange={(e) => secimiDegistir(a.id, e.target.checked)} onClick={(e) => { if (e.shiftKey && sonSecilen !== null) { const [x, y] = [Math.min(sonSecilen, i), Math.max(sonSecilen, i)]; setSecim((s) => new Set([...s, ...adimlar.slice(x, y + 1).map((k) => k.id)])) } setSonSecilen(i) }} aria-label={`${i + 1}. kartı seç`} title="Başka haftaya göndermek için seç" />
-                <span className="w-7 text-right font-mono text-xs text-slate-500">{i + 1}</span>
+                <span className="w-7 text-right font-mono text-xs text-slate-400">{i + 1}</span>
                 {a.tur === 'slayt' ? (
                   <button
                     type="button"

@@ -239,7 +239,7 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
       <div className="flex items-center justify-between gap-2">
         <p className="font-display font-extrabold text-lg" data-denetim="mermi" aria-label={`${d.mermi - atilan.length} mermi`}>
           🎯 {'●'.repeat(d.mermi - atilan.length)}
-          <span className="text-slate-600">{'●'.repeat(atilan.length)}</span>
+          <span className="text-slate-400">{'●'.repeat(atilan.length)}</span>
         </p>
         <p className="font-mono font-extrabold text-xl tabular-nums">{Math.ceil(kalan / 1000)}s</p>
       </div>

@@ -103,7 +103,7 @@ export default function HocaAlani({ cercevesiz = false }: { cercevesiz?: boolean
               ZAPEDU <span className="gumus-yazi">Panel</span>
             </span>
           </Link>
-          <span className="text-[10px] text-slate-500 font-mono">v{SURUM}</span>
+          <span className="text-[10px] text-slate-400 font-mono">v{SURUM}</span>
           <button className="text-xs text-slate-400 hover:text-white" onClick={() => setRehberAcik(true)} title="Ders günü rehberi">
             ❓ Rehber
           </button>

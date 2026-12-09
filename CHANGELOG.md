@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.112.0 (9 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Düzeltildi
+- Açılış ve hoca giriş sayfaları ile paneller daha okunaklı: kod kutusu, giriş alanları ve paneller bir tık açıldı, arka plandaki renk ışıkları biraz güçlendi, çok soluk küçük yazılar (slate 500/600) bir kademe açıldı, "Hoca girişi" bağlantısı belirgin. Renkler ve efektler aynı.
+
 ## v0.111.0 (9 Aralık 2026)
 Veritabanı: `0086_dart_farki.sql` (Supabase MCP apply_migration ile uygulandı; canlıda dart konumu TS ile aynı çıktı, puan yaması doğrulandı).
 

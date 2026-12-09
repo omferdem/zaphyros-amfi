@@ -134,7 +134,7 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
       {!sahneAcik && <div className="relative z-50 cam-panel rounded-2xl px-4 py-2 flex items-center gap-3">
         <HocaGorseli yaris emoji="🥊" className="w-12 h-12" emojiClass="text-xl" />
         <span className="font-display font-extrabold tabular-nums text-lg relative">
-          Hoca <span key={`h${y.hoca}`} className="skor-don inline-block">{y.hoca}</span> <span className="text-slate-500">–</span> <span key={`s${y.sinif}`} className="skor-don inline-block">{y.sinif}</span> Sınıf
+          Hoca <span key={`h${y.hoca}`} className="skor-don inline-block">{y.hoca}</span> <span className="text-slate-400">–</span> <span key={`s${y.sinif}`} className="skor-don inline-block">{y.sinif}</span> Sınıf
           {y.son && (
             <span key={`b${y.hoca}-${y.sinif}`} className={`absolute top-1/2 -translate-y-1/2 text-2xl ${y.son.hoca_dogru ? 'boks-hoca' : 'boks-sinif'}`} aria-hidden>
               🥊
@@ -147,7 +147,7 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
             ⛶
           </button>
         )}
-        <button className="text-xs text-slate-500 hover:text-white" onClick={() => ayarla(false)} title="Hocayla yarışı kapat">
+        <button className="text-xs text-slate-400 hover:text-white" onClick={() => ayarla(false)} title="Hocayla yarışı kapat">
           ✕
         </button>
       </div>}

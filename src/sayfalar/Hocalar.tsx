@@ -154,7 +154,7 @@ export default function Hocalar() {
         </form>
         {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
         {bilgi && <p className="text-sm text-emerald-300 bg-emerald-500/10 rounded-xl p-3">{bilgi}</p>}
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-400">
           Ücretsiz planda giriş e-postası saatte 2 ile sınırlıdır; birden çok hocayı aynı saatte davet edersen girişleri
           arayla yapmalarını söyle. Şifre belirleyen hoca e-posta beklemez.
         </p>

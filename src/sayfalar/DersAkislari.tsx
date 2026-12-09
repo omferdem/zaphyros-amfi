@@ -202,7 +202,7 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
           aç.
         </p>
         {sunumlar.length === 0 ? (
-          <p className="text-sm text-slate-500">Henüz sunum yok.</p>
+          <p className="text-sm text-slate-400">Henüz sunum yok.</p>
         ) : (
           <ul className="divide-y divide-white/5">
             {sunumlar.map((s) => (

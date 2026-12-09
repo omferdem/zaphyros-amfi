@@ -373,7 +373,7 @@ export function QuizPaneli({
             </ul>
           </div>
         )}
-        <p className="text-xs text-slate-500">Öğrenci bazında sonuçlar ders sayfasındaki Quiz sekmesinde. Perdede isim gösterilmez.</p>
+        <p className="text-xs text-slate-400">Öğrenci bazında sonuçlar ders sayfasındaki Quiz sekmesinde. Perdede isim gösterilmez.</p>
         <button className="parlak-buton rounded-xl px-6 py-2.5 font-bold" onClick={kapat}>
           Derse devam et
         </button>

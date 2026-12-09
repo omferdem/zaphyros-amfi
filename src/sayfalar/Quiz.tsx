@@ -312,7 +312,7 @@ export default function Quiz() {
             {mesgul ? 'Başlatılıyor…' : 'Quize başla 🚀'}
           </button>
           {hata && <p className="text-sm text-rose-200 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
-          <p className="text-[11px] text-slate-500 text-center">Yalnızca numaran ve cevapların kaydedilir. Süreyi yalnız hocan duraklatabilir.</p>
+          <p className="text-[11px] text-slate-400 text-center">Yalnızca numaran ve cevapların kaydedilir. Süreyi yalnız hocan duraklatabilir.</p>
         </form>
       </Kabuk>
     )

@@ -196,7 +196,7 @@ export default function DonemOzeti({ ders, ogrenciler, oturumlar, yoklamalar }: 
               </ul>
             </div>
           )}
-          <p className="text-xs text-slate-500">Puanlar yoklamada cihazı eşleşen öğrencilere bağlanır; elle var yazılan öğrencinin cevapları puana girmez.</p>
+          <p className="text-xs text-slate-400">Puanlar yoklamada cihazı eşleşen öğrencilere bağlanır; elle var yazılan öğrencinin cevapları puana girmez.</p>
         </section>
       )}
 

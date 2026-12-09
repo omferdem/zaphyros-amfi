@@ -191,7 +191,7 @@ export default function OturumDetay() {
             </button>
           ))}
         </div>
-        <p className="text-xs text-slate-500">Telefonu olmayan ya da QR okutamayan öğrenciyi satırdaki düğmeyle elle ekleyebilirsin.</p>
+        <p className="text-xs text-slate-400">Telefonu olmayan ya da QR okutamayan öğrenciyi satırdaki düğmeyle elle ekleyebilirsin.</p>
         <table className="w-full text-sm">
           <tbody>
             {gorunen.map((o) => {

@@ -150,7 +150,7 @@ export default function TakimPaneli({ oturum, anahtar, mod, dugme = true, kaydir
           </li>
         )
       })}
-      <li className="text-[10px] text-slate-500">Sıralama üye başına ortalama puana göredir.</li>
+      <li className="text-[10px] text-slate-400">Sıralama üye başına ortalama puana göredir.</li>
     </ul>
   )
 

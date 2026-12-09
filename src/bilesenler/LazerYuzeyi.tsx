@@ -38,7 +38,7 @@ export default function LazerYuzeyi({ oturum }: { oturum: string }) {
     <section className="cam-panel rounded-2xl p-4 space-y-2">
       <h3 className="text-xs font-bold text-slate-300">{kalem ? '✏️ Kalem: basılı tutunca perdede çizer' : '🔴 Lazer: parmağını kaydır, yalnızca işaret eder'}</h3>
       <div
-        className="h-56 rounded-2xl border border-white/15 bg-slate-950/60 touch-none select-none flex items-center justify-center text-slate-500 text-xs"
+        className="h-56 rounded-2xl border border-white/15 bg-slate-950/60 touch-none select-none flex items-center justify-center text-slate-400 text-xs"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId)
           basili.current = true

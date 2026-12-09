@@ -1784,7 +1784,7 @@ function YoklamaSahnesi({
                 {qr ? (
                   <img src={qr} alt="Yoklama QR kodu" className="w-full h-full [image-rendering:pixelated]" />
                 ) : (
-                  <span className="text-slate-500 text-sm">{qrHata ? 'Sunucuya ulaşılamıyor, deneniyor…' : 'Hazırlanıyor…'}</span>
+                  <span className="text-slate-400 text-sm">{qrHata ? 'Sunucuya ulaşılamıyor, deneniyor…' : 'Hazırlanıyor…'}</span>
                 )}
               </div>
               <div className={`w-full ${qrEni} h-1.5 shrink-0 rounded-full bg-white/10 overflow-hidden`}>
@@ -1793,7 +1793,7 @@ function YoklamaSahnesi({
               {kod ? (
                 <KodSeridi kod={kod} buyuk />
               ) : (
-                <p className="text-xs text-slate-500">Karekod birkaç saniyede bir değişir; fotoğrafı başkasına gönderilen karekod işe yaramaz.</p>
+                <p className="text-xs text-slate-400">Karekod birkaç saniyede bir değişir; fotoğrafı başkasına gönderilen karekod işe yaramaz.</p>
               )}
             </>
           ) : (
@@ -1814,7 +1814,7 @@ function YoklamaSahnesi({
         }
         sag={
           <>
-            <Katilanlar simgeli={etkinlik} baslik={metin.katilan} sayi={gelenler.length} adlar={gelenler.map((g) => g.ad)} ek={mevcutGoster && !etkinlik ? <span className="text-3xl lg:text-4xl text-slate-500 font-bold"> / {mevcut}</span> : undefined} />
+            <Katilanlar simgeli={etkinlik} baslik={metin.katilan} sayi={gelenler.length} adlar={gelenler.map((g) => g.ad)} ek={mevcutGoster && !etkinlik ? <span className="text-3xl lg:text-4xl text-slate-400 font-bold"> / {mevcut}</span> : undefined} />
             {mevcutGoster && !etkinlik && mevcut > 0 && (
               <div className="h-3 rounded-full bg-white/10 overflow-hidden">
                 <div className="h-full bg-linear-to-r from-emerald-400 to-cyan-400 transition-[width] duration-500" style={{ width: `${oran * 100}%` }} />
@@ -1860,7 +1860,7 @@ function KumandaQr({ oturumId, kapat }: { oturumId: string; kapat: () => void })
           {qr ? (
             <img src={qr} alt="Kumanda QR kodu" className="w-full" />
           ) : (
-            <span className="text-slate-500 text-sm">{hata ? 'Kod alınamadı.' : 'Hazırlanıyor…'}</span>
+            <span className="text-slate-400 text-sm">{hata ? 'Kod alınamadı.' : 'Hazırlanıyor…'}</span>
           )}
         </div>
         <button className="parlak-buton rounded-xl px-5 py-2.5 font-bold w-full" onClick={kapat}>
@@ -2408,7 +2408,7 @@ function EtkinlikSahnesi({
               <div className="text-center space-y-3">
                 <div className="flex items-center justify-center gap-6 text-3xl lg:text-5xl font-extrabold">
                   <span className="text-sky-300">{(durum?.etiketler ?? adim.ayar.etiketler ?? ['Katılıyorum', 'Katılmıyorum'])[0]}</span>
-                  <span className="text-slate-500 text-2xl">ya da</span>
+                  <span className="text-slate-400 text-2xl">ya da</span>
                   <span className="text-rose-300">{(durum?.etiketler ?? adim.ayar.etiketler ?? ['Katılıyorum', 'Katılmıyorum'])[1]}</span>
                 </div>
                 <p className="text-slate-300 text-lg">Telefonundan oyunu ver. Sayılar sen açana kadar gizli.</p>

@@ -15,7 +15,7 @@ function yuzde(o: number | null): string {
 }
 
 function renk(o: number | null): string {
-  if (o === null) return 'bg-white/5 text-slate-500'
+  if (o === null) return 'bg-white/5 text-slate-400'
   if (o >= GUCLU_ESIK) return 'bg-emerald-500/20 text-emerald-200'
   if (o >= ZAYIF_ESIK) return 'bg-amber-500/20 text-amber-200'
   return 'bg-rose-500/20 text-rose-200'
@@ -30,7 +30,7 @@ function Rozet({ oran, ipucu }: { oran: number | null; ipucu?: string }) {
 }
 
 function Egilim({ deger }: { deger: number | null }) {
-  if (deger === null) return <span className="text-slate-600">–</span>
+  if (deger === null) return <span className="text-slate-400">–</span>
   if (deger === 0) return <span className="text-slate-400">=</span>
   return (
     <span className={`font-bold tabular-nums ${deger > 0 ? 'text-emerald-300' : 'text-rose-300'}`} title="İlk yarı oturumlara göre son yarı oturumların başarı farkı (yüzde puan)">
@@ -41,7 +41,7 @@ function Egilim({ deger }: { deger: number | null }) {
 
 /** Oturum oturum başarı: küçük çizgi grafiği. */
 function Cizgi({ oranlar }: { oranlar: number[] }) {
-  if (oranlar.length < 2) return <span className="text-xs text-slate-500">En az 2 oturum gerekir</span>
+  if (oranlar.length < 2) return <span className="text-xs text-slate-400">En az 2 oturum gerekir</span>
   const en = 160
   const boy = 36
   const nokta = oranlar.map((o, i) => `${(i / (oranlar.length - 1)) * en},${boy - 4 - o * (boy - 8)}`).join(' ')
@@ -125,7 +125,7 @@ export default function GelisimGorunumu({
           <div key={baslik} className="cam-panel rounded-2xl p-4">
             <p className="text-xs text-slate-400">{baslik}</p>
             <p className="text-3xl font-display font-extrabold tabular-nums renkli-yazi pb-0.5">{deger}</p>
-            <p className="text-[11px] text-slate-500">{alt}</p>
+            <p className="text-[11px] text-slate-400">{alt}</p>
           </div>
         ))}
       </div>
@@ -196,7 +196,7 @@ export default function GelisimGorunumu({
                     <tr className="border-t border-white/5 hover:bg-white/5 cursor-pointer" onClick={() => setAcik(a ? null : g.ogrenci.id)}>
                       <td className="py-2 pr-3">
                         <span className="font-semibold">{g.ogrenci.ad_soyad}</span>
-                        <span className="block text-xs font-mono text-slate-500">{g.ogrenci.ogrenci_no}</span>
+                        <span className="block text-xs font-mono text-slate-400">{g.ogrenci.ogrenci_no}</span>
                       </td>
                       <td className="py-2 pr-3 text-right tabular-nums text-slate-300">{g.cevap || '–'}</td>
                       <td className="py-2 pr-3 text-center">
@@ -206,10 +206,10 @@ export default function GelisimGorunumu({
                         <Egilim deger={g.egilim} />
                       </td>
                       <td className="py-2 pr-3 text-emerald-300 max-w-40 truncate" title={guclu ?? ''}>
-                        {guclu ?? <span className="text-slate-600">–</span>}
+                        {guclu ?? <span className="text-slate-400">–</span>}
                       </td>
                       <td className="py-2 text-rose-300 max-w-40 truncate" title={zayif ?? ''}>
-                        {zayif ?? <span className="text-slate-600">–</span>}
+                        {zayif ?? <span className="text-slate-400">–</span>}
                       </td>
                     </tr>
                     {a && (
@@ -222,7 +222,7 @@ export default function GelisimGorunumu({
                               <div className="space-y-1">
                                 <p className="text-xs text-slate-400">Oturum oturum başarı</p>
                                 <Cizgi oranlar={g.oturumlar.map((o) => o.oran)} />
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-slate-400">
                                   Ort. süre {g.sureOrt?.toFixed(1)} sn · {g.puan} puan
                                 </p>
                               </div>
@@ -237,7 +237,7 @@ export default function GelisimGorunumu({
                                       </span>
                                     ))}
                                 </div>
-                                <p className="text-[11px] text-slate-500">Yorum için bir konuda en az {AZ_VERI} cevap gerekir; daha azında doğru/toplam gösterilir.</p>
+                                <p className="text-[11px] text-slate-400">Yorum için bir konuda en az {AZ_VERI} cevap gerekir; daha azında doğru/toplam gösterilir.</p>
                               </div>
                             </div>
                           )}

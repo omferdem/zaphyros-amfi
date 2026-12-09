@@ -127,7 +127,7 @@ export function KodSerit({
       {qrVar && (
         <div className="shrink-0 flex flex-col items-center gap-1 pb-1">
           <div className="bg-white rounded-lg p-1.5 flex items-center justify-center" style={{ width: boy, height: boy }}>
-            {qr ? <img src={qr} alt="Yoklama QR kodu" className="w-full h-full [image-rendering:pixelated]" /> : <span className="text-slate-500 text-[10px] text-center">{qrHata ? 'Bağlantı yok' : '…'}</span>}
+            {qr ? <img src={qr} alt="Yoklama QR kodu" className="w-full h-full [image-rendering:pixelated]" /> : <span className="text-slate-400 text-[10px] text-center">{qrHata ? 'Bağlantı yok' : '…'}</span>}
           </div>
           {donuyor ? (
             <>

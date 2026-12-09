@@ -44,7 +44,7 @@ export default class HataSiniri extends Component<{ children: ReactNode; sifirla
         <section className="cam-panel rounded-3xl p-8 w-full max-w-md space-y-4">
           <h1 className="text-lg font-bold">Bu sayfa açılırken bir sorun oldu</h1>
           <p className="text-sm text-slate-300">Verilerin etkilenmedi. Ana sayfaya dönüp tekrar deneyebilirsin.</p>
-          <p className="text-xs text-slate-500 font-mono break-words rounded-xl bg-black/30 p-3">{hata.message || String(hata)}</p>
+          <p className="text-xs text-slate-400 font-mono break-words rounded-xl bg-black/30 p-3">{hata.message || String(hata)}</p>
           <div className="flex flex-wrap gap-2">
             <a href="#/panel" onClick={() => this.setState({ hata: null })} className="parlak-buton rounded-xl px-5 py-2.5 font-bold">
               🏠 Ana sayfaya dön

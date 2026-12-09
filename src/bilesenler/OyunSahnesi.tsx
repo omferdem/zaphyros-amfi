@@ -31,7 +31,7 @@ export default function OyunSahnesi({ adim, ac, adlar }: { adim: Adim; ac: (oyun
             🚀 Oyunu başlat
           </button>
           <DeneDugmesi oyun={anahtar} />
-          <p className="text-[11px] text-slate-500">Paket, biçim ve soru sayısını seçersin.</p>
+          <p className="text-[11px] text-slate-400">Paket, biçim ve soru sayısını seçersin.</p>
         </div>
       </div>
       </AltSerit>

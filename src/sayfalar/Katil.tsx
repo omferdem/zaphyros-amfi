@@ -333,7 +333,7 @@ export default function Katil() {
               <span>{gonderiliyor ? 'Gönderiliyor…' : 'Yoklamamı ver'}</span>
             </button>
           </div>
-          <p className="text-[11px] text-slate-500 text-center">Yalnızca numaran kaydedilir. Konum, fotoğraf ya da cihaz bilgisi alınmaz.</p>
+          <p className="text-[11px] text-slate-400 text-center">Yalnızca numaran kaydedilir. Konum, fotoğraf ya da cihaz bilgisi alınmaz.</p>
         </form>
       )}
     </main>
@@ -400,9 +400,9 @@ function KodFormu({ gonder, kucuk = false }: { gonder: (kod: string) => Promise<
       </div>
       {!kucuk && (
         <>
-          <p className="text-center text-xs text-slate-400">Perdedeki kodu yaz ya da QR'ı okut.</p>
+          <p className="text-center text-sm text-slate-200">Perdedeki kodu yaz ya da QR'ı okut.</p>
           <p className="text-center">
-            <Link to="/panel" className="text-[11px] text-slate-500 hover:text-slate-300">
+            <Link to="/panel" className="text-xs font-semibold text-slate-200 underline underline-offset-4 hover:text-white">
               Hoca girişi
             </Link>
           </p>
@@ -602,7 +602,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
       <header className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-mono font-semibold text-slate-300 truncate">{durum?.ders ?? ders}</p>
-          {durum?.baslik && <p className="text-xs text-slate-500 truncate">{durum.baslik}</p>}
+          {durum?.baslik && <p className="text-xs text-slate-400 truncate">{durum.baslik}</p>}
         </div>
         {ad !== null && (
           <span className="nabiz shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-lime bg-lime/15 border border-lime/35 rounded-lg px-2 py-1 whitespace-nowrap">
@@ -744,7 +744,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
           </div>
         ) : adim?.tur === 'slayt' ? (
           <div className="space-y-3">
-            <p className="text-[11px] font-mono uppercase tracking-widest text-slate-500">
+            <p className="text-[11px] font-mono uppercase tracking-widest text-slate-400">
               Slayt {adim.sayfa_no}
               {adim.sayfa_sayisi ? ` / ${adim.sayfa_sayisi}` : ''}
             </p>

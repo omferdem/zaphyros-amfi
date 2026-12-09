@@ -52,7 +52,7 @@ export function KelimeBulutu({
               <button
                 onClick={() => gizle(f.m)}
                 aria-label="Bu cevabı gizle"
-                className="absolute top-1 right-2 text-xs text-slate-500 hover:text-rose-300 opacity-0 group-hover:opacity-100 focus:opacity-100"
+                className="absolute top-1 right-2 text-xs text-slate-400 hover:text-rose-300 opacity-0 group-hover:opacity-100 focus:opacity-100"
               >
                 ✕
               </button>
@@ -79,7 +79,7 @@ export function KelimeBulutu({
             <button
               onClick={() => gizle(f.m)}
               aria-label={`"${f.m}" fikrini gizle`}
-              className="ml-1 align-super text-[10px] text-slate-500 hover:text-rose-300 opacity-0 group-hover:opacity-100 focus:opacity-100"
+              className="ml-1 align-super text-[10px] text-slate-400 hover:text-rose-300 opacity-0 group-hover:opacity-100 focus:opacity-100"
             >
               ✕
             </button>
@@ -319,7 +319,7 @@ function FikirFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
                 value={metin}
                 onChange={(e) => setMetin(e.target.value)}
               />
-              <p className="text-[11px] text-slate-500 text-right tabular-nums">
+              <p className="text-[11px] text-slate-400 text-right tabular-nums">
                 {metin.length} / {mod === 'acik' ? 300 : 120}
               </p>
             </div>

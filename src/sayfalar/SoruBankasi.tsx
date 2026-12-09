@@ -219,7 +219,7 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
             .txt dosyası seç
             <input type="file" accept=".txt,text/plain" className="hidden" onChange={dosyaSecildi} />
           </label>
-          <span className="text-xs text-slate-500">ya da aşağıya yapıştır</span>
+          <span className="text-xs text-slate-400">ya da aşağıya yapıştır</span>
           <select className="giris-kutusu !w-auto !py-1.5 text-xs" value={bicim} onChange={(e) => setBicim(e.target.value as SoruBicimi)} aria-label="Soru metni biçimi">
             {BICIMLER.map((b) => (
               <option key={b.anahtar} value={b.anahtar}>
@@ -366,7 +366,7 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
                         <p className="whitespace-pre-line">{s.soru}</p>
                         <p className="text-xs mt-1">
                           <span className="text-emerald-300">✓ {s.dogru}</span>
-                          <span className="text-slate-500"> · {s.yanlislar.join(' · ')}</span>
+                          <span className="text-slate-400"> · {s.yanlislar.join(' · ')}</span>
                         </p>
                       </div>
                       <select

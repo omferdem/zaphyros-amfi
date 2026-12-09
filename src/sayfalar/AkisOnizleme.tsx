@@ -160,7 +160,7 @@ export default function AkisOnizleme() {
                     onClick={() => setI(k)}
                     className={`w-full text-left rounded-lg px-2 py-1.5 text-xs flex gap-2 ${k === i ? 'bg-indigo-500/30 font-bold' : 'hover:bg-white/10 text-slate-300'}`}
                   >
-                    <span className="w-6 text-right font-mono text-slate-500">{k + 1}</span>
+                    <span className="w-6 text-right font-mono text-slate-400">{k + 1}</span>
                     <span className="truncate">
                       {etiketAdi(a)}
                       {a.tur === 'soru' && soruHaritasi.get(a.question_id ?? '') ? `: ${soruHaritasi.get(a.question_id ?? '')?.soru.slice(0, 28)}` : ''}
@@ -219,7 +219,7 @@ export default function AkisOnizleme() {
                     </div>
                     <div className="min-h-[34rem] max-h-[40rem] overflow-y-auto p-4 flex flex-col">{telefon}</div>
                   </div>
-                  <p className="text-center text-[10px] font-mono text-slate-500 mt-1">ÖĞRENCİ TELEFONU</p>
+                  <p className="text-center text-[10px] font-mono text-slate-400 mt-1">ÖĞRENCİ TELEFONU</p>
                 </div>
               )}
             </div>
@@ -286,7 +286,7 @@ function PerdeIcerigi({ adim, soru, cevapGoster, belge }: { adim: Adim; soru: So
             ))}
           </div>
         )}
-        <p className="text-xs text-slate-500">Örnek görünüm: gerçek derste öğrencilerin yazdıkları burada akar.</p>
+        <p className="text-xs text-slate-400">Örnek görünüm: gerçek derste öğrencilerin yazdıkları burada akar.</p>
       </div>
     )
   }
@@ -297,14 +297,14 @@ function PerdeIcerigi({ adim, soru, cevapGoster, belge }: { adim: Adim; soru: So
         <h2 className="text-2xl lg:text-4xl font-extrabold leading-tight text-center">{adim.ayar.soru}</h2>
         <div className="flex items-center justify-center gap-6 text-3xl font-extrabold">
           <span className="text-sky-300">{e[0]}</span>
-          <span className="text-slate-500 text-xl">ya da</span>
+          <span className="text-slate-400 text-xl">ya da</span>
           <span className="text-rose-300">{e[1]}</span>
         </div>
         <div className="h-5 rounded-full bg-white/10 overflow-hidden flex opacity-60">
           <div className="bg-sky-400 w-[58%]" />
           <div className="bg-rose-400 flex-1" />
         </div>
-        <p className="text-xs text-slate-500 text-center">Örnek görünüm: sonuç ve gerekçeler oylama kapanınca açıklanır.</p>
+        <p className="text-xs text-slate-400 text-center">Örnek görünüm: sonuç ve gerekçeler oylama kapanınca açıklanır.</p>
       </div>
     )
   }
@@ -359,7 +359,7 @@ function TelefonIcerigi({ adim, soru, metin, belge }: { adim: Adim; soru: Soru |
     const satirlar = metin.split('\n').filter(Boolean)
     return (
       <div className="space-y-3">
-        <p className="text-[11px] font-mono uppercase tracking-widest text-slate-500">Slayt {adim.sayfa_no}</p>
+        <p className="text-[11px] font-mono uppercase tracking-widest text-slate-400">Slayt {adim.sayfa_no}</p>
         <SlaytCizimi belge={belge} sayfaNo={adim.sayfa_no ?? 1} className="w-full aspect-video rounded-xl bg-slate-900" />
         {satirlar.length > 0 && (
           <details className="text-sm text-slate-300">
@@ -371,7 +371,7 @@ function TelefonIcerigi({ adim, soru, metin, belge }: { adim: Adim; soru: Soru |
             </div>
           </details>
         )}
-        <p className="text-[11px] text-slate-500">Telefon modunda slayt resmi böyle görünür; modu kapalıysa öğrenci yalnızca metni görür ve perdeye bakar.</p>
+        <p className="text-[11px] text-slate-400">Telefon modunda slayt resmi böyle görünür; modu kapalıysa öğrenci yalnızca metni görür ve perdeye bakar.</p>
       </div>
     )
   }
@@ -390,7 +390,7 @@ function TelefonIcerigi({ adim, soru, metin, belge }: { adim: Adim; soru: Soru |
             </div>
           ))}
         </div>
-        <p className="text-[11px] text-slate-500">Öğrenci şıkka dokunur; {soru.sure_sn} saniye içinde cevaplar. Doğru cevap öğrenciye süre bitince gösterilir.</p>
+        <p className="text-[11px] text-slate-400">Öğrenci şıkka dokunur; {soru.sure_sn} saniye içinde cevaplar. Doğru cevap öğrenciye süre bitince gösterilir.</p>
       </div>
     )
   }
@@ -399,7 +399,7 @@ function TelefonIcerigi({ adim, soru, metin, belge }: { adim: Adim; soru: Soru |
     return (
       <div className="space-y-3">
         <h2 className="text-lg font-extrabold leading-snug">{adim.ayar.soru}</h2>
-        {mod === 'bulut' ? <div className="giris-kutusu text-base text-slate-500">Bir kelime ya da kısa bir ifade</div> : <div className={`giris-kutusu text-slate-500 ${mod === 'acik' ? 'h-28' : 'h-20'}`}>{mod === 'acik' ? 'Cevabını yaz' : 'Fikrini bir iki cümleyle yaz'}</div>}
+        {mod === 'bulut' ? <div className="giris-kutusu text-base text-slate-400">Bir kelime ya da kısa bir ifade</div> : <div className={`giris-kutusu text-slate-400 ${mod === 'acik' ? 'h-28' : 'h-20'}`}>{mod === 'acik' ? 'Cevabını yaz' : 'Fikrini bir iki cümleyle yaz'}</div>}
         <div className="parlak-buton w-full rounded-xl py-3 font-bold text-center">{mod === 'acik' ? 'Cevabı gönder' : 'Gönder (3 hakkın var)'}</div>
       </div>
     )
@@ -413,7 +413,7 @@ function TelefonIcerigi({ adim, soru, metin, belge }: { adim: Adim; soru: Soru |
           <div className="rounded-2xl bg-linear-to-br from-sky-400 to-blue-600 py-4 text-center font-bold">{e[0]}</div>
           <div className="rounded-2xl bg-linear-to-br from-rose-500 to-pink-600 py-4 text-center font-bold">{e[1]}</div>
         </div>
-        <div className="giris-kutusu text-sm text-slate-500 h-16">İstersen kısa bir gerekçe yaz</div>
+        <div className="giris-kutusu text-sm text-slate-400 h-16">İstersen kısa bir gerekçe yaz</div>
       </div>
     )
   }
@@ -449,7 +449,7 @@ function PerdeCercevesi({ children }: { children: React.ReactNode }) {
       <div className="absolute left-0 top-0 p-8 flex flex-col overflow-hidden" style={{ width: 1280, height: 720, transform: `scale(${olcek})`, transformOrigin: 'top left' }}>
         {children}
       </div>
-      <span className="absolute left-3 top-2 text-[10px] font-mono text-slate-500">PERDE</span>
+      <span className="absolute left-3 top-2 text-[10px] font-mono text-slate-400">PERDE</span>
     </div>
   )
 }

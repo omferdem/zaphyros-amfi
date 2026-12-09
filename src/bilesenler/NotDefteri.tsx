@@ -98,7 +98,7 @@ export default function NotDefteri({ dersId = null, baslik }: { dersId?: string 
               onChange={(e) => degisti(n.id, e.target.value)}
               aria-label="Not metni"
             />
-            <div className="flex items-center gap-3 text-xs text-slate-500">
+            <div className="flex items-center gap-3 text-xs text-slate-400">
               <span>{tarihSaat(n.guncellendi)}</span>
               <span className={durum[n.id] === 'kaydediliyor' ? 'text-amber-300' : 'text-emerald-400'}>{durum[n.id] === 'kaydediliyor' ? 'kaydediliyor…' : durum[n.id] === 'kayitli' ? '✓ kaydedildi' : ''}</span>
               <button className="ml-auto text-rose-300 hover:text-rose-200" onClick={() => sil(n)}>

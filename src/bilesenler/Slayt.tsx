@@ -97,7 +97,7 @@ export function SlaytCizimi({
       {belge ? (
         <canvas ref={tuval} className="block bg-white shadow-2xl" />
       ) : (
-        <span className="text-xs text-slate-500">Slayt yükleniyor…</span>
+        <span className="text-xs text-slate-400">Slayt yükleniyor…</span>
       )}
     </div>
   )

@@ -14,7 +14,7 @@ import { TakimAmblemi } from './UiGorsel'
 const CEVAP = {
   arti: { im: '✓', renk: 'text-emerald-300', ad: 'son cevabı doğru' },
   eksi: { im: '✗', renk: 'text-rose-300', ad: 'son cevabı yanlış' },
-  bos: { im: '–', renk: 'text-slate-500', ad: 'son soruyu cevaplamadı' },
+  bos: { im: '–', renk: 'text-slate-400', ad: 'son soruyu cevaplamadı' },
 }
 
 const SUTUN = { cevap: 'w-8 shrink-0 text-right', soru: 'w-10 shrink-0 text-right', toplam: 'w-11 shrink-0 text-right' }
@@ -36,7 +36,7 @@ function Satir({ o, toplam }: { o: KadroOyuncusu; toplam: number | null }) {
       <span className="min-w-0 flex-1 truncate font-semibold text-white" data-siralama-ad>
         {o.ad}
       </span>
-      <span className={`${SUTUN.cevap} ${c?.renk ?? 'text-slate-500'}`}>
+      <span className={`${SUTUN.cevap} ${c?.renk ?? 'text-slate-400'}`}>
         {c?.im} {o.dogru}
       </span>
       <span className={`${SUTUN.soru} text-amber-200`}>{o.puan}</span>
@@ -122,7 +122,7 @@ export default function SiralamaKutusu({ oyuncular, takimlar, takimsiz, puanlar,
       </ol>
       {son.length > 0 && (
         <>
-          <p className="text-center text-[10px] leading-tight text-slate-500" data-siralama-gizli={gizli} title="Tam sıralama oyun sonunda podyumda">
+          <p className="text-center text-[10px] leading-tight text-slate-400" data-siralama-gizli={gizli} title="Tam sıralama oyun sonunda podyumda">
             … {gizli} kişi daha · son {SON_SAYISI}
           </p>
           <ol data-siralama="son">

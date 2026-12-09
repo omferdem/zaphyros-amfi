@@ -469,7 +469,7 @@ export default function Kumanda() {
           <ol className="text-sm">
             {durum.puanlar.map((p, i) => (
               <li key={`${p.ad}-${i}`} className="flex gap-2 py-0.5">
-                <span className="w-5 text-slate-500">{p.sira}</span>
+                <span className="w-5 text-slate-400">{p.sira}</span>
                 <span className="flex-1 truncate">{p.ad}</span>
                 <span className="font-mono">{p.puan}</span>
               </li>
@@ -557,7 +557,7 @@ export default function Kumanda() {
                     onClick={() => komut('git', a.id)}
                     className={`w-full text-left py-2 flex gap-3 text-sm ${i === sira ? 'text-indigo-300 font-bold' : 'text-slate-300'}`}
                   >
-                    <span className="w-6 text-right font-mono text-xs text-slate-500">{i + 1}</span>
+                    <span className="w-6 text-right font-mono text-xs text-slate-400">{i + 1}</span>
                     <span className="truncate">
                       {a.tur === 'yoklama'
                         ? 'Yoklama'

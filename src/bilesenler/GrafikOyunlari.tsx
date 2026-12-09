@@ -264,7 +264,7 @@ export function OyunKabugu<D, V = Veri>({
           <div className="cam-panel rounded-2xl p-3 space-y-2">
             <div className="flex items-center gap-2 text-sm">
               <b>{baslik}</b>
-              <button className="ml-auto text-xs text-slate-500 hover:text-white" onClick={() => ac(false)} title="Oyunu gizle">
+              <button className="ml-auto text-xs text-slate-400 hover:text-white" onClick={() => ac(false)} title="Oyunu gizle">
                 ✕
               </button>
             </div>
@@ -471,7 +471,7 @@ export function RoketSahnesi({ d, kucult }: { d: RoketDurumu; kucult: () => void
           </div>
         )}
       </div>
-      <p className="sahne-aciklama text-xs text-slate-500 text-center">Doğru cevap roketi iter, hızlı cevap bir itki daha verir, telefonda turbo ibresini yeşilde tutturan ek itki kazanır. 3 ve 5 doğru art arda gelirse seri bonusu eklenir. Yanlış bilen yarım itki kaybeder ve motoru arızalanır.</p>
+      <p className="sahne-aciklama text-xs text-slate-400 text-center">Doğru cevap roketi iter, hızlı cevap bir itki daha verir, telefonda turbo ibresini yeşilde tutturan ek itki kazanır. 3 ve 5 doğru art arda gelirse seri bonusu eklenir. Yanlış bilen yarım itki kaybeder ve motoru arızalanır.</p>
     </div>
   )
 }

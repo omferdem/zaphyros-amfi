@@ -136,7 +136,7 @@ export function Merdiven({ d, sonSonuc, kucuk, joker, kapat, jokerler, tamEkran 
           {d.basamak} / {d.toplam}
         </span>
         <span className="text-xs text-slate-400">güvenli basamak her {GUVENLI_ARALIK}. basamak</span>
-        <button className="ml-auto text-xs text-slate-500 hover:text-white" onClick={kapat} title="Merdiveni gizle">
+        <button className="ml-auto text-xs text-slate-400 hover:text-white" onClick={kapat} title="Merdiveni gizle">
           ✕
         </button>
       </div>
@@ -182,7 +182,7 @@ export function Merdiven({ d, sonSonuc, kucuk, joker, kapat, jokerler, tamEkran 
             🛟 Joker kullan ({d.jokerKalan} hak)
           </button>
         )}
-        {!d.jokerlenebilir && d.jokerKalan < 2 && <span className="text-xs text-slate-500">Kalan joker: {d.jokerKalan}</span>}
+        {!d.jokerlenebilir && d.jokerKalan < 2 && <span className="text-xs text-slate-400">Kalan joker: {d.jokerKalan}</span>}
       </div>
       {jokerler && (
         <div className="space-y-2 border-t border-white/10 pt-2">

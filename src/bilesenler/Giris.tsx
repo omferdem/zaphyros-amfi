@@ -85,7 +85,7 @@ export default function Giris() {
               role="tab"
               aria-selected={yontem === y}
               onClick={() => yontemSec(y)}
-              className={`rounded-full py-2 transition-colors ${yontem === y ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'}`}
+              className={`rounded-full py-2 transition-colors ${yontem === y ? 'bg-white/15 text-white' : 'text-slate-200 hover:text-white'}`}
             >
               {etiket}
             </button>
@@ -120,7 +120,7 @@ export default function Giris() {
             <button disabled={durum === 'gonderiliyor'} className="parlak-buton w-full rounded-2xl py-3.5 text-lg disabled:opacity-60">
               {durum === 'gonderiliyor' ? 'Giriliyor…' : 'Giriş yap'}
             </button>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-300">
               İlk kez mi giriyorsun? "E-posta bağlantısı" ile gir, sonra panelden şifre belirle. Bir daha e-posta beklemezsin.
             </p>
           </form>
@@ -155,7 +155,7 @@ export default function Giris() {
             <button disabled={durum === 'gonderiliyor'} className="parlak-buton w-full rounded-2xl py-3.5 text-lg disabled:opacity-60">
               {durum === 'gonderiliyor' ? 'Gönderiliyor…' : 'Giriş bağlantısı gönder'}
             </button>
-            <p className="text-xs text-slate-500">Her girişte e-postana tek kullanımlık bir bağlantı gelir.</p>
+            <p className="text-xs text-slate-300">Her girişte e-postana tek kullanımlık bir bağlantı gelir.</p>
           </form>
         )}
 

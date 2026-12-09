@@ -127,7 +127,7 @@ export function HocaYarisSahnesi({
             <p className="text-7xl">{sonuc === 'sinif' ? '🏆' : sonuc === 'hoca' ? '🥊' : '🤝'}</p>
             <p className="text-4xl font-display font-extrabold">{sonuc === 'sinif' ? 'Sınıf hocayı yendi!' : sonuc === 'hoca' ? 'Hoca bu sefer kazandı' : 'Berabere'}</p>
             <p className="text-3xl font-display font-extrabold tabular-nums">
-              Hoca {hoca} <span className="text-slate-500">–</span> {sinif} Sınıf
+              Hoca {hoca} <span className="text-slate-400">–</span> {sinif} Sınıf
             </p>
             {katki.length > 0 && (
               <div className="text-left space-y-1.5">

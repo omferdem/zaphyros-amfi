@@ -131,7 +131,7 @@ export default function HaftaPlani() {
           <tbody>
             {akislar.map((a, i) => (
               <tr key={a.id} className="border-t border-white/5 align-top">
-                <td className="p-3 font-mono text-slate-500">{i + 1}</td>
+                <td className="p-3 font-mono text-slate-400">{i + 1}</td>
                 <td className="p-3">
                   <div className="flex items-start gap-2">
                     <Link to={`/panel/akis/${a.id}`} className="font-semibold hover:underline flex-1">
@@ -203,7 +203,7 @@ export default function HaftaPlani() {
           />
           <button className="parlak-buton rounded-xl px-5 py-2.5 font-bold whitespace-nowrap">Hafta ekle</button>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-400">
           Haftanın adına tıklayarak sunumunu, slaytlarını ve sorularını düzenlersin. Yaptığın değişiklik dersin bütün şubelerinde ve gelecek
           dönemlerde de geçerlidir.
         </p>

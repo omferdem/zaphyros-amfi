@@ -141,7 +141,7 @@ export default function YoklamaHaftalari({
                   <b className="text-emerald-300">{k}</b> / {ogrenciler.length} katıldı
                 </p>
               ) : (
-                <p className="text-xs text-slate-500">Yoklama alınmadı</p>
+                <p className="text-xs text-slate-400">Yoklama alınmadı</p>
               )}
               <div className="flex flex-wrap gap-1.5">
                 <button className={o ? 'ikincil-buton !py-1 !px-2 text-xs' : 'parlak-buton rounded-lg px-3 py-1 text-xs font-bold'} disabled={mesgul === n} onClick={() => ac(n)}>

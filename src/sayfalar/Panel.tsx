@@ -485,7 +485,7 @@ function YeniDers({
         value={form.subeler}
         onChange={(e) => setForm({ ...form, subeler: e.target.value })}
       />
-      <p className="text-xs text-slate-500">Her şubenin sınıf listesi, oturumları ve yoklaması ayrıdır; akışlar, sunumlar ve sorular şubeler arasında ortaktır.</p>
+      <p className="text-xs text-slate-400">Her şubenin sınıf listesi, oturumları ve yoklaması ayrıdır; akışlar, sunumlar ve sorular şubeler arasında ortaktır.</p>
       <button disabled={kaydediliyor} className="parlak-buton rounded-xl px-5 py-2.5 font-bold disabled:opacity-60">
         Dersi ekle
       </button>

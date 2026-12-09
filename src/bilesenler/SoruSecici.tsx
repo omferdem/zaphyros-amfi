@@ -74,7 +74,7 @@ export default function SoruSecici({ gruplar, secim, degistir }: { gruplar: Pake
                   <li key={s.id}>
                     <label className="flex items-start gap-2 text-xs cursor-pointer rounded-lg px-1.5 py-1 hover:bg-white/5">
                       <input type="checkbox" className="accent-emerald-400 mt-0.5" checked={!!secim?.has(s.id)} onChange={(e) => isaretle([s.id], e.target.checked)} />
-                      <span className="text-slate-500 tabular-nums w-5 shrink-0">{i + 1}.</span>
+                      <span className="text-slate-400 tabular-nums w-5 shrink-0">{i + 1}.</span>
                       <span className="flex-1">
                         {s.soru}
                         <span className="block text-emerald-300/80">✓ {s.dogru}</span>

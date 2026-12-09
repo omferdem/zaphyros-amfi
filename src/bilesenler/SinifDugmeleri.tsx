@@ -267,7 +267,7 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
             onChange={(e) => setMetin(e.target.value)}
           />
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 flex-1">{metin.length} / 280</span>
+            <span className="text-xs text-slate-400 flex-1">{metin.length} / 280</span>
             <button type="button" className="ikincil-buton !py-2" onClick={() => setSoruAcik(false)}>
               Vazgeç
             </button>

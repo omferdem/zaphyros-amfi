@@ -156,7 +156,7 @@ export function SimPerde({ adim, soru, sim }: { adim: Adim; soru: Soru | undefin
             )
           })}
         </div>
-        {sim.durum !== 'bekliyor' && <p className="text-xs text-slate-500">Cevaplayan: {sim.durum === 'sonuc' ? sayilar.reduce((a, b) => a + b, 0) : sim.secim !== null ? 1 : 0} kişi (örnek sınıf)</p>}
+        {sim.durum !== 'bekliyor' && <p className="text-xs text-slate-400">Cevaplayan: {sim.durum === 'sonuc' ? sayilar.reduce((a, b) => a + b, 0) : sim.secim !== null ? 1 : 0} kişi (örnek sınıf)</p>}
       </div>
     )
   }
@@ -194,9 +194,9 @@ export function SimPerde({ adim, soru, sim }: { adim: Adim; soru: Soru | undefin
             {hepsi.length === 0 && <p className="text-slate-400">Henüz cevap yok.</p>}
             {hepsi.map((m, n) => (
               <div key={`${m}${n}`} className="rounded-2xl border border-white/10 bg-white/7 p-3 text-lg leading-snug">
-                <span className={`mr-2 ${n < sim.metinler.length ? 'text-emerald-300' : 'text-slate-500'}`}>●</span>
+                <span className={`mr-2 ${n < sim.metinler.length ? 'text-emerald-300' : 'text-slate-400'}`}>●</span>
                 {m}
-                {n >= sim.metinler.length && <span className="ml-2 text-xs text-slate-500">(örnek)</span>}
+                {n >= sim.metinler.length && <span className="ml-2 text-xs text-slate-400">(örnek)</span>}
               </div>
             ))}
           </div>
@@ -216,7 +216,7 @@ export function SimPerde({ adim, soru, sim }: { adim: Adim; soru: Soru | undefin
       {sim.kalan !== null && <p className="text-center text-4xl font-extrabold tabular-nums">{sim.kalan}</p>}
       <div className="flex items-center justify-center gap-6 text-3xl font-extrabold">
         <span className="text-sky-300">{e[0]}</span>
-        <span className="text-slate-500 text-xl">ya da</span>
+        <span className="text-slate-400 text-xl">ya da</span>
         <span className="text-rose-300">{e[1]}</span>
       </div>
       {sim.durum === 'sonuc' ? (

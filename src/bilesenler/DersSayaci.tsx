@@ -153,7 +153,7 @@ export default function DersSayaci({ oturum }: { oturum: string }) {
               </button>
             </div>
             {hata && <p className="text-xs text-rose-300">{hata}</p>}
-            <p className="text-[11px] text-slate-500">Süre bitince perdede uyarı çıkar ve ses çalar.</p>
+            <p className="text-[11px] text-slate-400">Süre bitince perdede uyarı çıkar ve ses çalar.</p>
           </div>
         )}
       </div>

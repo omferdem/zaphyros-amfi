@@ -153,7 +153,7 @@ export default function SoruPaketiEkle({
               ZOMR .txt dosyası seç
               <input type="file" accept=".txt,text/plain" className="hidden" onChange={dosyaSecildi} />
             </label>
-            <span className="text-xs text-slate-500">ya da yapıştır</span>
+            <span className="text-xs text-slate-400">ya da yapıştır</span>
           </div>
           <textarea
             rows={4}

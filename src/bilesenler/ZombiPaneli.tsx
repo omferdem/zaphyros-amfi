@@ -269,7 +269,7 @@ export function ZombiSahnesi({ d, kapat }: { d: ZombiDurumu; kapat: () => void }
           </div>
         )}
       </div>
-      <p className="sahne-aciklama text-xs text-slate-500 text-center">Doğru cevap yükseltir · Hızlı doğru ⚡ çift adım · Yakalanan 2 doğruyla 💉 panzehir bulur.{d.sonBeceri && (
+      <p className="sahne-aciklama text-xs text-slate-400 text-center">Doğru cevap yükseltir · Hızlı doğru ⚡ çift adım · Yakalanan 2 doğruyla 💉 panzehir bulur.{d.sonBeceri && (
           <>
             {' '}
             · {d.sonBeceri === 'barikat' ? `🪵 Barikat: ${d.sonBasari} kişi tutturdu${d.barikatTuttu ? ', sürü yarım adım geri çekildi' : ', sürüyü itmeye yetmedi'}` : `🤝 Kurtarma: ${d.sonBasari} kişi tutturdu, ${d.kurtarilanSon} arkadaş oyuna döndü`}

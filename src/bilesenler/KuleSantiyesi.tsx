@@ -301,7 +301,7 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
           </div>
         )}
       </div>
-      <p className="sahne-aciklama text-xs text-slate-500 text-center">Her soruda takımın doğru oranı 0-3 blok getirir; takımın yarısından fazlası yanlış yaparsa rüzgâr üst bloğu düşürür.</p>
+      <p className="sahne-aciklama text-xs text-slate-400 text-center">Her soruda takımın doğru oranı 0-3 blok getirir; takımın yarısından fazlası yanlış yaparsa rüzgâr üst bloğu düşürür.</p>
     </div>
   )
 }

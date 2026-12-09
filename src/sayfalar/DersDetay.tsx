@@ -205,7 +205,7 @@ export default function DersDetay() {
         <button className="tehlike-buton" onClick={dersiTamamenSil}>
           Dersi tamamen sil
         </button>
-        <p className="text-xs text-slate-500 basis-full">
+        <p className="text-xs text-slate-400 basis-full">
           "Bu şubeyi sil" yalnızca bu şubenin listesini ve yoklamasını siler; içerik kalır. "Dersi tamamen sil" bütün şubeleri ve içeriği kaldırır.
           İkisinde de silmeden önce yedek dosyası kendiliğinden iner; geri almak için Panel'deki "📥 Şube yedeğini geri yükle" ve dersin "İçeriği paylaş" bölümündeki "İçe aktar" düğmesini kullan.
         </p>
@@ -341,7 +341,7 @@ function Oturumlar(props: {
           Projeksiyon yok: telefondan yöneteceğim, slaytlar öğrencilerin telefonunda görünsün
         </label>
         {telefonModu && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
             Ders telefondaki kumandada açılır. Öğrenciler sitenin adresine girip kumandada görünen 6 haneli kodu yazar.
             {yoklamaAl && ' Yoklama da bu kodla alınır.'}
           </p>
@@ -352,7 +352,7 @@ function Oturumlar(props: {
             akışları" sekmesindeki sunum kitaplığından hazırlayabilirsin.
           </p>
         )}
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-400">
           Sahne ekranını projeksiyona yansıt. Akış seçersen perdede akışın ilk adımı açılır; ilerlemek için klavyenin ok
           tuşlarını ya da telefonundaki kumandayı kullan.
         </p>
@@ -604,10 +604,10 @@ function SinifListesi({ ders, ogrenciler, yenile }: { ders: Ders; ogrenciler: Og
                   {onizleme.kayitlar.slice(0, 8).map((k) => (
                     <li key={k.ogrenci_no}>
                       {k.ogrenci_no} {k.ad_soyad}
-                      {mevcut.has(k.ogrenci_no) && <span className="text-slate-500"> (kayıtlı)</span>}
+                      {mevcut.has(k.ogrenci_no) && <span className="text-slate-400"> (kayıtlı)</span>}
                     </li>
                   ))}
-                  {onizleme.kayitlar.length > 8 && <li className="text-slate-500">… ve {onizleme.kayitlar.length - 8} kişi daha</li>}
+                  {onizleme.kayitlar.length > 8 && <li className="text-slate-400">… ve {onizleme.kayitlar.length - 8} kişi daha</li>}
                 </ul>
                 <div className="flex gap-2">
                   <button disabled={mesgul} className="parlak-buton rounded-xl px-4 py-2 text-sm font-bold" onClick={onizlemeyiKaydet}>
@@ -833,7 +833,7 @@ function Rapor(props: { ders: Ders; ogrenciler: Ogrenci[]; oturumlar: Oturum[]; 
                         onClick={() => hucre(r.ogrenci, o)}
                         title={var_ ? 'Var (tıkla: kaldır)' : 'Yok (tıkla: elle var yaz)'}
                         className={`w-7 h-7 rounded-md text-xs font-bold transition ${
-                          var_ ? 'bg-emerald-500/25 text-emerald-200 hover:bg-emerald-500/40' : 'bg-white/5 text-slate-600 hover:bg-white/15'
+                          var_ ? 'bg-emerald-500/25 text-emerald-200 hover:bg-emerald-500/40' : 'bg-white/5 text-slate-400 hover:bg-white/15'
                         }`}
                       >
                         {var_ ? (elle.has(a) ? '✋' : '✓') : '·'}
@@ -853,7 +853,7 @@ function Rapor(props: { ders: Ders; ogrenciler: Ogrenci[]; oturumlar: Oturum[]; 
         </tbody>
       </table>
       </div>
-      <p className="text-xs text-slate-500">%70'in altındaki oranlar sarı gösterilir.</p>
+      <p className="text-xs text-slate-400">%70'in altındaki oranlar sarı gösterilir.</p>
     </section>
   )
 }

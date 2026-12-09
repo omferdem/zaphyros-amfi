@@ -36,7 +36,7 @@ function yuzde(o: number | null): string {
 }
 
 function renk(o: number | null): string {
-  if (o === null) return 'bg-white/5 text-slate-500'
+  if (o === null) return 'bg-white/5 text-slate-400'
   if (o >= 0.8) return 'bg-emerald-500/20 text-emerald-200'
   if (o >= 0.5) return 'bg-amber-500/20 text-amber-200'
   return 'bg-rose-500/20 text-rose-200'
@@ -235,7 +235,7 @@ export default function QuizSekmesi({ ders, ogrenciler }: { ders: Ders; ogrencil
           <p className="text-lg text-slate-400">
             {denemeler.filter((x) => x.quiz_id === perdedeki.id).length} öğrenci başladı · süre {perdedeki.sure_dk} dakika
           </p>
-          <p className="text-xs text-slate-600">Kapatmak için ekrana dokun</p>
+          <p className="text-xs text-slate-400">Kapatmak için ekrana dokun</p>
         </div>
       )}
     </div>
@@ -406,7 +406,7 @@ function QuizDetay({
               <tr key={s.ogrenci.id} className="border-t border-white/5">
                 <td className="py-2 pr-3">
                   <span className="font-semibold">{s.ogrenci.ad_soyad}</span>
-                  <span className="block text-xs font-mono text-slate-500">{s.ogrenci.ogrenci_no}</span>
+                  <span className="block text-xs font-mono text-slate-400">{s.ogrenci.ogrenci_no}</span>
                 </td>
                 <td className="py-2 pr-3 text-right tabular-nums">{s.deneme ? `${s.dogru} / ${s.toplam}` : '–'}</td>
                 <td className="py-2 pr-3 text-center">
@@ -415,7 +415,7 @@ function QuizDetay({
                 <td className="py-2 pr-3 text-right tabular-nums text-slate-300">{s.sureDk === null ? '–' : `${s.sureDk} dk`}</td>
                 <td className="py-2 text-right text-xs">
                   {!s.deneme ? (
-                    <span className="text-slate-500">girmedi</span>
+                    <span className="text-slate-400">girmedi</span>
                   ) : (
                     <span className="inline-flex items-center gap-2">
                       <span className={s.deneme.bitti ? 'text-emerald-300' : 'text-amber-300'}>{s.deneme.bitti ? 'bitirdi' : 'çözüyor'}</span>

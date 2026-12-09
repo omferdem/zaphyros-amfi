@@ -1,0 +1,29 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 19,
+      "ad": "anasayfada Ders kartı var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders satırı eklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "slayt akışı bağlantısı görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders perdesi açılır, kod ve karekod görünür",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

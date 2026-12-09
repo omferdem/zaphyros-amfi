@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.110.0 (9 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Anasayfada Zapoot, Oyunlar ve Quiz'in yanında "Ders" bölümü. Slayt, video ve soru adımlarından oluşan dersler burada kurulur; yoklama ve sınıf listesi gerekmez, öğrenci perdedeki karekod ya da kodla takma adıyla girer. "Ders ekle" ile ad yazılır, "Akışı düzenle" ile slayt ve sorular eklenir, "Başlat" ile perde açılır.
+
 ## v0.109.0 (9 Aralık 2026)
 Veritabanı: `0085_duraklatma_atis_penceresi.sql`.
 

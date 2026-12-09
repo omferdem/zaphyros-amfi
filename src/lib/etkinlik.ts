@@ -1,13 +1,14 @@
 import { supabase } from './supabase'
 import { sorulariEkle, sorulariGetir } from './akis'
 
-/** Anasayfadaki üç etkinlik bölümü. Her birinin soru bankası gizli bir derse bağlıdır. */
-export type EtkinlikBolumu = 'zapoot' | 'oyun' | 'quiz'
+/** Anasayfadaki dört etkinlik bölümü. Her birinin soru bankası gizli bir derse bağlıdır. */
+export type EtkinlikBolumu = 'zapoot' | 'oyun' | 'quiz' | 'ders'
 
 export const BOLUMLER: Record<EtkinlikBolumu, { ad: string; emoji: string; aciklama: string }> = {
   zapoot: { ad: 'Zapoot', emoji: '⚡', aciklama: 'Hızlı soru serileri: bireysel ya da önerilen oyun moduyla.' },
   oyun: { ad: 'Oyunlar', emoji: '🎮', aciklama: 'Ejderha, halat çekme, merdiven gibi sınıf oyunları.' },
   quiz: { ad: 'Quiz', emoji: '📝', aciklama: 'Süreli, ciddi quiz; öğrenci kodla girer, sonuç hocaya kalır.' },
+  ders: { ad: 'Ders', emoji: '📚', aciklama: 'Slayt, video ve sorulu ders; karekod ya da kodla girilir, sınıf listesi gerekmez.' },
 }
 
 /** Gizli etkinlik derslerinin dönem metni ve ders kodu öneki; Derslerim listelerinde gösterilmez. */

@@ -133,7 +133,7 @@ export default function Panel() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="Yoklamasız etkinlikler">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Yoklamasız etkinlikler">
         {(Object.keys(BOLUMLER) as EtkinlikBolumu[]).map((k) => (
           <Link
             key={k}
@@ -141,7 +141,7 @@ export default function Panel() {
             className="rounded-3xl border border-white/10 bg-gradient-to-br from-violet-600/40 to-pink-500/30 p-4 hover:from-violet-500/50 hover:to-pink-400/40 transition"
           >
             <div className="text-2xl font-extrabold">
-              <UiGorsel ad={k === 'oyun' ? 'oyunlar' : k} boyut={60} className="mr-2" /> {BOLUMLER[k].ad}
+              {k === 'ders' ? <span className="mr-2 inline-block w-[60px] text-center align-middle text-5xl leading-none" aria-hidden>📚</span> : <UiGorsel ad={k === 'oyun' ? 'oyunlar' : k} boyut={60} className="mr-2" />} {BOLUMLER[k].ad}
             </div>
             <p className="mt-1 text-xs text-slate-200">{BOLUMLER[k].aciklama}</p>
             <p className="mt-1 text-[11px] text-slate-300/80">Yoklamasız, kodla giriş</p>

@@ -245,7 +245,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
           ← Derslerim
         </Link>
         <h1 className="text-3xl font-extrabold">
-          <UiGorsel ad={bolum === 'oyun' ? 'oyunlar' : (bolum as 'zapoot' | 'quiz')} boyut={48} /> {b.ad}
+          {bolum === 'ders' ? <span aria-hidden>📚</span> : <UiGorsel ad={bolum === 'oyun' ? 'oyunlar' : (bolum as 'zapoot' | 'quiz')} boyut={48} />} {b.ad}
         </h1>
       </div>
       <p className="text-sm text-slate-300">
@@ -294,7 +294,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
         ) : satirlar.length === 0 ? (
           <div className="flex items-center gap-3">
             <UiGorsel ad="bos-liste" boyut={88} />
-            <p className="text-sm text-slate-400">Henüz etkinlik yok. Aşağıdan ekle; önce soru bankasına bir paket yüklemen gerekir.</p>
+            <p className="text-sm text-slate-400">{bolum === 'ders' ? 'Henüz ders yok. Aşağıdan bir ad yazıp ekle, sonra slaytlarını ve sorularını düzenle.' : 'Henüz etkinlik yok. Aşağıdan ekle; önce soru bankasına bir paket yüklemen gerekir.'}</p>
           </div>
         ) : (
           <ul className="space-y-2">
@@ -397,7 +397,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                   >
                     <option value="">Kopyala…</option>
                     {(Object.keys(BOLUMLER) as EtkinlikBolumu[])
-                      .filter((k) => k !== bolum)
+                      .filter((k) => k !== bolum && k !== 'ders')
                       .map((k) => (
                         <option key={k} value={k}>
                           → {BOLUMLER[k].ad}
@@ -416,7 +416,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
           </ul>
         )}
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        {bolum !== 'ders' && <div className="flex flex-wrap items-center gap-2 pt-1">
           <input className="giris-kutusu !w-56" placeholder="Yeni etkinlik adı (ör. Hafta 3 ısınma)" value={yeniAd} onChange={(e) => setYeniAd(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && ekle()} />
           <select className="giris-kutusu !w-auto text-sm max-w-56" value={yeniPaket} onChange={(e) => setYeniPaket(e.target.value)} aria-label="Yeni etkinliğin paketi">
             <option value="">Paket (sonra da seçilir)</option>
@@ -432,20 +432,20 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
           <button className="text-xs text-slate-400 hover:text-white px-2" onClick={yukle} title="Soru bankasına yeni paket yükledinse listeyi tazele">
             ↻ Paketleri yenile
           </button>
-        </div>
+        </div>}
         {!arsivde && (
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <input className="giris-kutusu !w-56" placeholder="Slaytlı etkinlik adı (ders gibi işlenir)" value={yeniAkisAd} onChange={(e) => setYeniAkisAd(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void akisliEtkinlikEkle()} />
+            <input className="giris-kutusu !w-56" placeholder={bolum === 'ders' ? 'Yeni ders adı (ör. Açık ders: Teodise)' : 'Slaytlı etkinlik adı (ders gibi işlenir)'} value={yeniAkisAd} onChange={(e) => setYeniAkisAd(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void akisliEtkinlikEkle()} />
             <button className="dugme-ikincil" disabled={!yeniAkisAd.trim() || !alan} onClick={() => void akisliEtkinlikEkle()} title="Slayt, video ve soru adımlarından oluşan bir akış kurar; yoklama aranmaz, kod ve karekodla girilir">
-              + Slaytlı etkinlik ekle
+              {bolum === 'ders' ? '+ Ders ekle' : '+ Slaytlı etkinlik ekle'}
             </button>
           </div>
         )}
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">{b.ad} soru bankası</h2>
-        <p className="text-sm text-slate-400">Bu bölümün soru paketleri. Etkinlik satırları buradaki paketlerden seçer.</p>
+        <h2 className="text-xl font-bold">{bolum === 'ders' ? 'Soru bankası' : `${b.ad} soru bankası`}</h2>
+        <p className="text-sm text-slate-400">{bolum === 'ders' ? 'Derslerine soru adımı eklerken kullanacağın paketler.' : 'Bu bölümün soru paketleri. Etkinlik satırları buradaki paketlerden seçer.'}</p>
         {alan && <SoruBankasi key={bankaSurum} icerikId={alan.icerikId} yuklendi={paketYuklendi} />}
       </section>
     </div>

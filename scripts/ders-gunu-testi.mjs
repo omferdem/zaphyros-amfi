@@ -681,6 +681,28 @@ const SENARYOLAR = {
     denetle('telefon yenilenince beceri aşaması doğru durumda döner', await gorunur(geri, 20000), await geri.first().getAttribute('data-denetim').catch(() => ''))
   },
 
+  // 19: anasayfadaki "Ders" bölümü: yoklamasız, kodla girilen slaytlı ders eklenir ve başlatılır
+  async 19() {
+    const s = await sahneKur('19')
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.goto(`${BASE}#/panel`)
+    const kart = p.locator('a[href$="/panel/etkinlik/ders"]')
+    denetle('anasayfada Ders kartı var', await gorunur(kart, 20000))
+    await p.screenshot({ path: join(CIKTI, '19-panel.png') })
+    await kart.click()
+    await p.getByPlaceholder(/Yeni ders adı/).fill('Açık ders denemesi')
+    await p.getByRole('button', { name: '+ Ders ekle' }).click()
+    denetle('ders satırı eklenir', await gorunur(p.getByLabel('Etkinlik adı').first(), 15000))
+    denetle('slayt akışı bağlantısı görünür', await gorunur(p.getByRole('link', { name: /Akışı düzenle/ }), 10000))
+    await p.screenshot({ path: join(CIKTI, '19-ders-bolumu.png') })
+    await p.getByRole('button', { name: /▶ Başlat/ }).first().click()
+    await p.getByRole('button', { name: 'Açık etkinliğe dön' }).click({ timeout: 3000 }).catch(() => {})
+    await p.waitForURL(/sahne/, { timeout: 20000 })
+    denetle('ders perdesi açılır, kod ve karekod görünür', await gorunur(p.getByText('Giriş kodu').first(), 20000))
+    await p.screenshot({ path: join(CIKTI, '19-ders-perdesi.png') })
+    void s
+  },
+
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)
   async 18() {
     const s = await sahneKur('18')

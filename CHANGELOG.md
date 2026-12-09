@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.106.0 (9 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Değişti
+- Akış önizlemesinde "Bu adımı dene" artık adım oklarının yanında. Bulunulan adım oyunsa "Hızlı prova" doğrudan o oyunu açar; değilse düğme "Oyunları izle" adını alır (akışın adımlarından bağımsızdır).
+- Soru süresi seçeneklerine 10 saniye eklendi (oyun sihirbazı ve perdedeki süre ayarı).
+
+### Düzeltildi
+- Hızlı provada sahnenin "Küçült" düğmesi görünmüyor; alttaki çubuğun düğmesi "Çubuğu gizle" oldu.
+- Hızlı prova açıkken Esc yalnız provayı kapatır, önizlemeden çıkarmaz.
+
 ## v0.105.0 (9 Aralık 2026)
 Veritabanı değişikliği yok.
 

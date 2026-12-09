@@ -61,7 +61,7 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
 
   const katman = useSahne('yardim')
   return (
-    <div {...katman} className="contents">
+    <div {...katman} className="contents onizleme-sahne">
       <SahneIcinde.Provider value>
         {sahne}
       </SahneIcinde.Provider>
@@ -135,8 +135,8 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
         <span className="text-xs tabular-nums text-slate-300">
           soru {k} / {TOPLAM}
         </span>
-        <button className="ikincil-buton !py-1 !px-2 text-xs" onClick={() => setAcik(false)} title="Çubuğu küçült, sahne tamamen görünsün">
-          ▾ Küçült
+        <button className="ikincil-buton !py-1 !px-2 text-xs" onClick={() => setAcik(false)} title="Çubuğu gizle, sahne tamamen görünsün">
+          ▾ Çubuğu gizle
         </button>
         <button className="tehlike-buton !py-1 !px-2 text-xs" onClick={kapat}>
           Kapat

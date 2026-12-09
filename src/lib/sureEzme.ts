@@ -2,7 +2,7 @@
 import { supabase } from './supabase'
 import { toastGoster } from './hocaToast'
 
-export const SURE_SECENEKLERI = [15, 20, 30, 45, 60, 90] as const
+export const SURE_SECENEKLERI = [10, 15, 20, 30, 45, 60, 90] as const
 export const SURE_OLAYI = 'amfi-sure-degisti'
 
 export interface SureDegisti {

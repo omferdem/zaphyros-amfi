@@ -97,6 +97,7 @@ export default function AkisOnizleme() {
 
   useEffect(() => {
     function tus(e: KeyboardEvent) {
+      if (prova) return
       if (yazidaMi(e.target) || (e.target as HTMLElement)?.tagName === 'SELECT') return
       const yon = adimTusu(e)
       if (yon) {
@@ -107,7 +108,7 @@ export default function AkisOnizleme() {
     }
     window.addEventListener('keydown', tus)
     return () => window.removeEventListener('keydown', tus)
-  }, [ileri, geri, gezin, donus])
+  }, [ileri, geri, gezin, donus, prova])
 
   if (akis === undefined) return <p className="p-6 text-slate-300">Yükleniyor…</p>
   if (akis === null) return <p className="p-6 text-slate-300">Akış bulunamadı.</p>
@@ -116,6 +117,7 @@ export default function AkisOnizleme() {
   const sunum = adim?.presentation_id ? sunumHaritasi.get(adim.presentation_id) : undefined
   const slaytMetni = slaytMetniniTemizle(sunum?.metinler[(adim?.sayfa_no ?? 1) - 1])
 
+  const adimOyunu = adim?.tur === 'oyun' && adim.ayar.oyun && adim.ayar.oyun !== 'takim' ? (adim.ayar.oyun as OyunAnahtari) : undefined
   const simAktif = canli && !!adim && etkilesimli(adim)
   const sure = adim ? simSuresi(adim, soru) : null
   const perde = adim && simAktif ? <SimPerde adim={adim} soru={soru} sim={sim} /> : adim ? <PerdeIcerigi adim={adim} soru={soru} cevapGoster={cevapGoster} belge={adim.presentation_id ? belgeler.get(adim.presentation_id) : undefined} /> : null
@@ -128,10 +130,9 @@ export default function AkisOnizleme() {
           {anaSayfadan ? '← Ana sayfa' : '← Düzenlemeye dön'}
         </Link>
         <h1 className="font-display font-extrabold text-lg flex-1 min-w-0 truncate">👁 Önizleme: {akis.ad}</h1>
-        <button className="ikincil-buton !py-1.5 text-sm" onClick={() => setProva(true)} title="Sahte öğrencilerle bir oyunu baştan sona izle (sunucuya bağlanmaz)">
-          🧪 Hızlı prova
+        <button className="ikincil-buton !py-1.5 text-sm" onClick={() => setProva(true)} title={adimOyunu ? 'Bu adımdaki oyunu örnek öğrencilerle baştan sona izle (sunucuya bağlanmaz)' : 'Oyunları örnek öğrencilerle izle; bu akışın adımlarından bağımsızdır'}>
+          {adimOyunu ? `🧪 Hızlı prova: ${OYUNLAR[adimOyunu]?.ad ?? 'oyun'}` : '🎮 Oyunları izle'}
         </button>
-        {adim && adim.tur !== 'yoklama' && <DeneDugmesi akisId={akisId} adimId={adim.id} />}
         <div className="flex rounded-xl overflow-hidden border border-white/10" role="group" aria-label="Görünüm">
           {(
             [
@@ -181,6 +182,7 @@ export default function AkisOnizleme() {
               <button className="ikincil-buton !py-1.5" onClick={ileri} disabled={i >= adimlar.length - 1} aria-label="Sonraki adım">
                 ▶
               </button>
+              {adim && adim.tur !== 'yoklama' && <DeneDugmesi akisId={akisId} adimId={adim.id} />}
               <span className="text-xs text-slate-400">{adim ? etiketAdi(adim) : ''} · ok tuşları ve boşluk da çalışır</span>
               {adim && etkilesimli(adim) && (
                 <label className="ml-auto text-xs flex items-center gap-1.5">
@@ -229,7 +231,7 @@ export default function AkisOnizleme() {
           </section>
         </div>
       )}
-      {prova && <OyunProvasi kapat={() => setProva(false)} />}
+      {prova && <OyunProvasi baslangic={adimOyunu} kapat={() => setProva(false)} />}
     </main>
   )
 }

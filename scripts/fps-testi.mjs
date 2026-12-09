@@ -63,7 +63,7 @@ try {
       await ac.or(sayilar).first().waitFor({ timeout: 20000 })
       if (await ac.isVisible()) await ac.click({ force: true })
       await sayilar.getByRole('button', { name: String(n), exact: true }).click({ force: true })
-      await sayfa.getByRole('button', { name: '▾ Küçült' }).click({ force: true })
+      await sayfa.getByRole('button', { name: '▾ Çubuğu gizle' }).click({ force: true })
       if (CPU > 1) {
         const cdp = await baglam.newCDPSession(sayfa)
         await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU })

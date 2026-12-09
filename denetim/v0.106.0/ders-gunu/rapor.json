@@ -1,0 +1,197 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 12,
+      "ad": "hazırlık kontrolü: sunucu ve canlı bağlantı tamam, öğrenci ve paket sayılır",
+      "gecti": true,
+      "not": "🩺 Hazırlık kontrolü | Ders yapılabilir; sarı satırlara bak. | Kapat | Sunucu bağlantısı: Veritabanı yanıt veriyor. | Canlı bağlantı: Telefonlar perdeyi anında izleyebilir. | Ses: Ses ve müzik kapalı. İstersen sahnedeki menüden aç. | Tam ekran: Bu tarayıcı destekliyor. | TEST-BOT Gun 12: 4 öğrenci, 1 soru paketi. Açık dersin kodu 805230."
+    },
+    {
+      "senaryo": 12,
+      "ad": "yeni tarayıcıda ses ve müzik kapalı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "ana sayfada \"Demo / prova\" içerik akışlarını listeler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "seçilen akış önizlemede açılır (oyunları izle ve adımı dene)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "hızlı provada sahnenin \"Küçült\" düğmesi görünmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "Esc yalnız provayı kapatır, önizlemede kalınır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "önizlemeden ana sayfaya dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "soru açılınca 3-2-1 çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "lider değişince bant çıkar",
+      "gecti": true,
+      "not": "🚀 Sanal 2 oyunda öne geçti"
+    },
+    {
+      "senaryo": 12,
+      "ad": "son soruda FİNAL yazısı çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "podyumdan önce gerilim anı çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "gerilim kalkar, podyum görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "podyumda yetenek + soru toplamı yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "iki ayrı sıralama var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "finalde sıralamanın ilk onu görünür",
+      "gecti": true,
+      "not": "10 satır"
+    },
+    {
+      "senaryo": 12,
+      "ad": "turbo puanı toplamda soru puanına eklenir",
+      "gecti": true,
+      "not": "1. Sanal 2 8208 + 833 9041"
+    },
+    {
+      "senaryo": 12,
+      "ad": "\"Tümünü göster\" herkesi gösterir",
+      "gecti": true,
+      "not": "14 satır"
+    },
+    {
+      "senaryo": 12,
+      "ad": "1366x768: uzun listede \"Tamam\" ekranda kalır",
+      "gecti": true,
+      "not": "alt kenar 752"
+    },
+    {
+      "senaryo": 12,
+      "ad": "kapatılan final kendiliğinden geri gelmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "telefonda sıra yetenek + soru toplamına göre yazar",
+      "gecti": true,
+      "not": "ZAPHYROS |  | Deneme Ö. |  | soruda 3. · 0 puan · 0 doğru |  | TEST-BOT Gun 12 |  | Gün 12 |  | Deneme Ö. olarak girdin | Ben değilim |  | SORU 6 / 6 · HIZLI YARIŞMA🔥 FİNAL TURU ×2 PUAN | Gün sorusu 1? | YANLIŞ SEÇİM · DOĞRU: C |  | +0 puan |  | Toplam puanın | 0 |  | 🚀 Bu soruda turbo hakkın yok."
+    },
+    {
+      "senaryo": 13,
+      "ad": "ArrowRight 2. adıma götürür",
+      "gecti": true,
+      "not": "adım 2"
+    },
+    {
+      "senaryo": 13,
+      "ad": "ArrowLeft 1. adıma götürür",
+      "gecti": true,
+      "not": "adım 1"
+    },
+    {
+      "senaryo": 13,
+      "ad": "PageDown 2. adıma götürür",
+      "gecti": true,
+      "not": "adım 2"
+    },
+    {
+      "senaryo": 13,
+      "ad": "PageUp 1. adıma götürür",
+      "gecti": true,
+      "not": "adım 1"
+    },
+    {
+      "senaryo": 13,
+      "ad": "Space 2. adıma götürür",
+      "gecti": true,
+      "not": "adım 2"
+    },
+    {
+      "senaryo": 13,
+      "ad": "ArrowLeft 1. adıma götürür",
+      "gecti": true,
+      "not": "adım 1"
+    },
+    {
+      "senaryo": 13,
+      "ad": "videoya tıkladıktan sonra kumanda çalışır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "oyun lobisinde ileri tuşu oyundan çıkarmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada PageDown 2. adıma götürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada PageUp 1. adıma götürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada ArrowDown 2. adıma götürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada ArrowUp 1. adıma götürür",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

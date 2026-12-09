@@ -258,8 +258,8 @@ h1, h2, h3, .baslik {
   padding: 0.5rem 1.05rem;
   font-size: 0.875rem;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   transition: transform 0.15s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.15s, border-color 0.15s;
 }
 .ikincil-buton:hover:not(:disabled) {

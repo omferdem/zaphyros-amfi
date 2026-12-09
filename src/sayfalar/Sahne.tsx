@@ -443,6 +443,32 @@ export default function Sahne() {
     return () => clearInterval(t)
   }, [etkinlikOturumu, oturum?.bitti, gelenleriYukle])
 
+  // Yoklamasız derste de lobide katılanlar takma adlarıyla görünür (numarayla ya da kodla girenler); yoklama sayımına karışmaz
+  const [lobiOyunculari, setLobiOyunculari] = useState<string[]>([])
+  const lobiAcik = !!lobi || !!quizLobi
+  useEffect(() => {
+    if (!lobiAcik || etkinlikOturumu || oturum?.bitti) return
+    const cek = () =>
+      void supabase
+        .from('session_players')
+        .select('takma_ad')
+        .eq('session_id', oturumId)
+        .limit(1000)
+        .then(({ data }) => {
+          const l = ((data ?? []) as { takma_ad: string }[]).map((r) => r.takma_ad)
+          setLobiOyunculari((e) => (e.join('|') === l.join('|') ? e : l))
+        })
+    cek()
+    const t = setInterval(cek, 3000)
+    return () => clearInterval(t)
+  }, [lobiAcik, etkinlikOturumu, oturum?.bitti, oturumId])
+  const lobiAdlari = useMemo(() => {
+    const adlar = gelenler.map((g) => g.ad).filter(Boolean)
+    if (etkinlikOturumu) return adlar
+    const goruldu = new Set(adlar.map((a) => a.toLocaleLowerCase('tr')))
+    return [...adlar, ...lobiOyunculari.filter((a) => !goruldu.has(a.toLocaleLowerCase('tr')))]
+  }, [gelenler, lobiOyunculari, etkinlikOturumu])
+
   const bekleyen = useRef<ReturnType<typeof setTimeout> | null>(null)
   const yoklamaAcikRef = useRef(false)
   yoklamaAcikRef.current = !!oturum?.yoklama_acik
@@ -1356,7 +1382,7 @@ export default function Sahne() {
           soruSayisi={quizLobi.adet ?? 0}
           sureDk={quizLobi.sure || null}
           cevrimici={cevrimici}
-          adlar={gelenler.map((g) => g.ad).filter(Boolean)}
+          adlar={lobiAdlari}
           kod={kod ? kodBicimle(kod) : null}
           adres={kisaAdres()}
           girisAdresi={kod ? girisAdresi(kod) : undefined}
@@ -1378,7 +1404,7 @@ export default function Sahne() {
           soruSayisi={lobi.sayi}
           sureDk={lobi.sureDk}
           cevrimici={cevrimici}
-          adlar={gelenler.map((g) => g.ad).filter(Boolean)}
+          adlar={lobiAdlari}
           kod={kod ? kodBicimle(kod) : null}
           adres={kisaAdres()}
           girisAdresi={kod ? girisAdresi(kod) : undefined}

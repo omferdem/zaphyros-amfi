@@ -3,7 +3,7 @@ import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { sahteOyuncular } from '../lib/oyunMotoru'
 import { oyunSahnesiUret } from './OyunOnizleme'
 import { SahneIcinde, useSahne } from '../lib/katmanlar'
-import { Lobi } from './LobiFinal'
+import { Lobi, takimliMi } from './LobiFinal'
 import { kisaAdres } from '../lib/adres'
 
 const TOPLAM = 20
@@ -86,7 +86,8 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
             key={oyun}
             oturumId=""
             mod={oyun}
-            takimliAyar={false}
+            takimliAyar={takimliMi(oyun)}
+            ornekTakimSayisi={takimliMi(oyun) ? 3 : undefined}
             paketAdi="Örnek lobi (kod ve karekod gerçek değil)"
             soruSayisi={TOPLAM}
             sureDk={null}

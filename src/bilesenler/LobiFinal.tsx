@@ -3,7 +3,7 @@ import { zombiGoster } from '../lib/zombiGoster'
 import GirisEkrani, { Katilanlar } from './GirisEkrani'
 import QRCode from 'qrcode'
 import { TAKIMLAR, takimBilgisi } from '../lib/takim'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { GRUPLU_OYUNLAR } from '../lib/oyunAc'
 import { ilkAd } from '../lib/oyunMotoru'
@@ -46,7 +46,10 @@ export function Lobi({
   basla,
   iptal,
   ayarlar,
+  ornekTakimSayisi,
 }: {
+  /** Hızlı prova: sunucu yok; verilirse adlar bu sayıda örnek takıma bölünür */
+  ornekTakimSayisi?: number
   /** Ders dışı etkinlik: oyuncu gelmeden başlamaz, bekleme müziği çalar. Verilmezse karekodlu lobi etkinlik sayılır */
   etkinlikMi?: boolean
   oturumId: string
@@ -89,7 +92,17 @@ export function Lobi({
   const baslaRef = useRef(basla)
   baslaRef.current = basla
 
+  /** Prova lobisi: katılanlar sırayla ya da karıştırılarak örnek takımlara dağıtılır */
+  const [ornekKaristir, setOrnekKaristir] = useState(0)
+  const ornekTakimlar = useMemo(() => {
+    if (!ornekTakimSayisi) return null
+    const sira = adlar.map((ad, i) => ({ ad, k: ornekKaristir ? Math.sin((i + 1) * 12.9898 + ornekKaristir * 78.233) : i }))
+    if (ornekKaristir) sira.sort((a, b) => a.k - b.k)
+    return Array.from({ length: ornekTakimSayisi }, (_, t) => ({ takim: t + 1, adlar: sira.filter((_, i) => i % ornekTakimSayisi === t).map((x) => x.ad) }))
+  }, [ornekTakimSayisi, adlar, ornekKaristir])
+
   async function yukle() {
+    if (ornekTakimSayisi) return
     const [l, g] = await Promise.all([
       supabase.rpc('takim_listesi', { p_session: oturumId, p_anahtar: null }),
       supabase.rpc('takim_goster', { p_session: oturumId, p_anahtar: null }),
@@ -131,6 +144,10 @@ export function Lobi({
   }, [sayim])
 
   async function dagit(yontem: 'dengele' | 'rastgele') {
+    if (ornekTakimSayisi) {
+      setOrnekKaristir(yontem === 'rastgele' ? Date.now() % 997 + 1 : 0)
+      return
+    }
     await supabase.rpc('takim_dagit', {
       p_session: oturumId,
       p_anahtar: null,
@@ -142,11 +159,12 @@ export function Lobi({
 
   // Geri sayımda tek cümlelik kural: öğrenci ne yapacağını bilsin
   const kuralCumlesi = mod ? OYUNLAR[mod].kural : 'Telefonundan cevap ver; ne kadar hızlı ve doğru bilirsen o kadar çok puan alırsın.'
-  const takimSutunlari = Array.from({ length: takimSayisi }, (_, i) => ({
+  const gorunenTakimlar = ornekTakimlar ?? takimlar
+  const takimSutunlari = Array.from({ length: ornekTakimlar ? ornekTakimlar.length : takimSayisi }, (_, i) => ({
     takim: i + 1,
-    adlar: takimlar.find((t) => t.takim === i + 1)?.adlar ?? [],
+    adlar: gorunenTakimlar.find((t) => t.takim === i + 1)?.adlar ?? [],
   }))
-  const toplamUye = takimlar.reduce((a, t) => a + t.adlar.length, 0)
+  const toplamUye = gorunenTakimlar.reduce((a, t) => a + t.adlar.length, 0)
   // Derste de etkinlikte de lobide karekod ve kod görünür: yoklamasız derste öğrenci ancak buradan katılır
   const etkinlik = etkinlikMi ?? !!girisAdresi
   // Etkinlikte yalnız takma adını yazmış olanlar katılımcıdır: sayfayı açıp henüz ad yazmayan sayılmaz
@@ -155,7 +173,7 @@ export function Lobi({
   const baslayabilir = !etkinlik || katilanSayisi > 0
   baslayabilirRef.current = baslayabilir
   // takim_listesi adları sunucuda kısaltılmış olabilir; takma adlar etkinlikte olduğu gibi döner
-  const takimdakiler = new Set(takimlar.flatMap((t) => t.adlar))
+  const takimdakiler = new Set(gorunenTakimlar.flatMap((t) => t.adlar))
   const takimsizlar = adlar.filter((ad) => !takimdakiler.has(ad))
   const takimKatilim = takimli ? (
             <div
@@ -201,7 +219,7 @@ export function Lobi({
     <div
       {...katman}
       className="perde-alan z-50 bg-slate-950 flex flex-col items-center justify-center p-6 gap-6 overflow-y-auto"
-      style={{ backgroundImage: `linear-gradient(rgba(2,6,23,0.78), rgba(2,6,23,0.88)), url("${gorselAdresi('ui-arka-lobi.webp')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+      style={{ backgroundImage: `linear-gradient(rgba(2,6,23,0.6), rgba(2,6,23,0.76)), url("${gorselAdresi('ui-arka-lobi.webp')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
     >
       {sayim !== null ? (
         <div className="text-center space-y-6 max-w-2xl">
@@ -256,8 +274,8 @@ export function Lobi({
                 ) : etkinlik ? (
                   <Katilanlar baslik="Katılanlar" simgeli sayi={katilanSayisi} adlar={adlar} />
                 ) : (
-                  // Derste yoklama alınmadıysa adı bilinmeyen katılımcılar da yüz olarak görünür
-                  takimKatilim
+                  // Derste yoklama alınmadıysa katılanlar yüzleri ve takma adlarıyla görünür
+                  <Katilanlar baslik="Katılanlar" simgeli sayi={katilanSayisi} adlar={adlar} />
                 )
               }
             />

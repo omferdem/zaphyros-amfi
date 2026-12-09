@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.113.0 (10 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Yoklamasız derste lobide katılanlar yüzleri ve takma adlarıyla görünür.
+- Hızlı provada takımlı oyunların (halat vb.) lobisinde takım sütunları ve "dengele/rastgele dağıt" düğmeleri çalışır.
+
+### Değişti
+- Sahne ekranları ve lobi arka planı bir tık açıldı; ikincil düğmeler daha belirgin.
+
 ## v0.112.0 (9 Aralık 2026)
 Veritabanı değişikliği yok.
 

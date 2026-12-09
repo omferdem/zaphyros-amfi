@@ -1,0 +1,23 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 14,
+      "ad": "sahnede takım puanının ne olduğu yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 14,
+      "ad": "yan tabloda takım toplamı üye başı yetenek + soru",
+      "gecti": true,
+      "not": "tablo {\"1\":1115,\"2\":1587} beklenen {\"1\":1115,\"2\":1587}"
+    },
+    {
+      "senaryo": 14,
+      "ad": "finalde takımlar yetenek + soru ile sıralanır",
+      "gecti": true,
+      "not": "1.  Mavi üye başı yetenek + soru 1587 | 2.  Kırmızı üye başı yetenek + soru 1115"
+    }
+  ],
+  "sayfaHatalari": []
+}

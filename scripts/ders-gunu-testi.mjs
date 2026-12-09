@@ -257,6 +257,7 @@ const SENARYOLAR = {
     const kod = await kodAl(s.id)
     await telefonKatil(kod, '901')
     denetle('katılan öğrenci lobide görünür', await gorunur(perde.getByText('1 öğrenci katıldı'), 20000))
+    denetle('katılan öğrenci lobide yüzü ve takma adıyla görünür', await gorunur(perde.locator('li [data-avatar]').first(), 15000))
     await perde.screenshot({ path: join(CIKTI, '16-ders-lobisi.png') })
     const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
     const kumanda = await sayfaAc(390, 844)
@@ -730,6 +731,22 @@ const SENARYOLAR = {
     } finally {
       for (const d of gecici) fs.rmSync(`${dizin}/${d}`, { force: true })
     }
+  },
+
+  // 21: hızlı provada takımlı oyunun lobisinde takım sütunları
+  async 21() {
+    const s = await sahneKur('21')
+    const panel = await sayfaAc(1366, 768, { girisli: true })
+    await panel.goto(`${BASE}#/panel`)
+    await panel.getByRole('button', { name: /Demo \/ prova/ }).click({ timeout: 15000 })
+    await panel.locator('[data-denetim="demo-secici"]').locator(`a[href*="${s.akis.id}"]`).click({ timeout: 15000 })
+    await panel.getByRole('button', { name: /Oyunları izle/ }).click({ timeout: 15000 })
+    await panel.locator('[data-denetim="prova-kapat"]').waitFor({ timeout: 10000 })
+    await panel.getByRole('button', { name: /Prova denetimlerini aç|🧪 Prova/ }).first().click({ timeout: 15000 })
+    await panel.getByRole('button', { name: /Halat/ }).first().click({ timeout: 15000 })
+    await bekle(6000)
+    denetle('prova lobisinde takım sütunları ve üyeler görünür', await gorunur(panel.getByText(/[1-9][0-9]* kişi takımını seçti/), 20000))
+    await panel.screenshot({ path: join(CIKTI, '21-prova-takim-lobisi.png') })
   },
 
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)

@@ -52,7 +52,7 @@ export function useOyunOnYukle(oyun: OyunAnahtari | null, etkin = true): void {
 
 /** Arka plan görselli CSS stili; dosya yoksa yalnızca verilen yedek zemin görünür. */
 export function arkaPlan(ad: string, yedek = 'linear-gradient(135deg, #0b1030, #1a1450)'): React.CSSProperties {
-  return { backgroundImage: `linear-gradient(rgba(7,10,31,0.25), rgba(7,10,31,0.55)), url("${gorselAdresi(ad)}"), ${yedek}`, backgroundSize: 'cover', backgroundPosition: 'center' }
+  return { backgroundImage: `linear-gradient(rgba(7,10,31,0.12), rgba(7,10,31,0.4)), url("${gorselAdresi(ad)}"), ${yedek}`, backgroundSize: 'cover', backgroundPosition: 'center' }
 }
 
 /**

@@ -681,6 +681,35 @@ const SENARYOLAR = {
     denetle('telefon yenilenince beceri aşaması doğru durumda döner', await gorunur(geri, 20000), await geri.first().getAttribute('data-denetim').catch(() => ''))
   },
 
+  // 18: duraklatma atış penceresini de dondurur (ejderha atışı)
+  async 18() {
+    const s = await sahneKur('18')
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    const t = await telefonKatil(await kodAl(s.id), '901')
+    await oyunBaslat(s, 'ejderha')
+    await t.getByRole('radio').filter({ hasText: 'Doğru' }).first().click({ timeout: 20000 })
+    await bekle(1500)
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    const atis = t.locator('[data-denetim="ejderha-atis"]')
+    denetle('atış ekranı açılır', await gorunur(atis, 20000))
+    const sayac = atis.locator('p', { hasText: /^\d+s$/ }).first()
+    await bekle(1500)
+    const once = Number((await sayac.textContent()).replace(/\D/g, ''))
+    tamam(await hoca.rpc('oyun_duraklat', { p_session: s.id, p_dur: true }))
+    denetle('duraklamada atış ekranı kapanır, not görünür', await gorunur(t.locator('[data-denetim="atis-durdu"]'), 15000))
+    await bekle(6000)
+    tamam(await hoca.rpc('oyun_duraklat', { p_session: s.id, p_dur: false }))
+    denetle('devamda atış ekranı geri gelir', await gorunur(atis, 15000))
+    const sonra = Number((await sayac.textContent()).replace(/\D/g, ''))
+    denetle('atış süresi duraklamada akmadı', once - sonra <= 1, `${once}s -> ${sonra}s`)
+    await bekle(1500)
+    await atis.getByRole("button", { name: /OK AT/ }).click()
+    await bekle(2500)
+    denetle('devamdan sonra atış kabul edilir', await gorunur(t.locator('[data-denetim="ejderha-sonuc"]'), 15000))
+  },
+
   async 4() {
     const s = await sahneKur('4')
     await yaz(s.id, { aktif_adim: s.adimlar[1].id })

@@ -1,0 +1,209 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 15,
+      "ad": "ilk kalpte hoca sevinir",
+      "gecti": true,
+      "not": "gulumse"
+    },
+    {
+      "senaryo": 15,
+      "ad": "üç kalpte coşar",
+      "gecti": true,
+      "not": "ziplar"
+    },
+    {
+      "senaryo": 15,
+      "ad": "kalp hocaya varınca etrafa kalp saçılır ve sevinç sürüyordur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "sonra sakinleşir",
+      "gecti": true,
+      "not": "sakin"
+    },
+    {
+      "senaryo": 15,
+      "ad": "👏 gelince hoca karşılık verir (selam)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "🤔 gelince hoca karşılık verir (dusun)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "😂 gelince hoca karşılık verir (gul)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "😮 gelince hoca karşılık verir (saskin)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "👍 gelince hoca karşılık verir (onay)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "soru açıkken çiçek sahnesi bekler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "100. kalpte hoca ortada çiçek sunar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "sahne kendiliğinden kapanır, küçük hoca döner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "aynı derste ikinci kez açılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 15,
+      "ad": "oyun sırasında sevinen hoca öne çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "ders lobisinde karekod ve kod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "lobide soru henüz açılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "katılan öğrenci lobide görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "kumandadan Sonraki lobiden oyuna geçirir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "P tuşu perdede duraklatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "telefonda \"Hocan duraklattı\" yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "telefon sayacı durur",
+      "gecti": true,
+      "not": "88s"
+    },
+    {
+      "senaryo": 17,
+      "ad": "duraklamada şıklar kapalıdır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "kumandadan Devam perdeyi sürdürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "devam edince telefon sayacı akar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "devam edince cevap alınır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "kalan süreden uzun duraklama soruyu kapatmaz",
+      "gecti": true,
+      "not": "{\"duraklarken\":{\"soru_durum\":\"acik\",\"duraklatildi\":\"2026-12-09T15:44:45.339889+00:00\"},\"beklerken\":{\"soru_durum\":\"acik\",\"duraklatildi\":\"2026-12-09T15:44:45.339889+00:00\"},\"sonra\":{\"soru_durum\":\"acik\",\"duraklatildi\":null}}"
+    },
+    {
+      "senaryo": 17,
+      "ad": "quiz ekranında \"Hocan duraklattı\" yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "quiz süresi durur",
+      "gecti": true,
+      "not": "4:57"
+    },
+    {
+      "senaryo": 17,
+      "ad": "quiz devam eder",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 18,
+      "ad": "atış ekranı açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 18,
+      "ad": "duraklamada atış ekranı kapanır, not görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 18,
+      "ad": "devamda atış ekranı geri gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 18,
+      "ad": "atış süresi duraklamada akmadı",
+      "gecti": true,
+      "not": "11s -> 11s"
+    },
+    {
+      "senaryo": 18,
+      "ad": "devamdan sonra atış kabul edilir",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

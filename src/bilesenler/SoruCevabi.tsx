@@ -24,6 +24,7 @@ import { takimBilgisi } from '../lib/takim'
 import { titresimAcikMi, titresimAyarla, titret } from '../lib/titresim'
 import { PUANIM_OLAYI } from '../lib/yoklamaAraligi'
 import { ENERJIM_OLAYI, SONUC_YAYILIMI, telefonSonucu } from '../lib/telefonSonucu'
+import { useAtisSaati } from '../lib/atisSaati'
 
 type SoruAdimi = NonNullable<DersDurumu['adim']>
 
@@ -90,6 +91,7 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
     return Number.isFinite(t) && t > 0 ? t : null
   })
   const durakladi = !!adim.duraklatildi
+  useAtisSaati(durakladi)
   const [kalan, kalanKur] = useSayac(durakladi, adim.kalan_ms)
 
   useEffect(() => {
@@ -314,13 +316,13 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
       {sonucta && sonucum && (
         <HakAni goster={!!atis?.mod && sonucum.dogru === true && !atis.dur} hamle={atis?.mod === 'kavga' || atis?.mod === 'kale'}>
           {/* Yalnız oynanan oyunun atış ekranı sunucuya sorar; oyun bilinemiyorsa hepsi sorar */}
-          {sonucum.cevapladi && acilsin(atis, ['okculuk', 'dart']) && <HedefAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />}
-          {acilsin(atis, ['nisan']) && <NisanAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.cevapladi && sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur} />}
-          {sonucum.cevapladi && acilsin(atis, ['kavga']) && <KavgaHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur} />}
-          {sonucum.cevapladi && acilsin(atis, ['kale']) && <KaleHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur} />}
-          {sonucum.cevapladi && acilsin(atis, ['ejderha']) && <EjderhaAtisi oturum={oturum} durduruldu={!!atis?.dur} />}
-          {sonucum.cevapladi && acilsin(atis, ['roket']) && <RoketTurbo oturum={oturum} durduruldu={!!atis?.dur} />}
-          {sonucum.cevapladi && atis?.zombiBeceri && <ZombiBecerisi oturum={oturum} />}
+          {sonucum.cevapladi && acilsin(atis, ['okculuk', 'dart']) && <HedefAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur || durakladi} />}
+          {acilsin(atis, ['nisan']) && <NisanAtisi oturum={oturum} kaydet={!numarali} soruPuani={sonucum.cevapladi && sonucum.dogru ? (sonucum.puan ?? 0) : 0} durduruldu={!!atis?.dur || durakladi} />}
+          {sonucum.cevapladi && acilsin(atis, ['kavga']) && <KavgaHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur || durakladi} />}
+          {sonucum.cevapladi && acilsin(atis, ['kale']) && <KaleHamlesi oturum={oturum} kaydet={!numarali} durduruldu={!!atis?.dur || durakladi} />}
+          {sonucum.cevapladi && acilsin(atis, ['ejderha']) && <EjderhaAtisi oturum={oturum} durduruldu={!!atis?.dur || durakladi} />}
+          {sonucum.cevapladi && acilsin(atis, ['roket']) && <RoketTurbo oturum={oturum} durduruldu={!!atis?.dur || durakladi} />}
+          {sonucum.cevapladi && atis?.zombiBeceri && <ZombiBecerisi oturum={oturum} durduruldu={durakladi} />}
         </HakAni>
       )}
 

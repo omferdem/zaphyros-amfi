@@ -8,6 +8,7 @@ import { titret } from '../lib/titresim'
 import { TakimAmblemi } from './UiGorsel'
 import FazSeridi from './FazSeridi'
 import { useBeceriKaydi } from '../lib/beceriKaydi'
+import { atisZamani } from '../lib/atisSaati'
 
 interface Hak {
   hata?: string
@@ -63,7 +64,7 @@ export default function KavgaHamlesi({ oturum, kaydet = false, durduruldu = fals
         gonderildi.current = true
         return setD({ asama: 'sonuc', hamle: v.hamle, hedef: v.hedef, kalkis: false, otomatik: false })
       }
-      setD({ asama: 'secim', takim: v.takim, sayi: v.takim_sayisi, teselli: !!v.teselli, sifir: performance.now() - (v.gecen_ms ?? 0) })
+      setD({ asama: 'secim', takim: v.takim, sayi: v.takim_sayisi, teselli: !!v.teselli, sifir: atisZamani() - (v.gecen_ms ?? 0) })
     })
     return () => {
       iptal = true
@@ -107,8 +108,8 @@ export default function KavgaHamlesi({ oturum, kaydet = false, durduruldu = fals
   }
   useEffect(() => {
     if (!secim) return
-    const t = setInterval(() => setMs(performance.now() - secim.sifir), 100)
-    const son = setTimeout(() => otomatikRef.current(), Math.max(0, OTOMATIK_ANI - (performance.now() - secim.sifir)))
+    const t = setInterval(() => setMs(atisZamani() - secim.sifir), 100)
+    const son = setTimeout(() => otomatikRef.current(), Math.max(0, OTOMATIK_ANI - (atisZamani() - secim.sifir)))
     return () => {
       clearInterval(t)
       clearTimeout(son)

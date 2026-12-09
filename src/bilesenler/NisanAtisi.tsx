@@ -8,6 +8,7 @@ import NisanHedefiCizimi from './NisanHedefiCizimi'
 import FazSeridi from './FazSeridi'
 import { gorselAdresi } from './Gorsel'
 import { useBeceriKaydi } from '../lib/beceriKaydi'
+import { atisZamani } from '../lib/atisSaati'
 
 interface Atis {
   ms: number
@@ -91,7 +92,7 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
       }
       const zorluk = nisanZorlugu(v.zorluk)
       const sureMs = typeof v.sure_ms === 'number' && v.sure_ms > 0 ? v.sure_ms : nisanSuresi(zorluk)
-      setD({ asama: 'nisan', tohum: v.tohum, mermi: v.mermi, teselli: !!v.teselli, sifir: performance.now() - (v.gecen_ms ?? 0), zorluk, sureMs })
+      setD({ asama: 'nisan', tohum: v.tohum, mermi: v.mermi, teselli: !!v.teselli, sifir: atisZamani() - (v.gecen_ms ?? 0), zorluk, sureMs })
     })
     return () => {
       iptal = true
@@ -123,8 +124,8 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
   const ates = useCallback(
     (otomatik: boolean) => {
       if (!acik || bitti.current) return
-      const gecen = Math.min(acik.sureMs, Math.round(performance.now() - acik.sifir))
-      const s = nisanSallantisi(gecen, tutus.current ? performance.now() - tutus.current.an : 0, acik.zorluk)
+      const gecen = Math.min(acik.sureMs, Math.round(atisZamani() - acik.sifir))
+      const s = nisanSallantisi(gecen, tutus.current ? atisZamani() - tutus.current.an : 0, acik.zorluk)
       const x = Math.round(sinirla(konum.current.x + s.x, NISAN_EN) * 100) / 100
       const y = Math.round(sinirla(konum.current.y + s.y, NISAN_BOY) * 100) / 100
       const vurulan = atislar.current.flatMap((a) => (a.hedef === null ? [] : [a.hedef]))
@@ -146,7 +147,7 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
     let kare = 0
     const don = () => {
       if (bitti.current) return
-      const gecen = performance.now() - acik.sifir
+      const gecen = atisZamani() - acik.sifir
       if (gecen >= acik.sureMs) {
         if (atislar.current.length === 0) ates(true)
         if (!bitti.current) {
@@ -170,7 +171,7 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
     } catch {
       /* desteklenmiyor */
     }
-    tutus.current = { an: performance.now(), px: e.clientX, py: e.clientY, id: e.pointerId }
+    tutus.current = { an: atisZamani(), px: e.clientX, py: e.clientY, id: e.pointerId }
   }
   function surukle(e: React.PointerEvent<HTMLDivElement>) {
     const t = tutus.current
@@ -186,7 +187,7 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
   function birak(e: React.PointerEvent<HTMLDivElement>) {
     const t = tutus.current
     if (!t || t.id !== e.pointerId) return
-    if (performance.now() - t.an >= EN_KISA_TUTUS) ates(false)
+    if (atisZamani() - t.an >= EN_KISA_TUTUS) ates(false)
     tutus.current = null
   }
 
@@ -224,7 +225,7 @@ export default function NisanAtisi({ oturum, kaydet = false, soruPuani = null, d
     )
   }
 
-  const tutulan = tutus.current ? performance.now() - tutus.current.an : 0
+  const tutulan = tutus.current ? atisZamani() - tutus.current.an : 0
   const s = nisanSallantisi(ms, tutulan, d.zorluk)
   const mx = sinirla(nisan.x + s.x, NISAN_EN)
   const my = sinirla(nisan.y + s.y, NISAN_BOY)

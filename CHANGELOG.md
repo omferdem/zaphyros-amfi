@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.109.0 (9 Aralık 2026)
+Veritabanı: `0085_duraklatma_atis_penceresi.sql`.
+
+### Eklendi
+- Duraklatma atış ve hamle pencerelerini de dondurur (ejderha, roket, zombi becerisi, okçuluk, dart, nişan, kale, kavga). Telefonda atış ekranı kapanır, devam edince geri gelir ve süre kaldığı yerden sürer. Sunucu tarafında açık atışların başlangıcı duraklama süresi kadar ileri alınır.
+
+### Bilinen sınır
+- Duraklama sırasında telefon sayfası yenilenirse atış saati o öğrencide bir an şaşabilir; devamdan sonraki ilk atış sunucu saatine göre sayılır.
+
 ## v0.108.0 (9 Aralık 2026)
 Veritabanı: `0084_duraklatma.sql` (Supabase MCP apply_migration ile uygulandı).
 

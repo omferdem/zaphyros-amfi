@@ -25,6 +25,7 @@ import { titret } from '../lib/titresim'
 import { TakimAmblemi } from './UiGorsel'
 import FazSeridi from './FazSeridi'
 import { useBeceriKaydi } from '../lib/beceriKaydi'
+import { atisZamani } from '../lib/atisSaati'
 
 interface Hak {
   hata?: string
@@ -102,7 +103,7 @@ export default function KaleHamlesi({
         gonderildi.current = true
         return setD({ asama: 'sonuc', hamle: v.hamle, hedef: v.hedef, guc: v.guc ?? 70, direnis: false, otomatik: false })
       }
-      setD({ asama: 'secim', takim: v.takim, sayi: v.takim_sayisi, teselli: !!v.teselli, sifir: performance.now() - (v.gecen_ms ?? 0) })
+      setD({ asama: 'secim', takim: v.takim, sayi: v.takim_sayisi, teselli: !!v.teselli, sifir: atisZamani() - (v.gecen_ms ?? 0) })
     })
     return () => {
       iptal = true
@@ -189,7 +190,7 @@ export default function KaleHamlesi({
     if (!aktif) return
     let kare = 0
     const don = () => {
-      const gecen = performance.now() - aktif.sifir
+      const gecen = atisZamani() - aktif.sifir
       if (gecen >= KALE_SURESI_MS) {
         setMs(KALE_SURESI_MS)
         otomatikRef.current()

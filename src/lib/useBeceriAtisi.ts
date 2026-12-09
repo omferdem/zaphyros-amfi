@@ -6,6 +6,7 @@ import { cihazKimligi } from './cihaz'
 import { titret } from './titresim'
 import { VURUS_SURESI_MS } from './ejderhaVurus'
 import { roketBitisiYaz } from './roketBitisi'
+import { atisZamani } from './atisSaati'
 
 interface Hak {
   adim?: string
@@ -53,7 +54,7 @@ export function useBeceriAtisi(oturum: string, bilgiMetni: string) {
         return setD({ asama: 'atildi', bolge: v.bolge ?? null, guc: v.guc ?? 0, otomatik: !!v.otomatik, x: v.x ?? null, y: v.y ?? null })
       }
       if (!v.adim) return
-      setD({ asama: 'hazir', sifir: performance.now() - (v.gecen_ms ?? 0), adim: v.adim, beceri: v.beceri ?? null, tohum: v.tohum ?? 0, hiz: v.hiz ?? 100 })
+      setD({ asama: 'hazir', sifir: atisZamani() - (v.gecen_ms ?? 0), adim: v.adim, beceri: v.beceri ?? null, tohum: v.tohum ?? 0, hiz: v.hiz ?? 100 })
     })
     return () => {
       iptal = true
@@ -104,7 +105,7 @@ export function useVurusSayaci(sifir: number | null, kare: (ms: number) => void,
     let k = 0
     let bitti = false
     const don = () => {
-      const gecen = performance.now() - sifir
+      const gecen = atisZamani() - sifir
       if (gecen >= VURUS_SURESI_MS) {
         if (!bitti) {
           bitti = true

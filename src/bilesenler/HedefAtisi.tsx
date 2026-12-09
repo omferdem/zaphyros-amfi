@@ -8,6 +8,7 @@ import FazSeridi from './FazSeridi'
 import { titresimAcikMi, titresimAyarla, titret } from '../lib/titresim'
 import { gorselAdresi } from './Gorsel'
 import { useBeceriKaydi } from '../lib/beceriKaydi'
+import { atisZamani } from '../lib/atisSaati'
 
 interface Atis {
   halka: number
@@ -58,7 +59,7 @@ export default function HedefAtisi({ oturum, kaydet = false, soruPuani = null, d
         void sonucuGoster(v as Atis)
         return
       }
-      setD({ asama: 'nisan', bicim: v.bicim, tohum: v.tohum, sifir: performance.now() - (v.gecen_ms ?? 0), teselli: !!v.teselli })
+      setD({ asama: 'nisan', bicim: v.bicim, tohum: v.tohum, sifir: atisZamani() - (v.gecen_ms ?? 0), teselli: !!v.teselli })
     })
     return () => {
       iptal = true
@@ -89,11 +90,11 @@ export default function HedefAtisi({ oturum, kaydet = false, soruPuani = null, d
     let kare = 0
     const don = () => {
       if (atildi.current) return
-      setMs(Math.min(HEDEF_SURESI_MS, performance.now() - nisan.sifir))
+      setMs(Math.min(HEDEF_SURESI_MS, atisZamani() - nisan.sifir))
       kare = requestAnimationFrame(don)
     }
     kare = requestAnimationFrame(don)
-    const kalan = OTOMATIK_ANI - (performance.now() - nisan.sifir)
+    const kalan = OTOMATIK_ANI - (atisZamani() - nisan.sifir)
     const t = setTimeout(
       () => {
         if (atildi.current) return
@@ -110,7 +111,7 @@ export default function HedefAtisi({ oturum, kaydet = false, soruPuani = null, d
 
   function at() {
     if (!nisan || atildi.current) return
-    const gecen = Math.round(performance.now() - nisan.sifir)
+    const gecen = Math.round(atisZamani() - nisan.sifir)
     if (gecen > HEDEF_SURESI_MS) return
     atildi.current = true
     setHata(false)

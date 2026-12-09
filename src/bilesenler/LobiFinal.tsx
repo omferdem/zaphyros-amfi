@@ -240,6 +240,14 @@ export function Lobi({
             </p>
             <p className="text-lg font-bold text-ze-lime">{takimli ? `${etkinlik ? `${katilanSayisi} kişi hazır · ` : ''}${toplamUye} kişi takımını seçti` : etkinlik ? `${katilanSayisi} kişi hazır` : `${katilanSayisi} öğrenci katıldı`}</p>
           </div>
+          {takimli && (() => {
+            const n = takimSutunlari.map((t) => t.adlar.length)
+            return n.length > 1 && Math.max(...n) - Math.min(...n) >= 2 ? (
+              <p className="text-center text-sm text-amber-200" data-denetim="takim-fark">
+                Takım sayıları farklı ({n.join(' / ')}). Puan üye başı ortalamayla hesaplandığı için kalabalık takım avantajlı olmaz; isterseniz "Takımları dengele" ile eşitleyin.
+              </p>
+            ) : null
+          })()}
           {girisAdresi ? (
             <GirisEkrani
               className="max-w-6xl max-h-[62vh]"

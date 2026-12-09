@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.114.0 (10 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Değişti
+- Ana sayfadaki yoklamasız bölümün adı "TEK Ders".
+- Takım sayıları arasında 2 ya da daha fazla fark varsa lobide hocaya uyarı ve "Takımları dengele" önerisi görünür. Oyun başladıktan sonra gelen ve takım seçmeyen öğrenci zaten en az kişili takıma yerleşiyordu.
+
 ## v0.113.0 (10 Aralık 2026)
 Veritabanı değişikliği yok.
 

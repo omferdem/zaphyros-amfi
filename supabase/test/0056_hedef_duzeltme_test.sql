@@ -26,7 +26,7 @@ declare sid uuid := current_setting('t56.sid')::uuid; v jsonb;
 begin
   perform hedef_baslat(sid, 'cihaz-dogru-56');
   v := hedef_at(sid, 'cihaz-dogru-56', 100);
-  assert (v ->> 'puan')::int = (v ->> 'halka')::int * 15, 'HATA: zor soru carpani ' || v::text;
+  assert (v ->> 'puan')::int = round((v ->> 'halka')::int * (v ->> 'halka')::int * 1.5)::int, 'HATA: zor soru carpani ' || v::text;
   v := hedef_benim(sid, 'cihaz-dogru-56');
   assert (v ->> 'atis')::int = 1 and (v ->> 'sira')::int = 1, 'HATA: benim ' || v::text;
   assert (hedef_benim(sid, 'cihaz-yabanci1') ->> 'puan')::int = 0, 'HATA: yabanci';

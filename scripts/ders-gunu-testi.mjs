@@ -703,6 +703,35 @@ const SENARYOLAR = {
     void s
   },
 
+  // 20: hoca görünümü seçimi (dist içine geçici kel hoca görselleri konur)
+  async 20() {
+    const s = await sahneKur('20')
+    const fs = await import('node:fs')
+    const dizin = 'dist/gorseller'
+    const gecici = ['normal', 'mutlu', 'ziplar', 'uzgun'].map((p) => `hoca-kel-${p}.webp`)
+    for (const d of gecici) fs.copyFileSync(`${dizin}/hoca-${d.split('-')[2]}`, `${dizin}/${d}`)
+    try {
+      const p = await sayfaAc(1366, 768, { girisli: true })
+      await p.goto(`${BASE}#/panel`)
+      await p.locator('[data-denetim="hoca-gorunumu"] summary').click({ timeout: 20000 })
+      const kartlar = p.locator('[data-denetim="hoca-gorunumu"] button')
+      await kartlar.first().waitFor({ timeout: 10000 })
+      await bekle(1500)
+      denetle('dört görünüm listelenir', (await kartlar.count()) === 4)
+      denetle('görseli olmayan görünüm kapalıdır', await kartlar.nth(2).isDisabled())
+      denetle('görseli olan görünüm seçilebilir', !(await kartlar.nth(1).isDisabled()))
+      await p.screenshot({ path: join(CIKTI, '20-hoca-gorunumu.png') })
+      await kartlar.nth(1).click()
+      denetle('seçim bu bilgisayarda saklanır', (await p.evaluate(() => localStorage.getItem('zapedu.hocaGorunumu'))) === 'kel')
+      await p.goto(`${BASE}#/sahne/${s.id}`)
+      await bekle(3000)
+      const adres = await p.locator('[data-hoca] img').first().getAttribute('src').catch(() => null)
+      denetle('perdedeki hoca seçilen görünümü kullanır', !!adres && adres.includes('hoca-kel'), String(adres))
+    } finally {
+      for (const d of gecici) fs.rmSync(`${dizin}/${d}`, { force: true })
+    }
+  },
+
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)
   async 18() {
     const s = await sahneKur('18')

@@ -93,8 +93,8 @@ export const OYUNLAR: Record<OyunAnahtari, OyunBilgisi> = {
   dart: {
     ad: 'Hedefi Vur: Dart',
     emoji: '🎯',
-    nasil: 'Her doğru cevap bir atış kazandırır. Rüzgâr yoktur ama nişan daha hızlı salınır; 8 saniye içinde durdur. Süre dolarsa atış kendiliğinden yapılır ve puanı yarımdır.',
-    kural: 'Doğru bil, atış kazan: hızlı salınan nişanı tam ortada durdur.',
+    nasil: 'Her doğru cevap bir atış kazandırır. Rüzgâr yoktur ama nişan çok daha hızlı salınır; 8 saniye içinde durdur. Puan halkanın karesidir: kenarda 1, tam isabette 100, altın noktada 121. Süre dolarsa atış kendiliğinden yapılır ve puanı yarımdır.',
+    kural: 'Doğru bil, atış kazan: hızlı nişanı ortada durdur; puan merkeze doğru katlanır.',
     beceri: true,
     baslat: 'Dart hedefini perdede açar.',
   },

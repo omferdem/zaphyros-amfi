@@ -1,9 +1,9 @@
-import Gorsel from './Gorsel'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { EN_COK_UCAN, useTepkiDinle, type Tepki } from '../lib/tepki'
 import UiGorsel from './UiGorsel'
 import { TEPKI_GORSELI } from '../lib/uiGorsel'
 import HocaCicek from './HocaCicek'
+import HocaGorseli from './HocaGorseli'
 
 interface Ucan {
   id: number
@@ -155,7 +155,7 @@ export default function TepkiKatmani({ oturum, etkin, beklet = false, ayar }: { 
             <div className="hoca-govde">
               {HOCA_POZLARI.map(([ad, emoji]) => (
                 <span key={ad} className={`hoca-poz hoca-poz-${ad} ${ad === poz ? 'hoca-poz-acik' : ''}`}>
-                  <Gorsel ad="hoca.webp" poz={ad} emoji={emoji} className="w-full h-full" emojiClass="text-5xl" />
+                  <HocaGorseli poz={ad} emoji={emoji} className="w-full h-full" emojiClass="text-5xl" />
                 </span>
               ))}
             </div>

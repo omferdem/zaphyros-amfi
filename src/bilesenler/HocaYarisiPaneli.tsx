@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import Gorsel from './Gorsel'
 import { HocaYarisSahnesi } from './HocaYarisSahnesi'
 import type { SeritOyuncusu } from './EnerjiSeridi'
+import HocaGorseli from './HocaGorseli'
 
 interface Yaris {
   acik: boolean
@@ -131,7 +132,7 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
       )}
     <div className={perde ? `fixed left-1/2 -translate-x-1/2 bottom-14 ${sahneAcik ? 'z-[45]' : 'z-30'} flex flex-col items-center gap-2 max-w-[22rem]` : 'cam-panel rounded-2xl p-4 space-y-3'} style={perde ? { marginBottom: 'calc(var(--perde-alt, 0px) + var(--kadro-alt, 0px))' } : undefined}>
       {!sahneAcik && <div className="relative z-50 cam-panel rounded-2xl px-4 py-2 flex items-center gap-3">
-        <Gorsel ad="hoca-yaris.webp" emoji="🥊" className="w-12 h-12" emojiClass="text-xl" />
+        <HocaGorseli yaris emoji="🥊" className="w-12 h-12" emojiClass="text-xl" />
         <span className="font-display font-extrabold tabular-nums text-lg relative">
           Hoca <span key={`h${y.hoca}`} className="skor-don inline-block">{y.hoca}</span> <span className="text-slate-500">–</span> <span key={`s${y.sinif}`} className="skor-don inline-block">{y.sinif}</span> Sınıf
           {y.son && (

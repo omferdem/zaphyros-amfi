@@ -1390,7 +1390,7 @@ export default function Sahne() {
               <div className="flex flex-wrap items-center justify-center gap-3" role="group" aria-label="Atış ayarları">
                 {hedefBicimiMi(lobi.mod) && (['okculuk', 'dart'] as const).map((b) => (
                   <button key={b} aria-pressed={lobi.mod === b} className={lobi.mod === b ? 'rounded-full border border-emerald-300 bg-emerald-500/25 font-bold px-4 py-2' : 'rounded-full border border-white/15 bg-white/5 px-4 py-2'} onClick={() => void hedefAyarla({ mod: b })}>
-                    {b === 'okculuk' ? '🏹 Okçuluk (rüzgârlı)' : '🎯 Dart (hızlı)'}
+                    {b === 'okculuk' ? '🏹 Okçuluk (rüzgârlı)' : '🎯 Dart (hızlı, merkeze cömert)'}
                   </button>
                 ))}
                 <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 cursor-pointer">

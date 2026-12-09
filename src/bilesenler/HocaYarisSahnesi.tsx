@@ -7,6 +7,7 @@ import { useSahne } from '../lib/katmanlar'
 import { OyunKapagi } from './UiGorsel'
 import { OYUNLAR } from '../lib/oyun'
 import KimlikRozeti from './KimlikRozeti'
+import HocaGorseli from './HocaGorseli'
 
 const STIL = `
 @keyframes hy-vur-hoca { 0% { transform: translateX(-30vw) scale(.6) rotate(0); opacity: 0 } 40% { transform: translateX(0) scale(1.6) rotate(-12deg); opacity: 1 } 100% { transform: translateX(6vw) scale(1) ; opacity: 0 } }
@@ -74,7 +75,7 @@ export function HocaYarisSahnesi({
 
       <div className="flex-1 min-h-0 flex items-center justify-center gap-[3vw] px-6">
         <div className="text-center" style={{ animation: son && !son.hoca_dogru ? 'hy-sars 0.7s ease-in-out' : undefined }} key={`h-${hoca}-${sinif}-l`}>
-          <Gorsel ad="hoca.webp" poz={bitti ? (sonuc === 'hoca' ? 'ziplar' : 'uzgun') : son ? (son.hoca_dogru ? 'mutlu' : 'uzgun') : 'normal'} emoji="👨‍🏫" className="h-[min(24vh,24vw)] max-w-[30vw] mx-auto" emojiClass="text-[10rem]" alt="Hoca" />
+          <HocaGorseli poz={bitti ? (sonuc === 'hoca' ? 'ziplar' : 'uzgun') : son ? (son.hoca_dogru ? 'mutlu' : 'uzgun') : 'normal'} emoji="👨‍🏫" className="h-[min(24vh,24vw)] max-w-[30vw] mx-auto" emojiClass="text-[10rem]" alt="Hoca" />
           <p className="font-display font-extrabold text-3xl mt-2">Hoca</p>
           <p key={`hs-${hoca}`} className="font-display font-extrabold tabular-nums text-[clamp(2.5rem,min(12vw,12vh),8rem)] leading-none text-amber-300" style={{ animation: 'hy-don 0.7s ease-out' }}>
             {hoca}

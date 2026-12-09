@@ -25,8 +25,8 @@ export function hedefKonumu(bicim: HedefBicimi, tohum: number, ms: number): { x:
   const dart = bicim === 'dart'
   const r = ruzgar(bicim, tohum)
   return {
-    x: 0.85 * Math.sin((2 * Math.PI * ms) / (dart ? 1700 : 2300) + (2 * Math.PI * (tohum % 997)) / 997) + r.x,
-    y: 0.7 * Math.sin((2 * Math.PI * ms) / (dart ? 1300 : 1700) + (2 * Math.PI * (tohum % 991)) / 991) + r.y,
+    x: 0.85 * Math.sin((2 * Math.PI * ms) / (dart ? 1350 : 2300) + (2 * Math.PI * (tohum % 997)) / 997) + r.x,
+    y: 0.7 * Math.sin((2 * Math.PI * ms) / (dart ? 1000 : 1700) + (2 * Math.PI * (tohum % 991)) / 991) + r.y,
   }
 }
 
@@ -36,6 +36,11 @@ export function hedefHalkasi(x: number, y: number): number {
   if (r > 1) return 0
   if (r <= 0.035) return 11
   return Math.max(1, 10 - Math.floor(r * 10))
+}
+
+/** Atış puanı (zorluk, süre ve teselli çarpanları sunucuda uygulanır). Okçuluk halka x 10; dart halkanın karesi: kenar 1, tam isabet 100, altın nokta 121. SQL: ozel.hedef_isle (0086) */
+export function hedefPuani(bicim: HedefBicimi, halka: number): number {
+  return bicim === 'dart' ? halka * halka : halka * 10
 }
 
 export function halkaAdi(halka: number): string {

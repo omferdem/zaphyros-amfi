@@ -1,0 +1,41 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 7,
+      "ad": "boş şube yedeği iner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 7,
+      "ad": "boş şubede rapor açıklama gösterir, hata vermez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 7,
+      "ad": "boş yedek geri yüklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 7,
+      "ad": "250 öğrencili şube yedeği eksiksiz (1000 satırı aşan yoklama)",
+      "gecti": true,
+      "not": "250 öğrenci, 5 oturum, 1250 yoklama"
+    },
+    {
+      "senaryo": 7,
+      "ad": "Excel dışa aktarımında 250 öğrencinin hepsi var",
+      "gecti": true,
+      "not": "251 satır"
+    },
+    {
+      "senaryo": 7,
+      "ad": "250 öğrencili yedek geri yüklenir",
+      "gecti": true,
+      "not": "Yüklendi: 1 şube, 250 öğrenci, 5 oturum, 1250 yoklama kaydı. Aynı adlı şube zaten olduğu için yeni şube adı: yedek."
+    }
+  ],
+  "sayfaHatalari": []
+}

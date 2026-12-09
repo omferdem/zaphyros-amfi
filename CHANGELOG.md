@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.111.0 (9 Aralık 2026)
+Veritabanı: `0086_dart_farki.sql` (Supabase MCP apply_migration ile uygulandı; canlıda dart konumu TS ile aynı çıktı, puan yaması doğrulandı).
+
+### Eklendi
+- Hoca görünümü seçimi: Derslerim sayfasında "Perdedeki hocam". Klasik, kel, hanım (başörtülü) ve hanım (başı açık) görünümleri; seçim hesaba kaydolur. Üç yeni görünümün görselleri henüz yok, dosyalar `public/gorseller` içine konunca seçilebilir olur (liste: docs/GORSEL-LISTESI.md, Öncelik 8). Dosya yoksa kart soluk kalır ve klasik hoca gösterilir.
+
+### Değişti
+- Dart, okçuluktan ayrıldı. Nişan daha hızlı salınır (yatay 1350, dikey 1000 ms; okçuluk aynı, rüzgârlı). Puan halkanın karesidir: kenar 1, 5. halka 25, tam isabet 100, altın nokta 121. Okçuluk önceki gibi halka x 10. Dart merkeze vurana cömert, kenara vurana cimridir. Telefonda dart ekranında bu kural yazar.
+
 ## v0.110.0 (9 Aralık 2026)
 Veritabanı değişikliği yok.
 

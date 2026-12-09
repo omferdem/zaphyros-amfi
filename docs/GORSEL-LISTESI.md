@@ -101,3 +101,15 @@ Mevcut `hoca-yaris.webp` ile aynı kişi:
 - Bugün kodda kullanılan yeni dosya adları: yok. Mevcut sahneler `ogrenci-N`, `kahraman-N`, `blok-N`, `ejderha`, `ejderha-yaralandi`, `ejderha-oldu`, `hoca-yaris`, `ogrenci-sinif` ve arka plan dosyalarını okur.
 - Poz dosyaları (`-kos`, `-cek`, `-dus`, `-sevin`, `-vur`, `-tirman`) geldiğinde karakterin hareket sırasında poz değiştirmesi için ilgili sahnelerde küçük bir kod değişikliği gerekir; görseller gelince bu iş yapılır. Görsel yoksa tek poz kullanılmaya devam eder.
 - Zirveye Tırmanış şu an patikayı SVG ile çizer; `arka-dag.webp` gelirse arka plan olarak kullanılabilir.
+
+## Öncelik 8: Hoca görünümleri (hoca kendi karakterini seçer)
+
+Panelde "Perdedeki hocam" bölümü dört görünüm sunar. Klasik hoca hazırdır. Aşağıdaki üç görünümün dosyaları `public/gorseller` içine konunca seçim ekranında kendiliğinden açılır (dosya yokken kart soluk kalır, seçilemez; kod başka değişiklik istemez). Her görünüm klasik hocayla aynı tarzda ve aynı ölçüde olmalı (kalın siyah dış çizgi, düz renk gölge, şeffaf arka plan). Her biri için 5 dosya:
+
+| Önek | Görünüm |
+|---|---|
+| `hoca-kel` | classic Turkish theology professor, bald head, same beard and outfit as the existing teacher |
+| `hoca-kadin-kapali` | female theology professor wearing a headscarf (hijab) and a modest long dark jacket, friendly smile |
+| `hoca-kadin-acik` | female theology professor with uncovered shoulder-length hair, blazer, friendly smile |
+
+Her önek için dosyalar: `<önek>-normal.webp`, `<önek>-mutlu.webp` (gülüyor, etrafında kalpler), `<önek>-ziplar.webp` (havada sevinç), `<önek>-uzgun.webp` (komik üzgün), `<önek>-yaris.webp` (hocayla yarış panelinde küçük rozet). Örnek: `hoca-kel-normal.webp`. `<önek>-normal.webp` yoksa görünüm hiç açılmaz; öteki pozlar eksikse o poz klasik hocaya değil emojiye düşer, bu yüzden beş dosya birlikte eklenmeli.

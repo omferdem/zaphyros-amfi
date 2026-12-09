@@ -21,7 +21,7 @@ import { Merdiven } from './MerdivenPaneli'
 import { HalatSahnesi } from './HalatSahnesi'
 import { HocaYarisSahnesi } from './HocaYarisSahnesi'
 import HedefSahnesi from './HedefSahnesi'
-import { hedefHalkasi, type HedefAtisi, type HedefBicimi, type HedefDurumu } from '../lib/hedef'
+import { hedefHalkasi, hedefPuani, type HedefAtisi, type HedefBicimi, type HedefDurumu } from '../lib/hedef'
 import { KATMAN, SahneIcinde, useSahne, useUstKatman } from '../lib/katmanlar'
 import { takimEnerjileri } from '../lib/takimEnerjisi'
 import { KadroSeridi } from './SahneKadro'
@@ -72,7 +72,7 @@ function ornekHedef(bicim: HedefBicimi, oyuncular: SahneOyuncusu[], k: number, t
       const x = uzaklik * Math.cos(aci)
       const y = uzaklik * Math.sin(aci)
       const halka = hedefHalkasi(x, y)
-      atislar.push({ ad: o.ad, takim: takimSayisi ? (i % takimSayisi) + 1 : null, halka, puan: halka * 10, x, y, otomatik: false, adim: `p${q}` })
+      atislar.push({ ad: o.ad, takim: takimSayisi ? (i % takimSayisi) + 1 : null, halka, puan: hedefPuani(bicim, halka), x, y, otomatik: false, adim: `p${q}` })
     })
   }
   const topla = new Map<string, HedefDurumu['oyuncular'][number]>()

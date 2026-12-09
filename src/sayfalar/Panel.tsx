@@ -23,6 +23,7 @@ import {
 import UiGorsel from '../bilesenler/UiGorsel'
 import { onayla } from '../lib/pencere'
 import { gorselAdresi } from '../bilesenler/Gorsel'
+import HocaGorunumu from '../bilesenler/HocaGorunumu'
 
 const SECILI_DONEM = 'amfi_secili_donem'
 
@@ -220,6 +221,7 @@ export default function Panel() {
 
       {donemler && donemler.length > 0 && <YeniDonem donemler={donemler} secili={secili} tamam={(id) => donemleriYukle(id)} hataVer={setHata} />}
 
+      <HocaGorunumu />
       <details className="group">
         <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">📓 Genel notlarım</summary>
         <div className="mt-3">

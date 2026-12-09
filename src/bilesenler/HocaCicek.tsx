@@ -1,7 +1,7 @@
 // Dersteki yüzüncü kalpte: hoca ekranın ortasında kocaman belirir, elindeki buketi uzatır ve öğrencilere çiçek saçar.
 import { useMemo } from 'react'
-import Gorsel from './Gorsel'
 import Konfeti from './Konfeti'
+import HocaGorseli from './HocaGorseli'
 
 const CIZGI = '#2b1b17'
 
@@ -80,7 +80,7 @@ export default function HocaCicek({ kalp }: { kalp: number }) {
       <p className="absolute inset-x-0 top-[5vh] text-center font-display font-extrabold text-[min(9vh,6vw)] text-rose-300 animate-pop">❤️ {kalp} kalp!</p>
       <div className="absolute left-1/2 bottom-[11vh] w-[min(70vh,80vw)] h-[min(70vh,80vw)] -translate-x-1/2">
         <div className="cicek-hoca relative w-full h-full">
-          <Gorsel ad="hoca.webp" poz="mutlu" emoji="🧑‍🏫" className="w-full h-full" emojiClass="text-[40vh]" />
+          <HocaGorseli poz="mutlu" emoji="🧑‍🏫" className="w-full h-full" emojiClass="text-[40vh]" />
           <div className="absolute" style={{ left: '47%', top: '32%', width: '42%', height: '50%' }}>
             <div className="cicek-buket w-full h-full">
               <Buket />

@@ -176,6 +176,11 @@ export default function HedefAtisi({ oturum, kaydet = false, soruPuani = null, d
           {Math.hypot(r.x, r.y) < 0.1 ? 'hafif' : Math.hypot(r.x, r.y) < 0.22 ? 'orta' : 'sert'}
         </p>
       )}
+      {d.bicim === 'dart' && (
+        <p className="text-center text-sm text-slate-200" data-denetim="dart-puan">
+          Puan halkanın karesi: kenar 1, merkez 100
+        </p>
+      )}
       {d.teselli && <p className="text-center text-xs text-ze-yellow">Teselli atışı: puanı dörtte bir.</p>}
       <button className="flex-1 min-h-0 flex items-center justify-center" onPointerDown={at} disabled={bitti} aria-label="Nişan tahtası: dokununca atış yapılır">
         <HedefTahtasi bicim={d.bicim} className="w-full h-full">

@@ -9,7 +9,9 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu, PuanSatiri } from '../lib/tipler'
-import { ZE_SIKLAR, bitisAni } from '../lib/yarisma'
+import { ZE_SIKLAR } from '../lib/yarisma'
+import { useSayac } from '../lib/duraklatma'
+import { DurakladiNotu } from './Etkinlik'
 import Konfeti from './Konfeti'
 import UiGorsel, { TakimAmblemi } from './UiGorsel'
 import HedefAtisi from './HedefAtisi'
@@ -39,6 +41,7 @@ interface Sonucum {
 }
 
 const HATALAR: Record<string, string> = {
+  duraklatildi: 'Hocan duraklattı. Devam edince cevabını seç.',
   sure_bitti: 'Süre doldu, cevabın alınamadı.',
   soru_yok: 'Bu soru artık perdede değil.',
   secim_gecersiz: 'Bir sorun oldu, tekrar dene.',
@@ -86,8 +89,8 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
     const t = Number(document.querySelector('[data-denetim="telefon-enerji"]')?.getAttribute('data-takim'))
     return Number.isFinite(t) && t > 0 ? t : null
   })
-  const [bitis, setBitis] = useState(() => bitisAni(adim.kalan_ms))
-  const [simdi, setSimdi] = useState(Date.now())
+  const durakladi = !!adim.duraklatildi
+  const [kalan, kalanKur] = useSayac(durakladi, adim.kalan_ms)
 
   useEffect(() => {
     const dinle = (e: Event) => {
@@ -100,17 +103,13 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
 
   // Sunucudan her yeni kalan süre geldiğinde (soru yeniden açıldıysa da) sayaç düzeltilir.
   useEffect(() => {
-    if (adim.soru_durum === 'acik') setBitis(bitisAni(adim.kalan_ms))
-  }, [adim.soru_durum, adim.kalan_ms])
+    if (adim.soru_durum === 'acik') kalanKur(adim.kalan_ms)
+    // Devam edince hata yazısı kalmasın
+    if (!adim.duraklatildi) setHata(null)
+  }, [adim.soru_durum, adim.kalan_ms, adim.duraklatildi, kalanKur])
 
   const kimlikVar = yoklamali || !!takmaAd
   const acik = adim.soru_durum === 'acik'
-
-  useEffect(() => {
-    if (!acik) return
-    const t = setInterval(() => setSimdi(Date.now()), 250)
-    return () => clearInterval(t)
-  }, [acik])
 
   // Sonuç açıklanınca öğrencinin kendi durumu sorulur.
   useEffect(() => {
@@ -184,7 +183,6 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
 
   const secenekler = adim.secenekler ?? []
   const elenen = adim.elenen ?? []
-  const kalan = bitis === null ? null : Math.max(0, bitis - simdi)
 
   if (acik && (!kimlikVar || adSor))
     return (
@@ -242,6 +240,7 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
           Hocan süreyi {adim.sure_ezme} sn yaptı
         </p>
       ) : null}
+      {durakladi && <DurakladiNotu />}
       {/* Soru başlığı + geri sayım halkası */}
       <div className="glass-panel p-4 flex items-center gap-3.5">
         {acik && kalan !== null && (
@@ -339,7 +338,7 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
               <button
                 key={i}
                 onClick={() => cevapla(i)}
-                disabled={!acik || kalan === 0 || secimli || elendi}
+                disabled={!acik || durakladi || kalan === 0 || secimli || elendi}
                 role="radio"
                 aria-checked={secildi}
                 className={`pressable w-full min-h-[64px] p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 border-2 transition-all ${

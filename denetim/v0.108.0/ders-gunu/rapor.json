@@ -1,0 +1,71 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 17,
+      "ad": "P tuşu perdede duraklatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "telefonda \"Hocan duraklattı\" yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "telefon sayacı durur",
+      "gecti": true,
+      "not": "88s"
+    },
+    {
+      "senaryo": 17,
+      "ad": "duraklamada şıklar kapalıdır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "kumandadan Devam perdeyi sürdürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "devam edince telefon sayacı akar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "devam edince cevap alınır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "kalan süreden uzun duraklama soruyu kapatmaz",
+      "gecti": true,
+      "not": "{\"duraklarken\":{\"soru_durum\":\"acik\",\"duraklatildi\":\"2026-12-09T01:21:51.680403+00:00\"},\"beklerken\":{\"soru_durum\":\"acik\",\"duraklatildi\":\"2026-12-09T01:21:51.680403+00:00\"},\"sonra\":{\"soru_durum\":\"acik\",\"duraklatildi\":null}}"
+    },
+    {
+      "senaryo": 17,
+      "ad": "quiz ekranında \"Hocan duraklattı\" yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "quiz süresi durur",
+      "gecti": true,
+      "not": "4:55"
+    },
+    {
+      "senaryo": 17,
+      "ad": "quiz devam eder",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

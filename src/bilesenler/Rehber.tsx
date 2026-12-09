@@ -42,7 +42,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
   },
   {
     baslik: '⌨️ Kısayollar (sahne)',
-    maddeler: ['→ / boşluk / PageDown: sonraki adım   ← / PageUp: önceki adım', 'K: kodu gizle/göster   F: tam ekran'],
+    maddeler: ['→ / boşluk / PageDown: sonraki adım   ← / PageUp: önceki adım', 'K: kodu gizle/göster   F: tam ekran   P: süreyi duraklat/devam (quiz dahil)'],
   },
 ]
 

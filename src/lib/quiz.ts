@@ -5,7 +5,7 @@ import type { Quiz, QuizCevap, QuizDeneme, QuizSoruBagi } from './quizHesap'
 
 export * from './quizHesap'
 
-const QUIZ_ALANLARI = 'id, course_id, baslik, kod, sure_dk, sonuc_ogrenciye, durum, basladi, kapandi'
+const QUIZ_ALANLARI = 'id, course_id, baslik, kod, sure_dk, sonuc_ogrenciye, durum, basladi, kapandi, duraklatildi'
 
 export async function quizleriGetir(dersId: string): Promise<Quiz[]> {
   const { data, error } = await supabase.from('quizzes').select(QUIZ_ALANLARI).eq('course_id', dersId).order('basladi', { ascending: false })

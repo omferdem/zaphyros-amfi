@@ -11,6 +11,7 @@ export interface Quiz {
   durum: 'acik' | 'kapali'
   basladi: string
   kapandi: string | null
+  duraklatildi?: string | null
 }
 
 export interface QuizDeneme {

@@ -12,6 +12,7 @@ import Konfeti from '../bilesenler/Konfeti'
 import Halka from '../bilesenler/Halka'
 import SureAyari from '../bilesenler/SureAyari'
 import { SURE_OLAYI, sureEzmeAyarla } from '../lib/sureEzme'
+import { oyunDuraklat, useSayac } from '../lib/duraklatma'
 import { roketKuraliYaz } from '../lib/roket'
 import { adimlariGetir, adimlarEkle, akisGetir, akislariGetir, sorulariGetir, sunumlariGetirIdIle } from '../lib/akis'
 import { paketleriGrupla } from '../lib/paket'
@@ -45,7 +46,7 @@ import { useVarlikSayisi } from '../lib/varlik'
 import { OYUNLAR, type OyunAnahtari, OYUN_OLAYI } from '../lib/oyun'
 import { dersEtiketi, kisaAd, oturumAdi } from '../lib/bicim'
 import { SlaytCizimi, usePdfBelgeleri } from '../bilesenler/Slayt'
-import { SIKLAR, bitisAni } from '../lib/yarisma'
+import { SIKLAR } from '../lib/yarisma'
 import { KelimeBulutu, OylamaSonucu, VideoOynatici, useKalanSaniye } from '../bilesenler/Etkinlik'
 import SinifPaneli, { useSinifDurumu } from '../bilesenler/SinifPaneli'
 import TakimPaneli from '../bilesenler/TakimPaneli'
@@ -278,9 +279,34 @@ export default function Sahne() {
     const kanal = supabase.channel(`final:${oturumId}`, { config: { broadcast: { self: false } } })
     void kanal.httpSend(finalAcik ? 'final' : 'kapat', { t: Date.now() }).catch(() => {})
   }, [finalAcik, oturumId])
+  // Duraklatma (0084): süreli oyunun sayacı da duraklama kadar ileri alınır
+  const durakladi = !!oturum?.duraklatildi
+  const duraklamaAni = useRef<number | null>(null)
+  useEffect(() => {
+    if (durakladi) duraklamaAni.current ??= Date.now()
+    else if (duraklamaAni.current !== null) {
+      const gecen = Date.now() - duraklamaAni.current
+      duraklamaAni.current = null
+      setTurBitis((b) => (b === null ? null : b + gecen))
+    }
+  }, [durakladi])
+  const duraklatRef = useRef<() => void>(() => {})
+  duraklatRef.current = () => {
+    if (!oturum || oturum.bitti || (!oturum.duraklatildi && !oturum.soru_durum)) return
+    const dur = !oturum.duraklatildi
+    const yaz = (v: string | null) => setOturum((o) => (o ? { ...o, duraklatildi: v } : o))
+    const eski = oturum.duraklatildi ?? null
+    yaz(dur ? new Date().toISOString() : null)
+    void oyunDuraklat(oturumId, dur).then((tamam) => {
+      if (tamam) return
+      yaz(eski)
+      void bildir(dur ? 'Duraklatılamadı. Bağlantını kontrol edip tekrar dene.' : 'Devam edilemedi. Bağlantını kontrol edip tekrar dene.')
+    })
+  }
+  const duraklatDegistir = useCallback(() => duraklatRef.current(), [])
   // Süreli oyun: süre dolunca o anki soru bitince (sonuç açılınca) final açılır
   useEffect(() => {
-    if (!turBitis) return
+    if (!turBitis || durakladi) return
     const t = setInterval(() => {
       if (Date.now() >= turBitis && oturum?.soru_durum === 'sonuc') {
         setTurBitis(null)
@@ -288,7 +314,7 @@ export default function Sahne() {
       }
     }, 1500)
     return () => clearInterval(t)
-  }, [turBitis, oturum?.soru_durum])
+  }, [turBitis, oturum?.soru_durum, durakladi])
   useEffect(() => {
     document.body.classList.toggle('oyun-kilitli', oyunKilitli)
     return () => document.body.classList.remove('oyun-kilitli')
@@ -519,6 +545,8 @@ export default function Sahne() {
         if (tusKapali) return
         e.preventDefault()
         void (yon === 'ileri' ? ileri() : geri())
+      } else if (e.key === 'p' || e.key === 'P') {
+        if (!tusKapali) duraklatRef.current()
       } else if (e.key === 'k' || e.key === 'K') {
         setKodGoster((g) => !g)
       } else if (e.key === 'f' || e.key === 'F') {
@@ -1089,6 +1117,12 @@ export default function Sahne() {
           </button>
         </>
       )}
+      {/* Simge hep ⏸ kalır: ▶ olsaydı yanındaki "sonraki adım" ile karışırdı */}
+      {!!oturum.soru_durum && !oturum.bitti && (
+        <button className={`ikincil-buton ${durakladi ? '!border-amber-300 !bg-amber-500/30' : ''}`} onClick={duraklatDegistir} aria-pressed={durakladi} title="Süreyi duraklat ya da devam ettir (P tuşu)" aria-label={durakladi ? 'Devam et' : 'Duraklat'}>
+          ⏸<span data-etiket="1" className="hidden @[1180px]:inline"> {durakladi ? 'Devam' : 'Duraklat'}</span>
+        </button>
+      )}
       {(adimlar.some((a) => a.tur === 'soru') || !!kahootAkisi) && (
         <button className="ikincil-buton" onClick={() => tekAc('puan')} title="Puan tablosu" aria-label="Puan tablosu">
           🏆
@@ -1237,6 +1271,8 @@ export default function Sahne() {
           oturumId={oturum.id}
           adimId={aktif.id}
           soruDurum={oturum.soru_durum}
+          durakladi={durakladi}
+          duraklat={duraklatDegistir}
           // Provada sanal öğrenciler "buradayım" yollamaz: herkes cevapladı sayılması için katılanların hepsi beklenir
           cevrimici={provaMi ? Math.max(cevrimici, gelenler.length) : cevrimici}
           otoGec={otoGec}
@@ -1250,6 +1286,7 @@ export default function Sahne() {
           oturumId={oturum.id}
           adim={aktif}
           soruDurum={oturum.soru_durum}
+          durakladi={durakladi}
           kod={null}
         />
       ) : aktif?.tur === 'oyun' ? (
@@ -1365,8 +1402,17 @@ export default function Sahne() {
           }
         />
       )}
+      {durakladi && !lobi && !finalAcik && !oturum.bitti && (
+        <div className={`fixed left-1/2 -translate-x-1/2 top-16 ${KATMAN_SINIFI.yardim} flex items-center gap-3 rounded-full border-2 border-amber-300 bg-slate-950/95 py-2 pl-5 pr-2 shadow-2xl`} role="status" data-denetim="duraklatildi">
+          <b className="font-display font-extrabold text-2xl text-amber-200 whitespace-nowrap">⏸ Duraklatıldı</b>
+          <button className="parlak-buton rounded-full px-5 py-2 font-bold whitespace-nowrap" onClick={duraklatDegistir}>
+            ▶ Devam
+          </button>
+        </div>
+      )}
       {geriAl && (
-        <div className={`fixed left-1/2 -translate-x-1/2 top-14 ${KATMAN_SINIFI.yardim} flex flex-col items-center gap-2 max-w-[92vw]`} role="status" data-denetim="geri-al">
+        // Lobide oyun adının üstüne binmesin diye altta durur
+        <div className={`fixed left-1/2 -translate-x-1/2 ${lobi ? 'bottom-3' : 'top-14'} ${KATMAN_SINIFI.yardim} flex flex-col items-center gap-2 max-w-[92vw]`} role="status" data-denetim="geri-al">
           <button className="rounded-full bg-slate-950/95 border border-amber-300/60 text-amber-100 font-bold text-sm px-4 py-2 shadow-xl whitespace-nowrap" onClick={() => void geriAlUygula()}>
             ↶ Geri al: {geriAl.ad} ({geriAl.kalan})
           </button>
@@ -1869,7 +1915,11 @@ function SoruSahnesi({
   otoGec = false,
   otoIleri,
   ileri,
+  durakladi,
+  duraklat,
 }: {
+  durakladi: boolean
+  duraklat: () => void
   /** Perde oyunu yokken sonuçtan sonra görünen "Sonraki" düğmesi */
   ileri?: () => void
   oturumId: string
@@ -1896,9 +1946,8 @@ function SoruSahnesi({
       return yeni
     })
   const [durum, setDurum] = useState<DersDurumu['adim']>(null)
-  const [bitis, setBitis] = useState<number | null>(null)
+  const [kalan, kalanKur] = useSayac(durakladi)
   const [cevap, setCevap] = useState(0)
-  const [simdi, setSimdi] = useState(Date.now())
   const kapatildi = useRef<string | null>(null)
   const sonuc = soruDurum === 'sonuc'
   // İlk 5 her soruda değil, her 3 soruda bir (son soruda finalin podyumu vardır)
@@ -1924,20 +1973,20 @@ function SoruSahnesi({
       }
       setDurum(d.adim)
       setCevap(d.adim.cevap_sayisi ?? 0)
-      if (d.adim.soru_durum === 'acik') setBitis(bitisAni(d.adim.kalan_ms))
+      if (d.adim.soru_durum === 'acik') kalanKur(d.adim.kalan_ms)
     }
     sor(0)
     return () => {
       iptal = true
       clearTimeout(zamanlayici)
     }
-  }, [oturumId, adimId, soruDurum])
+  }, [oturumId, adimId, soruDurum, kalanKur])
 
   // Hoca süreyi değiştirince (menüden) yeni süre ve kalan hemen alınır
   useEffect(() => {
     const dinle = (e: Event) => {
       const d = (e as CustomEvent<{ kalan_ms: number | null }>).detail
-      if (typeof d?.kalan_ms === 'number') setBitis(bitisAni(d.kalan_ms))
+      if (typeof d?.kalan_ms === 'number') kalanKur(d.kalan_ms)
       supabase.rpc('ders_durumu', { p_session: oturumId }).then(({ data }) => {
         const v = data as DersDurumu | null
         if (v?.adim?.id === adimId) setDurum(v.adim)
@@ -1945,7 +1994,7 @@ function SoruSahnesi({
     }
     window.addEventListener(SURE_OLAYI, dinle)
     return () => window.removeEventListener(SURE_OLAYI, dinle)
-  }, [oturumId, adimId])
+  }, [oturumId, adimId, kalanKur])
 
   // Gelen cevaplar soru açıkken 2 saniyede bir sayılır (kimin ne seçtiği sonuçta açıklanır).
   useEffect(() => {
@@ -1962,16 +2011,10 @@ function SoruSahnesi({
     }
   }, [oturumId, adimId, soruDurum])
 
-  useEffect(() => {
-    const t = setInterval(() => setSimdi(Date.now()), 200)
-    return () => clearInterval(t)
-  }, [])
-
-  const kalan = bitis === null ? null : Math.max(0, bitis - simdi)
   // Yarışma müziği, son 5 saniyede geri sayım tıkı, süre bitince zil, sonuçta çan
   const dagilimToplam = durum?.dagilim?.reduce((a, b) => a + b, 0) ?? 0
   const cogunlukDogru = dagilimToplam > 0 && typeof durum?.dogru_index === 'number' ? (durum.dagilim?.[durum.dogru_index] ?? 0) / dagilimToplam >= 0.5 : undefined
-  useSoruSesi(soruDurum, kalan === null ? null : Math.ceil(kalan / 1000), cogunlukDogru)
+  useSoruSesi(durakladi ? null : soruDurum, kalan === null ? null : Math.ceil(kalan / 1000), cogunlukDogru)
 
   const sonucuGoster = useCallback(() => {
     kapatildi.current = adimId
@@ -1990,29 +2033,29 @@ function SoruSahnesi({
         toastGoster(v?.hata === 'soru_acik_degil' ? 'Soru artık açık değil, süre uzatılamadı' : 'Süre uzatılamadı, tekrar dene', 'hata')
         return
       }
-      if (typeof v.kalan_ms === 'number') setBitis(bitisAni(v.kalan_ms))
+      if (typeof v.kalan_ms === 'number') kalanKur(v.kalan_ms)
       toastGoster(`+${sn} sn`)
     },
-    [oturumId],
+    [oturumId, kalanKur],
   )
 
   // Süre bitince doğru cevap kendiliğinden açıklanır (bir kez).
   useEffect(() => {
-    if (soruDurum === 'acik' && kalan === 0 && kapatildi.current !== adimId) sonucuGoster()
-  }, [soruDurum, kalan, adimId, sonucuGoster])
+    if (soruDurum === 'acik' && !durakladi && kalan === 0 && kapatildi.current !== adimId) sonucuGoster()
+  }, [soruDurum, durakladi, kalan, adimId, sonucuGoster])
 
   // Çevrimiçi herkes cevap verdiyse süre dolmasını bekleme: 1,5 saniye sonra sonuç açılır
   useEffect(() => {
-    if (!otoGec || soruDurum !== 'acik' || cevrimici < 1 || cevap < cevrimici) return
+    if (!otoGec || durakladi || soruDurum !== 'acik' || cevrimici < 1 || cevap < cevrimici) return
     const t = setTimeout(() => {
       if (kapatildi.current !== adimId) sonucuGoster()
     }, 1500)
     return () => clearTimeout(t)
-  }, [otoGec, soruDurum, cevrimici, cevap, adimId, sonucuGoster])
+  }, [otoGec, durakladi, soruDurum, cevrimici, cevap, adimId, sonucuGoster])
 
   // Sonuç birkaç saniye göründükten sonra sonraki soruya kendiliğinden geç (hoca "Dur" diyebilir)
   useEffect(() => {
-    if (!otoIleri || !sonuc || otoDurdu || !durum) {
+    if (!otoIleri || !sonuc || otoDurdu || durakladi || !durum) {
       setOtoKalan(null)
       return
     }
@@ -2027,7 +2070,7 @@ function SoruSahnesi({
       } else setOtoKalan(k)
     }, 250)
     return () => clearInterval(t)
-  }, [otoIleri, sonuc, otoDurdu, otoSure, !!durum])
+  }, [otoIleri, sonuc, otoDurdu, durakladi, otoSure, !!durum])
 
   // Yorumcu bandı: oyunlarda sonuç açılınca sınıfın doğru oranına göre tek satırlık yorum
   const sinifOranlari = useRef<number[]>([])
@@ -2044,14 +2087,14 @@ function SoruSahnesi({
   // Oyunun son sorusunun sonucu birkaç saniye göründükten sonra ortak final (podyum + "Tümünü göster") kendiliğinden açılır
   const finalAcildi = useRef(false)
   useEffect(() => {
-    if (!oyunKilitli?.final || !sonuc || !durum || durum.sira < durum.toplam || finalAcildi.current) return
+    if (!oyunKilitli?.final || !sonuc || durakladi || !durum || durum.sira < durum.toplam || finalAcildi.current) return
     const t = setTimeout(() => {
       finalAcildi.current = true
       oyunKilitli.final?.()
     }, 9000)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sonuc, durum?.sira, durum?.toplam])
+  }, [sonuc, durakladi, durum?.sira, durum?.toplam])
 
   // Yoklamasız oturumda başlangıç sahnesi için kodla katılanların takma adları
   const [takmaAdlar, setTakmaAdlar] = useState<string[]>([])
@@ -2135,6 +2178,9 @@ function SoruSahnesi({
               Cevabı göster
             </button>
           )}
+          <button className={durakladi ? 'parlak-buton rounded-xl px-4 py-1.5 font-bold' : 'ikincil-buton !py-1.5'} onClick={duraklat} title="Duraklat ya da devam et (P tuşu)">
+            {durakladi ? '▶ Devam' : '⏸ Duraklat'}
+          </button>
           {!sonuc && (
             <button className="ikincil-buton !py-1.5" onClick={() => sureUzat(10)} title="Süreyi 10 saniye uzat">
               ⏱ +10
@@ -2267,10 +2313,12 @@ function EtkinlikSahnesi({
   oturumId,
   adim,
   soruDurum,
+  durakladi,
   kod,
 }: {
   oturumId: string
   adim: Adim
+  durakladi: boolean
   soruDurum: 'acik' | 'sonuc' | null
   kod: string | null
 }) {
@@ -2314,7 +2362,7 @@ function EtkinlikSahnesi({
   }
 
   const acikUclu = (durum?.mod ?? adim.ayar.mod) === 'acik'
-  const kalanSn = useKalanSaniye(durum?.kalan_ms, adim.id)
+  const kalanSn = useKalanSaniye(durum?.kalan_ms, adim.id, durakladi)
   const baslikEtiketi = adim.tur === 'fikir' ? '🧠 Beyin fırtınası' : adim.tur === 'oylama' ? '⚖️ Şeytanın avukatı' : adim.ayar.url ? '🎬 Video' : '📝 Not'
 
   return (

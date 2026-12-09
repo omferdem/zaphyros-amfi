@@ -57,6 +57,8 @@ export interface Oturum {
   ekran_goruntusu?: boolean
   /** Hocanın toplu süre ayarı (sn); boşsa soruların kendi süresi */
   sure_ezme?: number | null
+  /** Duraklatma anı (boşsa sürüyor) */
+  duraklatildi?: string | null
   /** Oturumun ait olduğu yoklama haftası (boşsa ek ders ya da yoklamasız oturum) */
   hafta_no?: number | null
 }
@@ -158,6 +160,8 @@ export interface DersDurumu {
     sure_sn?: number
     soru_durum?: 'acik' | 'sonuc' | null
     kalan_ms?: number | null
+    /** Hoca duraklattıysa true; kalan süre bekler */
+    duraklatildi?: boolean
     /** Hocanın toplu süre ayarı (sn); yoksa sorunun kendi süresi geçerli */
     sure_ezme?: number
     cevap_sayisi?: number

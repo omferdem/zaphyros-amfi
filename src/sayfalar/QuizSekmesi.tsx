@@ -1,3 +1,4 @@
+import { quizDuraklat } from '../lib/duraklatma'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Ders, Ogrenci, Soru } from '../lib/tipler'
 import { sorulariGetir } from '../lib/akis'
@@ -187,6 +188,9 @@ export default function QuizSekmesi({ ders, ogrenciler }: { ders: Ders; ogrencil
                     <div className="ml-auto flex flex-wrap gap-2">
                       <button className="ikincil-buton" onClick={() => setPerde(q.id)}>
                         🖥️ Kodu perdede göster
+                      </button>
+                      <button className="ikincil-buton" onClick={() => void quizDuraklat(q.id, !q.duraklatildi).then(() => yukle())}>
+                        {q.duraklatildi ? '▶ Devam et' : '⏸ Duraklat'}
                       </button>
                       <button className="parlak-buton rounded-full px-5 py-2 text-sm" onClick={() => kapat(q)}>
                         ⏹ Quizi bitir

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSayac } from '../lib/duraklatma'
 import { supabase } from '../lib/supabase'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu } from '../lib/tipler'
@@ -11,19 +12,13 @@ const RENKLER = ['text-rose-300', 'text-sky-300', 'text-amber-300', 'text-emeral
 
 /** Fikirler kelime bulutu gibi dizilir: çok yazılan büyük görünür. */
 /** Sunucunun bildirdiği kalan süreden (ms) saniye cinsinden geri sayım; süre yoksa null. */
-export function useKalanSaniye(kalanMs: number | null | undefined, anahtar: string): number | null {
-  const [bitis, setBitis] = useState<number | null>(null)
-  const [simdi, setSimdi] = useState(Date.now())
+export function useKalanSaniye(kalanMs: number | null | undefined, anahtar: string, durakladi = false): number | null {
+  const [kalan, kur] = useSayac(durakladi)
   useEffect(() => {
-    setBitis(kalanMs == null ? null : Date.now() + kalanMs)
+    kur(kalanMs)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anahtar, kalanMs == null ? null : Math.round(kalanMs / 1500)])
-  useEffect(() => {
-    if (bitis === null) return
-    const t = setInterval(() => setSimdi(Date.now()), 250)
-    return () => clearInterval(t)
-  }, [bitis])
-  return bitis === null ? null : Math.max(0, Math.ceil((bitis - simdi) / 1000))
+  return kalan === null ? null : Math.ceil(kalan / 1000)
 }
 
 export function KelimeBulutu({
@@ -156,6 +151,7 @@ export function VideoOynatici({ adres, baslik, className = '' }: { adres: string
 // Öğrenci telefonu
 
 const HATALAR: Record<string, string> = {
+  duraklatildi: 'Hocan duraklattı. Devam edince gönder.',
   kapali: 'Bu etkinlik kapandı.',
   etkinlik_yok: 'Bu etkinlik artık perdede değil.',
   metin_kisa: 'En az 2 harf yaz.',
@@ -170,6 +166,14 @@ const HATALAR: Record<string, string> = {
 
 // Anahtarlara oturum kimliği de girer: aynı akış adımı başka haftada ya da başka şubede açılınca eski fikirler ve "hakkın doldu"
 // durumu gelmez. Oturum kimliği olmayan eski anahtarlar bir kez temizlenir.
+export function DurakladiNotu() {
+  return (
+    <p role="status" data-denetim="duraklatildi" className="rounded-xl border border-amber-300/50 bg-amber-500/15 px-3 py-2 text-center text-sm font-bold text-amber-100">
+      ⏸ Hocan duraklattı
+    </p>
+  )
+}
+
 function fikirAnahtari(oturum: string, adim: string) {
   return `amfi_fikir_${oturum}_${adim}`
 }
@@ -227,7 +231,8 @@ function FikirFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
   const mod = adim.mod ?? 'bulut'
   const hak = mod === 'acik' ? 1 : 3
   const bitti = yazilanlar.length >= hak
-  const kalanSn = useKalanSaniye(adim.kalan_ms, adim.id)
+  const durakladi = !!adim.duraklatildi
+  const kalanSn = useKalanSaniye(adim.kalan_ms, adim.id, durakladi)
   const sureDoldu = kalanSn === 0
 
   async function gonder(e: React.FormEvent) {
@@ -290,6 +295,7 @@ function FikirFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
         ) : null}
       </div>
       <h1 className="font-display font-bold text-base leading-snug whitespace-pre-line">{adim.soru}</h1>
+      {durakladi && <DurakladiNotu />}
       {acik && !bitti && !sureDoldu && (
         <form onSubmit={gonder} className="space-y-3">
           {mod === 'bulut' ? (
@@ -319,7 +325,7 @@ function FikirFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
             </div>
           )}
           {mod === 'acik' && <p className="text-[11px] text-slate-300 bg-white/5 px-3 py-2 rounded-xl border border-white/10">Not: Cevapların hoca yansıtınca perdede görünür.</p>}
-          <button disabled={mesgul || metin.trim().length < 2} className="btn-primary w-full py-3.5 rounded-2xl font-display font-bold text-sm">
+          <button disabled={durakladi || mesgul || metin.trim().length < 2} className="btn-primary w-full py-3.5 rounded-2xl font-display font-bold text-sm">
             {mod === 'acik' ? 'Cevabı gönder' : mod === 'bulut' ? 'Gönder' : `Fikir ekle (${hak - yazilanlar.length} hakkın kaldı)`}
           </button>
         </form>
@@ -396,7 +402,7 @@ function OyFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: boo
             {[sol, sag].map((e, i) => (
               <button
                 key={i}
-                disabled={!acik}
+                disabled={!acik || !!adim.duraklatildi}
                 onClick={() => {
                   setTaraf(i)
                   setGonderildi(false)
@@ -430,7 +436,7 @@ function OyFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: boo
                   }}
                 />
               </div>
-              <button disabled={mesgul || gonderildi} onClick={gonder} className="btn-primary w-full py-3 rounded-2xl font-display font-bold text-sm">
+              <button disabled={!!adim.duraklatildi || mesgul || gonderildi} onClick={gonder} className="btn-primary w-full py-3 rounded-2xl font-display font-bold text-sm">
                 {gonderildi ? 'Oyun alındı ✓' : kayit ? 'Oyumu güncelle' : 'Tarafımı ve gerekçemi gönder'}
               </button>
               {gonderildi && <p className="text-xs text-slate-400 text-center">Sonuç açıklanana kadar fikrini değiştirebilirsin.</p>}

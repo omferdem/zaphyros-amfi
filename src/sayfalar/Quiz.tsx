@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import { SIKLAR } from '../lib/yarisma'
 import Konfeti from '../bilesenler/Konfeti'
+import { useSayac } from '../lib/duraklatma'
+import { DurakladiNotu } from '../bilesenler/Etkinlik'
 import { onayla } from '../lib/pencere'
 
 interface QuizPaketi {
@@ -12,6 +14,9 @@ interface QuizPaketi {
   ders: string
   sure_dk: number
   kalan_ms: number
+  /** Quizin kimliği (duraklama haberi için) ve duraklama durumu (0084) */
+  quiz?: string
+  duraklatildi?: boolean
   bitti: boolean
   sorular: { id: string; soru: string; secenekler: string[]; secim: number | null }[]
 }
@@ -54,8 +59,8 @@ export default function Quiz() {
   const [paket, setPaket] = useState<QuizPaketi | null>(null)
   const [cevaplar, setCevaplar] = useState<Record<string, number>>({})
   const [sira, setSira] = useState(0)
-  const [bitis, setBitis] = useState(0)
-  const [simdi, setSimdi] = useState(Date.now())
+  const [durakladi, setDurakladi] = useState(false)
+  const [sayac, sayacKur] = useSayac(durakladi)
   const [sonuc, setSonuc] = useState<{ dogru: number; toplam: number } | null>(null)
   const bekleyen = useRef<Map<string, number>>(new Map())
   const bitiriliyor = useRef(false)
@@ -83,11 +88,12 @@ export default function Quiz() {
       sakla(yerelAnahtar(kod), no.trim())
       setPaket(s)
       setCevaplar(Object.fromEntries(s.sorular.filter((x) => x.secim !== null).map((x) => [x.id, x.secim as number])))
-      setBitis(Date.now() + s.kalan_ms)
+      sayacKur(s.kalan_ms)
+      setDurakladi(!!s.duraklatildi)
       setSira(0)
       setAsama(s.bitti ? 'bitti' : 'coz')
     },
-    [kod],
+    [kod, sayacKur],
   )
 
   /** Derse girmiş öğrenci: kimlik yoklama kaydından alınır, kod ve numara sorulmaz. */
@@ -105,10 +111,11 @@ export default function Quiz() {
     }
     setPaket(s)
     setCevaplar(Object.fromEntries(s.sorular.filter((x) => x.secim !== null).map((x) => [x.id, x.secim as number])))
-    setBitis(Date.now() + s.kalan_ms)
+    sayacKur(s.kalan_ms)
+    setDurakladi(!!s.duraklatildi)
     setSira(0)
     setAsama(s.bitti ? 'bitti' : 'coz')
-  }, [oturum])
+  }, [oturum, sayacKur])
 
   // Açılışta: quiz var mı? Bu telefonda yarıda kalmış deneme varsa kendiliğinden devam edilir.
   useEffect(() => {
@@ -135,19 +142,14 @@ export default function Quiz() {
     })
   }, [kod, baslat, oturum, oturumdanBaslat])
 
-  useEffect(() => {
-    if (asama !== 'coz') return
-    const t = setInterval(() => setSimdi(Date.now()), 500)
-    return () => clearInterval(t)
-  }, [asama])
-
   /** Gönderilemeyen cevaplar varsa yeniden dener. */
   const bekleyenleriGonder = useCallback(async () => {
     if (!paket) return
     for (const [soru, secim] of bekleyen.current.entries()) {
       const { data, error } = await supabase.rpc('quiz_cevapla', { p_attempt: paket.attempt, p_cihaz: cihazKimligi(), p_soru: soru, p_secim: secim })
       const s = (data ?? {}) as { durum?: string; hata?: string }
-      if (!error && (s.durum || s.hata)) bekleyen.current.delete(soru)
+      // Duraklamada reddedilen cevap bekler, devam edince yeniden gönderilir
+      if (!error && (s.durum || (s.hata && s.hata !== 'duraklatildi'))) bekleyen.current.delete(soru)
     }
   }, [paket])
 
@@ -178,11 +180,57 @@ export default function Quiz() {
     [paket, cevaplar, bekleyenleriGonder, kod],
   )
 
-  // Süre dolunca quiz kendiliğinden biter.
-  const kalan = Math.max(0, bitis - simdi)
+  /** Sunucudan duraklama ve kalan süre sorulur; yanıt yoksa null */
+  const nabiz = useCallback(async () => {
+    if (!paket) return null
+    const { data } = await supabase.rpc('quiz_nabiz', { p_attempt: paket.attempt, p_cihaz: cihazKimligi() })
+    const n = data as { duraklatildi?: boolean; kapali?: boolean; kalan_ms?: number } | null
+    if (!n || typeof n.kalan_ms !== 'number') return null
+    setDurakladi(!!n.duraklatildi)
+    sayacKur(n.kalan_ms)
+    return n
+  }, [paket, sayacKur])
+
+  // Hoca duraklatınca haber gelir; bütün telefonlar aynı anda sormasın diye yayılır
   useEffect(() => {
-    if (asama === 'coz' && paket && kalan === 0) bitir(true)
-  }, [asama, paket, kalan, bitir])
+    if (asama !== 'coz' || !paket?.quiz) return
+    let t: ReturnType<typeof setTimeout>
+    const kanal = supabase
+      .channel(`quiz:${paket.quiz}`)
+      .on('broadcast', { event: 'duraklat' }, ({ payload }) => {
+        setDurakladi(!!(payload as { duraklatildi?: boolean }).duraklatildi)
+        clearTimeout(t)
+        t = setTimeout(() => void nabiz(), 300 + Math.random() * 2000)
+      })
+      .subscribe()
+    return () => {
+      clearTimeout(t)
+      void supabase.removeChannel(kanal)
+    }
+  }, [asama, paket?.quiz, nabiz])
+
+  // Devam haberi kaçarsa telefon duraklamada kalmasın
+  useEffect(() => {
+    if (asama !== 'coz' || !durakladi) return
+    const t = setInterval(() => void nabiz(), 8000)
+    return () => clearInterval(t)
+  }, [asama, durakladi, nabiz])
+
+  useEffect(() => {
+    if (!durakladi && bekleyen.current.size > 0) {
+      setHata(null)
+      void bekleyenleriGonder()
+    }
+  }, [durakladi, bekleyenleriGonder])
+
+  // Süre dolunca quiz kendiliğinden biter. Duraklama haberi kaçmış olabilir: bitirmeden önce sunucuya sorulur.
+  const kalan = sayac ?? 0
+  useEffect(() => {
+    if (asama !== 'coz' || !paket || durakladi || sayac !== 0) return
+    void nabiz().then((n) => {
+      if (!n || n.kapali || (!n.duraklatildi && (n.kalan_ms ?? 0) < 1000)) void bitir(true)
+    })
+  }, [asama, paket, durakladi, sayac, nabiz, bitir])
 
   async function cevapla(soruId: string, secim: number) {
     if (!paket) return
@@ -199,6 +247,12 @@ export default function Quiz() {
     bekleyen.current.delete(soruId)
     if (s.hata === 'sure_bitti' || s.hata === 'kapali' || s.hata === 'bitti') {
       bitir(true)
+      return
+    }
+    if (s.hata === 'duraklatildi') {
+      bekleyen.current.set(soruId, secim)
+      setDurakladi(true)
+      setHata('Cevabın telefonunda duruyor, quiz devam edince gönderilecek.')
       return
     }
     if (s.hata) setHata('Cevap alınamadı. Tekrar dene.')
@@ -258,7 +312,7 @@ export default function Quiz() {
             {mesgul ? 'Başlatılıyor…' : 'Quize başla 🚀'}
           </button>
           {hata && <p className="text-sm text-rose-200 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
-          <p className="text-[11px] text-slate-500 text-center">Yalnızca numaran ve cevapların kaydedilir. Süre başladıktan sonra durmaz.</p>
+          <p className="text-[11px] text-slate-500 text-center">Yalnızca numaran ve cevapların kaydedilir. Süreyi yalnız hocan duraklatabilir.</p>
         </form>
       </Kabuk>
     )
@@ -307,6 +361,7 @@ export default function Quiz() {
         <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
           <div className={`h-full transition-[width] duration-500 ease-linear ${oran < 0.2 ? 'bg-rose-400' : 'bg-linear-to-r from-pink-500 to-violet-500'}`} style={{ width: `${oran * 100}%` }} />
         </div>
+        {durakladi && <DurakladiNotu />}
         <div className="flex flex-wrap gap-1.5">
           {sorular.map((x, i) => (
             <button
@@ -337,6 +392,7 @@ export default function Quiz() {
                 <button
                   key={i}
                   onClick={() => cevapla(soru.id, i)}
+                  disabled={durakladi}
                   className={`${sik.renk} rounded-3xl px-4 py-4 flex items-center gap-3 text-left text-lg font-bold active:scale-[0.97] transition-all ${
                     secili ? 'ring-4 ring-white scale-[1.02]' : cevaplar[soru.id] !== undefined ? 'opacity-55' : ''
                   }`}

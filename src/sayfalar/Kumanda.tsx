@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase'
 import type { AdimTuru, DersDurumu, PuanSatiri } from '../lib/tipler'
 import { KelimeBulutu, OylamaSonucu, VideoOynatici } from '../bilesenler/Etkinlik'
 import { SIKLAR } from '../lib/yarisma'
+import { oyunDuraklat, useSayac } from '../lib/duraklatma'
 import { oku, sakla } from '../lib/cihaz'
 import { useSlaytGorseli } from '../lib/gorsel'
 import SinifPaneli, { useSinifDurumu } from '../bilesenler/SinifPaneli'
@@ -31,6 +32,8 @@ import { useNabiz } from '../lib/nabiz'
 import { hedefAdimAnahtari } from '../lib/veri'
 
 interface KumandaDurumu extends DersDurumu {
+  /** Şubenin açık quizi (0084) */
+  quiz?: { duraklatildi: boolean } | null
   katilan: number
   mevcut: number
   kod: { kod: string; kalan_ms: number } | null
@@ -296,6 +299,18 @@ export default function Kumanda() {
         </section>
       )}
       {/* Atış oyunlarında ısınma ve durdurma tuşları ders sekmesinin üstündedir: soru sürerken hoca bu sekmededir */}
+      {(durum.adim?.soru_durum || durum.quiz) && (
+        <button
+          className={durum.adim?.duraklatildi || durum.quiz?.duraklatildi ? 'parlak-buton w-full rounded-xl py-4 text-lg font-bold' : 'ikincil-buton w-full !py-3 font-bold'}
+          data-denetim="kumanda-duraklat"
+          onClick={() => {
+            if (!anahtar) return
+            void oyunDuraklat(oturum, !(durum.adim?.duraklatildi || durum.quiz?.duraklatildi), anahtar).then(() => yenile())
+          }}
+        >
+          {durum.adim?.duraklatildi || durum.quiz?.duraklatildi ? '▶ Devam et' : `⏸ Duraklat${durum.quiz ? ' (quiz dahil)' : ''}`}
+        </button>
+      )}
       {sekme === 'ders' && anahtar && <AtisDugmeleri oturum={oturum} anahtar={anahtar} soruDurumu={durum.adim?.soru_durum ?? null} />}
       {sekme === 'ders' && <LazerYuzeyi oturum={oturum} />}
       {sekme === 'ders' && anahtar && <KumandaNotu oturum={oturum} anahtar={anahtar} />}
@@ -367,7 +382,7 @@ export default function Kumanda() {
                 </ul>
                 <p className="text-xs text-slate-400" data-denetim="kumanda-soru">
                   {durum.adim.cevap_sayisi ?? 0} cevap
-                  {durum.adim.soru_durum === 'acik' && durum.adim.kalan_ms != null && <KalanSure ms={durum.adim.kalan_ms} />}
+                  {durum.adim.soru_durum === 'acik' && durum.adim.kalan_ms != null && <KalanSure ms={durum.adim.kalan_ms} durakladi={!!durum.adim.duraklatildi} />}
                   {durum.adim.soru_durum === 'sonuc' && ' · sonuç perdede'}
                 </p>
                 {durum.adim.soru_durum === 'acik' && (
@@ -580,13 +595,8 @@ function Kabuk({ children }: { children: React.ReactNode }) {
 }
 
 /** Sunucudan gelen kalan süreyi saniye saniye geri sayar. */
-function KalanSure({ ms }: { ms: number }) {
-  const [bitis, setBitis] = useState(() => Date.now() + ms)
-  const [simdi, setSimdi] = useState(() => Date.now())
-  useEffect(() => setBitis(Date.now() + ms), [ms])
-  useEffect(() => {
-    const t = setInterval(() => setSimdi(Date.now()), 500)
-    return () => clearInterval(t)
-  }, [])
-  return <b className="ml-1 text-white tabular-nums">· {Math.max(0, Math.ceil((bitis - simdi) / 1000))} sn kaldı</b>
+function KalanSure({ ms, durakladi }: { ms: number; durakladi: boolean }) {
+  const [kalan, kur] = useSayac(durakladi, ms)
+  useEffect(() => kur(ms), [ms, kur])
+  return <b className="ml-1 text-white tabular-nums">· {Math.ceil((kalan ?? 0) / 1000)} sn kaldı{durakladi ? ' (duraklatıldı)' : ''}</b>
 }

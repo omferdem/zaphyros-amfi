@@ -1,3 +1,4 @@
+import { quizDuraklat } from '../lib/duraklatma'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { sorulariGetir, sorulariGetirIdIle } from '../lib/akis'
 import { paketleriGrupla } from '../lib/paket'
@@ -258,13 +259,29 @@ export function QuizPaneli({
   useEffect(() => {
     if (!quiz || quiz.durum !== 'acik') return
     ilerleme()
-    const t = setInterval(ilerleme, 3000)
+    const t = setInterval(() => {
+      void ilerleme()
+      // Kumandadan duraklatılırsa panel de görsün
+      void quizTazele()
+    }, 3000)
     const s = setInterval(() => setSimdi(Date.now()), 1000)
     return () => {
       clearInterval(t)
       clearInterval(s)
     }
   }, [quiz, ilerleme])
+
+  async function quizTazele() {
+    const yeni = (await quizleriGetir(dersId).catch(() => []))?.find((x) => x.id === quiz?.id)
+    if (yeni && (yeni.duraklatildi !== quiz?.duraklatildi || yeni.basladi !== quiz?.basladi)) setQuiz(yeni)
+  }
+
+  async function duraklat() {
+    if (!quiz) return
+    if (!(await quizDuraklat(quiz.id, !quiz.duraklatildi))) return setMesaj('Quiz duraklatılamadı. Bağlantını kontrol edip tekrar dene.')
+    setMesaj(null)
+    await quizTazele()
+  }
 
   async function baslat() {
     if (!secili) return
@@ -375,8 +392,8 @@ export function QuizPaneli({
         <p className="text-slate-300 text-sm">Derse girmiş öğrencilerin telefonunda “Quiz başladı” bandı çıktı; dokunup başlıyorlar. Yoklaması olmayanlar kodla girer.</p>
         <div className="grid grid-cols-3 gap-3 text-center">
           <div className="rounded-2xl bg-white/5 p-4">
-            <b className="text-4xl font-display font-extrabold tabular-nums">{dakikaSn(bitisMs - simdi)}</b>
-            <span className="block text-xs text-slate-400">kalan süre</span>
+            <b className="text-4xl font-display font-extrabold tabular-nums">{dakikaSn(bitisMs - (quiz.duraklatildi ? new Date(quiz.duraklatildi).getTime() : simdi))}</b>
+            <span className="block text-xs text-slate-400">{quiz.duraklatildi ? '⏸ duraklatıldı' : 'kalan süre'}</span>
           </div>
           <div className="rounded-2xl bg-white/5 p-4">
             <b className="text-4xl font-display font-extrabold tabular-nums">
@@ -397,6 +414,9 @@ export function QuizPaneli({
         <div className="flex gap-3 flex-wrap">
           <button disabled={mesgul} className="parlak-buton rounded-xl px-6 py-2.5 font-bold" onClick={() => bitir()}>
             Quizi bitir ve sonuçları göster
+          </button>
+          <button className="ikincil-buton" onClick={() => void duraklat()}>
+            {quiz.duraklatildi ? '▶ Devam et' : '⏸ Duraklat'}
           </button>
           <button className="ikincil-buton" onClick={kapat} title="Quiz arka planda sürer; ders slaytına dönebilirsin">
             Gizle (quiz sürsün)

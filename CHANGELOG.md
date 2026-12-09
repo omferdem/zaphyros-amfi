@@ -1,5 +1,19 @@
 # Sürüm Geçmişi
 
+## v0.108.0 (9 Aralık 2026)
+Veritabanı: `0084_duraklatma.sql` (Supabase MCP apply_migration ile uygulandı).
+
+### Eklendi
+- Duraklatma. Perdede "⏸ Duraklat" düğmesi ya da P tuşu, kumandada "⏸ Duraklat". Açık soru, beyin fırtınası, oylama, süreli oyun sayacı ve kendiliğinden geçiş birlikte durur; devam edince kaldığı saniyeden sürer, hız puanı etkilenmez.
+- Duraklamada telefonda "Hocan duraklattı" yazar, cevap ve oy gönderilemez.
+- Quizde herkesin süresi birlikte durur (perdedeki quiz paneli, ders sayfasındaki Quiz sekmesi ya da kumanda).
+
+### Bilinen sınır
+- Atış ve beceri turu açılmışken duraklatılırsa telefonlardaki birkaç saniyelik atış penceresi kendi süresinde biter.
+
+### Düzeltildi
+- Lobide "Geri al" düğmesi oyun adının üstüne binmiyor.
+
 ## v0.107.0 (9 Aralık 2026)
 Veritabanı değişikliği yok.
 

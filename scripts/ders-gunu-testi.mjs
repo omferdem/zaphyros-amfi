@@ -104,7 +104,7 @@ async function sahneKur(ek, oturumEk = {}) {
 /** Kumanda isteğiyle oyun başlatır; perde açık olmalı. Gizli oyun akışı yazılana kadar bekler. */
 async function oyunBaslat(s, mod, grup = 0) {
   const once = await oturumOku(s.id)
-  await yaz(s.id, { kumanda_istek: { tur: 'kahoot', paket: 'Gun', mod, adet: 6, zorluk: 'orta', sure: grup, t: Date.now() } })
+  await yaz(s.id, { kumanda_istek: { tur: 'kahoot', lobi: false, paket: 'Gun', mod, adet: 6, zorluk: 'orta', sure: grup, t: Date.now() } })
   for (let i = 0; i < 30; i++) {
     await bekle(500)
     const o = await oturumOku(s.id)
@@ -161,6 +161,32 @@ const gizle = (s, gizli) =>
   }, gizli)
 
 const SENARYOLAR = {
+  // 16 yalnız istenince koşar (--senaryo 16): yoklamasız derste oyun önce kod ve karekodlu lobiyle açılır
+  async 16() {
+    const s = await sahneKur('16')
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(2500)
+    await yaz(s.id, { kumanda_istek: { tur: 'kahoot', paket: 'Gun', mod: 'zombi', adet: 6, zorluk: 'orta', sure: 0, t: Date.now() } })
+    await perde.getByRole('button', { name: /Başlat/ }).first().waitFor({ timeout: 20000 })
+    await bekle(1500)
+    denetle('ders lobisinde karekod ve kod görünür', await gorunur(perde.locator('[data-denetim="lobi-kod"] img')))
+    denetle('lobide soru henüz açılmaz', !(await oturumOku(s.id)).aktif_adim)
+    const kod = await kodAl(s.id)
+    await telefonKatil(kod, '901')
+    denetle('katılan öğrenci lobide görünür', await gorunur(perde.getByText('1 öğrenci katıldı'), 20000))
+    await perde.screenshot({ path: join(CIKTI, '16-ders-lobisi.png') })
+    const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
+    const kumanda = await sayfaAc(390, 844)
+    await kumanda.goto(`${BASE}#/kumanda?s=${s.id}&k=${anahtar}`)
+    const sonraki = kumanda.getByRole('button', { name: 'Sonraki ▶' })
+    await sonraki.waitFor({ timeout: 15000 })
+    await bekle(1500)
+    await sonraki.click()
+    await perde.getByRole('button', { name: /Başlat/ }).first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {})
+    denetle('kumandadan Sonraki lobiden oyuna geçirir', !!(await oturumOku(s.id)).aktif_adim && (await perde.locator('[data-denetim="lobi-kod"]').count()) === 0)
+  },
+
   // 15 yalnız istenince koşar (--senaryo 15): kalp gelince hocanın sevinmesi
   async 15() {
     const s = await sahneKur('15')

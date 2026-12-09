@@ -42,10 +42,13 @@ export function Lobi({
   kod,
   adres,
   girisAdresi,
+  etkinlikMi,
   basla,
   iptal,
   ayarlar,
 }: {
+  /** Ders dışı etkinlik: oyuncu gelmeden başlamaz, bekleme müziği çalar. Verilmezse karekodlu lobi etkinlik sayılır */
+  etkinlikMi?: boolean
   oturumId: string
   mod: OyunAnahtari | null
   /** Verilirse mod'dan bağımsız takımlı olup olmadığını belirler (ejderha gibi her iki biçimde oynanan oyunlar) */
@@ -82,7 +85,7 @@ export function Lobi({
   }, [girisAdresi])
   const baslayabilirRef = useRef(false)
   // Etkinlikte Başlat'a basılana kadar ısınma müziği çalar (⋯ menüsündeki müzik ayarı ya da 🔊 ile kapatılır)
-  useMuzik(!!girisAdresi && sayim === null, undefined, 'lobi')
+  useMuzik((etkinlikMi ?? !!girisAdresi) && sayim === null, undefined, 'lobi')
   const baslaRef = useRef(basla)
   baslaRef.current = basla
 
@@ -144,8 +147,8 @@ export function Lobi({
     adlar: takimlar.find((t) => t.takim === i + 1)?.adlar ?? [],
   }))
   const toplamUye = takimlar.reduce((a, t) => a + t.adlar.length, 0)
-  // Etkinlik lobisi (giriş adresi verilir): tek karekod ve katılanlar; ders lobisinde karekod yoktur, öğrenci zaten derstedir
-  const etkinlik = !!girisAdresi
+  // Derste de etkinlikte de lobide karekod ve kod görünür: yoklamasız derste öğrenci ancak buradan katılır
+  const etkinlik = etkinlikMi ?? !!girisAdresi
   // Etkinlikte yalnız takma adını yazmış olanlar katılımcıdır: sayfayı açıp henüz ad yazmayan sayılmaz
   const katilanSayisi = etkinlik ? adlar.length : Math.max(cevrimici, adlar.length)
   // Etkinlikte oyun, oyuncu gelmeden başlamaz
@@ -219,7 +222,7 @@ export function Lobi({
             </p>
             <p className="text-lg font-bold text-ze-lime">{takimli ? `${etkinlik ? `${katilanSayisi} kişi hazır · ` : ''}${toplamUye} kişi takımını seçti` : etkinlik ? `${katilanSayisi} kişi hazır` : `${katilanSayisi} öğrenci katıldı`}</p>
           </div>
-          {etkinlik ? (
+          {girisAdresi ? (
             <GirisEkrani
               className="max-w-6xl max-h-[62vh]"
               sol={
@@ -250,8 +253,11 @@ export function Lobi({
                       </div>
                     )}
                   </>
-                ) : (
+                ) : etkinlik ? (
                   <Katilanlar baslik="Katılanlar" simgeli sayi={katilanSayisi} adlar={adlar} />
+                ) : (
+                  // Derste yoklama alınmadıysa adı bilinmeyen katılımcılar da yüz olarak görünür
+                  takimKatilim
                 )
               }
             />

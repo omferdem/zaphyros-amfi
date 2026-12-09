@@ -148,7 +148,7 @@ try {
   await perde.reload()
   await perde.waitForTimeout(3000)
   bot = spawn('node', ['scripts/bot.mjs', '--oturum', eo.id, '--n', '8', '--takim', '3', '--basari', '1', '--gecikme', '1-2'], { cwd: KOK, stdio: 'ignore' })
-  await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Final', mod: 'takim', adet: 3, zorluk: 'orta', sure: 0, t: Date.now() } }).eq('id', eo.id)
+  await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', lobi: false, paket: 'Final', mod: 'takim', adet: 3, zorluk: 'orta', sure: 0, t: Date.now() } }).eq('id', eo.id)
   await perde.waitForTimeout(12000)
   await perde.getByRole('button', { name: 'Cevabı göster' }).first().click({ timeout: 4000 }).catch(() => {})
   await perde.waitForTimeout(2000)

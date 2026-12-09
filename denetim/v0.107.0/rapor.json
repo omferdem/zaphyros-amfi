@@ -1,0 +1,53 @@
+{
+  "surum": "v0.107.0",
+  "sonuclar": [
+    {
+      "durum": "zapoot-uzun-soru",
+      "ekran": "projeksiyon",
+      "dosya": "zapoot-uzun-soru__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "zapoot-uzun-soru",
+      "ekran": "dar-laptop-1024",
+      "dosya": "zapoot-uzun-soru__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "zapoot-sonuc",
+      "ekran": "projeksiyon",
+      "dosya": "zapoot-sonuc__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "zapoot-sonuc",
+      "ekran": "dar-laptop-1024",
+      "dosya": "zapoot-sonuc__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-soru",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-zombi-soru__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-soru",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-zombi-soru__dar-laptop-1024.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-sonuc",
+      "ekran": "projeksiyon",
+      "dosya": "oyun-zombi-sonuc__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "oyun-zombi-sonuc",
+      "ekran": "dar-laptop-1024",
+      "dosya": "oyun-zombi-sonuc__dar-laptop-1024.png",
+      "ihlaller": []
+    }
+  ]
+}

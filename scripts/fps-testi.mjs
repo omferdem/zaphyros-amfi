@@ -64,6 +64,9 @@ try {
       if (await ac.isVisible()) await ac.click({ force: true })
       await sayilar.getByRole('button', { name: String(n), exact: true }).click({ force: true })
       await sayfa.getByRole('button', { name: '▾ Çubuğu gizle' }).click({ force: true })
+      // Prova lobiyle açılır: Başlat ve 5 saniyelik geri sayım ölçümden önce biter
+      await sayfa.getByRole('button', { name: '▶ Başlat' }).click({ force: true, timeout: 3000 }).catch(() => {})
+      await sayfa.waitForTimeout(6000)
       if (CPU > 1) {
         const cdp = await baglam.newCDPSession(sayfa)
         await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU })

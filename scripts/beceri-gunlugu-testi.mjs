@@ -89,7 +89,7 @@ try {
   bot = spawn('node', ['scripts/bot.mjs', '--oturum', o.id, '--n', '6', '--takim', '2', '--basari', '1', '--gecikme', '1-2'], { cwd: KOK, stdio: 'ignore' })
   const istek = (i) => hoca.from('sessions').update({ kumanda_istek: { ...i, t: Date.now() } }).eq('id', o.id)
   for (const [mod, alan] of [['okculuk', 'hedef-nisan'], ['nisan', 'nisan'], ['kavga', 'kavga']]) {
-    await istek({ tur: 'kahoot', paket: 'Faz0', mod, adet: 1, zorluk: 'orta', sure: 0 })
+    await istek({ tur: 'kahoot', lobi: false, paket: 'Faz0', mod, adet: 1, zorluk: 'orta', sure: 0 })
     await perde.waitForTimeout(4000)
     // Telefon takım ister (kapışma): sunucu en az kişili takıma yerleştirir
     if (mod === 'kavga') await hoca.rpc('takim_ayarla', { p_session: o.id, p_anahtar: null, p_sayi: 2 })

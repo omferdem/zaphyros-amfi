@@ -61,7 +61,7 @@ async function main() {
     P.on('pageerror', (e) => hatalar.push(e.message))
     await P.goto(`${BASE}#/sahne/${o.id}`)
     await P.waitForTimeout(3500)
-    const komut = (ek) => hoca.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Ek', adet: 5, zorluk: 'orta', sure: 0, t: Date.now(), ...ek } }).eq('id', o.id)
+    const komut = (ek) => hoca.from('sessions').update({ kumanda_istek: { tur: 'kahoot', lobi: false, paket: 'Ek', adet: 5, zorluk: 'orta', sure: 0, t: Date.now(), ...ek } }).eq('id', o.id)
 
     // Geri al: lobisiz başlatılan oyun 5 sn içinde silinir
     await komut({ mod: 'merdiven' })

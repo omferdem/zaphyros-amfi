@@ -171,7 +171,7 @@ async function main() {
     for (const [oyun, takim] of oyunlar.filter(([a]) => !secim || secim.includes(a || 'zapoot'))) {
       const ad = oyun || 'zapoot'
       if (iz) console.log('iz', new Date().toISOString().slice(14, 23), 'komut', ad)
-      await istek({ tur: 'kahoot', paket: 'Sinif', mod: oyun, adet: 5, zorluk: 'orta', sure: takim })
+      await istek({ tur: 'kahoot', lobi: false, paket: 'Sinif', mod: oyun, adet: 5, zorluk: 'orta', sure: takim })
       await P.waitForTimeout(7000)
       for (const [i, t] of telefonlar.entries()) {
         if (!takim) break

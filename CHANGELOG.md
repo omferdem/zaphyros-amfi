@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.107.0 (9 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Değişti
+- Derste açılan oyun lobisinde de karekod, ders kodu ve site adresi görünür. Yoklama alınmayan derste öğrenci buradan katılır.
+- Telefon kumandasından başlatılan oyun da önce lobiye gelir. Perdeden "Başlat" ya da kumandadan "Sonraki" ile başlar.
+- Hızlı prova gerçek oyun gibi lobiyle açılır: örnek öğrenciler katılır, "Başlat" ve geri sayımdan sonra oyun oynar. Lobideki kod örnektir.
+- Canlı provada ("Bu adımı dene") perdede ders kodu görünür.
+
 ## v0.106.0 (9 Aralık 2026)
 Veritabanı değişikliği yok.
 

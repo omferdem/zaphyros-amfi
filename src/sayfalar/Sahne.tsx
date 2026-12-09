@@ -295,7 +295,7 @@ export default function Sahne() {
   }, [oyunKilitli])
 
   const acik = !!oturum && oturum.yoklama_acik && !oturum.bitti
-  const kod = useDersKodu(oturumId, !!oturum && !oturum.bitti && !provaMi)
+  const kod = useDersKodu(oturumId, !!oturum && !oturum.bitti)
   const [yoklamaOzeti, kodYoklamaAyarla] = useYoklamaOzeti(oturumId, null, oturum?.tur === 'ders' && !oturum.bitti)
   const sinif = useSinifDurumu(oturumId, null, !!oturum && !oturum.bitti, true)
 
@@ -664,6 +664,13 @@ export default function Sahne() {
     setGeriAl({ tur: turId, ad: mod ? OYUNLAR[mod].ad : 'Zapoot', kural: !lobiyle && mod ? OYUNLAR[mod].kural : null, kalan: 5 })
   }
 
+  // Lobi açıkken kumandadan "Sonraki" ile ilk soruya geçilirse oyun başlamıştır
+  useEffect(() => {
+    if (!lobi?.ilk || oturum?.aktif_adim !== lobi.ilk) return
+    setLobi(null)
+    setTurBitis(lobi.sureDk ? Date.now() + lobi.sureDk * 60000 : null)
+  }, [lobi, oturum?.aktif_adim])
+
   // Hedefi Vur lobisi: biçim (okçuluk / dart) ve teselli hakkı; ikisi de oyun turuna yazılır, sunucu oradan okur
   const [teselli, setTeselli] = useState(false)
   useEffect(() => setTeselli(false), [aktifTur])
@@ -844,6 +851,7 @@ export default function Sahne() {
     await supabase.from('sessions').update({ kumanda_istek: null }).eq('id', oturumId)
     try {
       if (i.tur === 'derse_don') {
+        setLobi(null)
         if (kahootAkisi) await dersedon()
         return
       }
@@ -865,7 +873,7 @@ export default function Sahne() {
         zorlukBekleyenAyarla(i.zorluk === 'kolay' || i.zorluk === 'zor' ? i.zorluk : 'orta')
         hizBekleyenAyarla(i.hiz === 'yavas' || i.hiz === 'normal' || i.hiz === 'hizli' ? i.hiz : null)
         const grupSayisi = i.sure >= 2 && i.sure <= 10 ? i.sure : null
-        await kahootaGit(grup.ad, secilen, mod, grupSayisi, i.lobi ? { ad: grup.ad, sorular: secilen, mod, grup: grupSayisi, sureDk: null, zorluk: i.zorluk === 'kolay' || i.zorluk === 'zor' ? i.zorluk : 'orta', hiz: i.hiz === 'yavas' || i.hiz === 'normal' || i.hiz === 'hizli' ? i.hiz : undefined } : null)
+        await kahootaGit(grup.ad, secilen, mod, grupSayisi, i.lobi !== false ? { ad: grup.ad, sorular: secilen, mod, grup: grupSayisi, sureDk: null, zorluk: i.zorluk === 'kolay' || i.zorluk === 'zor' ? i.zorluk : 'orta', hiz: i.hiz === 'yavas' || i.hiz === 'normal' || i.hiz === 'hizli' ? i.hiz : undefined } : null)
       } else {
         const secilenQ = havuzSirasinaDiz(dengeliSec([{ ad: grup.ad, sorular: grup.sorular }], Math.min(i.adet ?? 20, grup.sorular.length), (s) => s.id, sonSorulanlar(oturum.course_id)), grup.sorular)
         turuKaydet(oturum.course_id, secilenQ.map((s) => s.id))
@@ -1334,9 +1342,10 @@ export default function Sahne() {
           sureDk={lobi.sureDk}
           cevrimici={cevrimici}
           adlar={gelenler.map((g) => g.ad).filter(Boolean)}
-          kod={etkinlikMi && kod ? kodBicimle(kod) : null}
+          kod={kod ? kodBicimle(kod) : null}
           adres={kisaAdres()}
-          girisAdresi={etkinlikMi && kod ? girisAdresi(kod) : undefined}
+          girisAdresi={kod ? girisAdresi(kod) : undefined}
+          etkinlikMi={etkinlikMi}
           basla={lobidenBasla}
           iptal={() => void dersedon().then(() => setLobi(null))}
           ayarlar={

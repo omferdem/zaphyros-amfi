@@ -250,7 +250,7 @@ async function main() {
     for (const mod of oyunlar) {
       log('oyun', mod)
       await surucuDepoyuYay()
-      await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Denetim Paketi', mod, adet: mod === 'merdiven' ? 15 : 6, zorluk: 'orta', sure: 0, t: Date.now() } }).eq('id', SID)
+      await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', lobi: false, paket: 'Denetim Paketi', mod, adet: mod === 'merdiven' ? 15 : 6, zorluk: 'orta', sure: 0, t: Date.now() } }).eq('id', SID)
       await surucu.waitForTimeout(9000)
       await surucuDepoyuYay()
       await durumuYakala(`oyun-${mod}-soru`, OYUN_EKRANLARI)

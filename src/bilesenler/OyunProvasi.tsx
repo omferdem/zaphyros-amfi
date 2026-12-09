@@ -3,6 +3,8 @@ import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { sahteOyuncular } from '../lib/oyunMotoru'
 import { oyunSahnesiUret } from './OyunOnizleme'
 import { SahneIcinde, useSahne } from '../lib/katmanlar'
+import { Lobi } from './LobiFinal'
+import { kisaAdres } from '../lib/adres'
 
 const TOPLAM = 20
 const OYUNLAR_LISTESI: OyunAnahtari[] = ['orman', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan', 'kavga']
@@ -16,7 +18,10 @@ const BASARILAR = [0.3, 0.6, 0.9]
  */
 export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () => void; baslangic?: OyunAnahtari }) {
   const [oyun, setOyun] = useState<OyunAnahtari>(OYUNLAR_LISTESI.includes(baslangic) ? baslangic : 'zombi')
-  const [k, setK] = useState(3)
+  const [k, setK] = useState(0)
+  const [lobide, setLobide] = useState(true)
+  // Lobide öğrenciler tek tek katılır
+  const [katilan, setKatilan] = useState(0)
   const [oynuyor, setOynuyor] = useState(true)
   const [sayi, setSayi] = useState(20)
   const [basari, setBasari] = useState(0.6)
@@ -43,10 +48,23 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
   }, [])
 
   useEffect(() => {
-    if (!oynuyor || k >= TOPLAM) return
+    if (!lobide || katilan >= sayi) return
+    const t = setTimeout(() => setKatilan((n) => Math.min(sayi, n + Math.ceil(sayi / 20))), 300)
+    return () => clearTimeout(t)
+  }, [lobide, katilan, sayi])
+
+  const bastan = () => {
+    setK(0)
+    setKatilan(0)
+    setLobide(true)
+    setOynuyor(true)
+  }
+
+  useEffect(() => {
+    if (lobide || !oynuyor || k >= TOPLAM) return
     const t = setTimeout(() => setK((x) => Math.min(TOPLAM, x + 1)), 3500)
     return () => clearTimeout(t)
-  }, [oynuyor, k])
+  }, [lobide, oynuyor, k])
 
   useEffect(() => {
     setCevapBekle(true)
@@ -63,7 +81,27 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
   return (
     <div {...katman} className="contents onizleme-sahne">
       <SahneIcinde.Provider value>
-        {sahne}
+        {lobide ? (
+          <Lobi
+            key={oyun}
+            oturumId=""
+            mod={oyun}
+            takimliAyar={false}
+            paketAdi="Örnek lobi (kod ve karekod gerçek değil)"
+            soruSayisi={TOPLAM}
+            sureDk={null}
+            cevrimici={0}
+            adlar={oyuncular.slice(0, katilan).map((o) => o.ad)}
+            kod="123 456"
+            adres={kisaAdres()}
+            girisAdresi={`https://${kisaAdres()}`}
+            etkinlikMi={false}
+            basla={async () => setLobide(false)}
+            iptal={kapat}
+          />
+        ) : (
+          sahne
+        )}
       </SahneIcinde.Provider>
       <button
         data-denetim="prova-kapat"
@@ -81,7 +119,7 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
           onClick={() => setAcik(true)}
           title="Prova denetimlerini aç"
         >
-          🧪 Prova · soru {k}/{TOPLAM}
+          🧪 Prova · {lobide ? 'lobi' : `soru ${k}/${TOPLAM}`}
         </button>
       )}
       <div className={`fixed left-1/2 -translate-x-1/2 bottom-3 z-[70] cam-panel rounded-2xl px-3 py-2 ${acik ? "flex" : "hidden"} flex-wrap items-center gap-2 text-sm shadow-2xl w-[calc(100vw-1rem)] md:w-auto max-h-[38vh] overflow-y-auto`}>
@@ -93,8 +131,7 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
               key={a}
               onClick={() => {
                 setOyun(a)
-                setK(3)
-                setOynuyor(true)
+                bastan()
               }}
               className={`rounded-full px-2.5 py-1 text-xs border ${oyun === a ? 'border-indigo-300 bg-indigo-500/30 font-bold' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
             >
@@ -125,10 +162,7 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
         </button>
         <button
           className="ikincil-buton !py-1 !px-2 text-xs"
-          onClick={() => {
-            setK(3)
-            setOynuyor(true)
-          }}
+          onClick={bastan}
         >
           ↺ Baştan
         </button>

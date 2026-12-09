@@ -101,7 +101,7 @@ try {
       await perde.keyboard.press('Escape')
       await perde.waitForTimeout(500)
     }
-    tamam(await hoca.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Sure', mod, adet: 2, zorluk: 'orta', sure: mod === 'ejderha' ? 0 : 0, t: Date.now() } }).eq('id', SID).select('id'))
+    tamam(await hoca.from('sessions').update({ kumanda_istek: { tur: 'kahoot', lobi: false, paket: 'Sure', mod, adet: 2, zorluk: 'orta', sure: mod === 'ejderha' ? 0 : 0, t: Date.now() } }).eq('id', SID).select('id'))
     // Soru açılana kadar bekle (başlama anı sunucudan okunur)
     let basladi = null
     for (let i = 0; i < 60 && !basladi; i++) {

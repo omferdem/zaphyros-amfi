@@ -141,7 +141,7 @@ async function main() {
         s.on('pageerror', (e) => hatalar.push(e.message))
         await s.goto(`${BASE}#/sahne/${o.id}`)
         await s.waitForTimeout(3500)
-        await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Kadro', mod: oyun, adet: 6, zorluk: 'orta', sure: takim, t: Date.now() } }).eq('id', o.id)
+        await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', lobi: false, paket: 'Kadro', mod: oyun, adet: 6, zorluk: 'orta', sure: takim, t: Date.now() } }).eq('id', o.id)
         await s.waitForTimeout(3000)
         let biten = 0
         const bekleyenTakimsiz = takim ? TAKIMSIZ : 0

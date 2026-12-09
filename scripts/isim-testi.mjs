@@ -109,6 +109,11 @@ try {
     await s.locator('summary[title^="Yoklama, kod"]').click()
     await s.getByRole('button', { name: /Hızlı prova/ }).first().click()
     await s.getByText('🧪 Hızlı prova').last().waitFor()
+    // Prova lobiyle açılır; oyun değiştikçe yeniden lobiye döner
+    const provaBaslat = async () => {
+      await s.getByRole('button', { name: '▶ Başlat' }).click({ force: true, timeout: 15000 }).catch(() => {})
+      await s.waitForTimeout(6500)
+    }
     // Araç menüsü açık kalmasın (ekran görüntülerinde sahneyi örtmesin)
     await s.locator('summary[title^="Yoklama, kod"]').click({ force: true }).catch(() => {})
     for (const oyun of secili) {
@@ -123,6 +128,7 @@ try {
           },
           [OYUNLAR.indexOf(oyun), n],
         )
+        await provaBaslat()
         await s.waitForTimeout(2500)
         await s.evaluate(() => [...document.querySelectorAll('.cam-panel')].find((e) => e.textContent.includes('Hızlı prova'))?.classList.add('!hidden'))
         const m = await s.evaluate(olc)

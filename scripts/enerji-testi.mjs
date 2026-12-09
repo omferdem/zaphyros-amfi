@@ -83,7 +83,7 @@ async function main() {
       s.on('pageerror', (e) => hatalar.push(e.message))
       await s.goto(`${BASE}#/sahne/${o.id}`)
       await s.waitForTimeout(3500)
-      await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Enerji', mod: oyun, adet: 6, zorluk: 'orta', sure: takim || 0, t: Date.now() } }).eq('id', o.id)
+      await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', lobi: false, paket: 'Enerji', mod: oyun, adet: 6, zorluk: 'orta', sure: takim || 0, t: Date.now() } }).eq('id', o.id)
       await s.waitForTimeout(3000)
       bot = spawn('node', ['scripts/bot.mjs', '--oturum', o.id, '--n', String(n), '--takim', String(takim), '--takimsiz', String(takim ? TAKIMSIZ : 0), '--basari', '0.65', '--gecikme', '1-3'], { cwd: KOK, stdio: ['ignore', 'pipe', 'ignore'] })
       // Cevap perdede açılmadan önce botların o soruyu bitirmesi beklenir (sabit süre yavaş açılışta yetmiyordu)

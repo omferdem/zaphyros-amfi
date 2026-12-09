@@ -60,7 +60,7 @@ async function main() {
     const perde = await hb.newPage()
     await perde.goto(`${BASE}#/sahne/${o.id}`)
     await perde.waitForTimeout(3500)
-    await hoca.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Gec', mod: 'kule', adet: 4, zorluk: 'orta', sure: 3, t: Date.now() } }).eq('id', o.id)
+    await hoca.from('sessions').update({ kumanda_istek: { tur: 'kahoot', lobi: false, paket: 'Gec', mod: 'kule', adet: 4, zorluk: 'orta', sure: 3, t: Date.now() } }).eq('id', o.id)
     await perde.waitForTimeout(6000)
     // 1. takım 2 kişi, 2. takım 1 kişi: geç gelen 3. takıma gitmeli
     for (const [c, ad, t] of [['gec-bot-00001', 'Bot Bir', 1], ['gec-bot-00002', 'Bot İki', 1], ['gec-bot-00003', 'Bot Üç', 2]]) {

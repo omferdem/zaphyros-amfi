@@ -61,7 +61,7 @@ async function main() {
     await sayfa.waitForTimeout(3000)
     const bot = spawn('node', ['scripts/bot.mjs', '--oturum', o.id, '--n', '10', '--takim', '3', '--basari', arg('basari', '0.75'), '--gecikme', '1-3'], { cwd: KOK, stdio: 'ignore' })
     await sayfa.waitForTimeout(2000)
-    await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Butun', mod: oyun, adet: ADET, zorluk: 'orta', sure: 0, t: Date.now() } }).eq('id', o.id)
+    await sb.from('sessions').update({ kumanda_istek: { tur: 'kahoot', lobi: false, paket: 'Butun', mod: oyun, adet: ADET, zorluk: 'orta', sure: 0, t: Date.now() } }).eq('id', o.id)
     await sayfa.waitForTimeout(8000)
     const adimlar = []
     for (let q = 1; q <= ADET; q++) {

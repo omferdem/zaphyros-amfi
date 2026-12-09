@@ -72,7 +72,7 @@ try {
   perde.on('pageerror', (e) => hatalar.push(e.message))
   await perde.goto(`${BASE}#/sahne/${o.id}`)
   await perde.waitForTimeout(3500)
-  await hoca.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Ok', mod: 'dart', adet: 3, zorluk: 'orta', sure: 0, t: Date.now() } }).eq('id', o.id)
+  await hoca.from('sessions').update({ kumanda_istek: { tur: 'kahoot', lobi: false, paket: 'Ok', mod: 'dart', adet: 3, zorluk: 'orta', sure: 0, t: Date.now() } }).eq('id', o.id)
   await perde.waitForTimeout(3000)
   bot = spawn('node', ['scripts/bot.mjs', '--oturum', o.id, '--n', '20', '--basari', '1', '--gecikme', '1-3'], { cwd: KOK, stdio: ['ignore', 'ignore', 'ignore'] })
   const say = () => perde.evaluate(() => document.querySelectorAll('svg [data-ok]').length)

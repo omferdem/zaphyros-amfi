@@ -194,7 +194,7 @@ async function main() {
     await olc('halat sonucu', 3000)
     await istek({ tur: 'derse_don' })
     await olc('halat → ders', 4000)
-    await istek({ tur: 'kahoot', paket: 'Sahne', mod: 'merdiven', adet: 5, zorluk: 'orta', sure: 0 })
+    await istek({ tur: 'kahoot', lobi: false, paket: 'Sahne', mod: 'merdiven', adet: 5, zorluk: 'orta', sure: 0 })
     await olc('ders → merdiven', 7000)
     await istek({ tur: 'derse_don' })
     await s.waitForTimeout(3000)

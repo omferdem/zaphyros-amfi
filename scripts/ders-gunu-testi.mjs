@@ -944,6 +944,29 @@ const SENARYOLAR = {
     denetle('prova çubuğu alt şeritleri kapatmaz', cakisma.startsWith('ok'), cakisma)
     const provaAlt = await panel.evaluate(() => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--prova-alt') || '0', 10))
     denetle('prova çubuğu açıkken alt boşluk (--prova-alt) yayınlanır', provaAlt > 40, `${provaAlt}px`)
+    // Lobinin kodu ve Başlat düğmesi prova çubuğunun altında kalmaz (gerçek ölçüm: çubuğun üst kenarı düğmenin alt kenarından yukarıda olmamalı)
+    const lobiKutu = await panel.evaluate(() => {
+      const cubuk = [...document.querySelectorAll('div')].find((d) => d.firstElementChild?.textContent?.includes('Hızlı prova') && getComputedStyle(d).position === 'fixed')
+      const dugme = [...document.querySelectorAll('button')].find((b) => /Başlat/.test(b.textContent ?? '') && !cubuk?.contains(b))
+      if (!cubuk || !dugme) return 'bulunamadı'
+      const d = dugme.getBoundingClientRect()
+      const c = cubuk.getBoundingClientRect()
+      return d.bottom <= c.top + 1 ? 'ok' : `Başlat düğmesi alt kenarı ${Math.round(d.bottom)}, çubuk üst kenarı ${Math.round(c.top)}`
+    })
+    denetle('lobide Başlat düğmesi prova çubuğunun altında kalmaz', lobiKutu === 'ok', lobiKutu)
+    // Oyun başlayınca (sahne alt şeritleri açılır) çubuk ile şeritler yine çakışmaz
+    await panel.getByRole('button', { name: /Başlat/ }).first().click({ timeout: 15000 }).catch(() => {})
+    await bekle(9000)
+    await panel.screenshot({ path: join(CIKTI, '21-prova-oyun-alt.png') })
+    const cakisma2 = await panel.evaluate(() => {
+      const cubuk = [...document.querySelectorAll('div')].find((d) => d.firstElementChild?.textContent?.includes('Hızlı prova') && getComputedStyle(d).position === 'fixed')
+      if (!cubuk) return 'çubuk bulunamadı'
+      const ust = cubuk.getBoundingClientRect().top
+      // Çubuğun üst kenarının altına inen, çubuğun parçası olmayan sabit konumlu öğeler
+      const bindirenler = [...document.querySelectorAll('[data-denetim="alt"], [data-denetim="soru-seridi"], main, section')].filter((e) => !cubuk.contains(e) && getComputedStyle(e).position === 'fixed' && e.getBoundingClientRect().bottom > ust + 1 && e.getBoundingClientRect().top < ust).map((e) => e.getAttribute('data-denetim') ?? e.tagName)
+      return bindirenler.length ? 'bindiren: ' + bindirenler.join(',') : 'ok'
+    })
+    denetle('oyun sahnesinde prova çubuğuna binen alt şerit yok', cakisma2 === 'ok', cakisma2)
   },
 
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)

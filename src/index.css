@@ -55,6 +55,8 @@ h1, h2, h3, .baslik {
 
 /* Hoca perdesinin sahne alanı: üst araç şeridi, sağ kod şeridi ve alt kontrol şeridi (PerdeKabugu) dışında kalan yer.
    Şeritler değişkenleri yayınlar; hiçbiri sahnenin üstüne binmez. Perde dışında değişkenler tanımsızdır, alan tam ekran olur. */
+/* Hızlı prova çubuğu açıkken alt boşluk: şerit yoksa da (lobi gibi) sahne çubuğun üstünde biter; AltSerit kendi yüksekliğini ekleyerek üstüne yazar */
+:root { --perde-alt: var(--prova-alt, 0px); }
 .perde-alan {
   position: fixed;
   top: var(--perde-ust, 0px);

@@ -1,0 +1,179 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 4,
+      "ad": "internet kopunca uyarı bandı çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 4,
+      "ad": "bağlantı gelince bant kaybolur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 4,
+      "ad": "aynı soru korunur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "\"Bitir\" onay penceresi açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "vazgeçince ders açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "onaylayınca ders biter ve \"Dersi yeniden aç\" görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "yeniden açınca kaldığı soruya döner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "yanlış başlatılan oyun \"↶ Geri al\" ile kalkar, aynı adıma dönülür",
+      "gecti": true,
+      "not": "tur 0"
+    },
+    {
+      "senaryo": 6,
+      "ad": "\"Derse dön\" kaldığı adıma döner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 6,
+      "ad": "çıkılan oyunun cevapları saklanır",
+      "gecti": true,
+      "not": "4/4"
+    },
+    {
+      "senaryo": 6,
+      "ad": "\"Oyuna dön\" aynı turu aynı soruda açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 6,
+      "ad": "dönüşte perdede oyun görünür, \"Oyuna dön\" düğmesi kalkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 6,
+      "ad": "dönüşte eski cevaplar yerinde",
+      "gecti": true,
+      "not": "4/4"
+    },
+    {
+      "senaryo": 6,
+      "ad": "ikinci çıkışta yine kaldığı slayta döner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 6,
+      "ad": "\"Oyuna dön\" 1366 genişlikte ekrana sığar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 6,
+      "ad": "\"Oyuna dön\" 1024 genişlikte ekrana sığar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 6,
+      "ad": "takım oyununa aynı takımlarla dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "anasayfada Ders kartı var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders satırı eklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "slayt akışı bağlantısı görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders perdesi açılır, kod ve karekod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova lobisinde takım sütunları ve üyeler görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova çubuğu alt şeritleri kapatmaz",
+      "gecti": true,
+      "not": "ok-alt-şerit-yok"
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova çubuğu açıkken alt boşluk (--prova-alt) yayınlanır",
+      "gecti": true,
+      "not": "218px"
+    },
+    {
+      "senaryo": 21,
+      "ad": "lobide Başlat düğmesi prova çubuğunun altında kalmaz",
+      "gecti": true,
+      "not": "ok"
+    },
+    {
+      "senaryo": 21,
+      "ad": "oyun sahnesinde prova çubuğuna binen alt şerit yok",
+      "gecti": true,
+      "not": "ok"
+    },
+    {
+      "senaryo": 26,
+      "ad": "12 saati geçen açık ders uyarılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 26,
+      "ad": "açık soru sonuç durumuna alınır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 26,
+      "ad": "açık quiz kapanır",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

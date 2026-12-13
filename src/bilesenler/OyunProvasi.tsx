@@ -97,6 +97,8 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
   const katman = useSahne('yardim')
   return (
     <div {...katman} className="contents onizleme-sahne">
+      {/* Sahne çubuğun üstünde biter; altta alttaki gerçek sayfa görünmesin diye düz bir zemin */}
+      <div className="fixed inset-0 bg-slate-950" aria-hidden />
       <SahneIcinde.Provider value>
         {lobide ? (
           <Lobi

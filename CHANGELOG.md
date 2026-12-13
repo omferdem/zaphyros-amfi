@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.127.0 (14 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Düzeltme
+- Hızlı prova çubuğu lobinin kodunu ve Başlat düğmesini, oyunda da sahnenin alt kısmını kapatıyordu (v0.126.0'daki düzeltme yalnız alt şerit olan sahneleri kapsıyordu). Artık şerit olmasa da sahne çubuğun üstünde biter; altında düz zemin görünür. Senaryo 21'e iki gerçek ölçüm eklendi (lobide Başlat düğmesi, oyunda alt şerit) ve ekran görüntüsüne bakıldı.
+
 ## v0.126.0 (14 Aralık 2026)
 Veritabanı değişikliği yok.
 

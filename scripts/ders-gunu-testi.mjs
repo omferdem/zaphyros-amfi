@@ -797,7 +797,7 @@ const SENARYOLAR = {
     denetle('tekrarlı sıralama reddedilir', bozuk?.hata === 'siralama_gecersiz')
     await hoca.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', s.id)
     const kutu = perde.locator('[data-denetim="anket-sonucu"]')
-    await perde.waitForFunction(() => /Borda/.test(document.querySelector('[data-denetim="anket-sonucu"]')?.textContent ?? ''), null, { timeout: 20000 }).catch(() => {})
+    await perde.waitForFunction(() => /Minare\s*150/.test(document.querySelector('[data-denetim="anket-sonucu"]')?.textContent ?? ''), null, { timeout: 20000 }).catch(() => {})
     const metin = await kutu.innerText()
     // 50 kişi 2,0,1 (Mihrap 2, Minare 1, Kubbe 0), 50 kişi 0,1,2: Minare 100, Kubbe 50, Mihrap 100
     denetle('sıralama Borda puanları ve sıra matrisi görünür', /1\. sıra: 50/.test(metin) && /Borda/.test(metin), metin.replace(/\s+/g, ' ').slice(0, 160))
@@ -830,6 +830,25 @@ const SENARYOLAR = {
     denetle('arşivde paket sekmeleri görünür', await gorunur(p.getByRole('tab', { name: /Quiz paketleri/ }), 15000))
     denetle('seçilen içeriğin paketi listelenir', await gorunur(p.getByText('Gun', { exact: true }).first(), 15000))
     await p.screenshot({ path: join(CIKTI, '25-soru-arsivi.png') })
+  },
+
+  // 26: dersi bitirince açık soru ve açık quiz kapanır; 12 saati geçen açık ders uyarılır
+  async 26() {
+    const s = await sahneKur('26')
+    await hoca.from('sessions').update({ aktif_adim: s.adimlar[0].id, soru_durum: 'acik', soru_basladi: new Date().toISOString(), basladi: new Date(Date.now() - 13 * 3600 * 1000).toISOString() }).eq('id', s.id)
+    const sorulariAl = tamam(await hoca.from('questions').select('id').eq('subject_id', s.ders.subject_id).limit(3)).map((x) => x.id)
+    const quiz = tamam(await hoca.rpc('quiz_olustur', { p_course: s.ders.id, p_baslik: 'Açık quiz', p_sure_dk: 10, p_sorular: sorulariAl, p_sonuc_ogrenciye: false }))
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.goto(`${BASE}#/panel/oturum/${s.id}`)
+    denetle('12 saati geçen açık ders uyarılır', await gorunur(p.locator('[data-denetim="eski-acik"]'), 20000))
+    await p.getByRole('button', { name: /Dersi bitir/ }).first().click()
+    await p.getByRole('alertdialog').getByRole('button', { name: 'Dersi bitir' }).click()
+    await p.locator('[data-denetim="eski-acik"]').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {})
+    await bekle(1500)
+    const o = tamam(await hoca.from('sessions').select('soru_durum, bitti').eq('id', s.id).single())
+    const q = tamam(await hoca.from('quizzes').select('durum').eq('id', quiz.id).single())
+    denetle('açık soru sonuç durumuna alınır', o.soru_durum === 'sonuc' && !!o.bitti)
+    denetle('açık quiz kapanır', q.durum === 'kapali')
   },
 
   // 20: hoca görünümü seçimi ve klasik hocaya geri dönüş

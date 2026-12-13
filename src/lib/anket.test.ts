@@ -37,3 +37,13 @@ describe('oturum özeti', () => {
     expect(etkinlikOzeti({ tur: 'oylama', ayar: { soru: 'q' } }, [{ taraf: 0, metin: '' }]).satirlar[0].deger).toBe(1)
   })
 })
+
+describe('eski açık oturum', () => {
+  it('12 saati geçen bitmemiş oturum uyarılır', async () => {
+    const { eskiAcikOturum } = await import('./eskiOturum')
+    const simdi = Date.parse('2026-12-13T12:00:00Z')
+    expect(eskiAcikOturum({ basladi: '2026-12-13T00:00:00Z', bitti: null }, simdi)).toBe(false)
+    expect(eskiAcikOturum({ basladi: '2026-12-12T23:00:00Z', bitti: null }, simdi)).toBe(true)
+    expect(eskiAcikOturum({ basladi: '2026-12-01T00:00:00Z', bitti: '2026-12-01T02:00:00Z' }, simdi)).toBe(false)
+  })
+})

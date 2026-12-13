@@ -1,3 +1,4 @@
+import { eskiAcikOturum } from '../lib/eskiOturum'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -411,6 +412,9 @@ function Oturumlar(props: {
               </span>
               {!o.bitti && (
                 <span className="nabiz text-[11px] font-bold text-rose-200 bg-rose-500/20 rounded-full px-2.5 py-0.5">● canlı</span>
+              )}
+              {eskiAcikOturum(o) && (
+                <span className="text-[11px] font-bold text-amber-200 bg-amber-500/15 rounded-full px-2 py-0.5" title="12 saatten uzun süredir açık; unutulmuş olabilir">12 saati geçti</span>
               )}
               {o.yoklama_acik && !o.bitti && (
                 <span className="text-[11px] font-bold text-emerald-300 bg-emerald-500/10 rounded-full px-2 py-0.5">

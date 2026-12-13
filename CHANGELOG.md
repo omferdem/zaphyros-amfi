@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.120.0 (13 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Değişti
+- "Dersi bitir" artık açık kalan soruyu, anketi ve açık uçlu soruyu sonuç durumuna alır ve şubenin açık quizlerini kapatır (öğrencinin telefonunda süren iş kalmaz). Ders, oturum sayfasından, şube sayfasından ya da sahneden bitirilse de aynı yol işler.
+- 12 saatten uzun süredir açık görünen ders, oturum sayfasında uyarı bandı ve şube sayfasında "12 saati geçti" rozetiyle işaretlenir.
+- Oturum sayfasında "Özeti JSON indir": oturum bilgisi, yoklama (öğrenci numarasıyla) ve puanlar tek dosyada (ders sonrası yedek).
+- Dönem kopyası ders içeriğini (akışlar, sunumlar, sorular) aynı kimlikle paylaştığı için yeni dönemde akışlar zaten gelir; kontrol edildi, değişiklik gerekmedi.
+
+### Yapılmadı (madde 8'den)
+- Final açık/kapalı bilgisini oturuma yazma, öğrenci düşme testi, hoca çevrimdışı dayanıklılığı, donusKaydi'nin oturuma yazılması, akışı başka derse kopyalama.
+
 ## v0.119.0 (13 Aralık 2026)
 Veritabanı değişikliği yok.
 

@@ -157,6 +157,13 @@ export async function oturumYokla(id: string): Promise<(Partial<Oturum> & { kuma
 
 /** Dersi bitirir: yoklama kapanır, öğrencilerin telefonunda "Ders bitti" görünür. Silmez; yeniden açılabilir. */
 export async function oturumuBitir(id: string): Promise<Oturum> {
+  // Açık kalan anket, açık uçlu soru ve oyun sorusu sonuç durumuna alınır; şubenin açık quizleri kapanır (öğrenci telefonunda süren iş kalmaz)
+  await supabase.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', id).eq('soru_durum', 'acik')
+  const { data: o } = await supabase.from('sessions').select('course_id').eq('id', id).maybeSingle()
+  if (o?.course_id) {
+    const { data: acik } = await supabase.from('quizzes').select('id').eq('course_id', o.course_id).eq('durum', 'acik')
+    for (const q of (acik ?? []) as { id: string }[]) await supabase.rpc('quiz_kapat', { p_quiz: q.id })
+  }
   const { data, error } = await supabase
     .from('sessions')
     .update({ yoklama_acik: false, bitti: new Date().toISOString() })

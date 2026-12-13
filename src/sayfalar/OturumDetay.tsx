@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Ders, Ogrenci, Oturum, PuanSatiri, Yoklama } from '../lib/tipler'
+import { eskiAcikOturum } from '../lib/eskiOturum'
 import EtkinlikSonuclari from '../bilesenler/EtkinlikSonuclari'
 import KayipDenemeleri from '../bilesenler/KayipDenemeleri'
 import { bitirOnayi, ogrencileriGetir, ortakTelefonlar, oturumGetir, oturumlariGetir, oturumYoklamalari, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
@@ -120,6 +121,11 @@ export default function OturumDetay() {
       </div>
 
       {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
+      {eskiAcikOturum(oturum) && (
+        <p className="text-sm text-amber-200 bg-amber-500/10 rounded-xl p-3" data-denetim="eski-acik">
+          Bu ders 12 saatten uzun süredir açık görünüyor. Unutulmuşsa "Dersi bitir" ile kapat; açık etkinlikler de kapanır.
+        </p>
+      )}
 
       <section className="cam-panel rounded-2xl p-5 flex flex-wrap items-center gap-3">
         <p className="text-3xl font-extrabold">
@@ -150,6 +156,21 @@ export default function OturumDetay() {
             ⏹ Dersi bitir
           </button>
         )}
+        <button
+          className="ikincil-buton"
+          title="Oturum bilgisi, yoklama ve puanlar tek JSON dosyasına iner (ders sonrası yedek)"
+          onClick={() => {
+            const veri = { surum: 1, oturum: { id: oturum.id, baslik: oturum.baslik, basladi: oturum.basladi, bitti: oturum.bitti }, ders: dersEtiketi(oturum.courses), yoklama: yoklamalar.map((y) => ({ ogrenci: ogrenciler.find((o) => o.id === y.student_id)?.ogrenci_no ?? y.student_id, yontem: y.yontem })), puanlar }
+            const url = URL.createObjectURL(new Blob([JSON.stringify(veri, null, 2)], { type: 'application/json' }))
+            const a = document.createElement('a')
+            a.href = url
+            a.download = `oturum-ozeti-${oturum.id.slice(0, 8)}.json`
+            a.click()
+            setTimeout(() => URL.revokeObjectURL(url), 1000)
+          }}
+        >
+          Özeti JSON indir
+        </button>
         <button className="ikincil-buton" onClick={() => oturumuExceleAktar(oturum.courses, oturum, ogrenciler, yoklamalar)}>
           Excel'e aktar
         </button>

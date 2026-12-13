@@ -1,5 +1,10 @@
 # Sürüm Geçmişi
 
+## v0.117.1 (13 Aralık 2026)
+### Düzeltildi
+- Provada (ve başka dersin akışıyla açılan oturumlarda) oyun sırasında ve sonunda "Derse dön" düğmesi çıkmıyor, çıksa da dönülemiyordu. Düğme artık oyun turu açıkken her zaman görünür; dönülecek akışın varlığı bu sayfanın akış listesine değil veritabanına bakılarak denetlenir. Kumandadan "derse dön" isteği de aynı koşula bağlandı.
+- Görselli anket (kelime bulutu ve açık uçlu soru zaten vardı; görselli seçim ve sıralama eklenecek) için migration taslağı `supabase/taslak/0088_gorselli_anket.sql` olarak bekliyor; denenmedi, uygulanmadı.
+
 ## v0.117.0 (13 Aralık 2026)
 Veritabanı: `0087_sube_sirasi.sql` (courses.sira, boş başlar; SQL ile uygulandı).
 

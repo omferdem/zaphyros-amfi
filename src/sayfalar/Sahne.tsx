@@ -872,7 +872,15 @@ export default function Sahne() {
     setFinalAcik(false)
     const bekleyen = secenek.sakla === false ? null : await yarimHazirla().catch(() => null)
     const kayit = donusKaydi()
-    const hedefAkis = kayit?.lesson_id && akislar.some((a) => a.id === kayit.lesson_id) ? kayit.lesson_id : null
+    // Provada ders akışı başka dersin içeriğinden gelir (bu sayfanın akış listesinde yoktur): varlığı veritabanından sorulur
+    let hedefAkis: string | null = null
+    if (kayit?.lesson_id) {
+      if (akislar.some((a) => a.id === kayit.lesson_id)) hedefAkis = kayit.lesson_id
+      else {
+        const { data: var1 } = await supabase.from('lessons').select('id').eq('id', kayit.lesson_id).maybeSingle()
+        hedefAkis = (var1?.id as string | undefined) ?? null
+      }
+    }
     let hedefAdim: string | null = null
     if (hedefAkis) {
       if (kayit?.aktif_adim) {
@@ -909,7 +917,7 @@ export default function Sahne() {
     try {
       if (i.tur === 'derse_don') {
         setLobi(null)
-        if (kahootAkisi) await dersedon()
+        if (kahootAkisi || oturum.aktif_tur) await dersedon()
         return
       }
       if (i.tur === 'quiz_bitir') {
@@ -1087,7 +1095,7 @@ export default function Sahne() {
           </button>
         </span>
       )}
-      {kahootAkisi ? (
+      {kahootAkisi || oturum.aktif_tur ? (
         <>
         <button className="ikincil-buton" onClick={() => setFinalAcik(true)} title="Oyunu bitir ve final podyumunu göster">
           🏁 Bitir

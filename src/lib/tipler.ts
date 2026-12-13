@@ -14,6 +14,8 @@ export interface Ders {
   kod: string | null
   donem: string | null
   sube: string | null
+  /** Elle verilen sıra (boşsa ada göre doğal sıra) */
+  sira?: number | null
   /** Şubenin kaç yoklama (hafta ya da ders) alacağı ve birimi */
   yoklama_sayisi?: number
   yoklama_birimi?: 'hafta' | 'ders'

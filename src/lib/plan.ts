@@ -1,9 +1,22 @@
 // Dönemler, şubeler ve hafta planı için veri işlemleri (hoca tarafı).
 import { supabase } from './supabase'
+import { subeSirala } from './subeSirasi'
 import type { Ders, Donem, PlanSatiri } from './tipler'
 
-const DERS_ALANLARI = 'id, subject_id, term_id, ad, kod, donem, sube, yoklama_sayisi, yoklama_birimi, olusturuldu'
+const DERS_ALANLARI = 'id, subject_id, term_id, ad, kod, donem, sube, sira, yoklama_sayisi, yoklama_birimi, olusturuldu'
 
+/** İki şubenin sırasını değiştirir: önce hepsine sıra numarası verilir, sonra ikisi yer değiştirir. */
+export async function subeYerDegistir(liste: { id: string }[], i: number, j: number): Promise<void> {
+  if (i < 0 || j < 0 || i >= liste.length || j >= liste.length) return
+  const idler = liste.map((s) => s.id)
+  ;[idler[i], idler[j]] = [idler[j], idler[i]]
+  for (const [n, id] of idler.entries()) {
+    const { error } = await supabase.from('courses').update({ sira: n + 1 }).eq('id', id)
+    if (error) throw error
+  }
+}
+
+export { subeSirala }
 export type DersSatiri = Ders & { students: { count: number }[] }
 
 /** Dönemler yeniden eskiye (başlangıç tarihine göre). Gelecek dönemler en üstte görünür. */
@@ -20,9 +33,8 @@ export async function donemDersleri(donemId: string): Promise<DersSatiri[]> {
     .select(`${DERS_ALANLARI}, students(count)`)
     .eq('term_id', donemId)
     .order('ad')
-    .order('sube', { nullsFirst: true })
   if (error) throw error
-  return data as unknown as DersSatiri[]
+  return subeSirala(data as unknown as DersSatiri[])
 }
 
 /** Aynı içeriğin (dersin) bir dönemdeki şubeleri. */
@@ -32,9 +44,8 @@ export async function subeleriGetir(donemId: string, icerikId: string): Promise<
     .select(`${DERS_ALANLARI}, students(count)`)
     .eq('term_id', donemId)
     .eq('subject_id', icerikId)
-    .order('sube', { nullsFirst: true })
   if (error) throw error
-  return data as unknown as DersSatiri[]
+  return subeSirala(data as unknown as DersSatiri[])
 }
 
 /** Yeni dönem açar. Kaynak dönem verilirse ders ve şube yapısı kopyalanır; sınıf listeleri boş başlar. */

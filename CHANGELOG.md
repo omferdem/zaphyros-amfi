@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.117.0 (13 Aralık 2026)
+Veritabanı: `0087_sube_sirasi.sql` (courses.sira, boş başlar; SQL ile uygulandı).
+
+### Eklendi
+- Soru paketi merkezi: Soru bankasında "Tümü / Quiz paketleri / Zapoot paketleri / Paketsiz" sekmeleri (tür paket adından anlaşılır: adında "quiz" geçen Quiz, diğerleri Zapoot). Paket satırında soru sayısı, süre, tür, son ekleme tarihi ve kullanıldığı akışlar görünür. Paketi çoğaltma ve "Başka dersten paket çek" (kopya, kaynak değişmez). Yeniden adlandırma, silme ve soru düzenleme zaten vardı. Ayrı bir paket tablosu açılmadı, bu yüzden paket `tip` alanı için migration gerekmedi.
+- Şubeler doğal sırada (A, B, 1, 2, 10) listelenir; ana sayfadaki şube kartlarında ↑ ↓ ile sıra elle değiştirilebilir (`courses.sira`).
+
+### Değişmedi
+- Quiz seçicisi tüm paketleri göstermeyi sürdürür (Zapoot paketi de quiz olarak koşulabilir); Zapoot seçicisi yalnız Zapoot paketlerini gösterir.
+
 ## v0.116.0 (13 Aralık 2026)
 Veritabanı değişikliği yok (v0.115.1 değişiklikleri de bu sürümle çıkar).
 

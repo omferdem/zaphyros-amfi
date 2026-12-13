@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Soru } from '../lib/tipler'
-import { adimlarEkle, akisOlustur, paketiSil, paketiYenidenAdlandir, soruPaketiniDegistir, sorulariEkle, sorulariGetir } from '../lib/akis'
+import { adimlarEkle, akisOlustur, digerIcerikPaketleri, paketiKopyala, paketiSil, soruKullanimi, paketiYenidenAdlandir, soruPaketiniDegistir, sorulariEkle, sorulariGetir } from '../lib/akis'
 import { otomatikSure, paketleriGrupla, type PaketGrubu } from '../lib/paket'
+import { paketTuru } from '../lib/gecis'
 import SoruFormu, { type SoruDegisikligi } from '../bilesenler/SoruFormu'
 import { BICIMLER, metniIndir, soruMetniOku, soruMetniYaz, type SoruBicimi } from '../lib/soruBicimi'
 import { metinSor, onayla } from '../lib/pencere'
@@ -34,6 +35,9 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
   const [mesgul, setMesgul] = useState(false)
   const [duzenlenen, setDuzenlenen] = useState<string | null>(null)
   const [arama, setArama] = useState('')
+  const [sekme, setSekme] = useState<'tumu' | 'quiz' | 'kahoot' | 'paketsiz'>('tumu')
+  const [kullanim, setKullanim] = useState<Map<string, string[]>>(new Map())
+  const [baska, setBaska] = useState<{ icerik: { id: string; ad: string }; sorular: Soru[] }[] | null>(null)
 
   const yukle = useCallback(async () => {
     try {
@@ -46,6 +50,9 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
   useEffect(() => {
     yukle()
   }, [yukle])
+  useEffect(() => {
+    if (sorular) soruKullanimi(sorular).then(setKullanim).catch(() => setKullanim(new Map()))
+  }, [sorular])
 
   const onizleme = useMemo(() => (metin.trim() ? soruMetniOku(metin, bicim) : null), [metin, bicim])
   const gruplar = useMemo(() => paketleriGrupla(sorular ?? []), [sorular])
@@ -152,6 +159,42 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
     yukle()
   }
 
+  async function kopyala(g: PaketGrubu) {
+    const yeni = await metinSor({ baslik: 'Kopyanın adı', deger: `${g.ad} (kopya)`, onayEtiketi: 'Çoğalt' })
+    if (!yeni?.trim()) return
+    setMesgul(true)
+    try {
+      await paketiKopyala(g.sorular, icerikId, yeni)
+      setMesaj(`"${yeni.trim()}" paketi ${g.sorular.length} soruyla oluşturuldu.`)
+    } catch {
+      setHata('Paket çoğaltılamadı.')
+    }
+    setMesgul(false)
+    yukle()
+  }
+
+  async function baskaDerstenAc() {
+    setHata(null)
+    try {
+      setBaska(await digerIcerikPaketleri(icerikId))
+    } catch {
+      setHata('Öteki ders içerikleri okunamadı.')
+    }
+  }
+
+  async function baskaDerstenCek(sorulari: Soru[], ad: string) {
+    setMesgul(true)
+    try {
+      await paketiKopyala(sorulari, icerikId, ad)
+      setMesaj(`"${ad}" paketi kopyalandı (${sorulari.length} soru). Kaynak ders değişmedi.`)
+      setBaska(null)
+    } catch {
+      setHata('Paket kopyalanamadı.')
+    }
+    setMesgul(false)
+    yukle()
+  }
+
   async function paketiKaldir(g: PaketGrubu) {
     if (!(await onayla({ baslik: `"${g.ad || 'Paketsiz'}" paketi silinsin mi?`, metin: `İçindeki ${g.sorular.length} soru bankadan ve onları kullanan akışlardan silinir.`, onayEtiketi: 'Paketi sil', tehlike: true }))) return
     try {
@@ -180,6 +223,8 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
   const gorunenGruplar = gruplar
     .map((g) => ({ ...g, sorular: g.sorular.filter((s) => !aranan || s.soru.toLocaleLowerCase('tr').includes(aranan)) }))
     .filter((g) => g.sorular.length > 0)
+    .filter((g) => sekme === 'tumu' || (sekme === 'paketsiz' ? !g.ad : !!g.ad && paketTuru(g.ad) === sekme))
+  const sekmeSayisi = (s: typeof sekme) => gruplar.filter((g) => (s === 'tumu' ? true : s === 'paketsiz' ? !g.ad : !!g.ad && paketTuru(g.ad) === s)).length
 
   return (
     <section className="cam-panel rounded-3xl p-5 space-y-5">
@@ -305,6 +350,35 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
         )}
       </div>
 
+      <div className="flex flex-wrap gap-2 items-center" role="tablist" aria-label="Paket türü">
+        {([['tumu', 'Tümü'], ['quiz', 'Quiz paketleri'], ['kahoot', 'Zapoot paketleri'], ['paketsiz', 'Paketsiz']] as const).map(([k, ad]) => (
+          <button key={k} role="tab" aria-selected={sekme === k} onClick={() => setSekme(k)} className={`rounded-full px-4 py-1.5 text-sm font-semibold border ${sekme === k ? 'bg-violet-500/30 border-violet-400 text-white' : 'border-white/15 text-slate-300 hover:bg-white/5'}`}>
+            {ad} <span className="text-xs text-slate-400">({sekmeSayisi(k)})</span>
+          </button>
+        ))}
+        <button className="ikincil-buton ml-auto" onClick={baskaDerstenAc}>📥 Başka dersten paket çek</button>
+      </div>
+      {baska && (
+        <div className="rounded-2xl bg-slate-950/60 border border-white/10 p-4 space-y-3" data-denetim="baska-ders-paketleri">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold">Başka ders içeriklerindeki paketler (kopyalanır, kaynak değişmez)</p>
+            <button className="ikincil-buton" onClick={() => setBaska(null)}>Kapat</button>
+          </div>
+          {baska.length === 0 && <p className="text-sm text-slate-400">Başka ders içeriğinde paket yok.</p>}
+          {baska.map((b) => (
+            <div key={b.icerik.id} className="space-y-1">
+              <p className="text-xs text-slate-400">{b.icerik.ad}</p>
+              {paketleriGrupla(b.sorular).filter((g) => g.ad).map((g) => (
+                <div key={g.ad} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="flex-1 min-w-40">{g.ad} <span className="text-xs text-slate-400">({g.sorular.length} soru)</span></span>
+                  <button className="ikincil-buton" disabled={mesgul} onClick={() => baskaDerstenCek(g.sorular, paketAdlari.includes(g.ad) ? `${g.ad} (kopya)` : g.ad)}>Kopyala</button>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+
       {sorular && sorular.length > 0 && (
         <div className="space-y-3">
           {sorular.length > 8 && (
@@ -319,7 +393,8 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
                 <span className="min-w-0 flex-1">
                   <b className="font-display text-lg">{g.ad || 'Paketsiz sorular'}</b>
                   <span className="block text-xs text-slate-400">
-                    {g.sorular.length} soru · {toplamSure(g.sorular)}
+                    {g.sorular.length} soru · {toplamSure(g.sorular)} · {g.ad ? (paketTuru(g.ad) === 'quiz' ? 'Quiz' : 'Zapoot') + ' · ' : ''}son ekleme {new Date(g.sorular.reduce((m, s) => (s.olusturuldu > m ? s.olusturuldu : m), '')).toLocaleDateString('tr-TR')}
+                    {(kullanim.get(g.ad)?.length ?? 0) > 0 && <> · kullanıldığı akışlar: {kullanim.get(g.ad)!.slice(0, 3).join(', ')}{kullanim.get(g.ad)!.length > 3 ? ` +${kullanim.get(g.ad)!.length - 3}` : ''}</>}
                   </span>
                 </span>
               </summary>
@@ -338,6 +413,11 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
                   {g.ad && (
                     <button className="ikincil-buton" disabled={mesgul} onClick={() => yenidenAdlandir(g)}>
                       Yeniden adlandır
+                    </button>
+                  )}
+                  {g.ad && (
+                    <button className="ikincil-buton" disabled={mesgul} onClick={() => kopyala(g)}>
+                      Çoğalt
                     </button>
                   )}
                   <select

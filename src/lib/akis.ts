@@ -283,6 +283,55 @@ export async function paketiYenidenAdlandir(sorular: Soru[], ad: string): Promis
   for (const s of sorular) await soruPaketiniDegistir(s, ad)
 }
 
+/** Paketin kopyasını yeni adla (aynı içerikte ya da başka bir ders içeriğinde) açar; kaynak değişmez. */
+export async function paketiKopyala(sorular: Soru[], hedefIcerik: string, yeniAd: string): Promise<number> {
+  if (sorular.length === 0) return 0
+  const ad = yeniAd.trim().slice(0, 80)
+  const simdi = Date.now()
+  const { error } = await supabase.from('questions').insert(
+    sorular.map((s, i) => ({
+      subject_id: hedefIcerik,
+      soru: s.soru,
+      dogru: s.dogru,
+      yanlislar: s.yanlislar,
+      ek: ad ? { ...s.ek, paket: ad } : (({ paket: _p, ...k }) => k)(s.ek),
+      sure_sn: s.sure_sn,
+      olusturuldu: new Date(simdi + i).toISOString(),
+    })),
+  )
+  if (error) throw error
+  return sorular.length
+}
+
+/** Hocanın öteki ders içerikleri ve her birindeki paketler ("Başka dersten paket çek" için). */
+export async function digerIcerikPaketleri(buIcerik: string): Promise<{ icerik: { id: string; ad: string }; sorular: Soru[] }[]> {
+  const { data: icerikler, error } = await supabase.from('subjects').select('id, ad').neq('id', buIcerik).order('ad')
+  if (error) throw error
+  const sonuc: { icerik: { id: string; ad: string }; sorular: Soru[] }[] = []
+  for (const ic of (icerikler ?? []) as { id: string; ad: string }[]) {
+    const sorular = await sorulariGetir(ic.id)
+    if (sorular.some((s) => (s.ek?.paket ?? '').trim())) sonuc.push({ icerik: ic, sorular })
+  }
+  return sonuc
+}
+
+/** Soru kimliklerinin hangi akışlarda (dolayısıyla hangi derslerde) kullanıldığı: paket adı → akış adları. */
+export async function soruKullanimi(sorular: Soru[]): Promise<Map<string, string[]>> {
+  const ad = new Map<string, string>()
+  const paketOf = new Map(sorular.map((s) => [s.id, (s.ek?.paket ?? '').trim()]))
+  const idler = sorular.map((s) => s.id)
+  const sonuc = new Map<string, Set<string>>()
+  if (idler.length === 0) return new Map()
+  const { data } = await supabase.from('lesson_steps').select('question_id, lessons(ad)').in('question_id', idler)
+  for (const r of (data ?? []) as unknown as { question_id: string; lessons: { ad: string } | null }[]) {
+    const p = paketOf.get(r.question_id) ?? ''
+    if (!p || !r.lessons) continue
+    ad.set(p, p)
+    sonuc.set(p, (sonuc.get(p) ?? new Set()).add(r.lessons.ad))
+  }
+  return new Map([...sonuc].map(([k, v]) => [k, [...v]]))
+}
+
 /** Paketteki bütün soruları bankadan (ve onları kullanan akışlardan) siler. */
 export async function paketiSil(sorular: Soru[]): Promise<void> {
   if (sorular.length === 0) return

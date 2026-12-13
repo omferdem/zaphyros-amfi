@@ -1,0 +1,113 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 3,
+      "ad": "telefon soruyu görür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "kilit / sekme dönüşünde telefon güncel soruyu gösterir",
+      "gecti": true,
+      "not": "Gün sorusu 2?"
+    },
+    {
+      "senaryo": 3,
+      "ad": "doğru cevaptan sonra beceri (atış) ekranı açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefonun üst şeridinde puan ve doğru sayısı yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "sekme dönüşünde atış ekranı ya da sonucu durur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefon yenilenince beceri aşaması doğru durumda döner",
+      "gecti": true,
+      "not": "ejderha-atis"
+    },
+    {
+      "senaryo": 5,
+      "ad": "\"Bitir\" onay penceresi açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "vazgeçince ders açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "onaylayınca ders biter ve \"Dersi yeniden aç\" görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "yeniden açınca kaldığı soruya döner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "yanlış başlatılan oyun \"↶ Geri al\" ile kalkar, aynı adıma dönülür",
+      "gecti": true,
+      "not": "tur 0"
+    },
+    {
+      "senaryo": 19,
+      "ad": "anasayfada Ders kartı var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders satırı eklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "slayt akışı bağlantısı görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders perdesi açılır, kod ve karekod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova lobisinde takım sütunları ve üyeler görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 22,
+      "ad": "quiz lobisinin başlığı Quiz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 22,
+      "ad": "Quiz bölümünden Başlat quiz açar",
+      "gecti": true,
+      "not": "{\"quiz\":5,\"aktif_tur\":null}"
+    }
+  ],
+  "sayfaHatalari": []
+}

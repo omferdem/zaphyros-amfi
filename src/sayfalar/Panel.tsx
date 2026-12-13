@@ -17,6 +17,7 @@ import {
   donemiPlanla,
   donemleriGetir,
   subeEtiketi,
+  subeYerDegistir,
   subeleriAc,
   type DersSatiri,
 } from '../lib/plan'
@@ -377,8 +378,14 @@ function DersKarti({
       </div>
 
       <ul className="grid gap-2.5 sm:grid-cols-2">
-        {subeler.map((s) => (
+        {subeler.map((s, si) => (
           <li key={s.id} className="rounded-xl bg-zemin/80 border border-white/10 p-3 space-y-2">
+            {subeler.length > 1 && (
+              <span className="flex justify-end gap-1 -mb-1">
+                <button type="button" aria-label={`${subeEtiketi(s.sube, subeler.length)} şubesini yukarı al`} disabled={si === 0} className="text-xs px-1.5 rounded bg-white/5 disabled:opacity-30" onClick={async () => { try { await subeYerDegistir(subeler, si, si - 1); degisti() } catch { hataVer('Sıra kaydedilemedi.') } }}>↑</button>
+                <button type="button" aria-label={`${subeEtiketi(s.sube, subeler.length)} şubesini aşağı al`} disabled={si === subeler.length - 1} className="text-xs px-1.5 rounded bg-white/5 disabled:opacity-30" onClick={async () => { try { await subeYerDegistir(subeler, si, si + 1); degisti() } catch { hataVer('Sıra kaydedilemedi.') } }}>↓</button>
+              </span>
+            )}
             <Link to={`/panel/ders/${s.id}`} className="flex justify-between items-baseline text-sm hover:text-turkuaz transition-colors">
               <strong>{subeEtiketi(s.sube, subeler.length)}</strong>
               <span className="font-mono text-xs text-slate-400">{s.students[0]?.count ?? 0} öğrenci</span>

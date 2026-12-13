@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.121.0 (13 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Hafif görünüm otomatiği: perdede 60 ve üzeri oyuncu varsa ya da ekran üst üste iki ölçümde 24 FPS'in altına düşerse bulanıklık, gölge ve süs animasyonları kapanır (`data-hafif`). Karar fonksiyonu birim testli. Gerçek 60 oyunculu sahnede denenmedi.
+- Akış önizlemesi görselli anketi (seçim ve sıralama) seçenek kartlarıyla gösterir; etkileşimli deneme bu adımlarda kapalıdır.
+
+### İncelendi, değişiklik gerekmedi
+- Takım ve hoca yarışı panelleri zaten kapalıyken 15 sn, açıkken 3-5 sn aralıkla sorar; ders durumu yalnız takım ya da yarış açıkken istenir.
+- Kale oyun süresi için `denetim/v0.121.0/kale-sure-tahmini.md`: kod sabitlerinden hesap, 20 soruda yaklaşık 11-17 dk (tipik 13). Ölçülmüş değerdir DEĞİL.
+
 ## v0.120.0 (13 Aralık 2026)
 Veritabanı değişikliği yok.
 

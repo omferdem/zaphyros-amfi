@@ -16,6 +16,8 @@ export interface Sim {
 }
 
 export function etkilesimli(adim: Adim): boolean {
+  // Görselli anket (seçim ve sıralama) için etkileşimli deneme yok; sabit örnek görünüm gösterilir
+  if (adim.tur === 'oylama' && (adim.ayar.mod === 'gorsel_secim' || adim.ayar.mod === 'gorsel_siralama')) return false
   return adim.tur === 'soru' || adim.tur === 'fikir' || adim.tur === 'oylama'
 }
 

@@ -810,3 +810,8 @@ body::after {
   .soru-basi { display: none; }
   .final-gerilim { animation: none; }
 }
+
+/* Hafif görünüm (kalabalık sınıf ya da takılan ekran): bulanıklık, gölge ve sonsuz süs animasyonları kapanır */
+:root[data-hafif="1"] * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; text-shadow: none !important; }
+:root[data-hafif="1"] .nabiz, :root[data-hafif="1"] .kisi-tasi, :root[data-hafif="1"] .kisi-ilerle, :root[data-hafif="1"] .kisi-bos { animation: none !important; }
+:root[data-hafif="1"] .cam-panel { box-shadow: none !important; }

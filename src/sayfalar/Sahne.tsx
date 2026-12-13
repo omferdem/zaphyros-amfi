@@ -1,4 +1,5 @@
 import { BitisKapisi } from '../lib/bitisKapisi'
+import { useHafifGorunum } from '../lib/hafifGorunum'
 import { beceriOyunuMu, hedefBicimiMi } from '../lib/hedef'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -154,6 +155,8 @@ export default function Sahne() {
   const [oturum, setOturum] = useState<(Oturum & { courses: Ders }) | null | undefined>(undefined)
   const [mevcut, setMevcut] = useState(0)
   const [gelenler, setGelenler] = useState<Gelen[]>([])
+  // Kalabalık sınıfta (60+) ya da ekran takılınca ağır efektler kapanır
+  useHafifGorunum(gelenler.length, true)
   const [adimlar, setAdimlar] = useState<Adim[]>([])
   const [akislar, setAkislar] = useState<{ id: string; ad: string }[]>([])
   const [sunumlar, setSunumlar] = useState<Map<string, Sunum>>(new Map())

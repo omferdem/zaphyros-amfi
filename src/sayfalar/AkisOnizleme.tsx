@@ -290,6 +290,22 @@ function PerdeIcerigi({ adim, soru, cevapGoster, belge }: { adim: Adim; soru: So
       </div>
     )
   }
+  if (adim.tur === 'oylama' && (adim.ayar.mod === 'gorsel_secim' || adim.ayar.mod === 'gorsel_siralama')) {
+    return (
+      <div className="flex-1 flex flex-col gap-4 justify-center">
+        <h2 className="text-2xl lg:text-4xl font-extrabold leading-tight text-center">{adim.ayar.soru}</h2>
+        <ul className="grid gap-3 grid-cols-2 lg:grid-cols-3">
+          {(adim.ayar.secenekler ?? []).map((s, i) => (
+            <li key={i} className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden text-center">
+              {s.gorsel && <img src={s.gorsel} alt="" className="w-full h-28 object-cover" />}
+              <p className="p-2 text-lg font-extrabold">{s.ad}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-slate-400 text-center">Örnek görünüm: {adim.ayar.mod === 'gorsel_siralama' ? 'öğrenciler seçenekleri sıralar; Borda puanı ve sıra matrisi kapanınca açıklanır.' : 'öğrenciler birini seçer; oy sayıları kapanınca açıklanır.'}</p>
+      </div>
+    )
+  }
   if (adim.tur === 'oylama') {
     const e = adim.ayar.etiketler ?? ['Katılıyorum', 'Katılmıyorum']
     return (
@@ -401,6 +417,21 @@ function TelefonIcerigi({ adim, soru, metin, belge }: { adim: Adim; soru: Soru |
         <h2 className="text-lg font-extrabold leading-snug">{adim.ayar.soru}</h2>
         {mod === 'bulut' ? <div className="giris-kutusu text-base text-slate-400">Bir kelime ya da kısa bir ifade</div> : <div className={`giris-kutusu text-slate-400 ${mod === 'acik' ? 'h-28' : 'h-20'}`}>{mod === 'acik' ? 'Cevabını yaz' : 'Fikrini bir iki cümleyle yaz'}</div>}
         <div className="parlak-buton w-full rounded-xl py-3 font-bold text-center">{mod === 'acik' ? 'Cevabı gönder' : 'Gönder (3 hakkın var)'}</div>
+      </div>
+    )
+  }
+  if (adim.tur === 'oylama' && (adim.ayar.mod === 'gorsel_secim' || adim.ayar.mod === 'gorsel_siralama')) {
+    return (
+      <div className="space-y-3">
+        <h2 className="text-lg font-extrabold leading-snug">{adim.ayar.soru}</h2>
+        <div className="grid grid-cols-2 gap-2">
+          {(adim.ayar.secenekler ?? []).map((s, i) => (
+            <div key={i} className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
+              {s.gorsel && <img src={s.gorsel} alt="" className="w-full h-16 object-cover" />}
+              <p className="p-2 text-sm font-bold">{adim.ayar.mod === 'gorsel_siralama' ? `${i + 1}. ` : ''}{s.ad}</p>
+            </div>
+          ))}
+        </div>
       </div>
     )
   }

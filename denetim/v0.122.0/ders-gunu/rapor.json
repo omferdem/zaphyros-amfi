@@ -1,0 +1,137 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 2,
+      "ad": "lobi (yoklama ekranı) yenilenince karekod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "soru ortasında yenileme: aynı soru, süre sürüyor",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "sonuç ekranında yenileme: sonuç açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun başında (oyuncu yok) yenileme: boş pist tam ekran açılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyuncu gelince büyük sahne açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun ortasında yenileme: sahne geri gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun modunda \"Küçült\" düğmesi görünmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun bitirilince podyum açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "1366x768: podyumda \"Tamam\" düğmesi ekranda",
+      "gecti": true,
+      "not": "alt kenar 752"
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun sonunda yenileme: podyum geri gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun sonunda yenileme: oyun durumu korunur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 4,
+      "ad": "internet kopunca uyarı bandı çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 4,
+      "ad": "bağlantı gelince bant kaybolur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 4,
+      "ad": "aynı soru korunur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 25,
+      "ad": "arşivde paket sekmeleri görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 25,
+      "ad": "seçilen içeriğin paketi listelenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 26,
+      "ad": "12 saati geçen açık ders uyarılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 26,
+      "ad": "açık soru sonuç durumuna alınır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 26,
+      "ad": "açık quiz kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 27,
+      "ad": "yarım oyunda \"Dersi bitir\" podyumu açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 27,
+      "ad": "podyum açıkken ders henüz bitmemiştir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 27,
+      "ad": "podyum kapanınca ders biter",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

@@ -6,6 +6,7 @@ import { akisOlustur, akislariGetir, gorselleriHazirla, sunumSil, sunumlariGetir
 import { tarihSaat } from '../lib/bicim'
 import { icerigiDisaAktar, icerigiIceAktar, paketiOku } from '../lib/icerikAktar'
 import SoruBankasi from './SoruBankasi'
+import SunumSayfalari from '../bilesenler/SunumSayfalari'
 import TopluAkis from '../bilesenler/TopluAkis'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { onayla } from '../lib/pencere'
@@ -21,6 +22,7 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
   const [hata, setHata] = useState<string | null>(null)
   const [aktarmaDurumu, setAktarmaDurumu] = useState<string | null>(null)
   const [bilgi, setBilgi] = useState<string | null>(null)
+  const [acikSunum, setAcikSunum] = useState<string | null>(null)
   // İçe aktarmadan sonra soru paketleri listesi yeniden kurulsun
   const [bankaSurumu, setBankaSurumu] = useState(0)
 
@@ -206,8 +208,15 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
         ) : (
           <ul className="divide-y divide-white/5">
             {sunumlar.map((s) => (
-              <li key={s.id} className="py-2 flex items-center gap-3 text-sm">
-                <span className="flex-1 min-w-0 truncate">{s.ad}</span>
+              <li key={s.id} className="py-2 flex flex-wrap items-center gap-3 text-sm">
+                <button
+                  className="flex-1 min-w-0 truncate text-left hover:text-white text-slate-100"
+                  aria-expanded={acikSunum === s.id}
+                  title="Sayfalarını gör, seç ve akışa ekle"
+                  onClick={() => setAcikSunum(acikSunum === s.id ? null : s.id)}
+                >
+                  {acikSunum === s.id ? '▾' : '▸'} {s.ad}
+                </button>
                 <span className="text-xs text-slate-400">{s.sayfa_sayisi} sayfa</span>
                 {isleniyor?.id === s.id ? (
                   <span className="text-xs text-indigo-300">{isleniyor.metin}</span>
@@ -223,6 +232,9 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
                 <button className="tehlike-buton !py-1 !px-2 text-xs" onClick={() => sunumuSil(s)}>
                   Sil
                 </button>
+                {acikSunum === s.id && (
+                  <SunumSayfalari sunum={s} icerikId={ders.subject_id} akislar={akislar ?? []} bitti={(m) => { setBilgi(m); void yukle() }} />
+                )}
               </li>
             ))}
           </ul>

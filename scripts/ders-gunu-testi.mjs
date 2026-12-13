@@ -851,6 +851,26 @@ const SENARYOLAR = {
     denetle('açık quiz kapanır', q.durum === 'kapali')
   },
 
+  // 27: oyun bitmeden "Dersi bitir" denirse son skora göre podyum açılır; podyum kapanınca ders biter
+  async 27() {
+    const s = await sahneKur('27')
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(2000)
+    await oyunBaslat(s, 'roket')
+    const { cihazlar } = await sanalOyuncular(s.id, 6)
+    await sanalCevaplar(s.id, cihazlar)
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    await bekle(3000)
+    await perde.locator('button[title="Dersi bitir"]').click()
+    await perde.getByRole('alertdialog').getByRole('button', { name: 'Podyumu göster' }).click()
+    denetle('yarım oyunda "Dersi bitir" podyumu açar', await gorunur(perde.locator('[data-final-liste="soru"]'), 20000))
+    denetle('podyum açıkken ders henüz bitmemiştir', !(await oturumOku(s.id)).bitti)
+    await perde.getByRole('button', { name: 'Tamam' }).click()
+    await bekle(3000)
+    denetle('podyum kapanınca ders biter', !!(await oturumOku(s.id)).bitti)
+  },
+
   // 20: hoca görünümü seçimi ve klasik hocaya geri dönüş
   async 20() {
     const s = await sahneKur('20')

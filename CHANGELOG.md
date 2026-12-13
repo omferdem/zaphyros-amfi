@@ -1,5 +1,13 @@
 # Sürüm Geçmişi
 
+## v0.122.0 (13 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Oyun ya da etkinlik bitmeden "Bitir" denirse son skora göre sonuçlar ve podyum açılır; podyum kapanınca oturum biter (önceden doğrudan kapanıyordu).
+- Soru bankasında her soruda seçim kutusu, paket başında "Hepsini seç", üstte seçim çubuğu: seçilen sorular "Yeni pakete kopyala" ile yeni pakete (kaynak yerinde kalır) ya da "Var olan pakete ekle" ile bir pakete gider. "Başka dersten paket çek" panelinde de "Soruları gör ve seç" ile başka ders içeriğinin sorularından tek tek seçilebilir.
+- Sunum kitaplığında sunum adına tıklayınca sayfa kartları açılır; kartlar tek tek ya da topluca seçilip var olan bir akışın sonuna ya da yeni bir akışa slayt olarak eklenir.
+
 ## v0.121.0 (13 Aralık 2026)
 Veritabanı değişikliği yok.
 

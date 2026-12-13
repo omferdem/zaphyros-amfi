@@ -37,6 +37,8 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
   const [arama, setArama] = useState('')
   const [sekme, setSekme] = useState<'tumu' | 'quiz' | 'kahoot' | 'paketsiz'>('tumu')
   const [kullanim, setKullanim] = useState<Map<string, string[]>>(new Map())
+  const [secili, setSecili] = useState<Map<string, Soru>>(new Map())
+  const [acikBaska, setAcikBaska] = useState<string | null>(null)
   const [baska, setBaska] = useState<{ icerik: { id: string; ad: string }; sorular: Soru[] }[] | null>(null)
 
   const yukle = useCallback(async () => {
@@ -168,6 +170,65 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
       setMesaj(`"${yeni.trim()}" paketi ${g.sorular.length} soruyla oluşturuldu.`)
     } catch {
       setHata('Paket çoğaltılamadı.')
+    }
+    setMesgul(false)
+    yukle()
+  }
+
+  function secimDegistir(s: Soru) {
+    setSecili((m) => {
+      const y = new Map(m)
+      if (y.has(s.id)) y.delete(s.id)
+      else y.set(s.id, s)
+      return y
+    })
+  }
+  function topluSec(liste: Soru[]) {
+    setSecili((m) => {
+      const y = new Map(m)
+      const hepsiSecili = liste.every((s) => y.has(s.id))
+      for (const s of liste) {
+        if (hepsiSecili) y.delete(s.id)
+        else y.set(s.id, s)
+      }
+      return y
+    })
+  }
+
+  /** Seçili soruları (bu içerikten ya da başka içerikten) yeni bir pakete kopyalar; kaynaklar değişmez. */
+  async function seciliYeniPaket() {
+    const liste = [...secili.values()]
+    if (liste.length === 0) return
+    const yeni = await metinSor({ baslik: `Seçilen ${liste.length} soru için yeni paketin adı`, deger: '', onayEtiketi: 'Paketi oluştur' })
+    if (!yeni?.trim()) return
+    setMesgul(true)
+    setHata(null)
+    try {
+      await paketiKopyala(liste, icerikId, yeni)
+      setMesaj(`"${yeni.trim()}" paketi ${liste.length} soruyla oluşturuldu. Kaynak sorular yerinde duruyor.`)
+      setSecili(new Map())
+    } catch {
+      setHata('Yeni paket oluşturulamadı.')
+    }
+    setMesgul(false)
+    yukle()
+  }
+
+  /** Seçili soruları var olan bir pakete ekler (bu içerikteki sorular taşınır, başka içerikten gelenler kopyalanır). */
+  async function seciliPaketeEkle(ad: string) {
+    const liste = [...secili.values()]
+    if (liste.length === 0 || !ad) return
+    setMesgul(true)
+    setHata(null)
+    try {
+      const burada = new Set((sorular ?? []).map((s) => s.id))
+      for (const s of liste.filter((x) => burada.has(x.id))) await soruPaketiniDegistir(s, ad)
+      const disaridan = liste.filter((x) => !burada.has(x.id))
+      if (disaridan.length) await paketiKopyala(disaridan, icerikId, ad)
+      setMesaj(`${liste.length} soru "${ad}" paketine eklendi.`)
+      setSecili(new Map())
+    } catch {
+      setHata('Sorular pakete eklenemedi.')
     }
     setMesgul(false)
     yukle()
@@ -371,11 +432,45 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
               {paketleriGrupla(b.sorular).filter((g) => g.ad).map((g) => (
                 <div key={g.ad} className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="flex-1 min-w-40">{g.ad} <span className="text-xs text-slate-400">({g.sorular.length} soru)</span></span>
-                  <button className="ikincil-buton" disabled={mesgul} onClick={() => baskaDerstenCek(g.sorular, paketAdlari.includes(g.ad) ? `${g.ad} (kopya)` : g.ad)}>Kopyala</button>
+                  <button className="ikincil-buton" onClick={() => setAcikBaska(acikBaska === `${b.icerik.id}|${g.ad}` ? null : `${b.icerik.id}|${g.ad}`)}>
+                    {acikBaska === `${b.icerik.id}|${g.ad}` ? 'Soruları gizle' : 'Soruları gör ve seç'}
+                  </button>
+                  <button className="ikincil-buton" disabled={mesgul} onClick={() => baskaDerstenCek(g.sorular, paketAdlari.includes(g.ad) ? `${g.ad} (kopya)` : g.ad)}>Hepsini kopyala</button>
+                  {acikBaska === `${b.icerik.id}|${g.ad}` && (
+                    <ol className="basis-full divide-y divide-white/5 pl-2">
+                      <li className="py-1">
+                        <button className="ikincil-buton !py-1 !px-2 text-xs" onClick={() => topluSec(g.sorular)}>{g.sorular.every((s) => secili.has(s.id)) ? 'Seçimi kaldır' : 'Hepsini seç'}</button>
+                      </li>
+                      {g.sorular.map((s) => (
+                        <li key={s.id} className="py-1.5 flex gap-2 items-start text-xs">
+                          <input type="checkbox" aria-label="Soruyu seç" className="mt-0.5 size-4 accent-violet-500" checked={secili.has(s.id)} onChange={() => secimDegistir(s)} />
+                          <span className="min-w-0 flex-1">{s.soru} <span className="text-emerald-300">✓ {s.dogru}</span></span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </div>
               ))}
             </div>
           ))}
+        </div>
+      )}
+
+      {secili.size > 0 && (
+        <div className="sticky top-2 z-20 rounded-2xl bg-violet-900/90 border border-violet-400/40 backdrop-blur p-3 flex flex-wrap items-center gap-2" data-denetim="secim-cubugu">
+          <b className="text-sm">{secili.size} soru seçili</b>
+          <button className="parlak-buton rounded-full px-4 py-1.5 text-sm disabled:opacity-60" disabled={mesgul} onClick={seciliYeniPaket}>
+            Yeni pakete kopyala
+          </button>
+          <select aria-label="Var olan pakete ekle" className="giris-kutusu !w-auto !py-1.5 !px-2 text-xs max-w-52" value="" disabled={mesgul} onChange={(e) => void seciliPaketeEkle(e.target.value)}>
+            <option value="">Var olan pakete ekle…</option>
+            {paketAdlari.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+          <button className="ikincil-buton ml-auto" onClick={() => setSecili(new Map())}>Seçimi temizle</button>
         </div>
       )}
 
@@ -435,6 +530,9 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
                       </option>
                     ))}
                   </select>
+                  <button className="ikincil-buton" onClick={() => topluSec(g.sorular)}>
+                    {g.sorular.every((s) => secili.has(s.id)) ? 'Seçimi kaldır' : 'Hepsini seç'}
+                  </button>
                   <button className="tehlike-buton" disabled={mesgul} onClick={() => paketiKaldir(g)}>
                     Paketi sil
                   </button>
@@ -442,6 +540,7 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
                 <ol className="divide-y divide-white/5">
                   {g.sorular.map((s) => (
                     <li key={s.id} className="py-2.5 flex flex-wrap gap-3 items-start text-sm">
+                      <input type="checkbox" aria-label="Soruyu seç" className="mt-1 size-4 accent-violet-500" checked={secili.has(s.id)} onChange={() => secimDegistir(s)} />
                       <div className="min-w-0 flex-1 basis-60">
                         <p className="whitespace-pre-line">{s.soru}</p>
                         <p className="text-xs mt-1">

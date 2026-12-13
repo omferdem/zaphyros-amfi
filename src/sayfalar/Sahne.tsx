@@ -995,8 +995,32 @@ export default function Sahne() {
     if (data) setOturum((o) => (o ? { ...o, ...(data as Oturum) } : o))
   }
 
+  // Oyun bitmeden "bitir" denirse önce son skora göre sonuçlar ve podyum gösterilir; podyum kapanınca oturum biter
+  const bitirSonra = useRef(false)
+
   async function dersiBitir() {
+    const oyunYarim = !!aktifTur && !lobi && !finalAcik && finaliGorulen.current !== aktifTur
+    if (oyunYarim) {
+      const tamam = await onayla({
+        baslik: 'Oyun daha bitmedi. Son skora göre sonuçlar ve podyum gösterilsin mi?',
+        metin: `Oyun o ana kadarki puanlarla sonuçlanır. Podyumu kapattığında ${etkinlikMi ? 'etkinlik' : 'ders'} biter.`,
+        onayEtiketi: 'Podyumu göster',
+      })
+      if (!tamam) return
+      bitirSonra.current = true
+      setFinalAcik(true)
+      return
+    }
+    if (quizAcik) {
+      setQuizBitirSinyali((n) => n + 1)
+      void bildir('Quiz sonuçları gösteriliyor. Sonuçları kapattıktan sonra tekrar bitir.')
+      return
+    }
     if (!(await onayla(bitirOnayi(etkinlikMi)))) return
+    await oturumuKapat()
+  }
+
+  async function oturumuKapat() {
     try {
       const o = await oturumuBitir(oturumId)
       setOturum((e) => (e ? { ...e, ...o } : e))
@@ -1463,6 +1487,10 @@ export default function Sahne() {
       {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} beceri={zapootOyunu === 'nisan' ? 'nisan' : hedefBicimiMi(zapootOyunu) ? 'hedef' : null} kavga={zapootOyunu === 'kavga'} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={() => {
         bitisKapisi.current?.kapandi(finalAnahtari)
         setFinalAcik(false)
+        if (bitirSonra.current) {
+          bitirSonra.current = false
+          void oturumuKapat()
+        }
       }} />}
       {quizAcik && icerikId && <QuizPaneli etkinlik={etkinlikMi} dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}

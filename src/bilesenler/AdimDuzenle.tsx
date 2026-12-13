@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Adim, AdimAyari, Soru } from '../lib/tipler'
 import { videoAdresi } from '../lib/video'
 import { gorselMi } from '../lib/foto'
+import { secenekleriOku, secenekleriYaz } from '../lib/anket'
 
 export interface SoruDegisikligi {
   soru: string
@@ -29,7 +30,9 @@ export default function AdimDuzenle({ adim, soru, ayarKaydet, soruKaydet, kapat 
   const [dogru, setDogru] = useState(soru?.dogru ?? '')
   const [yanlislar, setYanlislar] = useState<string[]>(soru?.yanlislar ?? [])
   const [sure, setSure] = useState(adim.tur === 'soru' ? (soru?.sure_sn ?? 20) : (a.sure_sn ?? 0))
-  const [mod, setMod] = useState<'bulut' | 'firtina' | 'acik'>(a.mod ?? 'bulut')
+  const [mod, setMod] = useState<'bulut' | 'firtina' | 'acik'>(a.mod === 'firtina' || a.mod === 'acik' ? a.mod : 'bulut')
+  const anketMi = adim.tur === 'oylama' && (a.mod === 'gorsel_secim' || a.mod === 'gorsel_siralama')
+  const [secenekMetni, setSecenekMetni] = useState(secenekleriYaz(a.secenekler))
   const [sol, setSol] = useState(a.etiketler?.[0] ?? '')
   const [sag, setSag] = useState(a.etiketler?.[1] ?? '')
   const [baslik, setBaslik] = useState(a.baslik ?? '')
@@ -61,7 +64,11 @@ export default function AdimDuzenle({ adim, soru, ayarKaydet, soruKaydet, kapat 
           else delete yeni.sure_sn
         }
         if (adim.tur === 'fikir') yeni.mod = mod
-        if (adim.tur === 'oylama') {
+        if (anketMi) {
+          const oku = secenekleriOku(secenekMetni)
+          if (oku.hata) return setHata(oku.hata)
+          yeni.secenekler = oku.secenekler
+        } else if (adim.tur === 'oylama') {
           if (sol.trim() || sag.trim()) yeni.etiketler = [sol.trim().slice(0, 40) || 'Katılıyorum', sag.trim().slice(0, 40) || 'Katılmıyorum']
           else delete yeni.etiketler
         }
@@ -165,7 +172,10 @@ export default function AdimDuzenle({ adim, soru, ayarKaydet, soruKaydet, kapat 
         </label>
       )}
 
-      {adim.tur === 'oylama' && (
+      {anketMi && (
+        <textarea className="giris-kutusu text-sm font-mono" rows={4} value={secenekMetni} onChange={(e) => setSecenekMetni(e.target.value)} aria-label="Seçenekler (her satır bir seçenek; görsel için | https adresi)" />
+      )}
+      {adim.tur === 'oylama' && !anketMi && (
         <div className="grid gap-2 sm:grid-cols-2">
           <input className="giris-kutusu text-sm" placeholder="Sol seçenek (Katılıyorum)" value={sol} maxLength={40} onChange={(e) => setSol(e.target.value)} />
           <input className="giris-kutusu text-sm" placeholder="Sağ seçenek (Katılmıyorum)" value={sag} maxLength={40} onChange={(e) => setSag(e.target.value)} />

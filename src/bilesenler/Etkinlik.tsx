@@ -5,6 +5,7 @@ import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu } from '../lib/tipler'
 import { youtubeGomme } from '../lib/video'
 import { gorselMi } from '../lib/foto'
+import { bordaMatrisi, siralamaOku, siralamaYaz } from '../lib/anket'
 
 type Adim = NonNullable<DersDurumu['adim']>
 
@@ -92,6 +93,7 @@ export function KelimeBulutu({
 
 /** İki taraflı oylamanın sonucu: oran çubuğu ve gerekçeler. */
 export function OylamaSonucu({ adim, buyuk = false }: { adim: Adim; buyuk?: boolean }) {
+  if (adim.anket && adim.anket_secenekleri) return <AnketSonucu adim={adim} buyuk={buyuk} />
   const [sol, sag] = adim.etiketler ?? ['Katılıyorum', 'Katılmıyorum']
   const [a, b] = adim.sayilar ?? [0, 0]
   const toplam = a + b
@@ -161,6 +163,7 @@ const HATALAR: Record<string, string> = {
   sure_bitti: 'Süre doldu, cevabın alınamadı.',
   dolu: 'Etkinlik doldu.',
   taraf_gecersiz: 'Bir taraf seç.',
+  siralama_gecersiz: 'Sıralaman geçersiz, yeniden sırala.',
   cihaz_gecersiz: 'Tarayıcın tanınamadı. Sayfayı yenile.',
 }
 
@@ -354,7 +357,146 @@ function FikirFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
   )
 }
 
+/** Görselli seçim ve sıralamanın sonucu: seçimde oy çubukları, sıralamada Borda puanı ve sıra matrisi. */
+function AnketSonucu({ adim, buyuk }: { adim: Adim; buyuk: boolean }) {
+  const secenekler = adim.anket_secenekleri ?? []
+  const sayilar = adim.sayilar ?? secenekler.map(() => 0)
+  const enCok = Math.max(1, ...sayilar)
+  const sira = secenekler.map((_, i) => i).sort((a, b) => (sayilar[b] ?? 0) - (sayilar[a] ?? 0))
+  const matris = adim.anket === 'siralama' ? bordaMatrisi(adim.siralamalar ?? [], secenekler.length) : null
+  return (
+    <div className="space-y-3" data-denetim="anket-sonucu">
+      <p className={`text-slate-400 ${buyuk ? 'text-lg' : 'text-xs'}`}>{adim.anket === 'siralama' ? 'Borda puanı: birinci sıra en yüksek puanı alır' : 'Oy sayıları'}</p>
+      <ul className="space-y-2">
+        {sira.map((i) => (
+          <li key={i} className="flex items-center gap-3">
+            {secenekler[i].gorsel && <img src={secenekler[i].gorsel} alt="" className={`rounded-xl object-cover shrink-0 ${buyuk ? 'h-20 w-20' : 'h-12 w-12'}`} />}
+            <div className="min-w-0 flex-1">
+              <div className={`flex justify-between gap-2 font-bold ${buyuk ? 'text-2xl' : 'text-sm'}`}>
+                <span className="truncate">{secenekler[i].ad}</span>
+                <span className="tabular-nums">{sayilar[i] ?? 0}</span>
+              </div>
+              <div className="h-3 rounded-full bg-white/10 overflow-hidden">
+                <div className="h-full bg-linear-to-r from-sky-400 to-violet-500 transition-[width] duration-1000" style={{ width: `${((sayilar[i] ?? 0) / enCok) * 100}%` }} />
+              </div>
+              {matris && (
+                <p className={`text-slate-400 tabular-nums ${buyuk ? 'text-base mt-1' : 'text-[11px]'}`}>
+                  {matris[i].map((n, k) => `${k + 1}. sıra: ${n}`).join(' · ')}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {adim.anket === 'secim' && adim.gerekceler && adim.gerekceler.length > 0 && (
+        <ul className={`grid gap-2 ${buyuk ? 'sm:grid-cols-2 text-xl' : 'text-sm'}`}>
+          {adim.gerekceler.slice(0, buyuk ? 8 : 20).map((g, i) => (
+            <li key={i} className="rounded-2xl px-4 py-2 border-l-4 border-sky-500 bg-white/5">{g.m}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** Görselli seçim ve sıralama için öğrenci formu: görselli kartlar; sıralamada ↑ ↓ ile dizilir. */
+function AnketFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: boolean }) {
+  const secenekler = adim.anket_secenekleri ?? []
+  const siralama = adim.anket === 'siralama'
+  const kayit = (() => {
+    try {
+      return JSON.parse(oku(oyAnahtari(oturum, adim.id)) ?? 'null') as { taraf: number; metin: string } | null
+    } catch {
+      return null
+    }
+  })()
+  const [secilen, setSecilen] = useState<number | null>(siralama ? null : (kayit?.taraf ?? null))
+  const [dizi, setDizi] = useState<number[]>(() => (siralama ? (siralamaOku(kayit?.metin ?? '', secenekler.length) ?? secenekler.map((_, i) => i)) : []))
+  const [gonderildi, setGonderildi] = useState(!!kayit)
+  const [hata, setHata] = useState<string | null>(null)
+  const [mesgul, setMesgul] = useState(false)
+  const sonuc = adim.soru_durum === 'sonuc'
+
+  function tasi(k: number, yon: -1 | 1) {
+    const h = k + yon
+    if (h < 0 || h >= dizi.length) return
+    const y = [...dizi]
+    ;[y[k], y[h]] = [y[h], y[k]]
+    setDizi(y)
+    setGonderildi(false)
+  }
+
+  async function gonder() {
+    if (!siralama && secilen === null) return
+    setMesgul(true)
+    setHata(null)
+    const metin = siralama ? siralamaYaz(dizi) : ''
+    const taraf = siralama ? null : secilen
+    const { data, error } = await supabase.rpc('katki_gonder', { p_session: oturum, p_cihaz: cihazKimligi(), p_metin: metin, p_taraf: taraf })
+    setMesgul(false)
+    const s = (data ?? {}) as { durum?: string; hata?: string }
+    if (error || (!s.durum && !s.hata)) return setHata('Sunucuya ulaşılamadı, tekrar dene.')
+    if (s.hata) return setHata(HATALAR[s.hata] ?? 'Oy alınamadı.')
+    sakla(oyAnahtari(oturum, adim.id), JSON.stringify({ taraf: taraf ?? 0, metin }))
+    setGonderildi(true)
+  }
+
+  return (
+    <div className="glass-panel p-5 space-y-4 animate-pop" data-denetim="anket-formu">
+      <div className="space-y-1">
+        <span className="font-mono text-[11px] uppercase text-ze-yellow font-bold">{siralama ? 'Sırala' : 'Birini seç'}</span>
+        <h1 className="font-display font-bold text-base leading-snug whitespace-pre-line">{adim.soru}</h1>
+      </div>
+      {sonuc ? (
+        <AnketSonucu adim={adim} buyuk={false} />
+      ) : !siralama ? (
+        <div className="grid grid-cols-2 gap-3">
+          {secenekler.map((s, i) => (
+            <button
+              key={i}
+              disabled={!acik || !!adim.duraklatildi}
+              onClick={() => {
+                setSecilen(i)
+                setGonderildi(false)
+              }}
+              className={`pressable rounded-2xl border-2 overflow-hidden text-left disabled:opacity-60 ${secilen === i ? 'border-ze-lime bg-ze-lime/20' : 'border-white/10 bg-white/5'}`}
+            >
+              {s.gorsel && <img src={s.gorsel} alt="" className="w-full h-24 object-cover" />}
+              <span className="block p-2 font-display font-extrabold text-sm">{s.ad}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <ol className="space-y-2">
+          {dizi.map((idx, k) => (
+            <li key={idx} className="flex items-center gap-2 rounded-2xl bg-white/5 border border-white/10 p-2">
+              <span className="w-6 text-center font-extrabold text-ze-yellow">{k + 1}</span>
+              {secenekler[idx].gorsel && <img src={secenekler[idx].gorsel} alt="" className="h-12 w-12 rounded-xl object-cover" />}
+              <span className="flex-1 font-bold text-sm">{secenekler[idx].ad}</span>
+              <button aria-label={`${secenekler[idx].ad} yukarı`} disabled={!acik || k === 0} onClick={() => tasi(k, -1)} className="min-h-11 min-w-11 rounded-xl bg-white/10 disabled:opacity-30">↑</button>
+              <button aria-label={`${secenekler[idx].ad} aşağı`} disabled={!acik || k === dizi.length - 1} onClick={() => tasi(k, 1)} className="min-h-11 min-w-11 rounded-xl bg-white/10 disabled:opacity-30">↓</button>
+            </li>
+          ))}
+        </ol>
+      )}
+      {!sonuc && acik && (siralama || secilen !== null) && (
+        <button disabled={!!adim.duraklatildi || mesgul || gonderildi} onClick={gonder} className="btn-primary w-full py-3 rounded-2xl font-display font-bold text-sm">
+          {gonderildi ? 'Cevabın alındı ✓' : kayit ? 'Cevabımı güncelle' : 'Gönder'}
+        </button>
+      )}
+      {!sonuc && acik && !siralama && secilen === null && <p className="text-sm text-slate-400 text-center">Bir seçenek seç.</p>}
+      {!sonuc && !acik && <p className="text-slate-400 text-sm text-center">Oylama kapandı. Perdeye bak.</p>}
+      {hata && <p role="alert" className="text-xs text-ze-danger bg-ze-danger/15 border border-ze-danger/40 rounded-xl p-3">{hata}</p>}
+    </div>
+  )
+}
+
 function OyFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: boolean }) {
+  if (adim.anket && adim.anket_secenekleri) return <AnketFormu oturum={oturum} adim={adim} acik={acik} />
+  return <IkiTarafliOyFormu oturum={oturum} adim={adim} acik={acik} />
+}
+
+function IkiTarafliOyFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: boolean }) {
   const kayit = (() => {
     try {
       eskiKayitlariTemizle()

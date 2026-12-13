@@ -170,6 +170,9 @@ export default function Panel() {
           </select>
         )}
         {icerikler.length > 0 && <DemoSecici icerikler={icerikler} />}
+        <Link to="/panel/soru-arsivi" className="ikincil-buton" data-denetim="soru-arsivi" title="Quiz ve Zapoot paketlerinin hepsi: paket adı ve soruları değiştir">
+          🗂️ Soru arşivi
+        </Link>
       </div>
 
       {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">{hata}</p>}

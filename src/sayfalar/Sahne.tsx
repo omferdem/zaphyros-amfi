@@ -2441,7 +2441,19 @@ function EtkinlikSahnesi({
                 <p className="text-slate-300 text-lg">Cevaplar sen “Cevapları yansıt” diyene kadar perdede görünmez.</p>
               </div>
             ) : adim.tur === 'fikir' ? (
-              <KelimeBulutu fikirler={durum?.fikirler ?? []} buyuk gizle={fikriGizle} mod={durum?.mod ?? adim.ayar.mod} />
+              <KelimeBulutu fikirler={durum?.fikirler ?? []} buyuk gizle={fikriGizle} mod={(() => { const m = durum?.mod ?? adim.ayar.mod; return m === 'firtina' || m === 'acik' || m === 'bulut' ? m : undefined })()} />
+            ) : acik && (adim.ayar.mod === 'gorsel_secim' || adim.ayar.mod === 'gorsel_siralama') ? (
+              <div className="space-y-4" data-denetim="anket-secenekleri-perde">
+                <ul className="grid gap-4 grid-cols-2 lg:grid-cols-3">
+                  {(adim.ayar.secenekler ?? []).map((s, i) => (
+                    <li key={i} className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden text-center">
+                      {s.gorsel && <img src={s.gorsel} alt="" className="w-full h-40 lg:h-56 object-cover" />}
+                      <p className="p-3 text-2xl font-extrabold">{s.ad}</p>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-slate-300 text-lg text-center">{adim.ayar.mod === 'gorsel_siralama' ? 'Telefonundan seçenekleri sırala.' : 'Telefonundan birini seç.'} Sonuç sen açana kadar gizli.</p>
+              </div>
             ) : acik ? (
               <div className="text-center space-y-3">
                 <div className="flex items-center justify-center gap-6 text-3xl lg:text-5xl font-extrabold">

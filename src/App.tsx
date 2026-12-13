@@ -12,6 +12,7 @@ const Panel = lazy(() => import('./sayfalar/Panel'))
 const DersDetay = lazy(() => import('./sayfalar/DersDetay'))
 const OturumDetay = lazy(() => import('./sayfalar/OturumDetay'))
 const AkisDuzenle = lazy(() => import('./sayfalar/AkisDuzenle'))
+const SoruArsivi = lazy(() => import('./sayfalar/SoruArsivi'))
 const Etkinlikler = lazy(() => import('./sayfalar/Etkinlikler'))
 const AkisOnizleme = lazy(() => import('./sayfalar/AkisOnizleme'))
 const HaftaPlani = lazy(() => import('./sayfalar/HaftaPlani'))
@@ -57,6 +58,7 @@ export default function App() {
           <Route path="/panel/ders/:dersId/duzenle" element={<DersDuzenle />} />
           <Route path="/panel/plan/:donemId/:icerikId" element={<HaftaPlani />} />
           <Route path="/panel/akis/:akisId" element={<AkisDuzenle />} />
+          <Route path="/panel/soru-arsivi" element={<SoruArsivi />} />
           <Route path="/panel/etkinlik/:bolum" element={<Etkinlikler />} />
           <Route path="/panel/akis/:akisId/onizle" element={<AkisOnizleme />} />
           <Route path="/panel/oturum/:oturumId" element={<OturumDetay />} />

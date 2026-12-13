@@ -761,6 +761,73 @@ const SENARYOLAR = {
     denetle('yedek indirilmez', indirme === 0)
   },
 
+  // 24: görselli anket (seçim ve sıralama): 100 sanal öğrenci oy verir, sonuç perdede ve doğru sayılarla görünür
+  async 24() {
+    const s = await sahneKur('24')
+    const secenekler = [{ ad: 'Minare' }, { ad: 'Kubbe' }, { ad: 'Mihrap' }]
+    const [secim, siralama] = tamam(
+      await hoca
+        .from('lesson_steps')
+        .insert([
+          { lesson_id: s.akis.id, sira: 10, tur: 'oylama', ayar: { soru: 'En çok hangisi?', mod: 'gorsel_secim', secenekler } },
+          { lesson_id: s.akis.id, sira: 11, tur: 'oylama', ayar: { soru: 'Sırala', mod: 'gorsel_siralama', secenekler } },
+        ])
+        .select('id, sira'),
+    ).sort((a, b) => a.sira - b.sira)
+    await hoca.from('sessions').update({ aktif_adim: secim.id, soru_durum: 'acik', soru_basladi: new Date().toISOString() }).eq('id', s.id)
+    const cihazlar = Array.from({ length: 100 }, (_, i) => `anketbot-${i}-${Date.now()}`)
+    const oyla = (adim) => async (tur) => {
+      for (let i = 0; i < cihazlar.length; i += 10)
+        await Promise.all(cihazlar.slice(i, i + 10).map((c, k) => anon.rpc('katki_gonder', { p_session: s.id, p_cihaz: c, p_metin: tur === 'siralama' ? ((i + k) % 2 ? '2,0,1' : '0,1,2') : '', p_taraf: tur === 'siralama' ? null : (i + k) % 5 === 0 ? 1 : 0 })))
+    }
+    await oyla(secim)('secim')
+    const gecersiz = (await anon.rpc('katki_gonder', { p_session: s.id, p_cihaz: 'anketbot-gecersiz-1', p_metin: '', p_taraf: 4 })).data
+    denetle('aralık dışı seçim reddedilir', gecersiz?.hata === 'taraf_gecersiz')
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    denetle('perdede seçenekler görünür', await gorunur(perde.locator('[data-denetim="anket-secenekleri-perde"]'), 20000))
+    await hoca.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', s.id)
+    const secimKutu = perde.locator('[data-denetim="anket-sonucu"]')
+    const secimTamam = await perde.waitForFunction(() => /80/.test(document.querySelector('[data-denetim="anket-sonucu"]')?.textContent ?? '') && /20/.test(document.querySelector('[data-denetim="anket-sonucu"]')?.textContent ?? ''), null, { timeout: 20000 }).then(() => true, () => false)
+    denetle('seçim sonucu: 80 ve 20 oy', secimTamam && (await secimKutu.count()) > 0)
+    await perde.screenshot({ path: join(CIKTI, '24-anket-secim.png') })
+    await hoca.from('sessions').update({ aktif_adim: siralama.id, soru_durum: 'acik', soru_basladi: new Date().toISOString() }).eq('id', s.id)
+    await oyla(siralama)('siralama')
+    const bozuk = (await anon.rpc('katki_gonder', { p_session: s.id, p_cihaz: 'anketbot-gecersiz-2', p_metin: '0,0,1', p_taraf: null })).data
+    denetle('tekrarlı sıralama reddedilir', bozuk?.hata === 'siralama_gecersiz')
+    await hoca.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', s.id)
+    const kutu = perde.locator('[data-denetim="anket-sonucu"]')
+    await perde.waitForFunction(() => /Borda/.test(document.querySelector('[data-denetim="anket-sonucu"]')?.textContent ?? ''), null, { timeout: 20000 }).catch(() => {})
+    const metin = await kutu.innerText()
+    // 50 kişi 2,0,1 (Mihrap 2, Minare 1, Kubbe 0), 50 kişi 0,1,2: Minare 100, Kubbe 50, Mihrap 100
+    denetle('sıralama Borda puanları ve sıra matrisi görünür', /1\. sıra: 50/.test(metin) && /Borda/.test(metin), metin.replace(/\s+/g, ' ').slice(0, 160))
+    await perde.screenshot({ path: join(CIKTI, '24-anket-siralama.png') })
+    const tel = await sayfaAc(390, 800)
+    await hoca.from('sessions').update({ aktif_adim: secim.id, soru_durum: 'acik', soru_basladi: new Date().toISOString() }).eq('id', s.id)
+    const kod = await kodAl(s.id)
+    await tel.goto(`${BASE}#/katil?kod=${kod}`)
+    await tel.locator('#kimlik').fill('901', { timeout: 20000 })
+    await tel.getByRole('button', { name: 'Katıl', exact: true }).click()
+    await tel.screenshot({ path: join(CIKTI, '24-anket-telefon.png') })
+    denetle('telefonda seçim formu açılır', await gorunur(tel.locator('[data-denetim="anket-formu"]'), 20000))
+    const tasma = await tel.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    denetle('telefonda yatay taşma yok', tasma <= 0, `taşma ${tasma}`)
+  },
+
+  // 25: ana sayfadaki "Soru arşivi" düğmesi paket merkezini açar
+  async 25() {
+    const s = await sahneKur('25')
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.goto(`${BASE}#/panel`)
+    await p.locator('[data-denetim="soru-arsivi"]').click({ timeout: 20000 })
+    await p.waitForURL(/soru-arsivi/, { timeout: 10000 })
+    await p.locator('[data-denetim="arsiv-icerik"]').waitFor({ timeout: 20000 })
+    await p.locator('[data-denetim="arsiv-icerik"]').selectOption(s.ders.subject_id)
+    denetle('arşivde paket sekmeleri görünür', await gorunur(p.getByRole('tab', { name: /Quiz paketleri/ }), 15000))
+    denetle('seçilen içeriğin paketi listelenir', await gorunur(p.getByText('Gun', { exact: true }).first(), 15000))
+    await p.screenshot({ path: join(CIKTI, '25-soru-arsivi.png') })
+  },
+
   // 20: hoca görünümü seçimi ve klasik hocaya geri dönüş
   async 20() {
     const s = await sahneKur('20')

@@ -97,7 +97,7 @@ as $$
     || case
       when st.tur = 'oylama' and st.ayar ->> 'mod' in ('gorsel_secim', 'gorsel_siralama')
            and jsonb_typeof(st.ayar -> 'secenekler') = 'array' then
-        jsonb_build_object('anket', replace(st.ayar ->> 'mod', 'gorsel_', ''), 'secenekler', st.ayar -> 'secenekler')
+        jsonb_build_object('anket', replace(st.ayar ->> 'mod', 'gorsel_', ''), 'anket_secenekleri', st.ayar -> 'secenekler')
         || case when p_hepsi or s.soru_durum = 'sonuc'
                 then ozel.anket_sonucu(s.id, st.id, st.ayar ->> 'mod', jsonb_array_length(st.ayar -> 'secenekler'))
                      || case when st.ayar ->> 'mod' = 'gorsel_siralama' then jsonb_build_object('gerekceler', '[]'::jsonb) else '{}'::jsonb end

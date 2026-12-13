@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.118.0 (13 Aralık 2026)
+Veritabanı: `0088_gorselli_anket.sql` (ozel.etkinlik, katki_gonder, contributions.taraf kısıtı 0-5; SQL ile uygulandı, canlıda fonksiyon gövdeleri, kısıt ve yetkiler doğrulandı).
+
+### Eklendi
+- Görselli anket: akış düzenleyicide "Görselli seçim" (2-6 seçenek, her birine isteğe bağlı görsel) ve "Görselli sıralama". Telefonda görselli kartlar ya da ↑ ↓ ile sıralama; perdede seçenekler, sonuçta oy çubukları, sıralamada Borda puanı ve sıra matrisi. Seçenek numarası ve sıralamanın geçerliliği sunucuda denetlenir. Kelime bulutu ve açık uçlu soru zaten vardı. Senaryo 24 (100 sanal öğrenci) geçti.
+- Ana sayfada "Soru arşivi" düğmesi: bütün ders içeriklerinin Quiz ve Zapoot paketleri tek sayfada; paket adı ve sorular değiştirilir.
+
+### Eksik
+- Anket sonuçları oturum özetine eklenmedi; CSV üretici (`anketCsv`) yazıldı ama indirme düğmesi yok; akış önizlemesi anketleri iki taraflı oylama gibi gösterir.
+
 ## v0.117.1 (13 Aralık 2026)
 ### Düzeltildi
 - Provada (ve başka dersin akışıyla açılan oturumlarda) oyun sırasında ve sonunda "Derse dön" düğmesi çıkmıyor, çıksa da dönülemiyordu. Düğme artık oyun turu açıkken her zaman görünür; dönülecek akışın varlığı bu sayfanın akış listesine değil veritabanına bakılarak denetlenir. Kumandadan "derse dön" isteği de aynı koşula bağlandı.

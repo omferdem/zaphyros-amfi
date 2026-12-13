@@ -116,7 +116,9 @@ export interface AdimAyari {
   /** Fikir ve oylama adımında cevap süresi (saniye); yoksa süresiz */
   sure_sn?: number
   /** Fikir adımının kipi: 'bulut' (varsayılan), 'firtina' ya da 'acik' */
-  mod?: 'bulut' | 'firtina' | 'acik'
+  mod?: 'bulut' | 'firtina' | 'acik' | 'gorsel_secim' | 'gorsel_siralama'
+  /** Görselli anketin seçenekleri (2-6) */
+  secenekler?: { ad: string; gorsel?: string }[]
   /** Metin kartı: adresi olmayan video adımı; metin baslik alanında durur */
   kart?: boolean
   /** Hocanın bu adım için notu (yalnızca düzenleme ekranında görünür) */
@@ -181,6 +183,10 @@ export interface DersDurumu {
     /** Açık uçlu soruda cevaplar hoca yansıtana kadar perdeye gönderilmez */
     gizli_cevap?: boolean
     etiketler?: string[]
+    /** Görselli anket: 'secim' ya da 'siralama'; seçenekler ve sonuçta dizilimler */
+    anket?: 'secim' | 'siralama'
+    anket_secenekleri?: { ad: string; gorsel?: string }[]
+    siralamalar?: { o: string; n: number }[] | null
     /** Oylamada sonuç açıklanınca [sol, sağ] oy sayısı */
     sayilar?: number[] | null
     gerekceler?: { t: number; m: string }[] | null

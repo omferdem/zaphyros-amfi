@@ -1,3 +1,4 @@
+import { secenekleriOku } from '../lib/anket'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -52,7 +53,8 @@ export default function AkisDuzenle() {
   const [konum, setKonum] = useState('son')
   const [bilgi, setBilgi] = useState<string | null>(null)
   const soruPaneli = useRef<HTMLDivElement>(null)
-  const [etkinlikTuru, setEtkinlikTuru] = useState<'bulut' | 'firtina' | 'acik' | 'oylama' | 'video' | 'foto' | 'metin' | 'oyun'>('bulut')
+  const [etkinlikTuru, setEtkinlikTuru] = useState<'bulut' | 'firtina' | 'acik' | 'oylama' | 'gsecim' | 'gsiralama' | 'video' | 'foto' | 'metin' | 'oyun'>('bulut')
+  const [secenekMetni, setSecenekMetni] = useState('')
   const [oyunSecimi, setOyunSecimi] = useState<OyunAnahtari>('takim')
   const [etkinlikSorusu, setEtkinlikSorusu] = useState('')
   // Cevap süresi (saniye); 0 = süresiz. Açık uçlu soruda varsayılan 90 sn.
@@ -273,6 +275,15 @@ export default function AkisDuzenle() {
         return
       }
       ayar = { soru }
+      if (etkinlikTuru === 'gsecim' || etkinlikTuru === 'gsiralama') {
+        const oku = secenekleriOku(secenekMetni)
+        if (oku.hata) {
+          setHata(oku.hata)
+          return
+        }
+        ayar.mod = etkinlikTuru === 'gsecim' ? 'gorsel_secim' : 'gorsel_siralama'
+        ayar.secenekler = oku.secenekler
+      }
       if (etkinlikTuru === 'firtina' || etkinlikTuru === 'acik') ayar.mod = etkinlikTuru
       const sure = etkinlikSuresi || (etkinlikTuru === 'acik' ? 90 : 0)
       if (sure > 0) ayar.sure_sn = sure
@@ -281,10 +292,11 @@ export default function AkisDuzenle() {
       }
     }
     try {
-      const yeniIdler = await adimlarEkle(akis.id, adimlar.length, [{ tur: etkinlikTuru === 'bulut' || etkinlikTuru === 'firtina' || etkinlikTuru === 'acik' ? 'fikir' : etkinlikTuru === 'foto' || etkinlikTuru === 'metin' ? 'video' : etkinlikTuru, ayar }])
+      const yeniIdler = await adimlarEkle(akis.id, adimlar.length, [{ tur: etkinlikTuru === 'bulut' || etkinlikTuru === 'firtina' || etkinlikTuru === 'acik' ? 'fikir' : etkinlikTuru === 'foto' || etkinlikTuru === 'metin' ? 'video' : etkinlikTuru === 'gsecim' || etkinlikTuru === 'gsiralama' ? 'oylama' : etkinlikTuru, ayar }])
       // Ekleme konumu seçilmişse ("+ Ekle" ya da konum kutusu) etkinlik oraya yerleşir
       if (konum !== 'son' && yeniIdler.length) await akisSirala(akis.id, adimSirasi(adimlar.map((a) => a.id), yeniIdler, konumuCoz(konum)))
       setEtkinlikSorusu('')
+      setSecenekMetni('')
       setVideoUrl('')
       setVideoBaslik('')
       setFotoDosya(null)
@@ -542,6 +554,8 @@ export default function AkisDuzenle() {
                   ['bulut', '☁️', 'Kelime bulutu', 'Tek kelimelik cevaplar; çok yazılan büyür'],
                   ['firtina', '💡', 'Beyin fırtınası', 'Kısa cümlelik fikirler (en çok 3), perdede kartlar'],
                   ['oylama', '😈', 'Şeytanın avukatı', 'İki taraflı oylama; isteyen gerekçe yazar'],
+                  ['gsecim', '🖼️', 'Görselli seçim', '2-6 seçenekten birini seçtirir; her seçeneğe görsel konabilir'],
+                  ['gsiralama', '🔢', 'Görselli sıralama', 'Seçenekleri sıraya dizdirir; Borda puanı ve sıra matrisi çıkar'],
                   ['video', '🎬', 'Video', 'Perdede ve telefonda oynatılır'],
                   ['metin', '📝', 'Metin kartı', 'İstediğini yazarsın (not, tanım, ayet/metin, ödev); perdede büyük, telefonda okunur görünür'],
                   ['foto', '🖼️', 'Fotoğraf', 'Bilgisayardan ya da telefondan yüklenir; perdede büyük gösterilir'],
@@ -639,6 +653,16 @@ export default function AkisDuzenle() {
                 maxLength={300}
                 onChange={(e) => setEtkinlikSorusu(e.target.value)}
               />
+              {(etkinlikTuru === 'gsecim' || etkinlikTuru === 'gsiralama') && (
+                <textarea
+                  className="giris-kutusu text-sm font-mono"
+                  rows={4}
+                  placeholder={'Her satır bir seçenek (2-6). Görsel için | ve https adresi:\nMinare | https://ornek.org/minare.jpg\nKubbe | https://ornek.org/kubbe.jpg'}
+                  value={secenekMetni}
+                  onChange={(e) => setSecenekMetni(e.target.value)}
+                  data-denetim="anket-secenekleri"
+                />
+              )}
               {etkinlikTuru === 'oylama' && (
                 <div className="grid gap-2 sm:grid-cols-2">
                   <input className="giris-kutusu text-sm" placeholder="Sol seçenek (Katılıyorum)" value={etiketSol} maxLength={40} onChange={(e) => setEtiketSol(e.target.value)} />

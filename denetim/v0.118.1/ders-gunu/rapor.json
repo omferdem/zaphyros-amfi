@@ -1,0 +1,53 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 24,
+      "ad": "aralık dışı seçim reddedilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 24,
+      "ad": "perdede seçenekler görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 24,
+      "ad": "seçim sonucu: 80 ve 20 oy",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 24,
+      "ad": "tekrarlı sıralama reddedilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 24,
+      "ad": "sıralama Borda puanları ve sıra matrisi görünür",
+      "gecti": true,
+      "not": "Borda puanı: birinci sıra en yüksek puanı alır Minare 150 1. sıra: 50 · 2. sıra: 50 · 3. sıra: 0 Mihrap 100 1. sıra: 50 · 2. sıra: 0 · 3. sıra: 50 Kubbe 50 1. s"
+    },
+    {
+      "senaryo": 24,
+      "ad": "oturum özetinde anket sonuçları ve CSV düğmesi",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 24,
+      "ad": "telefonda seçim formu açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 24,
+      "ad": "telefonda yatay taşma yok",
+      "gecti": true,
+      "not": "taşma 0"
+    }
+  ],
+  "sayfaHatalari": []
+}

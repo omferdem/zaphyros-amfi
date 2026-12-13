@@ -52,3 +52,46 @@ export function anketCsv(tur: 'secim' | 'siralama', secenekler: AnketSecenegi[],
   const baslik = ['Seçenek', 'Borda puanı', ...secenekler.map((_, i) => `${i + 1}. sıra`)].join(',')
   return [baslik, ...secenekler.map((s, i) => [kac(s.ad), sayilar[i] ?? 0, ...m[i]].join(','))].join('\n')
 }
+
+export interface KatkiSatiri {
+  taraf: number | null
+  metin: string
+  gizli?: boolean
+}
+export interface OzetAdimi {
+  tur: string
+  ayar: { soru?: string; mod?: string; etiketler?: string[]; secenekler?: AnketSecenegi[] }
+}
+
+/** Oturum özeti için bir etkinlik adımının sonucu: satırlar (etiket ve değer) ve indirilebilir CSV. */
+export function etkinlikOzeti(adim: OzetAdimi, katkilar: KatkiSatiri[]): { baslik: string; kisi: number; satirlar: { etiket: string; deger: number }[]; csv: string } {
+  const a = adim.ayar
+  const baslik = a.soru ?? ''
+  const kisi = katkilar.length
+  if (adim.tur === 'oylama' && (a.mod === 'gorsel_secim' || a.mod === 'gorsel_siralama') && a.secenekler) {
+    const n = a.secenekler.length
+    if (a.mod === 'gorsel_secim') {
+      const sayilar = Array.from({ length: n }, (_, i) => katkilar.filter((k) => k.taraf === i).length)
+      return { baslik, kisi, satirlar: a.secenekler.map((s, i) => ({ etiket: s.ad, deger: sayilar[i] })), csv: anketCsv('secim', a.secenekler, sayilar) }
+    }
+    const grup = new Map<string, number>()
+    for (const k of katkilar) grup.set(k.metin, (grup.get(k.metin) ?? 0) + 1)
+    const siralamalar = [...grup].map(([o, c]) => ({ o, n: c }))
+    const matris = bordaMatrisi(siralamalar, n)
+    const puan = matris.map((satir) => satir.reduce((t, c, sira) => t + c * (n - 1 - sira), 0))
+    return { baslik, kisi, satirlar: a.secenekler.map((s, i) => ({ etiket: s.ad, deger: puan[i] })), csv: anketCsv('siralama', a.secenekler, puan, siralamalar) }
+  }
+  if (adim.tur === 'oylama') {
+    const [sol, sag] = a.etiketler ?? ['Katılıyorum', 'Katılmıyorum']
+    const s0 = katkilar.filter((k) => k.taraf === 0).length
+    const s1 = katkilar.filter((k) => k.taraf === 1).length
+    return { baslik, kisi, satirlar: [{ etiket: sol, deger: s0 }, { etiket: sag, deger: s1 }], csv: `Taraf,Oy\n"${sol.replace(/"/g, '""')}",${s0}\n"${sag.replace(/"/g, '""')}",${s1}` }
+  }
+  const grup = new Map<string, { m: string; n: number }>()
+  for (const k of katkilar) {
+    const an = k.metin.toLocaleLowerCase('tr')
+    grup.set(an, { m: grup.get(an)?.m ?? k.metin, n: (grup.get(an)?.n ?? 0) + 1 })
+  }
+  const sirali = [...grup.values()].sort((x, y) => y.n - x.n)
+  return { baslik, kisi, satirlar: sirali.slice(0, 15).map((g) => ({ etiket: g.m, deger: g.n })), csv: ['Cevap,Kişi', ...sirali.map((g) => `"${g.m.replace(/"/g, '""')}",${g.n}`)].join('\n') }
+}

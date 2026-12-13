@@ -802,6 +802,10 @@ const SENARYOLAR = {
     // 50 kişi 2,0,1 (Mihrap 2, Minare 1, Kubbe 0), 50 kişi 0,1,2: Minare 100, Kubbe 50, Mihrap 100
     denetle('sıralama Borda puanları ve sıra matrisi görünür', /1\. sıra: 50/.test(metin) && /Borda/.test(metin), metin.replace(/\s+/g, ' ').slice(0, 160))
     await perde.screenshot({ path: join(CIKTI, '24-anket-siralama.png') })
+    const ozet = await sayfaAc(1366, 768, { girisli: true })
+    await ozet.goto(`${BASE}#/panel/oturum/${s.id}`)
+    const sonuclar = ozet.locator('[data-denetim="etkinlik-sonuclari"]')
+    denetle('oturum özetinde anket sonuçları ve CSV düğmesi', (await gorunur(sonuclar, 20000)) && (await sonuclar.getByRole('button', { name: 'CSV indir' }).count()) === 2 && (await sonuclar.innerText()).includes('Minare'))
     const tel = await sayfaAc(390, 800)
     await hoca.from('sessions').update({ aktif_adim: secim.id, soru_durum: 'acik', soru_basladi: new Date().toISOString() }).eq('id', s.id)
     const kod = await kodAl(s.id)

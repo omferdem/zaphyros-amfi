@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Ders, Ogrenci, Oturum, PuanSatiri, Yoklama } from '../lib/tipler'
+import EtkinlikSonuclari from '../bilesenler/EtkinlikSonuclari'
 import KayipDenemeleri from '../bilesenler/KayipDenemeleri'
 import { bitirOnayi, ogrencileriGetir, ortakTelefonlar, oturumGetir, oturumlariGetir, oturumYoklamalari, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
 import { oturumuExceleAktar, yarismayiExceleAktar } from '../lib/rapor'
@@ -153,6 +154,8 @@ export default function OturumDetay() {
           Excel'e aktar
         </button>
       </section>
+
+      <EtkinlikSonuclari oturum={oturumId} />
 
       <KayipDenemeleri oturum={oturumId} ogrenciler={ogrenciler} varOlanlar={new Set(kayit.keys())} degisti={() => void yukle()} />
 

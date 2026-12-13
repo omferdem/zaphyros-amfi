@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.119.0 (13 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Oturum özetinde "Etkinlik sonuçları": kelime bulutu, açık uçlu soru, şeytanın avukatı oylaması ve görselli anket sonuçları (anket seçimde oy, sıralamada Borda puanı) çubuklarla görünür, her etkinlik CSV olarak indirilir (Excel için UTF-8). Senaryo 24 bunu doğruluyor.
+
+### Hâlâ eksik
+- Akış önizlemesi görselli anketi iki taraflı oylama gibi gösterir.
+
 ## v0.118.0 (13 Aralık 2026)
 Veritabanı: `0088_gorselli_anket.sql` (ozel.etkinlik, katki_gonder, contributions.taraf kısıtı 0-5; SQL ile uygulandı, canlıda fonksiyon gövdeleri, kısıt ve yetkiler doğrulandı).
 

@@ -24,3 +24,16 @@ describe('görselli anket', () => {
     expect(anketCsv('secim', [{ ad: 'A' }, { ad: 'B' }], [3, 1])).toBe('Seçenek,Oy\n"A",3\n"B",1')
   })
 })
+
+describe('oturum özeti', () => {
+  it('seçim, sıralama, oylama ve bulut özetleri', async () => {
+    const { etkinlikOzeti } = await import('./anket')
+    const sec = etkinlikOzeti({ tur: 'oylama', ayar: { soru: 'q', mod: 'gorsel_secim', secenekler: [{ ad: 'A' }, { ad: 'B' }] } }, [{ taraf: 0, metin: '' }, { taraf: 1, metin: '' }, { taraf: 1, metin: '' }])
+    expect(sec.satirlar.map((s) => s.deger)).toEqual([1, 2])
+    const sira = etkinlikOzeti({ tur: 'oylama', ayar: { soru: 'q', mod: 'gorsel_siralama', secenekler: [{ ad: 'A' }, { ad: 'B' }, { ad: 'C' }] } }, [{ taraf: 0, metin: '2,0,1' }, { taraf: 0, metin: '2,0,1' }, { taraf: 0, metin: '0,1,2' }])
+    expect(sira.satirlar.map((s) => s.deger)).toEqual([4, 1, 4])
+    const bulut = etkinlikOzeti({ tur: 'fikir', ayar: { soru: 'q' } }, [{ taraf: null, metin: 'Adalet' }, { taraf: null, metin: 'adalet' }, { taraf: null, metin: 'Aşk' }])
+    expect(bulut.satirlar[0]).toEqual({ etiket: 'Adalet', deger: 2 })
+    expect(etkinlikOzeti({ tur: 'oylama', ayar: { soru: 'q' } }, [{ taraf: 0, metin: '' }]).satirlar[0].deger).toBe(1)
+  })
+})

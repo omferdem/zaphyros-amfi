@@ -1,5 +1,6 @@
 import { BitisKapisi } from '../lib/bitisKapisi'
 import { useHafifGorunum } from '../lib/hafifGorunum'
+import { sahneNotuOku, sahneNotuYaz, type DonusNotu } from '../lib/sahneNotu'
 import { beceriOyunuMu, hedefBicimiMi } from '../lib/hedef'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -381,6 +382,37 @@ export default function Sahne() {
       /* önemsiz */
     }
   }, [finalAnahtari, finalAcik])
+  // Aynı bilgi oturuma da yazılır: sayfa başka cihazda ya da yeni sekmede açılınca podyum ve dönüş noktası geri gelir
+  const aktifTurRef = useRef(aktifTur)
+  aktifTurRef.current = aktifTur
+  const notDonus = useRef<DonusNotu | null>(null)
+  const notFinal = useRef<string | null>(null)
+  const sonYazilanFinal = useRef<string | null>(null)
+  useEffect(() => {
+    let iptal = false
+    void sahneNotuOku(oturumId).then((n) => {
+      if (iptal) return
+      notDonus.current = n.donus ?? null
+      notFinal.current = n.final ?? null
+      // Not okunduğunda oyun zaten açıksa ve bu cihazda podyum kaydı yoksa podyum açılır
+      const tur = aktifTurRef.current
+      if (tur && n.final === tur && !localStorage.getItem(`zapedu_final_${tur}_acildi`)) setFinalAcik(true)
+    })
+    return () => {
+      iptal = true
+    }
+  }, [oturumId])
+  useEffect(() => {
+    if (!aktifTur) return
+    // Yerelde kayıt yok ama oturumdaki not "bu oyunun podyumu açık" diyorsa (başka cihaz) podyum açılır
+    if (notFinal.current === aktifTur && finalAnahtari && !localStorage.getItem(`${finalAnahtari}_acildi`)) setFinalAcik(true)
+  }, [aktifTur, finalAnahtari])
+  useEffect(() => {
+    const yazilacak = finalAcik ? aktifTur : null
+    if (sonYazilanFinal.current === yazilacak) return
+    sonYazilanFinal.current = yazilacak
+    void sahneNotuYaz(oturumId, { final: yazilacak })
+  }, [finalAcik, aktifTur, oturumId])
   const finalAnahtariRef = useRef(finalAnahtari)
   finalAnahtariRef.current = finalAnahtari
   const otoFinal = useCallback(() => bitisKapisi.current?.hemenAc(finalAnahtariRef.current), [])
@@ -657,9 +689,9 @@ export default function Sahne() {
   const donusAnahtari = `amfi_donus_${oturumId}`
   function donusKaydi(): { lesson_id: string | null; aktif_adim: string | null; ad: string | null } | null {
     try {
-      return JSON.parse(localStorage.getItem(donusAnahtari) ?? 'null')
+      return JSON.parse(localStorage.getItem(donusAnahtari) ?? 'null') ?? notDonus.current
     } catch {
-      return null
+      return notDonus.current
     }
   }
   // Önerilen paket: şu an (ya da Zapoottan önce) hangi haftanın akışındaysak onun paketi
@@ -708,6 +740,7 @@ export default function Sahne() {
           donusAnahtari,
           JSON.stringify({ lesson_id: oturum.lesson_id ?? null, aktif_adim: oturum.aktif_adim ?? null, ad: akislar.find((a) => a.id === oturum.lesson_id)?.ad ?? null }),
         )
+        void sahneNotuYaz(oturumId, { donus: { lesson_id: oturum.lesson_id ?? null, aktif_adim: oturum.aktif_adim ?? null, ad: akislar.find((a) => a.id === oturum.lesson_id)?.ad ?? null } })
       } catch {
         /* saklanamazsa dönüşte yoklama ekranı açılır */
       }
@@ -862,6 +895,7 @@ export default function Sahne() {
     }
     try {
       localStorage.setItem(donusAnahtari, JSON.stringify({ lesson_id: oturum.lesson_id ?? null, aktif_adim: oturum.aktif_adim ?? null, ad: akislar.find((a) => a.id === oturum.lesson_id)?.ad ?? null }))
+      void sahneNotuYaz(oturumId, { donus: { lesson_id: oturum.lesson_id ?? null, aktif_adim: oturum.aktif_adim ?? null, ad: akislar.find((a) => a.id === oturum.lesson_id)?.ad ?? null } })
       if (k.oyun) localStorage.setItem(oyunKaydi, k.oyun)
       else localStorage.removeItem(oyunKaydi)
     } catch {

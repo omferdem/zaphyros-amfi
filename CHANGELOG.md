@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.125.0 (14 Aralık 2026)
+Veritabanı: `0089_sahne_notu.sql` (sessions.sahne_notu jsonb, nesne ve en çok 4 KB; yalnız dersin hocası okur ve yazar).
+
+### Eklendi
+- Podyumun açık olması ve Zapoot sonrası "Derse dön" noktası artık oturuma da yazılır. Sahne sayfası başka cihazda ya da yeni sekmede açılınca podyum ve dönüş noktası geri gelir (önceden yalnız aynı tarayıcıda kalıyordu). Sütun yoksa ya da ağ yoksa sessizce atlanır.
+
+### Hâlâ yapılmadı
+- Öğrenci düşme testi, hesap geneli yedek, prova alt çubuğu. Başka ders içeriğine akış kopyalama.
+
 ## v0.124.0 (14 Aralık 2026)
 Veritabanı değişikliği yok.
 

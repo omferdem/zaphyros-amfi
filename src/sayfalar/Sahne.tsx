@@ -550,17 +550,37 @@ export default function Sahne() {
   const aktif = aktifSira >= 0 ? adimlar[aktifSira] : null
   const slaytGorunumu = aktif?.tur === 'slayt'
 
+  // Ağ koparsa son adım değişikliği bekletilir; bağlantı gelince ya da 8 saniyede bir sunucuya yazılır (telefonlar sonunda yetişir)
+  const bekleyenAdim = useRef<string | null>(null)
+  useEffect(() => {
+    const dene = async () => {
+      const id = bekleyenAdim.current
+      if (!id) return
+      const { error } = await supabase.from('sessions').update({ aktif_adim: id }).eq('id', oturumId)
+      if (!error && bekleyenAdim.current === id) bekleyenAdim.current = null
+    }
+    const t = setInterval(() => void dene(), 8000)
+    window.addEventListener('online', dene)
+    return () => {
+      clearInterval(t)
+      window.removeEventListener('online', dene)
+    }
+  }, [oturumId])
   const git = useCallback(
     async (adim: Adim | undefined) => {
       if (!adim) return
       setOturum((o) => (o ? { ...o, aktif_adim: adim.id } : o))
+      bekleyenAdim.current = adim.id
       // Sunucu yoğunsa birkaç kez denenir; sessizce kalırsa perde ileri gider ama telefonlar eski soruda kalırdı
       for (const bekleme of [0, 1500, 3000]) {
         await new Promise((r) => setTimeout(r, bekleme))
         const { error } = await supabase.from('sessions').update({ aktif_adim: adim.id }).eq('id', oturumId)
-        if (!error) return
+        if (!error) {
+          if (bekleyenAdim.current === adim.id) bekleyenAdim.current = null
+          return
+        }
       }
-      void bildir('Soru telefonlara gönderilemedi: sunucu yanıt vermiyor. Birkaç saniye bekleyip yeniden “Sonraki”ye bas.')
+      void bildir('Soru telefonlara hemen gönderilemedi. Bağlantı gelince kendiliğinden yeniden denenecek; perde şimdilik bu adımda.')
     },
     [oturumId],
   )

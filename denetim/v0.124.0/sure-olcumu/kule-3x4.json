@@ -1,0 +1,13 @@
+{
+  "oyun": "kule",
+  "takim": 3,
+  "bot": 30,
+  "soru": 4,
+  "soruSuresi": 20,
+  "sonuc": "bitti",
+  "toplamSn": 74,
+  "toplamDk": 1.2,
+  "soruBasinaOrtSn": 15,
+  "gorulenSoru": 4,
+  "sayfaHatalari": []
+}

@@ -1,0 +1,13 @@
+{
+  "oyun": "kale",
+  "takim": 3,
+  "bot": 30,
+  "soru": 4,
+  "soruSuresi": 20,
+  "sonuc": "takıldı: soru 1/4, durum sonuc, 120 sn ilerlemedi",
+  "toplamSn": 129,
+  "toplamDk": 2.1,
+  "soruBasinaOrtSn": 0,
+  "gorulenSoru": 1,
+  "sayfaHatalari": []
+}

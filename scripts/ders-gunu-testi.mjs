@@ -797,7 +797,7 @@ const SENARYOLAR = {
     denetle('tekrarlı sıralama reddedilir', bozuk?.hata === 'siralama_gecersiz')
     await hoca.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', s.id)
     const kutu = perde.locator('[data-denetim="anket-sonucu"]')
-    await perde.waitForFunction(() => !!document.querySelector('[data-denetim="anket-matris"]'), null, { timeout: 20000 }).catch(() => {})
+    await perde.waitForFunction(() => /100 kişi/.test(document.querySelector('[data-denetim="anket-sonucu"]')?.textContent ?? ''), null, { timeout: 20000 }).catch(() => {})
     const metin = await kutu.innerText()
     // 50 kişi 2,0,1 (Mihrap 2, Minare 1, Kubbe 0), 50 kişi 0,1,2: Minare 100, Kubbe 50, Mihrap 100
     denetle('sıralama matrisi (seçenek x sıra) ve puan görünür', (await perde.locator('[data-denetim="anket-matris"] tbody tr').count()) === 3 && /50/.test(metin) && /Puan/.test(metin), metin.replace(/\s+/g, ' ').slice(0, 160))

@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.124.0 (14 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Ders akışları listesinde "Çoğalt": akış, bütün adımlarıyla (slayt, soru, etkinlik, oyun) aynı ders içeriğinde kopyalanır. Başka ders içeriğine kopyalama yapılmadı (sunum dosyaları ve sorular da taşınmalı).
+- Hoca ağı koparsa sahnedeki son adım değişikliği bekletilir; bağlantı gelince ya da 8 saniyede bir sunucuya yazılır, telefonlar sonunda yetişir.
+- `scripts/oyun-sure-olcumu.mjs`: bir oyunun gerçek süresini ölçer.
+
+### Ölçüm (denetim/v0.124.0/kale-sure-olcumu.md)
+- Kale, 8 takım, 20 soru, 40 bot: 7,3 dk, soru başına 21 sn (alt sınır; gerçek sınıfta daha uzun).
+
 ## v0.123.0 (13 Aralık 2026)
 Veritabanı değişikliği yok.
 

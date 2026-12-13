@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Akis, Ders, Sunum } from '../lib/tipler'
-import { akisOlustur, akislariGetir, gorselleriHazirla, sunumSil, sunumlariGetir } from '../lib/akis'
+import { akisOlustur, akisiCogalt, akislariGetir, gorselleriHazirla, sunumSil, sunumlariGetir } from '../lib/akis'
 import { tarihSaat } from '../lib/bicim'
 import { icerigiDisaAktar, icerigiIceAktar, paketiOku } from '../lib/icerikAktar'
 import SoruBankasi from './SoruBankasi'
@@ -55,6 +55,17 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
       navigate(`/panel/akis/${akis.id}`)
     } catch {
       setHata('Akış oluşturulamadı.')
+    }
+  }
+
+  async function akisCogalt(a: Akis) {
+    setHata(null)
+    try {
+      const yeni = await akisiCogalt(a, `${a.ad} (kopya)`)
+      setBilgi(`"${yeni.ad}" oluşturuldu: bütün adımlar kopyalandı. Yeni dönemde ya da başka şubede düzenleyip kullanabilirsin.`)
+      await yukle()
+    } catch {
+      setHata('Akış çoğaltılamadı.')
     }
   }
 
@@ -189,6 +200,9 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
               <Link to={`/panel/akis/${a.id}`} className="ikincil-buton">
                 Düzenle
               </Link>
+              <button className="ikincil-buton" title="Aynı ders içeriğinde bütün adımlarıyla kopyalar" onClick={() => akisCogalt(a)}>
+                Çoğalt
+              </button>
               <button className="tehlike-buton" onClick={() => akisSil(a)}>
                 Sil
               </button>

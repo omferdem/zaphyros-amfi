@@ -172,6 +172,22 @@ export async function akisOlustur(icerikId: string, ad: string): Promise<Akis> {
   return data as Akis
 }
 
+/** Akışı aynı ders içeriği içinde çoğaltır: bütün adımlar (slayt, soru, etkinlik, oyun) aynı sırayla yeni akışa kopyalanır. */
+export async function akisiCogalt(akis: Akis, yeniAd: string): Promise<Akis> {
+  const yeni = await akisOlustur(akis.subject_id, yeniAd)
+  const adimlar = await adimlariGetir(akis.id)
+  if (adimlar.length > 0) {
+    const { error } = await supabase.from('lesson_steps').insert(
+      adimlar.map((a) => ({ lesson_id: yeni.id, sira: a.sira, tur: a.tur, presentation_id: a.presentation_id, sayfa_no: a.sayfa_no, question_id: a.question_id, ayar: a.ayar })),
+    )
+    if (error) {
+      await supabase.from('lessons').delete().eq('id', yeni.id)
+      throw error
+    }
+  }
+  return yeni
+}
+
 export async function adimlariGetir(akisId: string): Promise<Adim[]> {
   const { data, error } = await supabase
     .from('lesson_steps')

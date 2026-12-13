@@ -1352,6 +1352,15 @@ export default function Sahne() {
           soruDurum={oturum.soru_durum}
           durakladi={durakladi}
           kod={null}
+          slayt={(() => {
+            // Anket ve sıralamada ekrandaki resimler önceki slayttadır: o slayt etkinliğin üstünde görünür
+            if (aktif.tur !== 'oylama' || (aktif.ayar.mod !== 'gorsel_secim' && aktif.ayar.mod !== 'gorsel_siralama')) return undefined
+            for (let i = aktifSira - 1; i >= 0; i--) {
+              const a = adimlar[i]
+              if (a?.tur === 'slayt' && a.presentation_id) return { belge: belgeler.get(a.presentation_id), sayfaNo: a.sayfa_no ?? 1 }
+            }
+            return undefined
+          })()}
         />
       ) : aktif?.tur === 'oyun' ? (
         <OyunSahnesi key={aktif.id} adim={aktif} ac={setKartOyunu} adlar={gelenler.map((g) => g.ad).filter(Boolean)} />
@@ -2384,12 +2393,14 @@ function EtkinlikSahnesi({
   soruDurum,
   durakladi,
   kod,
+  slayt,
 }: {
   oturumId: string
   adim: Adim
   durakladi: boolean
   soruDurum: 'acik' | 'sonuc' | null
   kod: string | null
+  slayt?: { belge: Parameters<typeof SlaytCizimi>[0]['belge']; sayfaNo: number }
 }) {
   const [durum, setDurum] = useState<DersDurumu['adim']>(null)
   const acik = soruDurum === 'acik'
@@ -2462,7 +2473,8 @@ function EtkinlikSahnesi({
             </div>
           </section>
 
-          <section className="cam-panel rounded-3xl p-6 lg:p-8 flex-1 flex flex-col justify-center">
+          <section className="cam-panel rounded-3xl p-6 lg:p-8 flex-1 flex flex-col justify-center gap-4">
+            {slayt && <SlaytCizimi belge={slayt.belge} sayfaNo={slayt.sayfaNo} className="flex-1 min-h-[28vh] rounded-2xl bg-black" />}
             {adim.tur === 'fikir' && acikUclu && acik ? (
               <div className="text-center space-y-3">
                 <p className="text-5xl" aria-hidden>

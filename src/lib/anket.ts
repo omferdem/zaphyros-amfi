@@ -21,6 +21,12 @@ export function secenekleriOku(metin: string): { secenekler: AnketSecenegi[]; ha
   return { secenekler, hata: null }
 }
 
+/** Seçenek adı yazılmadıysa otomatik adlar: seçimde A, B, C...; sıralamada 1, 2, 3... (resimler slaytta, öğrenci numarayı sıralar). */
+export function otomatikSecenekler(tur: 'secim' | 'siralama', sayi: number): AnketSecenegi[] {
+  const n = Math.min(6, Math.max(2, Math.round(sayi)))
+  return Array.from({ length: n }, (_, i) => ({ ad: tur === 'secim' ? String.fromCharCode(65 + i) : String(i + 1) }))
+}
+
 export const secenekleriYaz = (s: AnketSecenegi[] | undefined): string => (s ?? []).map((x) => (x.gorsel ? `${x.ad} | ${x.gorsel}` : x.ad)).join('\n')
 
 /** Sıralamayı "2,0,1" metnine çevirir ve geri okur; geçerli değilse null. */

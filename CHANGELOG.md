@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.123.0 (13 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Düzeltme: anket ve sıralama, kullanıcının anlattığı biçime getirildi
+- Önceki sürümde seçeneklere tek tek görsel adresi yazmak gerekiyordu. Şimdi resimler bir slayt kartında yan yana durur; sıralama etkinliği "Seçenek sayısı" seçilerek eklenir, seçenekler 1, 2, 3… diye otomatik numaralanır (anket için A, B, C…). İstenirse seçeneklere kendi adın verilebilir.
+- Anket ya da sıralama adımı bir slaytın arkasına eklenmişse perdede o önceki slayt etkinliğin üstünde görünür (ekrandaki 6 resim ve numaralar bir arada).
+- Sıralama sonucu gerçek bir matris: satır seçenek, sütun sıra, hücre "kaç kişi o seçeneği o sıraya koydu"; her seçeneğin en çok konduğu sıra renkli, yanında Borda puanı.
+- Anket sonucu her seçenek için kişi sayısı ve yüzde gösterir (ör. 80 kişi · %80).
+- En çok 6 seçenek: veritabanındaki seçim kısıtı 0-5 olduğu için. Daha fazlası migration ister.
+
 ## v0.122.0 (13 Aralık 2026)
 Veritabanı değişikliği yok.
 

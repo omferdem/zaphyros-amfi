@@ -1,4 +1,4 @@
-import { secenekleriOku } from '../lib/anket'
+import { otomatikSecenekler, secenekleriOku } from '../lib/anket'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -55,6 +55,7 @@ export default function AkisDuzenle() {
   const soruPaneli = useRef<HTMLDivElement>(null)
   const [etkinlikTuru, setEtkinlikTuru] = useState<'bulut' | 'firtina' | 'acik' | 'oylama' | 'gsecim' | 'gsiralama' | 'video' | 'foto' | 'metin' | 'oyun'>('bulut')
   const [secenekMetni, setSecenekMetni] = useState('')
+  const [secenekSayisi, setSecenekSayisi] = useState(4)
   const [oyunSecimi, setOyunSecimi] = useState<OyunAnahtari>('takim')
   const [etkinlikSorusu, setEtkinlikSorusu] = useState('')
   // Cevap süresi (saniye); 0 = süresiz. Açık uçlu soruda varsayılan 90 sn.
@@ -276,7 +277,8 @@ export default function AkisDuzenle() {
       }
       ayar = { soru }
       if (etkinlikTuru === 'gsecim' || etkinlikTuru === 'gsiralama') {
-        const oku = secenekleriOku(secenekMetni)
+        // Ad yazılmadıysa seçenekler otomatik adlanır (A, B, C... ya da 1, 2, 3...); resimler slaytta durur
+        const oku = secenekMetni.trim() ? secenekleriOku(secenekMetni) : { secenekler: otomatikSecenekler(etkinlikTuru === 'gsecim' ? 'secim' : 'siralama', secenekSayisi), hata: null }
         if (oku.hata) {
           setHata(oku.hata)
           return
@@ -554,8 +556,8 @@ export default function AkisDuzenle() {
                   ['bulut', '☁️', 'Kelime bulutu', 'Tek kelimelik cevaplar; çok yazılan büyür'],
                   ['firtina', '💡', 'Beyin fırtınası', 'Kısa cümlelik fikirler (en çok 3), perdede kartlar'],
                   ['oylama', '😈', 'Şeytanın avukatı', 'İki taraflı oylama; isteyen gerekçe yazar'],
-                  ['gsecim', '🖼️', 'Görselli seçim', '2-6 seçenekten birini seçtirir; her seçeneğe görsel konabilir'],
-                  ['gsiralama', '🔢', 'Görselli sıralama', 'Seçenekleri sıraya dizdirir; Borda puanı ve sıra matrisi çıkar'],
+                  ['gsecim', '📊', 'Anket (A, B, C…)', 'Seçenek sayısını sen belirlersin (2-6); kaç kişi hangisini seçti yüzde olarak çıkar'],
+                  ['gsiralama', '🔢', 'Sıralama (matrisli)', 'Önceki slayttaki 1-6 numaralı resimleri öğrenci sıralar; kaç kişi hangi sıraya koydu matrisi çıkar'],
                   ['video', '🎬', 'Video', 'Perdede ve telefonda oynatılır'],
                   ['metin', '📝', 'Metin kartı', 'İstediğini yazarsın (not, tanım, ayet/metin, ödev); perdede büyük, telefonda okunur görünür'],
                   ['foto', '🖼️', 'Fotoğraf', 'Bilgisayardan ya da telefondan yüklenir; perdede büyük gösterilir'],
@@ -654,14 +656,29 @@ export default function AkisDuzenle() {
                 onChange={(e) => setEtkinlikSorusu(e.target.value)}
               />
               {(etkinlikTuru === 'gsecim' || etkinlikTuru === 'gsiralama') && (
-                <textarea
-                  className="giris-kutusu text-sm font-mono"
-                  rows={4}
-                  placeholder={'Her satır bir seçenek (2-6). Görsel için | ve https adresi:\nMinare | https://ornek.org/minare.jpg\nKubbe | https://ornek.org/kubbe.jpg'}
-                  value={secenekMetni}
-                  onChange={(e) => setSecenekMetni(e.target.value)}
-                  data-denetim="anket-secenekleri"
-                />
+                <div className="space-y-2" data-denetim="anket-secenekleri">
+                  <label className="text-sm text-slate-300 flex flex-wrap items-center gap-2">
+                    Seçenek sayısı
+                    <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={secenekSayisi} onChange={(e) => setSecenekSayisi(Number(e.target.value))} disabled={!!secenekMetni.trim()}>
+                      {[2, 3, 4, 5, 6].map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="text-xs text-slate-400">
+                      {etkinlikTuru === 'gsiralama' ? 'Seçenekler 1, 2, 3… diye numaralanır. Resimleri önceki bir slayta yan yana koy; perdede o slayt görünür.' : 'Seçenekler A, B, C… diye adlanır.'}
+                    </span>
+                  </label>
+                  <textarea
+                    className="giris-kutusu text-sm"
+                    rows={3}
+                    placeholder={'İstersen seçeneklere kendi adını ver (her satır bir seçenek, 2-6). Boş bırakırsan yukarıdaki sayı kadar otomatik adlanır.'}
+                    value={secenekMetni}
+                    onChange={(e) => setSecenekMetni(e.target.value)}
+                    data-denetim="anket-secenekleri-metin"
+                  />
+                </div>
               )}
               {etkinlikTuru === 'oylama' && (
                 <div className="grid gap-2 sm:grid-cols-2">

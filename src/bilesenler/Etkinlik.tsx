@@ -357,38 +357,71 @@ function FikirFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
   )
 }
 
-/** Görselli seçim ve sıralamanın sonucu: seçimde oy çubukları, sıralamada Borda puanı ve sıra matrisi. */
+/** Anket sonucu: seçimde sayı ve yüzde çubukları; sıralamada her seçenek için hangi sıraya kaç kişi koydu matrisi. */
 function AnketSonucu({ adim, buyuk }: { adim: Adim; buyuk: boolean }) {
   const secenekler = adim.anket_secenekleri ?? []
   const sayilar = adim.sayilar ?? secenekler.map(() => 0)
-  const enCok = Math.max(1, ...sayilar)
-  const sira = secenekler.map((_, i) => i).sort((a, b) => (sayilar[b] ?? 0) - (sayilar[a] ?? 0))
-  const matris = adim.anket === 'siralama' ? bordaMatrisi(adim.siralamalar ?? [], secenekler.length) : null
+  const toplam = sayilar.reduce((t, x) => t + x, 0)
+  const siralama = adim.anket === 'siralama'
+  const matris = siralama ? bordaMatrisi(adim.siralamalar ?? [], secenekler.length) : null
+  if (matris) {
+    const kisi = matris.length ? matris[0].reduce((t, x) => t + x, 0) : 0
+    const enCok = matris.map((s) => Math.max(...s))
+    return (
+      <div className="space-y-3" data-denetim="anket-sonucu">
+        <p className={`text-slate-400 ${buyuk ? 'text-lg' : 'text-xs'}`}>Her satır bir seçenek, her sütun bir sıra: kaç kişi o seçeneği o sıraya koydu ({kisi} kişi)</p>
+        <div className="overflow-x-auto">
+          <table className={`w-full border-separate border-spacing-1 text-center tabular-nums ${buyuk ? 'text-2xl' : 'text-xs'}`} data-denetim="anket-matris">
+            <thead>
+              <tr className="text-slate-400">
+                <th className="text-left font-semibold">Seçenek</th>
+                {secenekler.map((_, k) => (
+                  <th key={k} className="font-semibold">{k + 1}. sıra</th>
+                ))}
+                <th className="font-semibold">Puan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {secenekler.map((s, i) => (
+                <tr key={i}>
+                  <td className="text-left font-extrabold whitespace-nowrap">{s.ad}</td>
+                  {matris[i].map((n, k) => (
+                    <td key={k} className={`rounded-lg py-1 ${n > 0 && n === enCok[i] ? 'bg-violet-500/50 font-extrabold' : 'bg-white/5'}`}>{n}</td>
+                  ))}
+                  <td className="font-extrabold text-amber-200">{sayilar[i] ?? 0}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={`text-slate-500 ${buyuk ? 'text-base' : 'text-[11px]'}`}>Puan: birinci sıra en yüksek puanı alır (Borda). Koyu hücre: o seçeneğin en çok konduğu sıra.</p>
+      </div>
+    )
+  }
+  const sira = secenekler.map((_, i) => i).sort((x, y) => (sayilar[y] ?? 0) - (sayilar[x] ?? 0))
   return (
     <div className="space-y-3" data-denetim="anket-sonucu">
-      <p className={`text-slate-400 ${buyuk ? 'text-lg' : 'text-xs'}`}>{adim.anket === 'siralama' ? 'Borda puanı: birinci sıra en yüksek puanı alır' : 'Oy sayıları'}</p>
+      <p className={`text-slate-400 ${buyuk ? 'text-lg' : 'text-xs'}`}>{toplam} kişi oy verdi</p>
       <ul className="space-y-2">
-        {sira.map((i) => (
-          <li key={i} className="flex items-center gap-3">
-            {secenekler[i].gorsel && <img src={secenekler[i].gorsel} alt="" className={`rounded-xl object-cover shrink-0 ${buyuk ? 'h-20 w-20' : 'h-12 w-12'}`} />}
-            <div className="min-w-0 flex-1">
-              <div className={`flex justify-between gap-2 font-bold ${buyuk ? 'text-2xl' : 'text-sm'}`}>
-                <span className="truncate">{secenekler[i].ad}</span>
-                <span className="tabular-nums">{sayilar[i] ?? 0}</span>
+        {sira.map((i) => {
+          const yuzde = toplam ? Math.round(((sayilar[i] ?? 0) / toplam) * 100) : 0
+          return (
+            <li key={i} className="flex items-center gap-3">
+              {secenekler[i].gorsel && <img src={secenekler[i].gorsel} alt="" className={`rounded-xl object-cover shrink-0 ${buyuk ? 'h-20 w-20' : 'h-12 w-12'}`} />}
+              <div className="min-w-0 flex-1">
+                <div className={`flex justify-between gap-2 font-bold ${buyuk ? 'text-3xl' : 'text-sm'}`}>
+                  <span className="truncate">{secenekler[i].ad}</span>
+                  <span className="tabular-nums">{sayilar[i] ?? 0} kişi · %{yuzde}</span>
+                </div>
+                <div className={`rounded-full bg-white/10 overflow-hidden ${buyuk ? 'h-5' : 'h-3'}`}>
+                  <div className="h-full bg-linear-to-r from-sky-400 to-violet-500 transition-[width] duration-1000" style={{ width: `${yuzde}%` }} />
+                </div>
               </div>
-              <div className="h-3 rounded-full bg-white/10 overflow-hidden">
-                <div className="h-full bg-linear-to-r from-sky-400 to-violet-500 transition-[width] duration-1000" style={{ width: `${((sayilar[i] ?? 0) / enCok) * 100}%` }} />
-              </div>
-              {matris && (
-                <p className={`text-slate-400 tabular-nums ${buyuk ? 'text-base mt-1' : 'text-[11px]'}`}>
-                  {matris[i].map((n, k) => `${k + 1}. sıra: ${n}`).join(' · ')}
-                </p>
-              )}
-            </div>
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ul>
-      {adim.anket === 'secim' && adim.gerekceler && adim.gerekceler.length > 0 && (
+      {adim.gerekceler && adim.gerekceler.length > 0 && (
         <ul className={`grid gap-2 ${buyuk ? 'sm:grid-cols-2 text-xl' : 'text-sm'}`}>
           {adim.gerekceler.slice(0, buyuk ? 8 : 20).map((g, i) => (
             <li key={i} className="rounded-2xl px-4 py-2 border-l-4 border-sky-500 bg-white/5">{g.m}</li>

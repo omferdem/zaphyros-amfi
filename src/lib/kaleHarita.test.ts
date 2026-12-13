@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { KALE_TAM, SUR_TAM, TOPLAM_DAYANIKLILIK, hedefKaleSec, kaleHaritasiHesapla, type KaleOyuncusu } from './kaleHarita'
+import { kaleCanlari } from './kaleKusatma'
+import { hedefKaleSec, kaleHaritasiHesapla, type KaleOyuncusu } from './kaleHarita'
 
 const oy = (ad: string, takim: number, sonuc: (1 | 0 | -1 | null)[]): KaleOyuncusu => ({ ad, takim, sonuc })
 const hep = (n: number, d: 1 | 0) => Array.from({ length: n }, () => d)
@@ -17,13 +18,13 @@ describe('kale kuşatması (karşılıklı kale ve mancınık)', () => {
 
     const q1 = kaleHaritasiHesapla([oy('A1', 1, [1, null]), oy('A2', 1, [0, null]), oy('B1', 2, [0, null])], 2, 10)!
     expect(q1.kaleler[0].kampKuruldu).toBe(false)
-    expect(q1.kaleler[1].kalanCan).toBe(TOPLAM_DAYANIKLILIK)
+    expect(q1.kaleler[1].kalanCan).toBe(kaleCanlari(10).toplam)
 
     const q3 = kaleHaritasiHesapla([...t1, ...t2], 2, 10)!
     expect(q3.oynanan).toBe(3)
     expect(q3.kaleler[0].kampKuruldu).toBe(true)
-    expect(q3.kaleler[1].sur).toBeLessThan(SUR_TAM)
-    expect(q3.kaleler[1].icKale).toBe(KALE_TAM)
+    expect(q3.kaleler[1].sur).toBeLessThan(kaleCanlari(10).sur)
+    expect(q3.kaleler[1].icKale).toBe(kaleCanlari(10).icKale)
     expect(q3.sonAtislar).toHaveLength(1)
     expect(q3.sonAtislar[0]).toMatchObject({ saldiran: 1, hedef: 2 })
   })

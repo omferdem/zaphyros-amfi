@@ -3,9 +3,8 @@
 // rakibin dış surunu yıkıp iç kalesini kuşatır. Savunan takım da doğru bildikçe kalkan açarak hasarı azaltır.
 // Hesap üye başına doğru oranıyla yapılır; kalabalık takım avantajlı olmaz. Saf fonksiyonlar, birim testli.
 
-export const SUR_TAM = 50
-export const KALE_TAM = 50
-export const TOPLAM_DAYANIKLILIK = SUR_TAM + KALE_TAM
+import { KALE_TAM, SUR_TAM, TOPLAM_DAYANIKLILIK, kaleBittiMi, kaleCanlari } from './kaleKusatma'
+export { KALE_TAM, SUR_TAM, TOPLAM_DAYANIKLILIK }
 
 export interface KaleOyuncusu {
   ad: string
@@ -140,8 +139,8 @@ export function kaleHaritasiHesapla(
     return {
       takim,
       uye: uyeler.get(takim)?.length ?? 0,
-      sur: SUR_TAM,
-      icKale: KALE_TAM,
+      sur: kaleCanlari(toplamSoru).sur,
+      icKale: kaleCanlari(toplamSoru).icKale,
       hazirlik: 0,
       dustu: false,
       fetheden: null as number | null,
@@ -275,8 +274,9 @@ export function kaleHaritasiHesapla(
       }
 
       // Ayakta kalan ve %80+ bilen takım surlarını +5 onarır
-      if (!hedef.dustu && savunmaOrani >= 0.8 && hedef.sur < SUR_TAM) {
-        const onarim = Math.min(5, SUR_TAM - hedef.sur)
+      const surTam = kaleCanlari(toplamSoru).sur
+      if (!hedef.dustu && savunmaOrani >= 0.8 && hedef.sur < surTam) {
+        const onarim = Math.min(5, surTam - hedef.sur)
         hedef.sur += onarim
         hedef.sonOnarim = onarim
       }
@@ -344,7 +344,7 @@ export function kaleHaritasiHesapla(
   }
 
   const herkesDurdu = hamKartlar.every((k) => k.verilenHasar === 0 && k.hazirlik === 0)
-  const bitti = erkenFatih !== null || hamKartlar.every((k) => k.dustu) || (oynanan >= toplamSoru && oynanan > 0)
+  const bitti = kaleBittiMi(erkenFatih, hamKartlar.every((k) => k.dustu), oynanan, toplamSoru)
 
   let kazanan: number | null = erkenFatih
   if (kazanan === null && bitti && !herkesDurdu) {

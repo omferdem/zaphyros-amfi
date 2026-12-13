@@ -206,8 +206,11 @@ export function QuizPaneli({
   hafta,
   katilan,
   bitirSinyali = 0,
+  etkinlik = false,
   kapat,
 }: {
+  /** Yoklamasız etkinlik: yalnız kodla girilir, "derse girmiş öğrenci" notu gösterilmez */
+  etkinlik?: boolean
   dersId: string
   icerikId: string
   hafta: number | null
@@ -389,7 +392,7 @@ export function QuizPaneli({
     const bitiren = denemeler.filter((d) => d.bitti).length
     return (
       <Kutu baslik={`📝 ${quiz.baslik}`}>
-        <p className="text-slate-300 text-sm">Derse girmiş öğrencilerin telefonunda “Quiz başladı” bandı çıktı; dokunup başlıyorlar. Yoklaması olmayanlar kodla girer.</p>
+        {!etkinlik && <p className="text-slate-300 text-sm">Derse girmiş öğrencilerin telefonunda “Quiz başladı” bandı çıktı; dokunup başlıyorlar. Yoklaması olmayanlar kodla girer.</p>}
         <div className="grid grid-cols-3 gap-3 text-center">
           <div className="rounded-2xl bg-white/5 p-4">
             <b className="text-4xl font-display font-extrabold tabular-nums">{dakikaSn(bitisMs - (quiz.duraklatildi ? new Date(quiz.duraklatildi).getTime() : simdi))}</b>

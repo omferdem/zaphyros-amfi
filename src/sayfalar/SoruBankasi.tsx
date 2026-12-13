@@ -220,7 +220,7 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
             <input type="file" accept=".txt,text/plain" className="hidden" onChange={dosyaSecildi} />
           </label>
           <span className="text-xs text-slate-400">ya da aşağıya yapıştır</span>
-          <select className="giris-kutusu !w-auto !py-1.5 text-xs" value={bicim} onChange={(e) => setBicim(e.target.value as SoruBicimi)} aria-label="Soru metni biçimi">
+          <select className="giris-kutusu !w-auto !py-1.5 text-xs max-w-full min-w-0" value={bicim} onChange={(e) => setBicim(e.target.value as SoruBicimi)} aria-label="Soru metni biçimi">
             {BICIMLER.map((b) => (
               <option key={b.anahtar} value={b.anahtar}>
                 Biçim: {b.ad}

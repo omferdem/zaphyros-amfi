@@ -215,6 +215,9 @@ export function OyunKabugu<D, V = Veri>({
   // Oyun soru sayısı dolmadan bitebilir (ejderha öldü, herkes bitişe vardı): sahne bunu duyurur, ortak final açılır
   const bittiBildirildi = useRef(false)
   useEffect(() => {
+    bittiBildirildi.current = false
+  }, [oyun])
+  useEffect(() => {
     const bitti = !!(d as { bitti?: boolean } | null)?.bitti
     if (bitti && !bittiBildirildi.current) window.dispatchEvent(new Event('amfi-oyun-bitti'))
     bittiBildirildi.current = bitti

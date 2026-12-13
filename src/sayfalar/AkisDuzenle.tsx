@@ -450,9 +450,9 @@ export default function AkisDuzenle() {
             Yoklama adımı
           </button>
           {sunumlar.length > 0 && (
-            <div className="flex gap-2 items-center">
+            <div className="flex flex-wrap gap-2 items-center min-w-0 max-w-full">
               <select
-                className="giris-kutusu !w-auto !py-2 text-sm"
+                className="giris-kutusu !w-auto !py-2 text-sm max-w-full min-w-0 truncate"
                 value={eklenecekSunum}
                 onChange={(e) => setEklenecekSunum(e.target.value)}
               >
@@ -568,9 +568,9 @@ export default function AkisDuzenle() {
             </div>
           </div>
           {etkinlikTuru !== 'oyun' && etkinlikTuru !== 'video' && etkinlikTuru !== 'foto' && etkinlikTuru !== 'metin' && (
-            <label className="flex items-center gap-2 text-xs text-slate-300">
+            <label className="flex flex-wrap items-center gap-2 text-xs text-slate-300 min-w-0 max-w-full">
               Cevap süresi
-              <select className="giris-kutusu !w-auto !py-1 text-sm" value={etkinlikSuresi} onChange={(e) => setEtkinlikSuresi(Number(e.target.value))}>
+              <select className="giris-kutusu !w-auto !py-1 text-sm max-w-full min-w-0" value={etkinlikSuresi} onChange={(e) => setEtkinlikSuresi(Number(e.target.value))}>
                 <option value={0}>Süresiz (hoca bitirir)</option>
                 {[30, 45, 60, 90, 120, 180, 300].map((x) => (
                   <option key={x} value={x}>
@@ -583,7 +583,7 @@ export default function AkisDuzenle() {
           )}
           {etkinlikTuru === 'oyun' ? (
             <div className="space-y-2">
-              <select className="giris-kutusu text-sm" value={oyunSecimi} onChange={(e) => setOyunSecimi(e.target.value as OyunAnahtari)} aria-label="Oyun">
+              <select className="giris-kutusu text-sm max-w-full min-w-0" value={oyunSecimi} onChange={(e) => setOyunSecimi(e.target.value as OyunAnahtari)} aria-label="Oyun">
                 {(Object.keys(OYUNLAR) as OyunAnahtari[]).map((k) => (
                   <option key={k} value={k}>
                     {OYUNLAR[k].emoji} {OYUNLAR[k].ad}
@@ -674,7 +674,7 @@ export default function AkisDuzenle() {
         {secim.size > 0 && (
           <div className="sticky top-16 z-20 rounded-2xl p-3 flex flex-wrap items-center gap-2 border border-mor bg-mor/25 backdrop-blur-xl">
             <span className="text-sm font-bold">{secim.size} kart seçili</span>
-            <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={hedefAkis} onChange={(e) => setHedefAkis(e.target.value)} aria-label="Hedef akış">
+            <select className="giris-kutusu !w-auto !py-1.5 text-sm max-w-full min-w-0" value={hedefAkis} onChange={(e) => setHedefAkis(e.target.value)} aria-label="Hedef akış">
               <option value="">Hangi haftanın akışına?</option>
               {digerAkislar.map((x) => (
                 <option key={x.id} value={x.id}>
@@ -752,7 +752,7 @@ export default function AkisDuzenle() {
                   ) : a.tur === 'soru' ? (
                     <>
                       <p className="text-sm font-semibold truncate">{soruHaritasi.get(a.question_id ?? '')?.soru ?? 'Soru'}</p>
-                      <p className="text-xs text-slate-400 flex items-center gap-2" onMouseDown={(e) => e.stopPropagation()}>
+                      <p className="text-xs text-slate-400 flex flex-wrap items-center gap-2 min-w-0" onMouseDown={(e) => e.stopPropagation()}>
                         Bilgi yarışması ·
                         <select
                           aria-label="Cevap süresi"

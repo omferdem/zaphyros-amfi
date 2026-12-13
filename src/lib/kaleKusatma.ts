@@ -8,9 +8,37 @@
 export type KaleHamleTuru = 'mancinik' | 'hucum' | 'savunma'
 export const KALE_HAMLELERI: KaleHamleTuru[] = ['mancinik', 'hucum', 'savunma']
 export const KALE_SURESI_MS = 10_000
+/** Referans değerler: 50 + 50. Gerçek can soru sayısına göre `kaleCanlari` ile ölçeklenir. */
 export const SUR_TAM = 50
 export const KALE_TAM = 50
 export const TOPLAM_DAYANIKLILIK = SUR_TAM + KALE_TAM
+
+/** Bir kalenin canı soru sayısına göre ölçeklenir: toplam = soru × 6 (en az 60, en çok 240); sur ve iç kale yarı yarıya. */
+export function kaleCanlari(toplamSoru: number): { toplam: number; sur: number; icKale: number; olcek: number } {
+  const toplam = Math.min(240, Math.max(60, Math.round(Math.max(0, toplamSoru) * 6)))
+  const sur = Math.round(toplam / 2)
+  return { toplam, sur, icKale: toplam - sur, olcek: sur / SUR_TAM }
+}
+
+/**
+ * Bir hedefin tek soruda alabileceği en çok hasar: toplam canın %12'si ve ayrıca toplam canın "soru sayısının %60'ına bölünmüşü".
+ * Böylece bütün saldırı bir kaleye yığılsa da kale soruların en az %60'ı oynanmadan düşmez (kısa oyunda en az 9 soru).
+ */
+export function hasarTavani(toplamSoru: number): number {
+  const { toplam } = kaleCanlari(toplamSoru)
+  const soru = Math.max(1, toplamSoru)
+  return Math.max(1, Math.min(toplam * 0.12, toplam / (0.6 * soru)))
+}
+
+/** İsyan eşiği: düşen takımın kalan sorularda toplamda ulaşması gereken katılım payı (kalan sorunun %40'ı) */
+export function isyanEsigi(toplamSoru: number, dusenSoruIndeksi: number): number {
+  return Math.max(1, 0.4 * Math.max(0, toplamSoru - dusenSoruIndeksi - 1))
+}
+
+/** Oyunun bitişi: perdedeki iki hesap da (strateji ve harita) aynı kuralı kullanır */
+export function kaleBittiMi(erkenFatih: number | null, hepsiDustu: boolean, oynanan: number, toplamSoru: number): boolean {
+  return erkenFatih !== null || hepsiDustu || (toplamSoru > 0 && oynanan > 0 && oynanan >= toplamSoru)
+}
 
 export const KALE_HAMLE_BILGISI: Record<KaleHamleTuru, { ad: string; emoji: string; kisa: string; kural: string }> = {
   mancinik: {
@@ -138,6 +166,14 @@ export interface KaleTakimDurumu {
   uye: number
   sur: number
   icKale: number
+  /** Bu oyundaki tam sur ve iç kale canı (soru sayısına göre) */
+  surTam: number
+  icTam: number
+  /** İsyan için biriken katılım payı ve gereken eşik (kale düşünce belirlenir) */
+  direnis: number
+  direnisEsik: number | null
+  /** Bu takım isyanını kullandı (en çok bir kez geri gelir) */
+  isyanKullandi: boolean
   kalanCan: number
   gedikAcildi: boolean
   dustu: boolean
@@ -206,13 +242,20 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
   if (sayi < 2) return null
 
   const toplamSoru = Math.max(o.toplam_soru ?? 0, o.sorular.length)
+  const can = kaleCanlari(toplamSoru)
+  const tavan = hasarTavani(toplamSoru)
   const durum = Array.from({ length: sayi }, (_, i) => {
     const takim = i + 1
     return {
       takim,
       uye: o.uyeler[String(takim)] ?? 0,
-      sur: SUR_TAM,
-      icKale: KALE_TAM,
+      sur: can.sur,
+      icKale: can.icKale,
+      surTam: can.sur,
+      icTam: can.icKale,
+      direnis: 0,
+      direnisEsik: null as number | null,
+      isyanKullandi: false,
       dustu: false,
       fetheden: null as number | null,
       verilenHasar: 0,
@@ -234,7 +277,7 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
   let sonOlaylar: KaleSavasOlayi[] = []
   let erkenFatih: number | null = null
 
-  for (const soru of o.sorular) {
+  for (const [soruIndeksi, soru] of o.sorular.entries()) {
     if (erkenFatih !== null) break
     sonOlaylar = []
     const bastaDustu = new Map(durum.map((k) => [k.takim, k.dustu]))
@@ -260,14 +303,18 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
       const payda = Math.max(1, k.uye)
       const takimHamleleri = soru.hamleler.filter((h) => h.takim === k.takim)
       if (bastaDustu.get(k.takim)) {
-        // 3+ takımda düşmüş kalenin üyeleri en az %35 oranında hamle yaparsa direnişle kurtulur
-        if (sayi >= 3) {
-          const aktifPay = takimHamleleri.reduce((a, h) => a + h.sayi * (h.otomatik ? 0.5 : 1), 0) / payda
-          if (aktifPay >= 0.35) {
+        // 3+ takımda düşmüş kalenin üyeleri doğru cevaplarıyla direniş payı biriktirir; kalan sorunun %40'ı kadar katılıma
+        // ulaşınca İSYAN: iç kale yarı canla geri gelir, sur kapalı kalır. Bir takım en çok bir kez geri gelir.
+        if (sayi >= 3 && !k.isyanKullandi) {
+          const aktifPay = Math.min(1, takimHamleleri.reduce((a, h) => a + h.sayi * (h.otomatik ? 0.5 : 1), 0) / payda)
+          k.direnis += aktifPay
+          if (k.direnisEsik !== null && k.direnis >= k.direnisEsik) {
             k.dustu = false
-            k.icKale = 30
+            k.sur = 0
+            k.icKale = Math.round(k.icTam / 2)
             k.fetheden = null
             k.kurtardi = true
+            k.isyanKullandi = true
           }
         }
         continue
@@ -280,7 +327,7 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
         ) / payda
       if (savunmaGucu > 0) {
         k.sonKalkan = Math.min(0.65, savunmaGucu * 0.6)
-        const onarim = Math.min(SUR_TAM - k.sur, Math.round(savunmaGucu * 11))
+        const onarim = Math.min(k.surTam - k.sur, Math.round(savunmaGucu * 11 * can.olcek))
         if (onarim > 0) {
           k.sur += onarim
           k.sonOnarim = onarim
@@ -368,8 +415,13 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
       let toplamHasar = 0
       let enCokVuran: { takim: number; hasar: number } | null = null
 
-      for (const v of liste) {
-        const net = Math.max(1, Math.round(v.hasar * (1 - kalkan)))
+      // Bir hedef tek soruda `tavan`dan fazla hasar almaz: kale soruların en az %60'ı oynanmadan düşmez
+      const netler = liste.map((v) => Math.max(1, Math.round(v.hasar * (1 - kalkan))))
+      const netToplam = netler.reduce((a, b) => a + b, 0)
+      const kisma = netToplam > tavan ? tavan / netToplam : 1
+
+      for (const [vi, v] of liste.entries()) {
+        const net = Math.max(1, Math.floor(netler[vi] * kisma))
         toplamHasar += net
         const saldiran = bul(v.saldiran)
         saldiran.verilenHasar += net
@@ -399,6 +451,8 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
       if (hedef.sur + hedef.icKale <= 0) {
         hedef.dustu = true
         hedef.yeniDustu = true
+        hedef.direnis = 0
+        hedef.direnisEsik = isyanEsigi(toplamSoru, soruIndeksi)
         hedef.fetheden = enCokVuran?.takim ?? null
         if (enCokVuran) bul(enCokVuran.takim).fetih += 1
       }
@@ -412,7 +466,7 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
       if (enGuclu[0].verilenHasar > enGuclu[1].verilenHasar) {
         erkenFatih = enGuclu[0].takim
         enGuclu[0].dustu = false
-        enGuclu[0].icKale = 5
+        enGuclu[0].icKale = Math.max(1, Math.round(enGuclu[0].icTam / 10))
         enGuclu[0].fetheden = null
       } else {
         break
@@ -438,7 +492,7 @@ export function kaleKusatmaHesapla(o: KaleKusatmaOzeti): KaleKusatmaDurumu | nul
 
   const oynanan = o.sorular.length
   const herkesDurdu = kartlar.every((k) => k.verilenHasar === 0 && k.sonOnarim === 0)
-  const bitti = erkenFatih !== null || kartlar.every((k) => k.dustu) || (toplamSoru > 0 && oynanan >= toplamSoru)
+  const bitti = kaleBittiMi(erkenFatih, kartlar.every((k) => k.dustu), oynanan, toplamSoru)
   let kazanan: number | null = erkenFatih
   if (kazanan === null && bitti && !herkesDurdu) {
     const birinci = siralama[0]
@@ -466,7 +520,7 @@ function turOzetiUret(kaleler: KaleTakimDurumu[], olaylar: KaleSavasOlayi[]): st
   const gedik = kaleler.find((k) => k.yeniGedik)
   if (gedik) return `💥 ${gedik.takim}. takımın dış suru yıkıldı!`
   const kurtulan = kaleler.find((k) => k.kurtardi)
-  if (kurtulan) return `⚔️ ${kurtulan.takim}. takım direnişle kalesini kurtardı!`
+  if (kurtulan) return `⚔️ İSYAN! ${kurtulan.takim}. takım direnişle kalesini geri aldı!`
   const kritik = olaylar.find((o) => o.kritik)
   if (kritik) return `🔥 Kritik mancınık isabeti (−${kritik.hasar})!`
   const baskin = olaylar.find((o) => o.baskin)

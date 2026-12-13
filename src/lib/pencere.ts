@@ -13,7 +13,7 @@ export interface OnaySecenegi {
 export type PencereIstegi = { no: number } & (
   | ({ tur: 'onay'; coz: (v: boolean) => void } & OnaySecenegi)
   | { tur: 'bilgi'; baslik: string; coz: () => void }
-  | { tur: 'girdi'; baslik: string; metin?: string; deger: string; onayEtiketi?: string; tehlike?: boolean; coz: (v: string | null) => void }
+  | { tur: 'girdi'; baslik: string; metin?: string; deger: string; onayEtiketi?: string; tehlike?: boolean; gerekliMetin?: string; coz: (v: string | null) => void }
 )
 
 let sira: PencereIstegi[] = []
@@ -49,6 +49,7 @@ export function bildir(mesaj: string): Promise<void> {
 }
 
 /** Tek satırlık metin sorar; vazgeçilirse null döner. */
-export function metinSor(secenek: { baslik: string; metin?: string; deger?: string; onayEtiketi?: string; tehlike?: boolean }): Promise<string | null> {
+/** gerekliMetin verilirse yazılan metin ona aynen eşit olmadıkça onay düğmesi pasif kalır. */
+export function metinSor(secenek: { baslik: string; metin?: string; deger?: string; onayEtiketi?: string; tehlike?: boolean; gerekliMetin?: string }): Promise<string | null> {
   return new Promise((coz) => ekle({ ...secenek, deger: secenek.deger ?? '', tur: 'girdi', no: ++sayac, coz }))
 }

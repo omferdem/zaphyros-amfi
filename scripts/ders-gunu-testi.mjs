@@ -318,8 +318,8 @@ const SENARYOLAR = {
       await perde.locator('[data-hoca="sakin"]').waitFor({ timeout: 5000 }).catch(() => {})
     }
 
-    // Yüzüncü kalp: sayaç 97'den başlatılır, üç gerçek kalp yollanır. Soru süresi işlerken sahne açılmaz.
-    await perde.evaluate((id) => localStorage.setItem(`zapedu_kalp_${id}`, '97'), s.id)
+    // Ellinci kalp: sayaç 47'den başlatılır, üç gerçek kalp yollanır. Soru süresi işlerken sahne açılmaz.
+    await perde.evaluate((id) => localStorage.setItem(`zapedu_kalp_${id}`, '47'), s.id)
     await perde.reload()
     await hoca_.waitFor({ timeout: 15000 })
     await bekle(3000)
@@ -329,7 +329,7 @@ const SENARYOLAR = {
     denetle('soru açıkken çiçek sahnesi bekler', (await cicek.count()) === 0)
     await yaz(s.id, { soru_durum: 'sonuc' })
     const acildi = await cicek.waitFor({ timeout: 12000 }).then(() => true, () => false)
-    denetle('100. kalpte hoca ortada çiçek sunar', acildi)
+    denetle('50. kalpte hoca ortada çiçek sunar', acildi)
     for (const [i, ms] of [600, 1800, 1500, 2000].entries()) {
       await bekle(ms)
       await perde.screenshot({ path: join(CIKTI, `15-cicek-${i}.png`) })
@@ -735,6 +735,30 @@ const SENARYOLAR = {
     const o = await oturumOku(oturumId)
     denetle('Quiz bölümünden Başlat quiz açar', quizler.length > 0 && !o.aktif_tur, JSON.stringify({ quiz: quizler.length, aktif_tur: o.aktif_tur }))
     await yaz(oturumId, { bitti: new Date().toISOString() })
+  },
+
+  // 23: şubeyi yedeksiz silme (ad yazılmadan düğme pasif, indirme yok)
+  async 23() {
+    const s = await sahneKur('23')
+    const p = await sayfaAc(1366, 768, { girisli: true, indirme: true })
+    let indirme = 0
+    p.on('download', () => indirme++)
+    await p.goto(`${BASE}#/panel/ders/${s.ders.id}`)
+    await p.getByRole('button', { name: 'Yedeksiz sil' }).click({ timeout: 20000 })
+    const kutu = p.getByRole('dialog')
+    const onay = kutu.getByRole('button', { name: 'Yedeksiz sil' })
+    await onay.waitFor({ timeout: 10000 })
+    denetle('ad yazılmadan onay düğmesi pasif', await onay.isDisabled())
+    denetle('kaybolacak veri sayıları yazılır', await gorunur(kutu.getByText(/4 öğrenci, 1 oturum ve 0 yoklama/), 5000))
+    await kutu.locator('input').fill('yanlış ad')
+    denetle('yanlış adla düğme pasif kalır', await onay.isDisabled())
+    await kutu.locator('input').fill('TEST-BOT Gun 23')
+    denetle('doğru adla düğme açılır', await onay.isEnabled())
+    await onay.click()
+    await p.waitForURL(/#\/panel$/, { timeout: 15000 })
+    const kalan = tamam(await hoca.from('courses').select('id').eq('id', s.ders.id))
+    denetle('şube silinir', kalan.length === 0)
+    denetle('yedek indirilmez', indirme === 0)
   },
 
   // 20: hoca görünümü seçimi ve klasik hocaya geri dönüş

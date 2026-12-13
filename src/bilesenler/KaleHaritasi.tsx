@@ -4,8 +4,7 @@ import { takimBilgisi } from '../lib/takim'
 import { OYUNLAR } from '../lib/oyun'
 import {
   KALE_HAMLE_BILGISI,
-  KALE_TAM,
-  SUR_TAM,
+  kaleCanlari,
   kaleKusatmaHesapla,
   type KaleKusatmaDurumu,
   type KaleKusatmaOzeti,
@@ -81,6 +80,11 @@ export async function kaleKusatmaVerisi(oturum: string, anahtar: string | null):
       uye: k.uye,
       sur: k.sur,
       icKale: k.icKale,
+      surTam: kaleCanlari(h.toplamSoru).sur,
+      icTam: kaleCanlari(h.toplamSoru).icKale,
+      direnis: 0,
+      direnisEsik: null,
+      isyanKullandi: false,
       kalanCan: k.kalanCan,
       gedikAcildi: k.gedikAcildi,
       dustu: k.dustu,
@@ -363,13 +367,13 @@ export function KaleHaritaSahnesi({
                 <div className="rounded-full bg-white/10 overflow-hidden">
                   <div
                     className="h-full bg-sky-400 transition-[width] duration-700"
-                    style={{ width: `${(k.sur / SUR_TAM) * 100}%` }}
+                    style={{ width: `${(k.sur / k.surTam) * 100}%` }}
                   />
                 </div>
                 <div className="rounded-full bg-white/10 overflow-hidden">
                   <div
                     className="h-full transition-[width] duration-700"
-                    style={{ width: `${(k.icKale / KALE_TAM) * 100}%`, background: t.hex }}
+                    style={{ width: `${(k.icKale / k.icTam) * 100}%`, background: t.hex }}
                   />
                 </div>
               </div>
@@ -397,7 +401,7 @@ export function KaleHaritaSahnesi({
             const kalkanli = kalkanAktif.has(k.takim) || (k.sonKalkan > 0 && !k.dustu)
             const leftPct = (pos.x / W) * 100
             const topPct = (pos.y / H) * 100
-            const surOran = k.sur / SUR_TAM
+            const surOran = k.sur / k.surTam
             const cevre = 2 * Math.PI * 52
 
             return (

@@ -69,7 +69,7 @@ function Kutu({ p }: { p: PencereIstegi }) {
               {(p.tur === 'onay' && p.vazgecEtiketi) || 'Vazgeç'}
             </button>
           )}
-          <button type="submit" autoFocus={!tehlike && p.tur !== 'girdi'} className={`min-h-11 rounded-xl px-5 py-2 text-sm font-bold ${tehlike ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'parlak-buton'}`}>
+          <button type="submit" disabled={p.tur === 'girdi' && !!p.gerekliMetin && deger.trim() !== p.gerekliMetin.trim()} autoFocus={!tehlike && p.tur !== 'girdi'} className={`min-h-11 rounded-xl px-5 py-2 text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed ${tehlike ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'parlak-buton'}`}>
             {p.tur === 'bilgi' ? 'Tamam' : (p.onayEtiketi ?? 'Tamam')}
           </button>
         </div>

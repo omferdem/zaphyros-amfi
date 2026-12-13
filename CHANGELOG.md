@@ -1,5 +1,27 @@
 # Sürüm Geçmişi
 
+## v0.116.0 (13 Aralık 2026)
+Veritabanı değişikliği yok (v0.115.1 değişiklikleri de bu sürümle çıkar).
+
+### Değişti
+- Çiçek veren hoca: kalp limiti 100 yerine 50 oldu (eski sürümlerin kaydına dokunulmadı).
+- Kale Kuşatması: kale canı soru sayısına göre ölçeklenir (soru x 6, en az 60, en çok 240; sur ve iç kale yarı yarıya). Bir kale tek soruda toplam canın %12'sinden ve (can / soru sayısının %60'ı) değerinden fazla hasar almaz; böylece bütün takımlar vursa da soruların %60'ı oynanmadan düşmez. Ekranda can yüzde olarak çizildiği için görünüm değişmedi.
+- Kale isyanı: 3+ takımda düşen kale, üyelerin doğru cevap katılımı kalan sorunun %40'ına ulaşınca iç kale yarı canla geri gelir ("İSYAN!"), sur kapalı kalır, bir takım en çok bir kez geri gelir. İki takımlı oyunda biri düşünce oyun biter.
+- Kale: iki hesap (strateji ve eski harita) bitiş kuralını ve can ölçeğini ortak fonksiyonlardan alır.
+- Oyun bitişi tek kapıdan geçer (`BitisKapisi`): aynı oyunun finali en çok bir kez açılır, "Derse dön" bekleyen 9 sn zamanlayıcıyı anında iptal eder, hoca kapattıysa yenilemede podyum geri gelmez. Durum `localStorage`'da tutulur.
+- Hoca ekranında dar genişlikte (390 px) taşan yerler düzeltildi: akış düzenleyicideki sunum ve süre seçicileri, üst başlık, soru bankası biçim seçicisi.
+
+### Eklendi
+- Şube sayfasında "Yedeksiz sil": şube adı yazılarak onaylanır, kaç öğrenci, oturum ve yoklama kaybolacağı gösterilir, yedek indirilmez.
+- `npm run tasma-denetimi`: hoca ve öğrenci sayfalarını 390, 768 ve 1366 px'te gezer, yatay taşmaları `denetim/<sürüm>/tasma.md`'ye yazar.
+- Raporlar: `denetim/v0.116.0/oyun-bitisi.md`, `kale.md`, `tasma.md`.
+
+## v0.115.1 (13 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Düzeltildi
+- Yoklamasız Quiz etkinliğinde açık quiz panelindeki "Derse girmiş öğrencilerin telefonunda..." notu gizlendi (yalnız kodla girilir).
+
 ## v0.115.0 (10 Aralık 2026)
 Veritabanı değişikliği yok.
 

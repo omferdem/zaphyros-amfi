@@ -96,7 +96,7 @@ export default function HocaAlani({ cercevesiz = false }: { cercevesiz?: boolean
     <div className="min-h-screen">
       {rehberAcik && <Rehber kapat={() => setRehberAcik(false)} />}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070a1f]/70 backdrop-blur-xl">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1">
           <Link to="/panel" className="flex items-center gap-2.5 group">
             <img src="./favicon.svg" alt="" className="w-9 h-9 transition-transform group-hover:rotate-12 group-hover:scale-110" />
             <span className="font-display font-extrabold text-lg">
@@ -112,7 +112,7 @@ export default function HocaAlani({ cercevesiz = false }: { cercevesiz?: boolean
               👥 Hocalar
             </Link>
           )}
-          <div className="ml-auto flex items-center gap-4">
+          <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
             <span className="hidden sm:inline">
               <BaglantiGostergesi />
             </span>

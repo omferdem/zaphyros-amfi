@@ -35,7 +35,7 @@ const HOCA_POZLARI = [
 ] as const
 
 /** Bir derste bu kadar kalp gelince hoca ekranın ortasında çiçek sunar (ders başına bir kez) */
-const CICEK_KALBI = 100
+const CICEK_KALBI = 50
 
 /**
  * Perde: öğrencilerin emojileri alttan yukarı kıvrımlı bir yolda yükselip solar. ❤️ sağ alttaki hoca karakterine uçar;
@@ -106,7 +106,7 @@ export default function TepkiKatmani({ oturum, etkin, beklet = false, ayar }: { 
   const cicekHakki = kalpSayisi >= CICEK_KALBI
   useEffect(() => {
     if (!cicekHakki || !etkin || beklet || localStorage.getItem(`zapedu_cicek_${oturum}`)) return
-    // Yüzüncü kalp hocaya ulaşsın, sonra sahne açılsın
+    // Elli kalp hocaya ulaşsın, sonra sahne açılsın
     const t = setTimeout(() => {
       localStorage.setItem(`zapedu_cicek_${oturum}`, '1')
       setCicek(true)

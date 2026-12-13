@@ -88,6 +88,39 @@ export default function DersDetay() {
     else navigate('/panel')
   }
 
+  /** Şubeyi yedek indirmeden siler; şube adı yazılarak onaylanır ve kaybolacak veri sayıları gösterilir. */
+  async function dersiYedeksizSil() {
+    if (!ders) return
+    const subeAdi = [ders.ad, ders.sube].filter(Boolean).join(' ')
+    const say = async (tablo: 'students' | 'sessions' | 'attendance') => {
+      if (tablo === 'attendance') {
+        const { data: oturumlar } = await supabase.from('sessions').select('id').eq('course_id', ders.id)
+        const idler = ((oturumlar ?? []) as { id: string }[]).map((o) => o.id)
+        if (idler.length === 0) return 0
+        const { count } = await supabase.from('attendance').select('student_id', { count: 'exact', head: true }).in('session_id', idler)
+        return count ?? 0
+      }
+      const { count } = await supabase.from(tablo).select('id', { count: 'exact', head: true }).eq('course_id', ders.id)
+      return count ?? 0
+    }
+    const [ogrenci, oturum, yoklama] = await Promise.all([say('students'), say('sessions'), say('attendance')])
+    const yazilan = await metinSor({
+      baslik: `"${subeAdi}" YEDEKSİZ silinecek`,
+      metin: `${ogrenci} öğrenci, ${oturum} oturum ve ${yoklama} yoklama kaydı kaybolur. Yedek dosyası indirilmez, geri alınamaz.\n\nOnaylamak için şubenin adını aynen yaz: ${subeAdi}`,
+      onayEtiketi: 'Yedeksiz sil',
+      tehlike: true,
+      gerekliMetin: subeAdi,
+    })
+    if (yazilan === null) return
+    if (yazilan.trim() !== subeAdi.trim()) {
+      setHata('Yazdığın ad şubenin adıyla aynı değil; hiçbir şey silinmedi.')
+      return
+    }
+    const { error } = await supabase.from('courses').delete().eq('id', ders.id)
+    if (error) setHata('Şube silinemedi.')
+    else navigate('/panel')
+  }
+
   /** Dersin bütün şubelerini, bütün dönemlerdeki listelerini ve içeriğini (akış, sunum, soru) siler. */
   async function dersiTamamenSil() {
     if (!ders) return
@@ -201,6 +234,9 @@ export default function DersDetay() {
         </button>
         <button className="tehlike-buton" onClick={dersiSil}>
           Bu şubeyi sil
+        </button>
+        <button className="tehlike-buton opacity-80" onClick={dersiYedeksizSil} title="Yedek indirmeden siler; şube adını yazarak onaylarsın">
+          Yedeksiz sil
         </button>
         <button className="tehlike-buton" onClick={dersiTamamenSil}>
           Dersi tamamen sil

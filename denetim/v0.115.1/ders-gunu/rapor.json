@@ -1,0 +1,17 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 22,
+      "ad": "quiz lobisinin başlığı Quiz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 22,
+      "ad": "Quiz bölümünden Başlat quiz açar",
+      "gecti": true,
+      "not": "{\"quiz\":3,\"aktif_tur\":null}"
+    }
+  ],
+  "sayfaHatalari": []
+}

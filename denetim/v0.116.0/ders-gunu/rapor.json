@@ -1,0 +1,167 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 2,
+      "ad": "lobi (yoklama ekranı) yenilenince karekod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "soru ortasında yenileme: aynı soru, süre sürüyor",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "sonuç ekranında yenileme: sonuç açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun başında (oyuncu yok) yenileme: boş pist tam ekran açılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyuncu gelince büyük sahne açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun ortasında yenileme: sahne geri gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun modunda \"Küçült\" düğmesi görünmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun bitirilince podyum açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "1366x768: podyumda \"Tamam\" düğmesi ekranda",
+      "gecti": true,
+      "not": "alt kenar 752"
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun sonunda yenileme: podyum geri gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun sonunda yenileme: oyun durumu korunur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "P tuşu perdede duraklatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "telefonda \"Hocan duraklattı\" yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "telefon sayacı durur",
+      "gecti": true,
+      "not": "88s"
+    },
+    {
+      "senaryo": 17,
+      "ad": "duraklamada şıklar kapalıdır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "kumandadan Devam perdeyi sürdürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "devam edince telefon sayacı akar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "devam edince cevap alınır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "kalan süreden uzun duraklama soruyu kapatmaz",
+      "gecti": true,
+      "not": "{\"duraklarken\":{\"soru_durum\":\"acik\",\"duraklatildi\":\"2026-12-13T12:22:58.048188+00:00\"},\"beklerken\":{\"soru_durum\":\"acik\",\"duraklatildi\":\"2026-12-13T12:22:58.048188+00:00\"},\"sonra\":{\"soru_durum\":\"acik\",\"duraklatildi\":null}}"
+    },
+    {
+      "senaryo": 17,
+      "ad": "quiz ekranında \"Hocan duraklattı\" yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 17,
+      "ad": "quiz süresi durur",
+      "gecti": true,
+      "not": "4:57"
+    },
+    {
+      "senaryo": 17,
+      "ad": "quiz devam eder",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 18,
+      "ad": "atış ekranı açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 18,
+      "ad": "duraklamada atış ekranı kapanır, not görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 18,
+      "ad": "devamda atış ekranı geri gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 18,
+      "ad": "atış süresi duraklamada akmadı",
+      "gecti": true,
+      "not": "11s -> 10s"
+    },
+    {
+      "senaryo": 18,
+      "ad": "devamdan sonra atış kabul edilir",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

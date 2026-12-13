@@ -1,3 +1,4 @@
+import { BitisKapisi } from '../lib/bitisKapisi'
 import { beceriOyunuMu, hedefBicimiMi } from '../lib/hedef'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -361,21 +362,26 @@ export default function Sahne() {
   const aktifTur = oturum?.aktif_tur ?? null
   // Oyun sonu podyumu açıkken sayfa yenilenirse podyum geri gelir (hoca kapatınca unutulur)
   const finalAnahtari = aktifTur ? `zapedu_final_${aktifTur}` : null
+  // Oyun bitişi birkaç yerden haber verilir (son soru, erken bitiş, süre): hepsi tek kapıdan geçer, her oyun için en çok bir kez
+  const bitisKapisi = useRef<BitisKapisi | null>(null)
+  bitisKapisi.current ??= new BitisKapisi(localStorage, () => setFinalAcik(true))
   useEffect(() => {
-    if (finalAnahtari && sessionStorage.getItem(finalAnahtari) === '1') setFinalAcik(true)
+    if (finalAnahtari && bitisKapisi.current?.acikMi(finalAnahtari)) setFinalAcik(true)
   }, [finalAnahtari])
+  // Final elle (Bitir düğmesi) açılsa da yenilemede geri gelsin: açık olduğu kaydedilir
   useEffect(() => {
     if (!finalAnahtari || !finalAcik) return
-    sessionStorage.setItem(finalAnahtari, '1')
-    sessionStorage.setItem(`${finalAnahtari}_acildi`, '1')
+    try {
+      localStorage.setItem(finalAnahtari, '1')
+      localStorage.setItem(`${finalAnahtari}_acildi`, '1')
+    } catch {
+      /* önemsiz */
+    }
   }, [finalAnahtari, finalAcik])
-  // Oyun bitişi birkaç yerden haber verilir (son soru, erken bitiş, süre): hepsi buradan geçer
   const finalAnahtariRef = useRef(finalAnahtari)
   finalAnahtariRef.current = finalAnahtari
-  const otoFinal = useCallback(() => {
-    const k = finalAnahtariRef.current
-    if (!k || !sessionStorage.getItem(`${k}_acildi`)) setFinalAcik(true)
-  }, [])
+  const otoFinal = useCallback(() => bitisKapisi.current?.hemenAc(finalAnahtariRef.current), [])
+  useEffect(() => () => bitisKapisi.current?.temizle(), [])
   useEffect(() => {
     if (!akisId) {
       setAdimlar([])
@@ -640,16 +646,10 @@ export default function Sahne() {
   // Oyun erken bittiyse (ejderha öldü, herkes zirvede) 9 saniye sonra ortak final açılır
   useEffect(() => {
     if (!zapootOyunu) return
-    let t: ReturnType<typeof setTimeout> | undefined
-    function bitti() {
-      clearTimeout(t)
-      t = setTimeout(otoFinal, 9000)
-    }
+    bitisKapisi.current?.yeniOyun()
+    const bitti = () => bitisKapisi.current?.bildir(finalAnahtariRef.current)
     window.addEventListener('amfi-oyun-bitti', bitti)
-    return () => {
-      window.removeEventListener('amfi-oyun-bitti', bitti)
-      clearTimeout(t)
-    }
+    return () => window.removeEventListener('amfi-oyun-bitti', bitti)
   }, [zapootOyunu])
 
   const [zombiBeceriKapali, setZombiBeceriKapali] = useState(false)
@@ -866,8 +866,11 @@ export default function Sahne() {
 
   /** Zapoot bitince: kaldığın akışa ve slayta döner. */
   async function dersedon(secenek: { sakla?: boolean } = {}) {
-    const bekleyen = secenek.sakla === false ? null : await yarimHazirla().catch(() => null)
+    // Anında dön: bekleyen final zamanlayıcısı iptal olur, aynı oyun için podyum yeniden açılmaz
+    bitisKapisi.current?.don()
+    bitisKapisi.current?.kapandi(finalAnahtariRef.current)
     setFinalAcik(false)
+    const bekleyen = secenek.sakla === false ? null : await yarimHazirla().catch(() => null)
     const kayit = donusKaydi()
     const hedefAkis = kayit?.lesson_id && akislar.some((a) => a.id === kayit.lesson_id) ? kayit.lesson_id : null
     let hedefAdim: string | null = null
@@ -1447,10 +1450,10 @@ export default function Sahne() {
         </div>
       )}
       {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} beceri={zapootOyunu === 'nisan' ? 'nisan' : hedefBicimiMi(zapootOyunu) ? 'hedef' : null} kavga={zapootOyunu === 'kavga'} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={() => {
-        if (finalAnahtari) sessionStorage.removeItem(finalAnahtari)
+        bitisKapisi.current?.kapandi(finalAnahtari)
         setFinalAcik(false)
       }} />}
-      {quizAcik && icerikId && <QuizPaneli dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
+      {quizAcik && icerikId && <QuizPaneli etkinlik={etkinlikMi} dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
       <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="perde" />
       <TakimPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} oyun={zapootOyunu} kaydir={!!kahootAkisi && zapootOyunu === null} />

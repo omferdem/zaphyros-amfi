@@ -37,6 +37,7 @@ const TABLOLAR = [
   { desen: /^kahraman-(\d+)-tablo\.png$/, sutun: 3, satir: 1, adlar: (n) => [`kahraman-${n}-vur`, `kahraman-${n}-dus`, `kahraman-${n}-sevin`] },
   { desen: /^(ejderha)-tablo\.png$/, sutun: 2, satir: 1, adlar: () => ['ejderha-kukre', 'ejderha-ates'] },
   { desen: /^(hoca)-tablo\.png$/, sutun: 2, satir: 2, adlar: () => ['hoca-normal', 'hoca-mutlu', 'hoca-ziplar', 'hoca-uzgun'] },
+  { desen: /^(hoca-kel|hoca-kadin-kapali|hoca-kadin-acik)-tablo\.png$/, sutun: 2, satir: 2, adlar: (n) => [`${n}-normal`, `${n}-mutlu`, `${n}-ziplar`, `${n}-uzgun`] },
 ]
 
 let esik = 232

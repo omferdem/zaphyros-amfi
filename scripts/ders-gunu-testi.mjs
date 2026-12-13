@@ -704,33 +704,65 @@ const SENARYOLAR = {
     void s
   },
 
-  // 20: hoca görünümü seçimi (dist içine geçici kel hoca görselleri konur)
+  // 22: yoklamasız Quiz bölümünden başlatılan etkinlik quiz olarak açılır (Zapoot değil)
+  async 22() {
+    let ders = tamam(await hoca.from('courses').select('id, subject_id').eq('kod', '__etkinlik_quiz').limit(1))[0]
+    ders ??= tamam(await hoca.from('courses').insert({ ad: 'Etkinlik: Quiz', kod: '__etkinlik_quiz', donem: '__etkinlik' }).select('id, subject_id').single())
+    await hoca.from('sessions').update({ bitti: new Date().toISOString() }).eq('course_id', ders.id).is('bitti', null)
+    await hoca.from('etkinlikler').delete().eq('course_id', ders.id)
+    await hoca.from('questions').delete().eq('subject_id', ders.subject_id)
+    tamam(await hoca.from('questions').insert(Array.from({ length: 5 }, (_, i) => ({ subject_id: ders.subject_id, soru: `Quiz sorusu ${i + 1}?`, dogru: 'Evet', yanlislar: ['Bir', 'İki', 'Üç'], sure_sn: 60, ek: { paket: 'Deneme quizi' } }))).select('id'))
+    tamam(await hoca.from('etkinlikler').insert({ course_id: ders.id, ad: 'Quiz denemesi', paket: 'Deneme quizi', mod: 'oneri', adet: 5, zorluk: 'orta' }).select('id'))
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.goto(`${BASE}#/panel/etkinlik/quiz`)
+    await p.getByRole('button', { name: /▶ Başlat/ }).first().click({ timeout: 20000 })
+    await p.waitForURL(/sahne/, { timeout: 20000 })
+    await p.getByText('İlk oyuncu bekleniyor').waitFor({ timeout: 20000 })
+    denetle('quiz lobisinin başlığı Quiz', await gorunur(p.getByRole('heading', { name: 'Quiz' }), 5000))
+    await p.screenshot({ path: join(CIKTI, '22-quiz-lobisi.png') })
+    const oturumId = /sahne\/([0-9a-f-]+)/.exec(p.url())[1]
+    const kod = await kodAl(oturumId)
+    const telefon = await sayfaAc(390, 844)
+    await telefon.goto(`${BASE}#/katil?kod=${kod}`)
+    await telefon.locator('#kimlik').fill('Quizci', { timeout: 20000 })
+    await telefon.getByRole('button', { name: 'Katıl', exact: true }).click()
+    await bekle(3500)
+    await p.getByRole('button', { name: /▶ Başlat/ }).first().click({ timeout: 20000 })
+    await bekle(10000)
+    await p.screenshot({ path: join(CIKTI, '22-quiz-basladi.png') })
+    await telefon.screenshot({ path: join(CIKTI, '22-quiz-telefon.png') })
+    const quizler = tamam(await hoca.from('quizzes').select('id, baslik').eq('course_id', ders.id))
+    const o = await oturumOku(oturumId)
+    denetle('Quiz bölümünden Başlat quiz açar', quizler.length > 0 && !o.aktif_tur, JSON.stringify({ quiz: quizler.length, aktif_tur: o.aktif_tur }))
+    await yaz(oturumId, { bitti: new Date().toISOString() })
+  },
+
+  // 20: hoca görünümü seçimi ve klasik hocaya geri dönüş
   async 20() {
     const s = await sahneKur('20')
-    const fs = await import('node:fs')
-    const dizin = 'dist/gorseller'
-    const gecici = ['normal', 'mutlu', 'ziplar', 'uzgun'].map((p) => `hoca-kel-${p}.webp`)
-    for (const d of gecici) fs.copyFileSync(`${dizin}/hoca-${d.split('-')[2]}`, `${dizin}/${d}`)
-    try {
-      const p = await sayfaAc(1366, 768, { girisli: true })
-      await p.goto(`${BASE}#/panel`)
-      await p.locator('[data-denetim="hoca-gorunumu"] summary').click({ timeout: 20000 })
-      const kartlar = p.locator('[data-denetim="hoca-gorunumu"] button')
-      await kartlar.first().waitFor({ timeout: 10000 })
-      await bekle(1500)
-      denetle('dört görünüm listelenir', (await kartlar.count()) === 4)
-      denetle('görseli olmayan görünüm kapalıdır', await kartlar.nth(2).isDisabled())
-      denetle('görseli olan görünüm seçilebilir', !(await kartlar.nth(1).isDisabled()))
-      await p.screenshot({ path: join(CIKTI, '20-hoca-gorunumu.png') })
-      await kartlar.nth(1).click()
-      denetle('seçim bu bilgisayarda saklanır', (await p.evaluate(() => localStorage.getItem('zapedu.hocaGorunumu'))) === 'kel')
-      await p.goto(`${BASE}#/sahne/${s.id}`)
-      await bekle(3000)
-      const adres = await p.locator('[data-hoca] img').first().getAttribute('src').catch(() => null)
-      denetle('perdedeki hoca seçilen görünümü kullanır', !!adres && adres.includes('hoca-kel'), String(adres))
-    } finally {
-      for (const d of gecici) fs.rmSync(`${dizin}/${d}`, { force: true })
-    }
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.goto(`${BASE}#/panel`)
+    await p.locator('[data-denetim="hoca-gorunumu"] summary').click({ timeout: 20000 })
+    const kartlar = p.locator('[data-denetim="hoca-gorunumu"] button')
+    await kartlar.first().waitFor({ timeout: 10000 })
+    await bekle(2000)
+    denetle('dört görünüm listelenir', (await kartlar.count()) === 4)
+    denetle('seçili hoca ana sayfada görünür', await gorunur(p.locator('[data-denetim="hoca-secili"]')))
+    const acik = await Promise.all([0, 1, 2, 3].map((i) => kartlar.nth(i).isEnabled()))
+    denetle('dört görünümün dördü de seçilebilir', acik.every(Boolean), JSON.stringify(acik))
+    await p.screenshot({ path: join(CIKTI, '20-hoca-gorunumu.png') })
+    const secim = () => p.evaluate(() => localStorage.getItem('zapedu.hocaGorunumu'))
+    await kartlar.nth(2).click()
+    denetle('seçim bu bilgisayarda saklanır', (await secim()) === 'kadin-kapali')
+    await p.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    const adres = await p.locator('[data-hoca] img').first().getAttribute('src').catch(() => null)
+    denetle('perdedeki hoca seçilen görünümü kullanır', !!adres && adres.includes('hoca-kadin-kapali'), String(adres))
+    await p.goto(`${BASE}#/panel`)
+    await p.locator('[data-denetim="hoca-gorunumu"] summary').click({ timeout: 20000 })
+    await bekle(1500)
+    await kartlar.first().click({ timeout: 10000 })
+    denetle('klasik hocaya geri dönülür', (await secim()) === 'klasik')
   },
 
   // 21: hızlı provada takımlı oyunun lobisinde takım sütunları

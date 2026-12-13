@@ -149,6 +149,7 @@ export default function Panel() {
           </Link>
         ))}
       </div>
+      <HocaGorunumu />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="w-full text-center text-3xl font-extrabold rounded-2xl border border-white/10 px-6 py-6 [text-shadow:0_2px_10px_rgba(2,6,23,0.8)]" style={{ backgroundImage: `linear-gradient(rgba(2,6,23,0.15), rgba(2,6,23,0.15)), url("${gorselAdresi('ui-arka-panel.webp')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
           Derslerim
@@ -221,7 +222,6 @@ export default function Panel() {
 
       {donemler && donemler.length > 0 && <YeniDonem donemler={donemler} secili={secili} tamam={(id) => donemleriYukle(id)} hataVer={setHata} />}
 
-      <HocaGorunumu />
       <details className="group">
         <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">📓 Genel notlarım</summary>
         <div className="mt-3">

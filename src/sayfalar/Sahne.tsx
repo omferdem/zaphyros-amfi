@@ -1377,6 +1377,7 @@ export default function Sahne() {
         <Lobi
           oturumId={oturum.id}
           mod={null}
+          quizMi
           takimliAyar={false}
           paketAdi={quizLobi.paket ?? 'Quiz'}
           soruSayisi={quizLobi.adet ?? 0}

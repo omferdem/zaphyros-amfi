@@ -65,7 +65,11 @@ const hazirOnbellek = new Map<HocaTipi, boolean>()
 function tipHazirMi(tip: HocaTipi): Promise<boolean> {
   const onbellek = hazirOnbellek.get(tip)
   if (onbellek !== undefined) return Promise.resolve(onbellek)
-  if (tip === 'klasik') return Promise.resolve(true)
+  if (tip === 'klasik') {
+    // Önbelleğe de yazılır: yoksa seçim ekranında klasik kart kapalı kalır ve geri dönülemez
+    hazirOnbellek.set(tip, true)
+    return Promise.resolve(true)
+  }
   const onek = HOCA_TIPLERI.find((t) => t.anahtar === tip)!.onek
   return new Promise((coz) => {
     const img = new Image()

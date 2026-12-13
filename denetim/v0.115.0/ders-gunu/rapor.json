@@ -1,0 +1,131 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 1,
+      "ad": "karekod 8 sn içinde değişti (pencere 6 sn)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 1,
+      "ad": "yoklama kapalıyken kodla gelen derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 1,
+      "ad": "kodla gelen yoklamaya yazılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "ders lobisinde karekod ve kod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "lobide soru henüz açılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "katılan öğrenci lobide görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "katılan öğrenci lobide yüzü ve takma adıyla görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "kumandadan Sonraki lobiden oyuna geçirir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "anasayfada Ders kartı var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders satırı eklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "slayt akışı bağlantısı görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders perdesi açılır, kod ve karekod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 20,
+      "ad": "dört görünüm listelenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 20,
+      "ad": "seçili hoca ana sayfada görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 20,
+      "ad": "dört görünümün dördü de seçilebilir",
+      "gecti": true,
+      "not": "[true,true,true,true]"
+    },
+    {
+      "senaryo": 20,
+      "ad": "seçim bu bilgisayarda saklanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 20,
+      "ad": "perdedeki hoca seçilen görünümü kullanır",
+      "gecti": true,
+      "not": "./gorseller/hoca-kadin-kapali-normal.webp"
+    },
+    {
+      "senaryo": 20,
+      "ad": "klasik hocaya geri dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova lobisinde takım sütunları ve üyeler görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 22,
+      "ad": "quiz lobisinin başlığı Quiz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 22,
+      "ad": "Quiz bölümünden Başlat quiz açar",
+      "gecti": true,
+      "not": "{\"quiz\":2,\"aktif_tur\":null}"
+    }
+  ],
+  "sayfaHatalari": []
+}

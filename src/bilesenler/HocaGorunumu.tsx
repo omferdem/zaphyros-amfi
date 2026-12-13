@@ -8,7 +8,21 @@ export default function HocaGorunumu() {
   const hazir = useHazirTipler()
   return (
     <details className="group" data-denetim="hoca-gorunumu">
-      <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">🧑‍🏫 Perdedeki hocam</summary>
+      {/* Seçili hoca ana sayfada da görünür; tıklayınca seçim açılır */}
+      <summary className="cam-panel cursor-pointer list-none flex items-center gap-4 rounded-3xl px-5 py-3 select-none hover:bg-white/10">
+        <img
+          src={gorselAdresi(`${HOCA_TIPLERI.find((t) => t.anahtar === (hazir[secili] === false ? 'klasik' : secili))!.onek}-normal.webp`)}
+          alt=""
+          className="h-28 object-contain"
+          data-denetim="hoca-secili"
+        />
+        <span className="flex-1">
+          <span className="block text-xl font-extrabold">Perdedeki hocam</span>
+          <span className="block text-sm text-slate-300">{HOCA_TIPLERI.find((t) => t.anahtar === secili)!.ad}</span>
+        </span>
+        <span className="ikincil-buton group-open:hidden">Değiştir</span>
+        <span className="ikincil-buton hidden group-open:inline-block">Kapat</span>
+      </summary>
       <div className="mt-3 space-y-2">
         <p className="text-sm text-slate-300">Derste perdenin köşesinde ve hocayla yarışta görünen karakter. Seçimin hesabına kaydolur.</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

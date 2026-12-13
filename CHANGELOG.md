@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.115.0 (10 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Seçili hoca artık ana sayfada, bölüm kutularının hemen altında görseliyle duruyor; "Değiştir" ile seçim açılıyor.
+- "Perdedeki hocam" için kel, başörtülü hanım ve başı açık hanım hoca görselleri (beşer poz).
+
+### Düzeltildi
+- Yoklamasız Quiz bölümünde lobi "Zapoot" başlığıyla açılıyordu; artık "Quiz" yazıyor ve kural cümlesi quize göre (Başlat zaten quiz açıyordu).
+- Seçim ekranında "Klasik hoca" kartı kapalı kalıyordu; başka görünüm seçen geri dönemiyordu.
+
 ## v0.114.0 (10 Aralık 2026)
 Veritabanı değişikliği yok.
 

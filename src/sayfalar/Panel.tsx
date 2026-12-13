@@ -9,6 +9,7 @@ import { icerikSil } from '../lib/akis'
 import { oku, sakla } from '../lib/cihaz'
 import SubeBaslat from '../bilesenler/SubeBaslat'
 import YedektenYukle from '../bilesenler/YedektenYukle'
+import HesapYedegi from '../bilesenler/HesapYedegi'
 import NotDefteri from '../bilesenler/NotDefteri'
 import {
   bosDonemiSil,
@@ -236,6 +237,8 @@ export default function Panel() {
       {donemler && donemler.length > 0 && (
         <YedektenYukle donemler={donemler} secili={secili} icerikler={icerikler} tamam={() => secili && dersleriYukle(secili)} />
       )}
+
+      <HesapYedegi />
 
       {kullanilmayan.length > 0 && (
         <section className="cam-panel rounded-2xl p-5 space-y-2">

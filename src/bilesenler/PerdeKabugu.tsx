@@ -158,7 +158,7 @@ export function AltSerit({ children, className = '' }: { children: React.ReactNo
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const yaz = () => document.documentElement.style.setProperty('--perde-alt', `${Math.ceil(el.getBoundingClientRect().height)}px`)
+    const yaz = () => document.documentElement.style.setProperty('--perde-alt', `calc(${Math.ceil(el.getBoundingClientRect().height)}px + var(--prova-alt, 0px))`)
     yaz()
     const ro = new ResizeObserver(yaz)
     ro.observe(el)
@@ -168,7 +168,7 @@ export function AltSerit({ children, className = '' }: { children: React.ReactNo
     }
   }, [])
   return (
-    <div ref={ref} data-denetim="alt" className={`fixed bottom-0 left-0 z-[60] flex flex-col items-center gap-2 p-2 ${className}`} style={{ right: 'var(--perde-sag, 0px)' }}>
+    <div ref={ref} data-denetim="alt" className={`fixed left-0 z-[60] flex flex-col items-center gap-2 p-2 ${className}`} style={{ right: 'var(--perde-sag, 0px)', bottom: 'var(--prova-alt, 0px)' }}>
       {children}
     </div>
   )

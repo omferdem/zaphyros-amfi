@@ -1,0 +1,191 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 1,
+      "ad": "karekod 8 sn içinde değişti (pencere 6 sn)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 1,
+      "ad": "yoklama kapalıyken kodla gelen derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 1,
+      "ad": "kodla gelen yoklamaya yazılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefon soruyu görür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "kilit / sekme dönüşünde telefon güncel soruyu gösterir",
+      "gecti": true,
+      "not": "Gün sorusu 1?"
+    },
+    {
+      "senaryo": 3,
+      "ad": "doğru cevaptan sonra beceri (atış) ekranı açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefonun üst şeridinde puan ve doğru sayısı yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "sekme dönüşünde atış ekranı ya da sonucu durur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefon yenilenince beceri aşaması doğru durumda döner",
+      "gecti": true,
+      "not": "ejderha-atis"
+    },
+    {
+      "senaryo": 5,
+      "ad": "\"Bitir\" onay penceresi açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "vazgeçince ders açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "onaylayınca ders biter ve \"Dersi yeniden aç\" görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "yeniden açınca kaldığı soruya döner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 5,
+      "ad": "yanlış başlatılan oyun \"↶ Geri al\" ile kalkar, aynı adıma dönülür",
+      "gecti": true,
+      "not": "tur 0"
+    },
+    {
+      "senaryo": 16,
+      "ad": "ders lobisinde karekod ve kod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "lobide soru henüz açılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "katılan öğrenci lobide görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "katılan öğrenci lobide yüzü ve takma adıyla görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 16,
+      "ad": "kumandadan Sonraki lobiden oyuna geçirir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "anasayfada Ders kartı var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders satırı eklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "slayt akışı bağlantısı görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders perdesi açılır, kod ve karekod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova lobisinde takım sütunları ve üyeler görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova çubuğu alt şeritleri kapatmaz",
+      "gecti": true,
+      "not": "ok-alt-şerit-yok"
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova çubuğu açıkken alt boşluk (--prova-alt) yayınlanır",
+      "gecti": true,
+      "not": "218px"
+    },
+    {
+      "senaryo": 22,
+      "ad": "quiz lobisinin başlığı Quiz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 22,
+      "ad": "Quiz bölümünden Başlat quiz açar",
+      "gecti": true,
+      "not": "{\"quiz\":8,\"aktif_tur\":null}"
+    },
+    {
+      "senaryo": 28,
+      "ad": "telefon ilk soruyu gösterir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 28,
+      "ad": "bağlantı yokken telefon eski soruda kalır (çökmez)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 28,
+      "ad": "bağlantı gelince telefon güncel soruya yetişir",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

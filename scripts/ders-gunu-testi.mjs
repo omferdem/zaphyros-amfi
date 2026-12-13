@@ -871,6 +871,26 @@ const SENARYOLAR = {
     denetle('podyum kapanınca ders biter', !!(await oturumOku(s.id)).bitti)
   },
 
+  // 28: öğrenci düşmesi: telefon bağlantısı koparken hoca sonraki soruya geçer; bağlantı gelince telefon güncel soruya yetişir
+  async 28() {
+    const s = await sahneKur('28')
+    await hoca.from('sessions').update({ aktif_adim: s.adimlar[0].id, soru_durum: 'acik', soru_basladi: new Date().toISOString() }).eq('id', s.id)
+    const kod = await kodAl(s.id)
+    const tel = await sayfaAc(390, 800)
+    await tel.goto(`${BASE}#/katil?kod=${kod}`)
+    await tel.locator('#kimlik').fill('901', { timeout: 20000 })
+    await tel.getByRole('button', { name: 'Katıl', exact: true }).click()
+    denetle('telefon ilk soruyu gösterir', await gorunur(tel.getByText('Gün sorusu 1?'), 20000))
+    await tel.context().setOffline(true)
+    await bekle(2000)
+    await hoca.from('sessions').update({ aktif_adim: s.adimlar[1].id, soru_durum: 'acik', soru_basladi: new Date().toISOString() }).eq('id', s.id)
+    await bekle(10000)
+    denetle('bağlantı yokken telefon eski soruda kalır (çökmez)', await gorunur(tel.getByText('Gün sorusu 1?'), 3000))
+    await tel.context().setOffline(false)
+    denetle('bağlantı gelince telefon güncel soruya yetişir', await gorunur(tel.getByText('Gün sorusu 2?'), 40000))
+    await tel.screenshot({ path: join(CIKTI, '28-dusme-donus.png') })
+  },
+
   // 20: hoca görünümü seçimi ve klasik hocaya geri dönüş
   async 20() {
     const s = await sahneKur('20')
@@ -913,6 +933,17 @@ const SENARYOLAR = {
     await bekle(6000)
     denetle('prova lobisinde takım sütunları ve üyeler görünür', await gorunur(panel.getByText(/[1-9][0-9]* kişi takımını seçti/), 20000))
     await panel.screenshot({ path: join(CIKTI, '21-prova-takim-lobisi.png') })
+    // Prova çubuğu açıkken alt şeritler (varsa) çubuğun altında kalmaz
+    const cakisma = await panel.evaluate(() => {
+      const cubuk = [...document.querySelectorAll('div')].find((d) => d.firstElementChild?.textContent?.includes('Hızlı prova') && getComputedStyle(d).position === 'fixed')
+      const alt = document.querySelector('[data-denetim="alt"]')
+      if (!cubuk) return 'çubuk bulunamadı'
+      if (!alt) return 'ok-alt-şerit-yok'
+      return alt.getBoundingClientRect().bottom <= cubuk.getBoundingClientRect().top + 1 ? 'ok' : `çakışıyor: alt şerit alt kenarı ${Math.round(alt.getBoundingClientRect().bottom)}, çubuk üst kenarı ${Math.round(cubuk.getBoundingClientRect().top)}`
+    })
+    denetle('prova çubuğu alt şeritleri kapatmaz', cakisma.startsWith('ok'), cakisma)
+    const provaAlt = await panel.evaluate(() => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--prova-alt') || '0', 10))
+    denetle('prova çubuğu açıkken alt boşluk (--prova-alt) yayınlanır', provaAlt > 40, `${provaAlt}px`)
   },
 
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)

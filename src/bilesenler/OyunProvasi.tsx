@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { sahteOyuncular } from '../lib/oyunMotoru'
 import { oyunSahnesiUret } from './OyunOnizleme'
@@ -27,6 +27,23 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
   const [basari, setBasari] = useState(0.6)
   // Çubuk kapalı başlar: sahne (özellikle alttaki oyuncu şeridi) tam görünür, küçük düğmeyle açılır
   const [acik, setAcik] = useState(false)
+  // Prova çubuğu açıkken yüksekliği --prova-alt olarak yayınlanır: sahnenin alt şeritleri (şıklar, kontrol çubuğu) çubuğun altında kalmaz
+  const cubuk = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = cubuk.current
+    if (!el) return
+    const yaz = () => {
+      const h = acik ? Math.ceil(el.getBoundingClientRect().height) + 12 : 0
+      document.documentElement.style.setProperty('--prova-alt', `${h}px`)
+    }
+    yaz()
+    const ro = new ResizeObserver(yaz)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      document.documentElement.style.removeProperty('--prova-alt')
+    }
+  }, [acik])
   // Her yeni soruda ilk 1,6 sn cevap bekleniyormuş gibi karakterler zorlanır
   const [cevapBekle, setCevapBekle] = useState(false)
   const oyuncular = useMemo(() => sahteOyuncular(sayi, basari, TOPLAM), [sayi, basari])
@@ -123,7 +140,7 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
           🧪 Prova · {lobide ? 'lobi' : `soru ${k}/${TOPLAM}`}
         </button>
       )}
-      <div className={`fixed left-1/2 -translate-x-1/2 bottom-3 z-[70] cam-panel rounded-2xl px-3 py-2 ${acik ? "flex" : "hidden"} flex-wrap items-center gap-2 text-sm shadow-2xl w-[calc(100vw-1rem)] md:w-auto max-h-[38vh] overflow-y-auto`}>
+      <div ref={cubuk} className={`fixed left-1/2 -translate-x-1/2 bottom-3 z-[70] cam-panel rounded-2xl px-3 py-2 ${acik ? "flex" : "hidden"} flex-wrap items-center gap-2 text-sm shadow-2xl w-[calc(100vw-1rem)] md:w-auto max-h-[38vh] overflow-y-auto`}>
         <span className="font-bold text-fuchsia-300">🧪 Hızlı prova</span>
         <span className="text-xs text-slate-400 hidden sm:inline">sahte öğrencilerle, hiçbir şey kaydedilmez</span>
         <div className="flex flex-wrap gap-1">

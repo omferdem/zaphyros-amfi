@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.126.0 (14 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Eklendi
+- Ana sayfada "Hesap yedeği": bütün dönem ve şubelerin öğrenci listesi ve yoklamaları tek dosyada iner; son yedek tarihi gösterilir, 30 günden eskiyse uyarır. Geri yükleme mevcut "Şube yedeğini geri yükle" ile yapılır.
+- Hızlı prova çubuğu açıkken yüksekliği `--prova-alt` olarak yayınlanır; alt şerit (`AltSerit`) çubuğun üstüne oturur ve sahne onun üstünde biter. Takım ve hoca yarışı panelleri gibi sabit konumlu bazı öğeler henüz bu boşluğu kullanmıyor.
+- Senaryo 28 (öğrenci düşmesi): telefon çevrimdışıyken hoca sonraki soruya geçer, bağlantı gelince telefon güncel soruya yetişir (geçti).
+
+### Yapılmadı
+- Başka ders içeriğine akış kopyalama (sunum dosyaları ve sorular da taşınmalı; doğrulayamadan eklenmedi). Aynı içerik zaten dönemler ve şubeler arasında ortak olduğu için "Çoğalt" çoğu ihtiyacı karşılar.
+- Kule'nin yük koşusunda durmasının kesin nedeni; gerçek telefon ve sınıf denemesi.
+
 ## v0.125.0 (14 Aralık 2026)
 Veritabanı: `0089_sahne_notu.sql` (sessions.sahne_notu jsonb, nesne ve en çok 4 KB; yalnız dersin hocası okur ve yazar).
 

@@ -1067,6 +1067,15 @@ const SENARYOLAR = {
     denetle('telefonda 10 satırlık sıralama listesi görünür', (await gorunur(liste, 20000)) && (await liste.locator('li').count()) === 10)
     const kutu = await liste.evaluate((ol) => ({ yuk: Math.round(ol.getBoundingClientRect().height), kucukDugme: [...ol.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).length, ornek: [...ol.querySelectorAll('button')].slice(0, 2).map((b) => { const r = b.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height) }).join(',') }))
     denetle('telefonda 10 satır 600 px içinde ve düğmeler en az 44 px', kutu.yuk <= 600 && kutu.kucukDugme === 0, `${kutu.yuk}px, küçük düğme ${kutu.kucukDugme}, örnek ${kutu.ornek}`)
+    // Sayfa sonuna kaydırınca son satır alttaki tepki çubuğunun ve sınıf düğmelerinin üstünde kalmalı
+    const alt = await tel.evaluate(async () => {
+      window.scrollTo(0, document.documentElement.scrollHeight)
+      await new Promise((r) => setTimeout(r, 400))
+      const son = [...document.querySelectorAll('[data-denetim="siralama-listesi"] li')].pop()
+      const g = son.getBoundingClientRect()
+      return { sonAlt: Math.round(g.bottom), pencere: window.innerHeight }
+    })
+    denetle('telefonda sayfa sonunda son sıralama satırı alt çubukların üstünde', alt.sonAlt <= alt.pencere - 56, `son satır alt ${alt.sonAlt}, pencere ${alt.pencere}`)
     await tel.screenshot({ path: join(CIKTI, '30-siralama-telefon.png') })
     const tasma = await tel.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     denetle('telefonda yatay taşma yok', tasma <= 0, `taşma ${tasma}`)
@@ -1197,6 +1206,29 @@ const SENARYOLAR = {
         const sonra = await p.locator('[data-denetim="alt-serit-anahtari"]').innerText()
         denetle('alt öğrenci şeridi anahtarı değişir ve tercih saklanır', once !== sonra && (await p.evaluate(() => localStorage.getItem('amfi_alt_serit'))) !== null, `${once} → ${sonra}`)
         await p.evaluate(() => localStorage.removeItem('amfi_alt_serit'))
+      }
+      if (w === 1366) {
+        // ? tuşu rehberi açar ve kapatır (menü kapanmış olmalı: önce dışarı tıkla)
+        await p.keyboard.press('Escape')
+        await p.locator('body').click({ position: { x: 600, y: 400 } })
+        await p.keyboard.press('?')
+        const rehber = p.getByRole('dialog', { name: 'Ders günü rehberi' })
+        denetle('? tuşu rehberi açar', await gorunur(rehber, 5000))
+        denetle('rehberde L ve ? kısayolları yazar', /L: lazer/.test(await rehber.innerText().catch(() => '')))
+        await p.keyboard.press('Escape')
+        await bekle(300)
+        denetle('Esc rehberi kapatır', (await rehber.count()) === 0)
+        // S tuşu sade görünümü açar ve kapatır (anahtarın aria-pressed değeri menüden okunur)
+        const sadeDurum = async () => {
+          await ozet.click()
+          const d = await p.locator('[data-denetim="sade-anahtari"]').getAttribute('aria-pressed')
+          await ozet.click()
+          return d
+        }
+        await p.keyboard.press('s')
+        denetle('S tuşu sade görünümü açar', (await sadeDurum()) === 'true')
+        await p.keyboard.press('s')
+        denetle('S tuşu ikinci basışta sade görünümü kapatır', (await sadeDurum()) === 'false')
       }
       await p.screenshot({ path: join(CIKTI, `32-menu-${w}.png`) })
     }

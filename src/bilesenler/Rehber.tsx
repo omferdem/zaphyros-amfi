@@ -42,7 +42,12 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
   },
   {
     baslik: '⌨️ Kısayollar (sahne)',
-    maddeler: ['→ / boşluk / PageDown: sonraki adım   ← / PageUp: önceki adım', 'K: kodu gizle/göster   F: tam ekran   P: süreyi duraklat/devam (quiz dahil)'],
+    maddeler: [
+      '→ / boşluk / PageDown: sonraki adım   ← / PageUp: önceki adım (sunum kumandası da aynı tuşları gönderir)',
+      'K: kodu gizle/göster   F: tam ekran   P: süreyi duraklat/devam (quiz dahil)',
+      'L: lazer işaretçi aç/kapat   S: sade görünüm (yalnız oyun alanı)   ?: bu rehberi aç/kapat   Esc: rehberi kapat',
+      'Yazı yazılan bir kutudayken bu tuşlar çalışmaz; oyun lobisinde ve podyumda adım tuşları kapalıdır.',
+    ],
   },
 ]
 

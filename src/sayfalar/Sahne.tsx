@@ -165,6 +165,8 @@ export default function Sahne() {
   const [sunumlar, setSunumlar] = useState<Map<string, Sunum>>(new Map())
   const [mevcutGoster, setMevcutGoster] = useState(true)
   const [kodGoster, setKodGoster] = useState(true)
+  // Sade görünüm (S tuşu ya da ⋯ menüsü): enerji paneli, alt öğrenci şeridi ve kod şeridi kapanır (hata bildirimleri açık kalır); yalnız oyun alanı ve araç çubuğu kalır
+  const [sade, setSade] = useState(false)
   const [kumandaAcik, setKumandaAcik] = useState(false)
   const [puanAcik, setPuanAcik] = useState(false)
   const [kahootSecimi, setZapootSecimi] = useState(false)
@@ -278,7 +280,7 @@ export default function Sahne() {
   const oyunKilitli = !!kahootAkisi && zapootOyunu !== null
   // Alt öğrenci şeridi tercihi (oto: sahnenin kendi öğrenci satırı varsa şerit çıkmaz) ve ⋯ menüsünün kapanma davranışı
   const [seritTercihi, setSeritTercihi] = useState<SeritTercihi>(seritTercihiOku)
-  const seritVar = seritGorunsunMu(zapootOyunu, seritTercihi)
+  const seritVar = !sade && seritGorunsunMu(zapootOyunu, seritTercihi)
   const [menuOgesi, setMenuOgesi] = useState<HTMLDetailsElement | null>(null)
   // Final açılınca ve kapanınca telefonlara haber verilir (herkese açık Broadcast kanalı, HTTP ile; telefon kendi sonucunu RPC ile çeker)
   const ilkFinal = useRef(true)
@@ -647,6 +649,10 @@ export default function Sahne() {
         tamEkran()
       } else if (e.key === 'l' || e.key === 'L') {
         setCizimModu((m) => (m === 'lazer' ? 'kapali' : 'lazer'))
+      } else if (e.key === 's' || e.key === 'S') {
+        setSade((s) => !s)
+      } else if (e.key === '?') {
+        setRehberAcik((a) => !a)
       }
     }
     window.addEventListener('keydown', tus)
@@ -1327,6 +1333,9 @@ export default function Sahne() {
             </select>
           </label>
           <SureAyari oturumId={oturum.id} deger={oturum.sure_ezme ?? null} degisti={(v) => setOturum((o) => (o ? { ...o, sure_ezme: v } : o))} />
+          <button className="ikincil-buton text-left" aria-pressed={sade} data-denetim="sade-anahtari" onClick={() => setSade((s) => !s)} title="Kısayol: S. Enerji paneli, alt öğrenci şeridi ve kod şeridi kapanır; yalnız oyun alanı kalır">
+            {sade ? '🧼 Sade görünüm: açık (S)' : '🧼 Sade görünüm: kapalı (S)'}
+          </button>
           <button
             className="ikincil-buton text-left"
             aria-pressed={seritVar}
@@ -1389,7 +1398,7 @@ export default function Sahne() {
     </div>
   )
 
-  const kodSeridiGoster = kodGoster && !!kod && !yoklamaSahnesiMi
+  const kodSeridiGoster = !sade && kodGoster && !!kod && !yoklamaSahnesiMi
 
   return (
     <>
@@ -1488,7 +1497,7 @@ export default function Sahne() {
         />
       )}
       {/* Sahnesi olmayan takım yarışmasında takım toplamları ve üyeler sağdaki panelde görünür */}
-      {kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} soruAcik={oturum.soru_durum === 'acik'} />}
+      {!sade && kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} soruAcik={oturum.soru_durum === 'acik'} />}
       {/* Her yarışmada (sahneli ya da sahnesiz, takımlı ya da bireysel) öğrencilerin tamamı alttaki kadro şeridindedir */}
       {kahootAkisi && zapootOyunu === null && seritVar && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
       <Cizim oturum={oturum.id} anahtar={oturum.aktif_adim ?? 'yok'} mod={cizimModu} kapat={() => setCizimModu('kapali')} bitti={!!oturum.bitti} ac={() => setCizimModu('lazer')} modDegistir={setCizimModu} kodDegistir={() => setKodGoster((g) => !g)} />
@@ -1592,7 +1601,7 @@ export default function Sahne() {
       <HedefPaneli bicim="dart" oturum={oturum.id} anahtar={null} mod="perde" />
       <NisanPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <KavgaPaneli oturum={oturum.id} anahtar={null} mod="perde" />
-      {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} soruAcik={oturum.soru_durum === 'acik'} />}
+      {!sade && oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} soruAcik={oturum.soru_durum === 'acik'} />}
       {/* Sahnenin kendi öğrenci satırı varsa (KENDI_KADROSU) altta ikinci bir kadro şeridi açılmaz; hoca menüden değiştirebilir */}
       {oyunKilitli && zapootOyunu && seritVar && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
     </>

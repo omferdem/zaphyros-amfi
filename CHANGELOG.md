@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.128.1 (15 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Sahne
+- **Sade görünüm:** S tuşu ya da ⋯ menüsündeki "Sade görünüm" anahtarı enerji panelini, alt öğrenci şeridini ve kod şeridini kapatır; araç çubuğu ve oyun alanı kalır. Hata bildirimleri açık kalır. (Önerideki "F" tuşu zaten tam ekran olduğu için bozulmadı, S kullanıldı.) Sayfa yenilenince kapanır.
+- **Kısayol rehberi:** ? tuşu ders günü rehberini açıp kapatır; Rehber'deki kısayol listesi güncellendi (L lazer, S sade görünüm, ?, Esc). Önerideki N ve B tuşları sistemde yok, ok tuşları ve PageDown/PageUp zaten ileri geri yapıyor; eklenmedi.
+
+### Testler
+- Senaryo 32: ? ile rehber açılır ve Esc ile kapanır, S ile sade görünüm açılıp kapanır. Senaryo 30: telefonda sayfa sonunda son sıralama satırı alt çubukların üstünde kalıyor (tepki çubuğunun listeyi örttüğü şüphesi doğrulanmadı, kod değişmedi).
+- Öneri 2-6 (oyun sonrası özet, ders sonu raporu, soru zorluk işareti, telefonda kişisel özet, sınıf nabzı çubuğu) bu sürümde yok.
+
 ## v0.128.0 (15 Aralık 2026)
 Veritabanı: 0090 ve 0091 15 Aralık 2026'da Supabase MCP apply_migration ile canlıya uygulandı (önce canlı fonksiyon gövdeleri yerel tabanla karşılaştırıldı; sonra kısıt ve gövdeler doğrulandı).
 

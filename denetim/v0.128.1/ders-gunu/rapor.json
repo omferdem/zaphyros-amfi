@@ -1,0 +1,473 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 1,
+      "ad": "karekod 8 sn içinde değişti (pencere 6 sn)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 1,
+      "ad": "yoklama kapalıyken kodla gelen derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 1,
+      "ad": "kodla gelen yoklamaya yazılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefon soruyu görür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "kilit / sekme dönüşünde telefon güncel soruyu gösterir",
+      "gecti": true,
+      "not": "Gün sorusu 3?"
+    },
+    {
+      "senaryo": 3,
+      "ad": "doğru cevaptan sonra beceri (atış) ekranı açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefonun üst şeridinde puan ve doğru sayısı yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "sekme dönüşünde atış ekranı ya da sonucu durur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefon yenilenince beceri aşaması doğru durumda döner",
+      "gecti": true,
+      "not": "ejderha-atis"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%70 (534/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (648/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (768/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 30/30"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%74 (566/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (642/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%70 (534/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (648/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (768/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 100/100"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%74 (566/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (642/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%76 (826/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%89 (960/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (1080/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 30/30"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%81 (878/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%91 (986/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%76 (826/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%89 (960/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (1080/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 100/100"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%81 (878/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%91 (986/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 30,
+      "ad": "100 sanal öğrencinin 10 seçenekli sıralaması kabul edilir",
+      "gecti": true,
+      "not": "100/100"
+    },
+    {
+      "senaryo": 30,
+      "ad": "11 elemanlı sıralama reddedilir",
+      "gecti": true,
+      "not": "{\"hata\":\"siralama_gecersiz\"}"
+    },
+    {
+      "senaryo": 30,
+      "ad": "tekrarlı 10 elemanlı sıralama reddedilir",
+      "gecti": true,
+      "not": "{\"hata\":\"siralama_gecersiz\"}"
+    },
+    {
+      "senaryo": 30,
+      "ad": "telefonda 10 satırlık sıralama listesi görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 30,
+      "ad": "telefonda 10 satır 600 px içinde ve düğmeler en az 44 px",
+      "gecti": true,
+      "not": "576px, küçük düğme 0, örnek 48x48,48x48"
+    },
+    {
+      "senaryo": 30,
+      "ad": "telefonda sayfa sonunda son sıralama satırı alt çubukların üstünde",
+      "gecti": true,
+      "not": "son satır alt 488, pencere 800"
+    },
+    {
+      "senaryo": 30,
+      "ad": "telefonda yatay taşma yok",
+      "gecti": true,
+      "not": "taşma 0"
+    },
+    {
+      "senaryo": 30,
+      "ad": "1366x768: 10 x 10 matris görünür",
+      "gecti": true,
+      "not": "{\"satir\":10,\"sutun\":10,\"satirToplamlari\":[100,100,100,100,100,100,100,100,100,100],\"sutunToplamlari\":[100,100,100,100,10"
+    },
+    {
+      "senaryo": 30,
+      "ad": "1366x768: her satır ve sütunun toplamı 100",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 30,
+      "ad": "1366x768: matris ve genel sıralama ekrana sığar",
+      "gecti": true,
+      "not": "sağ -121, alt -29, genel 21"
+    },
+    {
+      "senaryo": 30,
+      "ad": "1920x1080: 10 x 10 matris görünür",
+      "gecti": true,
+      "not": "{\"satir\":10,\"sutun\":10,\"satirToplamlari\":[100,100,100,100,100,100,100,100,100,100],\"sutunToplamlari\":[100,100,100,100,10"
+    },
+    {
+      "senaryo": 30,
+      "ad": "1920x1080: her satır ve sütunun toplamı 100",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 30,
+      "ad": "1920x1080: matris ve genel sıralama ekrana sığar",
+      "gecti": true,
+      "not": "sağ -121, alt -244, genel 21"
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: menü açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: bir seçenek tıklanınca menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: dışarı tıklanınca menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: Esc ile menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: ses kaydırıcısı kullanılırken menü açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "alt öğrenci şeridi anahtarı değişir ve tercih saklanır",
+      "gecti": true,
+      "not": "🧑‍🎓 Alt öğrenci şeridi: açık → 🧑‍🎓 Alt öğrenci şeridi: kapalı"
+    },
+    {
+      "senaryo": 32,
+      "ad": "? tuşu rehberi açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "rehberde L ve ? kısayolları yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "Esc rehberi kapatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "S tuşu sade görünümü açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "S tuşu ikinci basışta sade görünümü kapatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: menü açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: bir seçenek tıklanınca menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: dışarı tıklanınca menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: Esc ile menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: ses kaydırıcısı kullanılırken menü açık kalır",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

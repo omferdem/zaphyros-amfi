@@ -797,7 +797,7 @@ const SENARYOLAR = {
     denetle('tekrarlı sıralama reddedilir', bozuk?.hata === 'siralama_gecersiz')
     await hoca.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', s.id)
     const kutu = perde.locator('[data-denetim="anket-sonucu"]')
-    await perde.waitForFunction(() => /100 kişi/.test(document.querySelector('[data-denetim="anket-sonucu"]')?.textContent ?? ''), null, { timeout: 20000 }).catch(() => {})
+    await perde.waitForFunction(() => /100 kişi/.test(document.querySelector('[data-denetim="anket-matris"]')?.closest('[data-denetim="anket-sonucu"]')?.textContent ?? ''), null, { timeout: 25000 }).catch(() => {})
     const metin = await kutu.innerText()
     // 50 kişi 2,0,1 (Mihrap 2, Minare 1, Kubbe 0), 50 kişi 0,1,2: Minare 100, Kubbe 50, Mihrap 100
     denetle('sıralama matrisi (seçenek x sıra) ve puan görünür', (await perde.locator('[data-denetim="anket-matris"] tbody tr').count()) === 3 && /50/.test(metin) && /Puan/.test(metin), metin.replace(/\s+/g, ' ').slice(0, 160))
@@ -967,6 +967,239 @@ const SENARYOLAR = {
       return bindirenler.length ? 'bindiren: ' + bindirenler.join(',') : 'ok'
     })
     denetle('oyun sahnesinde prova çubuğuna binen alt şerit yok', cakisma2 === 'ok', cakisma2)
+  },
+
+  // 29: oyun alanı oranı: Kale, Kule, Halat, Mahalle Kapışması, Orman sahnesinde oyun/harita alanı ekranın en az %60'ı;
+  // her öğrencinin üstünde en fazla bir enerji çubuğu. Prova çubuğu gizlenerek ölçülür. Rapor: denetim/<etiket>/alan-orani.md
+  async 29() {
+    const s = await sahneKur('29')
+    const OYUNLAR = [
+      ['Kale kuşatması', 'Kale'],
+      ['Kule yarışı', 'Kule'],
+      ['Halat çekme', 'Halat'],
+      ['Mahalle Kapışması', 'Kavga'],
+      ["Orman'dan eve dönüş", 'Orman'],
+    ]
+    const EKRANLAR = [[1366, 768], [1920, 1080]]
+    const SAYILAR = [30, 100]
+    const satirlar = []
+    for (const [w, h] of EKRANLAR) {
+      const p = await sayfaAc(w, h, { girisli: true })
+      await p.goto(`${BASE}#/panel`)
+      await p.getByRole('button', { name: /Demo \/ prova/ }).click({ timeout: 15000 })
+      await p.locator('[data-denetim="demo-secici"]').locator(`a[href*="${s.akis.id}"]`).click({ timeout: 15000 })
+      await p.getByRole('button', { name: /Oyunları izle/ }).click({ timeout: 15000 })
+      await p.locator('[data-denetim="prova-kapat"]').waitFor({ timeout: 10000 })
+      await p.getByRole('button', { name: /Prova denetimlerini aç|🧪 Prova/ }).first().click({ timeout: 15000 })
+      for (const n of SAYILAR) {
+        for (const [dugme, kisa] of OYUNLAR) {
+          // Çubuk açıkken sayı ve oyun seçilir, sonra çubuk gizlenip sahne tam boyutta ölçülür
+          if (!(await p.getByRole('button', { name: /Çubuğu gizle/ }).count())) await p.getByRole('button', { name: /Prova denetimlerini aç|🧪 Prova/ }).first().click({ timeout: 10000 }).catch(() => {})
+          await p.getByRole('button', { name: new RegExp('^' + n + '$') }).first().click({ timeout: 10000 })
+          await p.getByRole('button', { name: dugme }).first().click({ timeout: 15000 })
+          await bekle(5000)
+          await p.getByRole('button', { name: /Başlat/ }).first().click({ timeout: 15000 }).catch(() => {})
+          await bekle(9000)
+          await p.getByRole('button', { name: /Çubuğu gizle/ }).first().click({ timeout: 10000 }).catch(() => {})
+          await bekle(1200)
+          const o = await p.evaluate(() => {
+            const e = document.querySelector('[data-denetim="oyun-alani"]') ?? document.querySelector('[data-denetim="sahne"]')
+            const r = e ? e.getBoundingClientRect() : null
+            const kisiler = [...document.querySelectorAll('[data-oyuncu], [data-kadro-hucre]')]
+            const cubuklu = kisiler.filter((k) => k.querySelector('[data-denetim="enerji-cubugu"]'))
+            const cift = kisiler.filter((k) => k.querySelectorAll('[data-denetim="enerji-cubugu"]').length > 1).length
+            return { var: !!r, yuk: r ? Math.round(r.height) : 0, vh: window.innerHeight, kisi: kisiler.length, cubuklu: cubuklu.length, cift, kadro: !!document.querySelector('[data-denetim="kadro"]') }
+          })
+          const oran = o.var ? Math.round((100 * o.yuk) / o.vh) : 0
+          await p.screenshot({ path: join(CIKTI, `29-${kisa}-${w}-${n}.png`) })
+          satirlar.push({ w, h, n, kisa, oran, ...o })
+          denetle(`${kisa} ${w}x${h} ${n} oyuncu: oyun alanı >= %60`, oran >= 60, `%${oran} (${o.yuk}/${o.vh} px)`)
+          denetle(`${kisa} ${w}x${h} ${n} oyuncu: öğrenci başına en fazla bir enerji çubuğu`, o.cift === 0, `çift: ${o.cift}, çubuklu: ${o.cubuklu}/${o.kisi}`)
+        }
+      }
+    }
+    const md = [
+      '# Oyun alanı oranı',
+      '',
+      '`node scripts/ders-gunu-testi.mjs --senaryo 29`: hızlı provada her oyun 30 ve 100 sahte öğrenciyle, prova çubuğu gizli; oyun alanı (data-denetim="oyun-alani", yoksa sahnenin kendisi) yüksekliği ekran yüksekliğinin yüzdesi olarak ölçülür. Hedef: en az %60.',
+      '',
+      '| Oyun | Ekran | Oyuncu | Alan yüksekliği | Oran | Öğrenci | Çubuklu | Çift çubuk | Alt şerit |',
+      '|---|---|---|---|---|---|---|---|---|',
+      ...satirlar.map((r) => `| ${r.kisa} | ${r.w}x${r.h} | ${r.n} | ${r.yuk} px | %${r.oran} ${r.oran >= 60 ? '✓' : '✗'} | ${r.kisi} | ${r.cubuklu} | ${r.cift} | ${r.kadro ? 'var' : 'yok'} |`),
+      '',
+    ].join('\n')
+    mkdirSync(join(KOK, 'denetim', ETIKET), { recursive: true })
+    writeFileSync(join(KOK, 'denetim', ETIKET, 'alan-orani.md'), md)
+  },
+
+  // 30: 10 seçenekli sıralama (100 sanal öğrenci): matris her satır ve sütunda kişi sayısına eşit, 10 x 10 perdede taşmaz,
+  // telefonda 10 satır görünür, 11 elemanlı sıralama reddedilir. (0090 canlıda uygulanmış olmalı.)
+  async 30() {
+    const s = await sahneKur('30')
+    const secenekler = Array.from({ length: 10 }, (_, i) => ({ ad: `Seçenek ${i + 1}` }))
+    const [siralama] = tamam(
+      await hoca
+        .from('lesson_steps')
+        .insert([{ lesson_id: s.akis.id, sira: 10, tur: 'oylama', ayar: { soru: 'On sırala', mod: 'gorsel_siralama', secenekler } }])
+        .select('id, sira'),
+    )
+    await hoca.from('sessions').update({ aktif_adim: siralama.id, soru_durum: 'acik', soru_basladi: new Date().toISOString() }).eq('id', s.id)
+    const cihazlar = Array.from({ length: 100 }, (_, i) => `onbot-${i}-${Date.now()}`)
+    // 10 dönüşümlü sıralama, her biri 10 kişi: her seçenek her sıraya tam 10 kez konur
+    const dizi = (k) => Array.from({ length: 10 }, (_, i) => (i + k) % 10).join(',')
+    let kabul = 0
+    for (let i = 0; i < cihazlar.length; i += 10) {
+      const sonuc = await Promise.all(cihazlar.slice(i, i + 10).map((c, k) => anon.rpc('katki_gonder', { p_session: s.id, p_cihaz: c, p_metin: dizi((i + k) % 10), p_taraf: null })))
+      kabul += sonuc.filter((r) => r.data?.durum === 'tamam').length
+    }
+    denetle('100 sanal öğrencinin 10 seçenekli sıralaması kabul edilir', kabul === 100, `${kabul}/100`)
+    const on1 = (await anon.rpc('katki_gonder', { p_session: s.id, p_cihaz: 'onbot-gecersiz-1', p_metin: '0,1,2,3,4,5,6,7,8,9,10', p_taraf: null })).data
+    denetle('11 elemanlı sıralama reddedilir', on1?.hata === 'siralama_gecersiz', JSON.stringify(on1))
+    const tekrar = (await anon.rpc('katki_gonder', { p_session: s.id, p_cihaz: 'onbot-gecersiz-2', p_metin: '0,1,2,3,4,5,6,7,8,8', p_taraf: null })).data
+    denetle('tekrarlı 10 elemanlı sıralama reddedilir', tekrar?.hata === 'siralama_gecersiz', JSON.stringify(tekrar))
+    // Telefon: 10 satır, her ↑ ↓ düğmesi en az 44 px
+    const tel = await sayfaAc(390, 800)
+    const kod = await kodAl(s.id)
+    await tel.goto(`${BASE}#/katil?kod=${kod}`)
+    await tel.locator('#kimlik').fill('901', { timeout: 20000 })
+    await tel.getByRole('button', { name: 'Katıl', exact: true }).click()
+    const liste = tel.locator('[data-denetim="siralama-listesi"]')
+    denetle('telefonda 10 satırlık sıralama listesi görünür', (await gorunur(liste, 20000)) && (await liste.locator('li').count()) === 10)
+    const kutu = await liste.evaluate((ol) => ({ yuk: Math.round(ol.getBoundingClientRect().height), kucukDugme: [...ol.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).length, ornek: [...ol.querySelectorAll('button')].slice(0, 2).map((b) => { const r = b.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height) }).join(',') }))
+    denetle('telefonda 10 satır 600 px içinde ve düğmeler en az 44 px', kutu.yuk <= 600 && kutu.kucukDugme === 0, `${kutu.yuk}px, küçük düğme ${kutu.kucukDugme}, örnek ${kutu.ornek}`)
+    await tel.screenshot({ path: join(CIKTI, '30-siralama-telefon.png') })
+    const tasma = await tel.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    denetle('telefonda yatay taşma yok', tasma <= 0, `taşma ${tasma}`)
+    // Perde: sonuç matrisi
+    await hoca.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', s.id)
+    for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+      const perde = await sayfaAc(w, h, { girisli: true })
+      await perde.goto(`${BASE}#/sahne/${s.id}`)
+      await perde.waitForFunction(() => /100 kişi/.test(document.querySelector('[data-denetim="anket-sonucu"]')?.textContent ?? ''), null, { timeout: 30000 }).catch(() => {})
+      const m = await perde.evaluate(() => {
+        const t = document.querySelector('[data-denetim="anket-matris"]')
+        if (!t) return null
+        const satirlar = [...t.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].slice(1, -1).map((td) => Number(td.textContent)))
+        const kutu = t.getBoundingClientRect()
+        const sonuc = document.querySelector('[data-denetim="anket-sonucu"]').getBoundingClientRect()
+        return {
+          satir: satirlar.length,
+          sutun: satirlar[0]?.length ?? 0,
+          satirToplamlari: satirlar.map((r) => r.reduce((a, b) => a + b, 0)),
+          sutunToplamlari: satirlar[0]?.map((_, j) => satirlar.reduce((a, r) => a + r[j], 0)) ?? [],
+          sagTasma: Math.round(kutu.right - window.innerWidth),
+          altTasma: Math.round(sonuc.bottom - window.innerHeight),
+          genel: document.querySelectorAll('[data-denetim="genel-siralama"] span').length,
+        }
+      })
+      denetle(`${w}x${h}: 10 x 10 matris görünür`, !!m && m.satir === 10 && m.sutun === 10, JSON.stringify(m)?.slice(0, 120))
+      denetle(`${w}x${h}: her satır ve sütunun toplamı 100`, !!m && m.satirToplamlari.every((x) => x === 100) && m.sutunToplamlari.every((x) => x === 100))
+      denetle(`${w}x${h}: matris ve genel sıralama ekrana sığar`, !!m && m.sagTasma <= 0 && m.altTasma <= 0 && m.genel >= 10, `sağ ${m?.sagTasma}, alt ${m?.altTasma}, genel ${m?.genel}`)
+      await perde.screenshot({ path: join(CIKTI, `30-matris-${w}.png`) })
+    }
+  },
+
+  // 31: telefonda slayt varsayılan olarak resimle görünür (0091 canlıda uygulanmış olmalı): yazısız sunumda resim (tasarruf kapalı ve açık),
+  // yazılı sunumda resim, tasarrufta yazı, resim yüklenemezse yazı; bir ileri slayt önceden iner.
+  async 31() {
+    const s = await sahneKur('31')
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+    const sunum = async (ad, metinler, yukle) => {
+      const p = tamam(await hoca.from('presentations').insert({ subject_id: s.ders.subject_id, ad, sayfa_sayisi: metinler.length, metinler, gorseller_hazir: true }).select('id').single())
+      for (const no of yukle) {
+        const { error } = await hoca.storage.from('slayt-gorselleri').upload(`${s.ders.subject_id}/${p.id}/${no}`, png, { contentType: 'image/png', upsert: true })
+        if (error) throw error
+      }
+      return p.id
+    }
+    const yazisiz = await sunum('Yazısız sunum', ['', ''], [1, 2])
+    const yazili = await sunum('Yazılı sunum', ['Birinci başlık\nBirinci satır', 'İkinci başlık\nİkinci satır'], [1])
+    const adimlar = tamam(
+      await hoca
+        .from('lesson_steps')
+        .insert([
+          { lesson_id: s.akis.id, sira: 20, tur: 'slayt', presentation_id: yazisiz, sayfa_no: 1 },
+          { lesson_id: s.akis.id, sira: 21, tur: 'slayt', presentation_id: yazili, sayfa_no: 1 },
+          { lesson_id: s.akis.id, sira: 22, tur: 'slayt', presentation_id: yazili, sayfa_no: 2 },
+        ])
+        .select('id, sira'),
+    ).sort((a, b) => a.sira - b.sira)
+    const git = (a) => hoca.from('sessions').update({ aktif_adim: a.id, soru_durum: null }).eq('id', s.id)
+    await git(adimlar[0])
+    const kod = await kodAl(s.id)
+    const tel = await sayfaAc(390, 800)
+    const istekler = []
+    tel.on('request', (r) => {
+      if (r.url().includes('slayt-gorselleri')) istekler.push(r.url())
+    })
+    await tel.goto(`${BASE}#/katil?kod=${kod}`)
+    await tel.locator('#kimlik').fill('901', { timeout: 20000 })
+    await tel.getByRole('button', { name: 'Katıl', exact: true }).click()
+    const resim = tel.locator('img[alt^="Slayt"]')
+    denetle('yazısız sunumda resim görünür (tasarruf kapalı)', await gorunur(resim, 25000))
+    let onceden = false
+    for (let i = 0; i < 20 && !onceden; i++) {
+      onceden = istekler.some((u) => u.endsWith(`/${yazisiz}/2`))
+      if (!onceden) await bekle(500)
+    }
+    denetle('bir ileri slayt önceden iner', onceden, `${istekler.length} istek`)
+    await tel.screenshot({ path: join(CIKTI, '31-yazisiz-resim.png') })
+    await tel.getByRole('switch', { name: 'Veri tasarrufu' }).click()
+    denetle('yazısız sunumda tasarruf açıkken de resim iner ve not çıkar', (await gorunur(resim, 10000)) && (await gorunur(tel.locator('[data-denetim="yazi-yok-notu"]'), 5000)))
+    await tel.getByRole('switch', { name: 'Veri tasarrufu' }).click()
+    await git(adimlar[1])
+    denetle('yazılı sunumda varsayılan resim görünür', await gorunur(resim, 25000))
+    await tel.getByRole('button', { name: 'Yazıyı göster' }).click()
+    denetle('"Yazıyı göster" metni açar', await gorunur(tel.getByText('Birinci satır'), 5000))
+    await git(adimlar[2])
+    await tel.waitForFunction(() => /İkinci/.test(document.body.innerText) || !!document.querySelector('img[alt="Slayt 2"]'), null, { timeout: 25000 }).catch(() => {})
+    denetle('resmi olmayan ikinci sayfada yazı görünür (resim yüklenemedi)', await gorunur(tel.getByText('İkinci satır'), 20000))
+    await tel.screenshot({ path: join(CIKTI, '31-resim-yuklenemedi.png') })
+    await git(adimlar[1])
+    await gorunur(resim, 25000)
+    await tel.getByRole('switch', { name: 'Veri tasarrufu' }).click()
+    denetle('yazılı sunumda tasarruf açıkken yazı görünür, resim yok', (await gorunur(tel.getByText('Birinci satır'), 10000)) && (await resim.count()) === 0)
+    await tel.screenshot({ path: join(CIKTI, '31-tasarruf-yazi.png') })
+    await tel.evaluate(() => localStorage.removeItem('amfi_veri_tasarrufu'))
+    await hoca.storage.from('slayt-gorselleri').remove([1, 2].map((n) => `${s.ders.subject_id}/${yazisiz}/${n}`).concat([`${s.ders.subject_id}/${yazili}/1`]))
+  },
+
+  // 32: ⋯ menüsü seçimden, dışarı tıklamadan ve Esc'den sonra kapanır; alt öğrenci şeridi anahtarı tercihi saklar
+  async 32() {
+    const s = await sahneKur('32')
+    // Sahne araç çubuğu bilgisayar ve tablet içindir (telefonda hoca Kumanda'yı kullanır); 390 genişlikte çubuk yana kayar, o yüzden 768 denenir
+    for (const [w, h] of [[1366, 768], [768, 1024]]) {
+      const p = await sayfaAc(w, h, { girisli: true })
+      await p.goto(`${BASE}#/sahne/${s.id}`)
+      const ozet = p.locator('summary', { hasText: '⋯' }).first()
+      const acikMi = () => ozet.evaluate((e) => e.parentElement.open)
+      await ozet.waitFor({ timeout: 25000 })
+      await ozet.click()
+      denetle(`${w}: menü açılır`, await acikMi())
+      await p.getByRole('button', { name: /Ses efektleri/ }).click()
+      denetle(`${w}: bir seçenek tıklanınca menü kapanır`, !(await acikMi()))
+      await ozet.click()
+      await p.mouse.click(Math.floor(w / 2), Math.floor(h / 2))
+      denetle(`${w}: dışarı tıklanınca menü kapanır`, !(await acikMi()))
+      await ozet.click()
+      await p.keyboard.press('Escape')
+      denetle(`${w}: Esc ile menü kapanır`, !(await acikMi()))
+      await ozet.click()
+      // Ok tuşları sahnede adım değiştirir (sunum kumandası için kaydırıcı yazı alanı sayılmaz); kaydırıcı fareyle ayarlanır
+      await p.locator('input[aria-label="Ses düzeyi"]').fill('45')
+      await bekle(400)
+      denetle(`${w}: ses kaydırıcısı kullanılırken menü açık kalır`, await acikMi())
+      if (w === 1366) {
+        const dugme = p.locator('[data-denetim="alt-serit-anahtari"]')
+        const once = await dugme.innerText()
+        await dugme.click()
+        await ozet.click()
+        const sonra = await p.locator('[data-denetim="alt-serit-anahtari"]').innerText()
+        denetle('alt öğrenci şeridi anahtarı değişir ve tercih saklanır', once !== sonra && (await p.evaluate(() => localStorage.getItem('amfi_alt_serit'))) !== null, `${once} → ${sonra}`)
+        await p.evaluate(() => localStorage.removeItem('amfi_alt_serit'))
+      }
+      await p.screenshot({ path: join(CIKTI, `32-menu-${w}.png`) })
+    }
   },
 
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)

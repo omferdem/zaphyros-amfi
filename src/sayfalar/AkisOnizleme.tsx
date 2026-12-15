@@ -387,7 +387,7 @@ function TelefonIcerigi({ adim, soru, metin, belge }: { adim: Adim; soru: Soru |
             </div>
           </details>
         )}
-        <p className="text-[11px] text-slate-400">Telefon modunda slayt resmi böyle görünür; modu kapalıysa öğrenci yalnızca metni görür ve perdeye bakar.</p>
+        <p className="text-[11px] text-slate-400">Öğrencinin telefonunda slayt resmi böyle görünür. Veri tasarrufunu açan öğrenci resim yerine yazıyı görür; slaytın yazısı yoksa resim yine iner.</p>
       </div>
     )
   }

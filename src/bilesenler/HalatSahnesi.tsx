@@ -10,6 +10,7 @@ import { CamurSicrama, HavaiFisek } from './FinalEfekti'
 import { useSahne } from '../lib/katmanlar'
 import { TakimAmblemi } from './UiGorsel'
 import KimlikRozeti from './KimlikRozeti'
+import EnerjiCubugu from './EnerjiCubugu'
 
 export interface HalatSahneDurumu {
   /** -1 (1. takım kazandı) ile +1 (2. takım kazandı) */
@@ -115,6 +116,7 @@ export function HalatSahnesi({ h, oyuncular, zorlaniyor, kucult }: { h: HalatSah
                 </span>
               )}
               <span className="relative block w-full">
+                <EnerjiCubugu enerji={k.enerji} genislik="80%" yukseklik={5} />
                 <Gorsel ad={`ogrenci-${adIndeksi(k.ad, 8)}.webp`} poz={h.kazanan ? (h.kazanan === k.takim ? 'sevin' : 'dus') : 'cek'} emoji="🧑" className="w-full aspect-square" emojiClass="text-4xl" />
                 <KimlikRozeti ad={k.ad} />
               </span>

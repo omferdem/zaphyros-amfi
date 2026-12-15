@@ -204,6 +204,7 @@ export function OrmanSahnesi({ d, kucult }: { d: OrmanSonucu; kucult: () => void
       {/* Harita, başlık ve alt kontrol şeridinden kalan yere sığar: genişliği o alanın yüksekliğine göre sınırlanır */}
       <div className="flex-1 min-h-0 flex items-center justify-center" style={{ containerType: 'size' }}>
         <div
+          data-denetim="oyun-alani"
           className="relative overflow-hidden rounded-3xl border border-white/10"
           style={{ aspectRatio: '100 / 60', width: 'min(100cqw, calc(100cqh * 100 / 60))', containerType: 'inline-size' }}
         >

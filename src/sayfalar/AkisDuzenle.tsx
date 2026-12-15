@@ -1,9 +1,10 @@
-import { otomatikSecenekler, secenekleriOku } from '../lib/anket'
+import { EN_AZ_SECENEK, EN_COK_SECENEK, otomatikSecenekler, secenekleriOku } from '../lib/anket'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Adim, AdimAyari, Akis, Soru, Sunum } from '../lib/tipler'
 import { videoAdresi } from '../lib/video'
+import { sunumYazisiz } from '../lib/slaytYolu'
 import { adimlarEkle, adimlariGetir, akislariGetir, akisGetir, akisSirala, sorulariAkisaYerlestir, sorulariGetir, sunumYukle, sunumlariGetir } from '../lib/akis'
 import { adimSirasi, konumuCoz } from '../lib/paket'
 import SoruPaketiEkle from '../bilesenler/SoruPaketiEkle'
@@ -143,6 +144,7 @@ export default function AkisDuzenle() {
       if (pdfler.length === 0) return
     }
     let eklenen = 0
+    const yazisizlar: string[] = []
     // Adım sırası birbirini ezmesin diye dosyalar ada göre sıralanıp sırayla işlenir
     const sirali = [...pdfler].sort((x, y) => x.name.localeCompare(y.name, 'tr', { numeric: true }))
     for (const [i, dosya] of sirali.entries()) {
@@ -159,11 +161,17 @@ export default function AkisDuzenle() {
           Array.from({ length: sunum.sayfa_sayisi }, (_, k) => ({ tur: 'slayt' as const, presentation_id: sunum.id, sayfa_no: k + 1 })),
         )
         eklenen++
+        if (sunumYazisiz(sunum.metinler)) yazisizlar.push(sunum.ad)
       } catch {
         setHata(`"${dosya.name}" yüklenemedi. Dosyanın bozuk olmadığından ve internet bağlantından emin ol.`)
       }
     }
-    if (eklenen > 0) setBilgi(`${eklenen} sunum yüklendi ve slaytları akışa eklendi.`)
+    if (eklenen > 0) {
+      setBilgi(
+        `${eklenen} sunum yüklendi ve slaytları akışa eklendi.` +
+          (yazisizlar.length ? ` Bu PDF'te seçilebilir yazı yok (${yazisizlar.join(', ')}); öğrenciler telefonda slayt resmini görecek.` : ''),
+      )
+    }
     setYukleme(null)
     yukle()
   }
@@ -556,8 +564,8 @@ export default function AkisDuzenle() {
                   ['bulut', '☁️', 'Kelime bulutu', 'Tek kelimelik cevaplar; çok yazılan büyür'],
                   ['firtina', '💡', 'Beyin fırtınası', 'Kısa cümlelik fikirler (en çok 3), perdede kartlar'],
                   ['oylama', '😈', 'Şeytanın avukatı', 'İki taraflı oylama; isteyen gerekçe yazar'],
-                  ['gsecim', '📊', 'Anket (A, B, C…)', 'Seçenek sayısını sen belirlersin (2-6); kaç kişi hangisini seçti yüzde olarak çıkar'],
-                  ['gsiralama', '🔢', 'Sıralama (matrisli)', 'Önceki slayttaki 1-6 numaralı resimleri öğrenci sıralar; kaç kişi hangi sıraya koydu matrisi çıkar'],
+                  ['gsecim', '📊', 'Anket (A, B, C…)', 'Seçenek sayısını sen belirlersin (2-10); kaç kişi hangisini seçti yüzde olarak çıkar'],
+                  ['gsiralama', '🔢', 'Sıralama (matrisli)', 'Önceki slayttaki 1-10 numaralı resimleri öğrenci sıralar; kaç kişi hangi sıraya koydu matrisi çıkar'],
                   ['video', '🎬', 'Video', 'Perdede ve telefonda oynatılır'],
                   ['metin', '📝', 'Metin kartı', 'İstediğini yazarsın (not, tanım, ayet/metin, ödev); perdede büyük, telefonda okunur görünür'],
                   ['foto', '🖼️', 'Fotoğraf', 'Bilgisayardan ya da telefondan yüklenir; perdede büyük gösterilir'],
@@ -660,7 +668,7 @@ export default function AkisDuzenle() {
                   <label className="text-sm text-slate-300 flex flex-wrap items-center gap-2">
                     Seçenek sayısı
                     <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={secenekSayisi} onChange={(e) => setSecenekSayisi(Number(e.target.value))} disabled={!!secenekMetni.trim()}>
-                      {[2, 3, 4, 5, 6].map((n) => (
+                      {Array.from({ length: EN_COK_SECENEK - EN_AZ_SECENEK + 1 }, (_, i) => EN_AZ_SECENEK + i).map((n) => (
                         <option key={n} value={n}>
                           {n}
                         </option>
@@ -670,10 +678,15 @@ export default function AkisDuzenle() {
                       {etkinlikTuru === 'gsiralama' ? 'Seçenekler 1, 2, 3… diye numaralanır. Resimleri önceki bir slayta yan yana koy; perdede o slayt görünür.' : 'Seçenekler A, B, C… diye adlanır.'}
                     </span>
                   </label>
+                  {etkinlikTuru === 'gsiralama' && (
+                    <p className="text-xs text-amber-200" data-denetim="siralama-uyarisi">
+                      Resimlerinde 1'den başlayarak seçenek sayısı kadar numara olduğundan emin ol; sistem resme numara basmaz, öğrenciler bu numaraları sıralar.
+                    </p>
+                  )}
                   <textarea
                     className="giris-kutusu text-sm"
                     rows={3}
-                    placeholder={'İstersen seçeneklere kendi adını ver (her satır bir seçenek, 2-6). Boş bırakırsan yukarıdaki sayı kadar otomatik adlanır.'}
+                    placeholder={'İstersen seçeneklere kendi adını ver (her satır bir seçenek, 2-10). Boş bırakırsan yukarıdaki sayı kadar otomatik adlanır.'}
                     value={secenekMetni}
                     onChange={(e) => setSecenekMetni(e.target.value)}
                     data-denetim="anket-secenekleri-metin"

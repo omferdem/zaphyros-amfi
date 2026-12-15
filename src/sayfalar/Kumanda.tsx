@@ -510,8 +510,8 @@ export default function Kumanda() {
           <p className="text-sm font-semibold">Telefon modu</p>
           <p className="text-xs text-slate-400">
             {durum.telefon_modu
-              ? 'Açık: perdedeki slayt öğrencilerin telefonunda görünür.'
-              : 'Kapalı: öğrenciler perdeye bakar, telefonlarında yalnızca slaytın metni görünür.'}
+              ? 'Açık: projeksiyon yok sayılır; öğrenciler kumandadaki kodla girer, soru sonuçları telefonlarında da görünür.'
+              : 'Kapalı: projeksiyon var; öğrenciler karekodla girer. Slayt her iki durumda da telefonda resimle görünür.'}
           </p>
         </div>
         <button className="ikincil-buton" disabled={mesgul} onClick={() => komut(durum.telefon_modu ? 'telefon_kapat' : 'telefon_ac')}>

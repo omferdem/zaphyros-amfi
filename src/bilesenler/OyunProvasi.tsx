@@ -9,7 +9,7 @@ import { kisaAdres } from '../lib/adres'
 const TOPLAM = 20
 const OYUNLAR_LISTESI: OyunAnahtari[] = ['orman', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan', 'kavga']
 
-const OYUNCU_SAYILARI = [5, 20, 40, 60, 100]
+const OYUNCU_SAYILARI = [5, 20, 30, 40, 60, 100]
 const BASARILAR = [0.3, 0.6, 0.9]
 
 /**

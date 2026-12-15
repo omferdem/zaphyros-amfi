@@ -10,6 +10,7 @@ import SunumSayfalari from '../bilesenler/SunumSayfalari'
 import TopluAkis from '../bilesenler/TopluAkis'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { onayla } from '../lib/pencere'
+import { sunumYazisiz } from '../lib/slaytYolu'
 
 /** Ders sayfasındaki "Ders akışları" sekmesi: akışlar ve dersin sunum kitaplığı. */
 export default function DersAkislari({ ders }: { ders: Ders }) {
@@ -232,10 +233,15 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
                   {acikSunum === s.id ? '▾' : '▸'} {s.ad}
                 </button>
                 <span className="text-xs text-slate-400">{s.sayfa_sayisi} sayfa</span>
+                {sunumYazisiz(s.metinler) && (
+                  <span className="text-xs rounded-full bg-amber-400/15 text-amber-200 px-2 py-0.5" data-denetim="yazisiz-rozeti" title="Bu PDF'te seçilebilir yazı yok; öğrenciler telefonda slayt resmini görecek.">
+                    yazısız
+                  </span>
+                )}
                 {isleniyor?.id === s.id ? (
                   <span className="text-xs text-indigo-300">{isleniyor.metin}</span>
                 ) : s.gorseller_hazir ? (
-                  <span className="text-xs text-emerald-300" title="Telefon modunda öğrencilerin telefonunda görünür">
+                  <span className="text-xs text-emerald-300" title="Slayt resmi öğrencilerin telefonunda görünür">
                     telefon görselleri hazır
                   </span>
                 ) : (

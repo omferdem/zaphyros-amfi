@@ -141,11 +141,11 @@ PPTX'i tarayıcıda birebir çizmek güvenilir değil. Hoca sunumu **PDF olarak*
 
 ## Telefon modu
 
-`sessions.telefon_modu` açıkken ders projeksiyonsuz yürütülür: hoca telefonundaki kumandadan yönetir, perdedeki slayt öğrencilerin telefonunda görünür.
+`sessions.telefon_modu` açıkken ders projeksiyonsuz yürütülür: hoca telefonundaki kumandadan yönetir. Perdedeki slayt öğrencilerin telefonunda telefon modundan bağımsız olarak varsayılan resimle görünür (0091, v0.128.0); veri tasarrufunu açan öğrenci yazıyı görür, yazısı olmayan slaytta resim yine iner.
 
 - Sayfa görselleri `slayt-gorselleri` kovasında (özel), `<içerik id>/<sunum id>/<sayfa no>` yolunda durur. Sunum yüklenirken tarayıcıda üretilir (en uzun kenar 900 piksel, WebP); `presentations.gorseller_hazir` hazır olduğunu söyler.
-- Öğrenci (anon) bir görseli yalnızca depo kuralı izin verirse okur: `gorsel_gorunur(yol)` telefon modundaki açık bir oturumda o an PERDEDEKİ adımın sunumu ve sayfasıysa doğru döner. Sıradaki slayt önceden indirilemez, ders bitince erişim kapanır. Hoca kendi içeriğinin bütün görsellerini okur ve yazar.
-- `ders_durumu()` telefon modunda perdedeki slaytın görsel yolunu (`gorsel`) da verir; yayınlanan durum bu alanı da taşır. Görseli hazır olmayan sunumda yol boştur, öğrenci metni görür.
+- Öğrenci (anon) bir görseli yalnızca depo kuralı izin verirse okur: `gorsel_gorunur(yol)` açık bir oturumda o an PERDEDEKİ adımın sunumu ve sayfası ya da aynı sunumun SONRAKİ sayfasıysa doğru döner (istemci bir ileri slaytı önceden indirir; tüm sunum değil). Ders bitince erişim kapanır. Hoca kendi içeriğinin bütün görsellerini okur ve yazar. Görseller webp ve ortalama 38 KB; istemci önbelleği (en çok 24 görsel) aynı slaytı yeniden indirmez.
+- `ders_durumu()` perdedeki slaytın görsel yolunu (`gorsel`) her durumda verir; yayınlanan durum bu alanı da taşır. Görseli hazır olmayan sunumda yol boştur, öğrenci metni görür.
 - Telefon modunda perde olmadığı için soru sonucunda ilk 5 `benim_sonucum()` ile öğrenci telefonuna da gelir.
 - Kumanda `telefon_ac` ve `telefon_kapat` komutlarıyla modu dersin içinde değiştirir.
 

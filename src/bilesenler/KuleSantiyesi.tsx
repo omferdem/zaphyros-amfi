@@ -177,7 +177,7 @@ export function KuleSantiyesi({ d, kucult, uyeler = {} }: { d: KuleDurumu; kucul
         </button>
       </div>
 
-      <div ref={sahneRef} className="relative flex-1 min-h-0 rounded-3xl overflow-hidden border border-white/10" style={{ containerType: 'size', ...arkaPlan('arka-kule.webp') }}>
+      <div ref={sahneRef} data-denetim="oyun-alani" className="relative flex-1 min-h-0 rounded-3xl overflow-hidden border border-white/10" style={{ containerType: 'size', ...arkaPlan('arka-kule.webp') }}>
         <div ref={gokRef} className="absolute inset-0 pointer-events-none" aria-hidden />
         {/* hedef çizgisi */}
         <div className="absolute inset-x-4 border-t-2 border-dashed border-amber-300/40 pointer-events-none z-10" style={{ top: `${100 - (ZEMIN + d.hedef * BH + 20 - kayma)}cqh`, transition: 'top 1.8s' }} aria-hidden>

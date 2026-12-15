@@ -1,6 +1,6 @@
 -- ZAPEDU kurulum SQL'i (bu dosya otomatik üretilir, elle düzenleme; kaynağı supabase/migrations)
 -- Yeni bir Supabase projesinde SQL Editor'e bu dosyanın tamamını yapıştırıp bir kez çalıştır.
--- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql, 0059_gec_gelen_ve_kayip.sql, 0060_keskin_nisanci.sql, 0061_mahalle_kapismasi.sql, 0062_bitis_nedeni.sql, 0063_rozetler.sql, 0064_beceri_gunlugu.sql, 0065_oyuncu_anahtari_prova.sql, 0066_oyun_kurali.sql, 0067_puan_anahtari_prova_adimi.sql, 0068_durum_onbellek.sql, 0069_sure_ayari.sql, 0070_sure_ezme.sql, 0071_nisan_zorluk.sql, 0072_kale_kusatma.sql, 0073_beceri_atislari.sql, 0074_beceri_sunucu_hesabi.sql, 0075_yayin_temizligi.sql, 0076_yabanci_anahtar_indeksleri.sql, 0077_zombi_becerisi.sql, 0078_ejderha_zorluk.sql, 0079_otomatik_atis_dagilimi.sql, 0080_ejderha_rotalari.sql, 0081_roket_zorlugu.sql, 0082_roket_sprint_hiz.sql, 0083_oyuna_donus.sql, 0084_duraklatma.sql, 0085_duraklatma_atis_penceresi.sql, 0086_dart_farki.sql, 0087_sube_sirasi.sql, 0088_gorselli_anket.sql, 0089_sahne_notu.sql
+-- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql, 0059_gec_gelen_ve_kayip.sql, 0060_keskin_nisanci.sql, 0061_mahalle_kapismasi.sql, 0062_bitis_nedeni.sql, 0063_rozetler.sql, 0064_beceri_gunlugu.sql, 0065_oyuncu_anahtari_prova.sql, 0066_oyun_kurali.sql, 0067_puan_anahtari_prova_adimi.sql, 0068_durum_onbellek.sql, 0069_sure_ayari.sql, 0070_sure_ezme.sql, 0071_nisan_zorluk.sql, 0072_kale_kusatma.sql, 0073_beceri_atislari.sql, 0074_beceri_sunucu_hesabi.sql, 0075_yayin_temizligi.sql, 0076_yabanci_anahtar_indeksleri.sql, 0077_zombi_becerisi.sql, 0078_ejderha_zorluk.sql, 0079_otomatik_atis_dagilimi.sql, 0080_ejderha_rotalari.sql, 0081_roket_zorlugu.sql, 0082_roket_sprint_hiz.sql, 0083_oyuna_donus.sql, 0084_duraklatma.sql, 0085_duraklatma_atis_penceresi.sql, 0086_dart_farki.sql, 0087_sube_sirasi.sql, 0088_gorselli_anket.sql, 0089_sahne_notu.sql, 0090_anket_on_secenek.sql, 0091_slayt_gorseli_varsayilan.sql
 
 -- ===========================================================================
 -- 0001_saglik.sql
@@ -12703,3 +12703,199 @@ alter table public.contributions add constraint contributions_taraf_check check 
 alter table public.sessions
   add column sahne_notu jsonb not null default '{}'::jsonb
   check (jsonb_typeof(sahne_notu) = 'object' and pg_column_size(sahne_notu) <= 4096);
+
+-- ===========================================================================
+-- 0090_anket_on_secenek.sql
+-- ===========================================================================
+
+-- 0090: anket ve sıralama en çok 10 seçenek (eskiden 6). Şema aynı kalır; yalnız katki_gonder'in sınırları ve contributions.taraf kısıtı genişler:
+--   * seçenek sayısı 2-10 (lesson_steps.ayar.secenekler), sıralamada metin "9,0,3,..." en çok 10 rakam, her seçenek tam bir kez;
+--   * contributions.taraf 0-9 (seçimde seçenek numarası).
+-- ozel.anket_sonucu ve ozel.etkinlik seçenek sayısına göre zaten değişkendir (generate_series(0, n-1)), onlara dokunulmaz.
+
+create or replace function public.katki_gonder(p_session uuid, p_cihaz text, p_metin text, p_taraf integer default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  r        record;
+  v_kisi   text;
+  v_metin  text := regexp_replace(btrim(coalesce(p_metin, '')), '\s+', ' ', 'g');
+  v_sayi   integer;
+  v_en     integer;
+  v_hak    integer;
+  v_taraf  integer := p_taraf;
+begin
+  if p_cihaz is null or p_cihaz !~ '^[0-9A-Za-z-]{8,64}$' then
+    return jsonb_build_object('hata', 'cihaz_gecersiz');
+  end if;
+
+  select s.aktif_adim, s.soru_durum, s.soru_basladi, s.sure_ezme, s.bitti, st.tur, st.ayar ->> 'mod' as mod,
+         case when jsonb_typeof(st.ayar -> 'secenekler') = 'array' then jsonb_array_length(st.ayar -> 'secenekler') else 0 end as n,
+         case when (st.ayar ->> 'sure_sn') ~ '^[0-9]{1,3}$' and (st.ayar ->> 'sure_sn')::int between 5 and 600
+              then (st.ayar ->> 'sure_sn')::int end as sure
+    into r
+  from public.sessions s
+  join public.lesson_steps st on st.id = s.aktif_adim and st.tur in ('fikir', 'oylama')
+  where s.id = p_session;
+
+  if not found then
+    return jsonb_build_object('hata', 'etkinlik_yok');
+  end if;
+  if r.bitti is not null or r.soru_durum is distinct from 'acik' then
+    return jsonb_build_object('hata', 'kapali');
+  end if;
+  if r.sure is not null and r.soru_basladi is not null
+     and clock_timestamp() > r.soru_basladi + make_interval(secs => coalesce(r.sure_ezme, r.sure)) + interval '1.5 seconds' then
+    return jsonb_build_object('hata', 'sure_bitti');
+  end if;
+
+  if exists (select 1 from public.sessions d where d.id = p_session and d.duraklatildi is not null) then return jsonb_build_object('hata', 'duraklatildi'); end if;
+  v_kisi := ozel.katki_kisi(p_session, p_cihaz);
+  perform pg_advisory_xact_lock(hashtext(v_kisi));
+
+  if (select count(*) from public.contributions k where k.session_id = p_session and k.step_id = r.aktif_adim) >= 2000 then
+    return jsonb_build_object('hata', 'dolu');
+  end if;
+
+  if r.tur = 'fikir' then
+    v_en := case r.mod when 'acik' then 300 when 'firtina' then 120 else 40 end;
+    v_hak := case r.mod when 'acik' then 1 else 3 end;
+    if length(v_metin) < 2 then
+      return jsonb_build_object('hata', 'metin_kisa');
+    end if;
+    if length(v_metin) > v_en then
+      return jsonb_build_object('hata', 'metin_uzun');
+    end if;
+    select count(*) into v_sayi from public.contributions k
+    where k.session_id = p_session and k.step_id = r.aktif_adim and k.kisi = v_kisi;
+    if v_sayi >= v_hak then
+      return jsonb_build_object('hata', 'sinir');
+    end if;
+    if exists (
+      select 1 from public.contributions k
+      where k.session_id = p_session and k.step_id = r.aktif_adim and k.kisi = v_kisi and lower(k.metin) = lower(v_metin)
+    ) then
+      return jsonb_build_object('hata', 'ayni');
+    end if;
+    insert into public.contributions (session_id, step_id, kisi, metin) values (p_session, r.aktif_adim, v_kisi, v_metin);
+    return jsonb_build_object('durum', 'tamam', 'kalan', v_hak - 1 - v_sayi);
+  end if;
+
+  if r.mod = 'gorsel_siralama' and r.n between 2 and 10 then
+    -- metin "2,0,1": her seçenek numarası bir kez geçmeli
+    if v_metin !~ '^[0-9](,[0-9]){1,9}$' or (
+         select count(distinct x::integer) <> r.n or max(x::integer) <> r.n - 1 or count(*) <> r.n
+         from regexp_split_to_table(v_metin, ',') as x) then
+      return jsonb_build_object('hata', 'siralama_gecersiz');
+    end if;
+    v_taraf := 0;
+  elsif r.mod = 'gorsel_secim' and r.n between 2 and 10 then
+    if v_taraf is null or v_taraf < 0 or v_taraf >= r.n then
+      return jsonb_build_object('hata', 'taraf_gecersiz');
+    end if;
+  elsif v_taraf is null or v_taraf not in (0, 1) then
+    return jsonb_build_object('hata', 'taraf_gecersiz');
+  end if;
+  if length(v_metin) > 200 then
+    return jsonb_build_object('hata', 'metin_uzun');
+  end if;
+  insert into public.contributions as k (session_id, step_id, kisi, taraf, metin)
+  values (p_session, r.aktif_adim, v_kisi, v_taraf, v_metin)
+  on conflict (session_id, step_id, kisi) where taraf is not null
+  do update set taraf = excluded.taraf,
+                gizli = k.gizli and k.metin = excluded.metin,
+                metin = excluded.metin,
+                zaman = now();
+  return jsonb_build_object('durum', 'tamam', 'kalan', 0);
+end;
+$$;
+
+-- Seçenek numarası 0-9 olabilsin (0088'de 0-5 idi)
+alter table public.contributions drop constraint contributions_taraf_check;
+alter table public.contributions add constraint contributions_taraf_check check (taraf between 0 and 9);
+
+-- ===========================================================================
+-- 0091_slayt_gorseli_varsayilan.sql
+-- ===========================================================================
+
+-- 0091: slayt görseli varsayılan olarak öğrencinin telefonuna gider (telefon modu ön koşul değil).
+--
+-- Hoca kararı (15 Aralık 2026): öğrenci telefonunda slayt varsayılan olarak resim gösterilir. 0033 (14 Kasım) görseli yalnız telefon modunda
+-- tutuyordu; depo trafiği (ücretsiz plan, ayda 5 GB) için bkz. CHANGELOG v0.128.0: görseller webp ve ortalama 38 KB, istemci önbelleği
+-- aynı slaytı yeniden indirmez, veri tasarrufu anahtarı yazı gösterir.
+--   * ozel.adim_statik: 'gorsel' yolu telefon modundan bağımsız (görseller hazırsa).
+--   * gorsel_gorunur (depo okuma kuralı): açık dersin perdedeki slaytı ve aynı sunumun SONRAKİ sayfası okunabilir (istemci bir ileri slaytı
+--     önceden indirir). Biten derste, başka sunumda, görseli hazır olmayan sunumda hiçbir şey okunmaz.
+--   * Açık oturumlarda slayt adımının önbelleği yenilenir (eski önbellekte görsel yolu yok).
+
+-- Adımın değişmeyen kısmı. Alt çizgili anahtarlar telefona gönderilmez.
+create or replace function ozel.adim_statik(p_session uuid, p_lesson uuid, p_adim uuid, p_telefon boolean)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+      'id', a.id,
+      'tur', a.tur,
+      'sira', a.no,
+      'toplam', a.toplam,
+      'final_turu', (a.tur_id is not null and a.toplam >= 6 and a.no > a.toplam - 3),
+      'sunum', p.ad,
+      'sayfa_no', a.sayfa_no,
+      'sayfa_sayisi', p.sayfa_sayisi,
+      'metin', case when a.tur = 'slayt' then p.metinler ->> (a.sayfa_no - 1) end,
+      'gorsel', case when a.tur = 'slayt' and p.gorseller_hazir
+        then p.subject_id::text || '/' || p.id::text || '/' || a.sayfa_no::text end,
+      '_telefon', p_telefon
+    ) || case when a.tur = 'soru' then (
+      select jsonb_build_object(
+        'soru', q.soru,
+        'secenekler', to_jsonb(x.l),
+        'sure_sn', q.sure_sn,
+        '_dogru', array_position(x.l, q.dogru) - 1
+      )
+      from public.questions q, lateral (select ozel.secenekler(p_session, q.id) as l) x
+      where q.id = a.question_id
+    ) else '{}'::jsonb end
+  from (
+    select st.*, row_number() over (order by st.sira, st.id) as no, count(*) over () as toplam
+    from public.lesson_steps st
+    where st.lesson_id = p_lesson
+      -- Oyun turlarında sıra ve toplam yalnızca etkin turun adımlarını sayar (eski turların adımları saymaz)
+      and st.tur_id is not distinct from (select x.tur_id from public.lesson_steps x where x.id = p_adim)
+  ) a
+  left join public.presentations p on p.id = a.presentation_id
+  where a.id = p_adim;
+$$;
+
+create or replace function public.gorsel_gorunur(p_yol text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.sessions s
+    join public.lesson_steps st on st.id = s.aktif_adim and st.tur = 'slayt'
+    join public.presentations p on p.id = st.presentation_id
+    where s.bitti is null
+      and p.gorseller_hazir
+      and split_part(p_yol, '/', 1) = p.subject_id::text
+      and split_part(p_yol, '/', 2) = p.id::text
+      and split_part(p_yol, '/', 3) ~ '^[0-9]{1,4}$'
+      and split_part(p_yol, '/', 3)::integer in (st.sayfa_no, st.sayfa_no + 1)
+      and split_part(p_yol, '/', 3)::integer <= coalesce(p.sayfa_sayisi, st.sayfa_no)
+  );
+$$;
+
+-- Açık oturumlarda slayt adımının önbelleği yeni biçimle yazılır
+update public.sessions s
+   set adim_onbellek = ozel.adim_statik(s.id, s.lesson_id, s.aktif_adim, s.telefon_modu)
+ where s.bitti is null and s.aktif_adim is not null and s.adim_onbellek ->> 'tur' = 'slayt';

@@ -190,7 +190,6 @@ export function oyunSahnesiUret({
     return (
       <>
         <KuleSahnesi d={d} kucult={kapat} uyeler={Object.fromEntries(kadro.takimlar.map((t) => [t.takim, t.uyeler]))} />
-        {kadroGoster && <KadroSeridi veri={kadro} puanlar={[]} />}
       </>
     )
   }
@@ -230,7 +229,6 @@ export function oyunSahnesiUret({
     return (
       <>
         <KaleHaritaSahnesi d={d} takimSayisi={ts} kucult={kapat} askerler={kadro.oyuncular} />
-        {kadroGoster && <KadroSeridi veri={kadro} puanlar={[]} />}
       </>
     )
   }

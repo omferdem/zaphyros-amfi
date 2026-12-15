@@ -55,7 +55,9 @@ end $$;
 set request.jwt.claims = '{"sub":"62222222-2222-2222-2222-222222222222","email":"yabanci6@ornek.com"}';
 do $$
 begin
-  assert (select count(*) from storage.objects where bucket_id = 'slayt-gorselleri') = 0, 'HATA: yabanci gorselleri goruyor';
+  -- Açık dersin perdedeki ve sonraki sayfası herkese okunur (0091: telefon modu ön koşul değil); başkasının öteki görselleri okunmaz
+  assert (select count(*) from storage.objects where bucket_id = 'slayt-gorselleri') = 2, 'HATA: yabanci perdedeki ve sonraki disinda gorsel goruyor';
+  assert (select count(*) from storage.objects where bucket_id = 'slayt-gorselleri' and name = current_setting('t6.yol3')) = 0, 'HATA: yabanci baska sunumun gorselini goruyor';
   begin
     insert into storage.objects (bucket_id, name) values ('slayt-gorselleri', current_setting('t6.icerik') || '/' || gen_random_uuid()::text || '/1');
     raise exception 'HATA: yabanci baskasinin icerigine gorsel yazdi';
@@ -63,17 +65,17 @@ begin
   end;
 end $$;
 
--- ---------------------------------------------------------------- ANON: projeksiyon modunda görsel yok
+-- ---------------------------------------------------------------- ANON: projeksiyon modunda da (0091) görsel yolu ve okuma var
 reset request.jwt.claims;
 set role anon;
 do $$
 declare
   v jsonb;
 begin
-  assert (select count(*) from storage.objects where bucket_id = 'slayt-gorselleri') = 0, 'HATA: projeksiyon modunda gorsel okundu';
   v := ders_durumu(current_setting('t6.sid')::uuid);
-  assert (v ->> 'telefon_modu')::boolean = false and v -> 'adim' -> 'gorsel' = 'null'::jsonb, 'HATA: projeksiyon modunda gorsel yolu: ' || v::text;
-  assert not public.gorsel_gorunur(current_setting('t6.yol1')), 'HATA: gorsel_gorunur projeksiyon modunda true';
+  assert (v ->> 'telefon_modu')::boolean = false and v -> 'adim' ->> 'gorsel' = current_setting('t6.yol1'), 'HATA: projeksiyon modunda gorsel yolu yok: ' || v::text;
+  assert public.gorsel_gorunur(current_setting('t6.yol1')), 'HATA: gorsel_gorunur projeksiyon modunda false';
+  assert (select count(*) from storage.objects where bucket_id = 'slayt-gorselleri') = 2, 'HATA: projeksiyon modunda perdedeki ve sonraki gorsel okunmali';
 end $$;
 
 -- Kumanda telefon modunu açar
@@ -85,17 +87,17 @@ begin
   v := ders_durumu(current_setting('t6.sid')::uuid);
   assert (v ->> 'telefon_modu')::boolean and v -> 'adim' ->> 'gorsel' = current_setting('t6.yol1'), 'HATA: telefon modunda gorsel yolu: ' || v::text;
 
-  -- Yalnızca perdedeki sayfa okunabilir
+  -- Yalnızca perdedeki sayfa ve aynı sunumun sonraki sayfası okunabilir (bir ileri slayt önceden iner)
   assert public.gorsel_gorunur(current_setting('t6.yol1')), 'HATA: perdedeki gorsel gorunmuyor';
-  assert not public.gorsel_gorunur(current_setting('t6.yol2')), 'HATA: siradaki slaytin gorseli onceden gorunuyor';
+  assert public.gorsel_gorunur(current_setting('t6.yol2')), 'HATA: siradaki slaytin gorseli onceden gorunmuyor';
   assert not public.gorsel_gorunur(current_setting('t6.yol3')), 'HATA: baska sunumun gorseli gorunuyor';
   assert not public.gorsel_gorunur(current_setting('t6.icerik') || '/' || current_setting('t6.sunum') || '/x'), 'HATA: gecersiz sayfa';
-  assert (select count(*) from storage.objects where bucket_id = 'slayt-gorselleri') = 1, 'HATA: depoda yalnizca 1 gorsel gorunmeli';
-  assert (select name from storage.objects where bucket_id = 'slayt-gorselleri') = current_setting('t6.yol1'), 'HATA: yanlis gorsel';
+  assert (select count(*) from storage.objects where bucket_id = 'slayt-gorselleri') = 2, 'HATA: depoda perdedeki ve sonraki gorsel gorunmeli';
+  assert (select count(*) from storage.objects where bucket_id = 'slayt-gorselleri' and name = current_setting('t6.yol3')) = 0, 'HATA: baska sunumun gorseli depoda gorunuyor';
 
   -- Sahne ilerleyince erişim de ilerler
   assert kumanda_komut(current_setting('t6.sid')::uuid, current_setting('t6.kumanda'), 'git', current_setting('t6.a2')::uuid) ->> 'durum' = 'tamam', 'HATA: git';
-  assert public.gorsel_gorunur(current_setting('t6.yol2')) and not public.gorsel_gorunur(current_setting('t6.yol1')), 'HATA: erisim ilerlemedi';
+  assert public.gorsel_gorunur(current_setting('t6.yol2')) and not public.gorsel_gorunur(current_setting('t6.yol1')), 'HATA: erisim ilerlemedi (son sayfada sonraki yok, onceki kapanir)';
 
   -- Görselleri hazır olmayan sunumda yol yok (öğrenci metni görür)
   assert kumanda_komut(current_setting('t6.sid')::uuid, current_setting('t6.kumanda'), 'git', current_setting('t6.a3')::uuid) ->> 'durum' = 'tamam', 'HATA: git 3';
@@ -103,11 +105,11 @@ begin
   assert v -> 'adim' -> 'gorsel' = 'null'::jsonb and v -> 'adim' ->> 'metin' = 'Tek', 'HATA: gorselsiz sunum: ' || v::text;
   assert not public.gorsel_gorunur(current_setting('t6.yol3')), 'HATA: gorseli hazir olmayan sunum';
 
-  -- Telefon modunu kapatınca erişim kapanır
+  -- Telefon modunu kapatmak görsel erişimini etkilemez (0091); ders bitince kapanır
   assert kumanda_komut(current_setting('t6.sid')::uuid, current_setting('t6.kumanda'), 'git', current_setting('t6.a1')::uuid) ->> 'durum' = 'tamam', 'HATA: git 1';
   assert public.gorsel_gorunur(current_setting('t6.yol1')), 'HATA: yeniden acilan gorsel';
   assert kumanda_komut(current_setting('t6.sid')::uuid, current_setting('t6.kumanda'), 'telefon_kapat') ->> 'durum' = 'tamam', 'HATA: telefon_kapat';
-  assert not public.gorsel_gorunur(current_setting('t6.yol1')), 'HATA: telefon modu kapaliyken gorsel acik';
+  assert public.gorsel_gorunur(current_setting('t6.yol1')), 'HATA: telefon modu kapaliyken gorsel kapandi';
   assert kumanda_komut(current_setting('t6.sid')::uuid, current_setting('t6.kumanda'), 'telefon_ac') ->> 'durum' = 'tamam', 'HATA: telefon_ac 2';
   assert kumanda_komut(current_setting('t6.sid')::uuid, current_setting('t6.kumanda'), 'bilinmeyen') ->> 'hata' = 'komut_gecersiz', 'HATA: bilinmeyen komut';
   assert kumanda_komut(current_setting('t6.sid')::uuid, repeat('0', 64), 'telefon_kapat') ->> 'hata' = 'anahtar_gecersiz', 'HATA: yanlis anahtar';

@@ -394,7 +394,7 @@ export function KaleHaritaSahnesi({
           </div>
         )}
 
-        <div className="relative flex-1 min-h-0">
+        <div className="relative flex-1 min-h-0" data-denetim="oyun-alani">
           {d.kaleler.map((k, idx) => {
             const pos = kaleKonumu(idx, n)
             const t = takimBilgisi(k.takim)
@@ -502,7 +502,8 @@ export function KaleHaritaSahnesi({
           <div className="relative z-10 flex items-end justify-around gap-2 px-3 py-1.5 bg-slate-950/55 border-t border-white/10">
             {d.kaleler.map((k) => {
               const t = takimBilgisi(k.takim)
-              const kisiler = askerler.filter((o) => o.takim === k.takim).slice(0, askerLimiti)
+              const takimAskerleri = askerler.filter((o) => o.takim === k.takim)
+              const kisiler = takimAskerleri.slice(0, askerLimiti)
               return (
                 <div key={k.takim} className="flex items-end justify-center gap-1.5 flex-wrap">
                   {kisiler.map((o, i) => (
@@ -529,6 +530,11 @@ export function KaleHaritaSahnesi({
                       genislik="clamp(50px, 7.4cqh, 68px)"
                     />
                   ))}
+                  {takimAskerleri.length > askerLimiti && (
+                    <span className="self-center rounded-full bg-slate-950/80 border border-white/15 px-2 py-0.5 text-[clamp(10px,1.7cqh,14px)] font-bold whitespace-nowrap" style={{ color: t.hex }} data-denetim="asker-fazla">
+                      +{takimAskerleri.length - askerLimiti}
+                    </span>
+                  )}
                 </div>
               )
             })}

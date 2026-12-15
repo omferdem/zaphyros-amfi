@@ -1,11 +1,15 @@
 // Görselli anket (seçim ve sıralama): ayar.secenekler, sonuç hesapları ve CSV. Saf fonksiyonlar, birim testli.
 
+/** Anket ve sıralamada seçenek sınırı (veritabanı 0090 ile aynı). */
+export const EN_AZ_SECENEK = 2
+export const EN_COK_SECENEK = 10
+
 export interface AnketSecenegi {
   ad: string
   gorsel?: string
 }
 
-/** "Ad | https://gorsel" satırlarından seçenekleri okur (2-6 seçenek; görsel isteğe bağlı, yalnız https). */
+/** "Ad | https://gorsel" satırlarından seçenekleri okur (2-10 seçenek; görsel isteğe bağlı, yalnız https). */
 export function secenekleriOku(metin: string): { secenekler: AnketSecenegi[]; hata: string | null } {
   const satirlar = metin.split('\n').map((s) => s.trim()).filter(Boolean)
   const secenekler: AnketSecenegi[] = []
@@ -17,13 +21,13 @@ export function secenekleriOku(metin: string): { secenekler: AnketSecenegi[]; ha
     secenekler.push({ ad: ad.trim().slice(0, 60), ...(gorsel ? { gorsel } : {}) })
   }
   if (secenekler.length < 2) return { secenekler: [], hata: 'En az 2 seçenek (satır) yaz.' }
-  if (secenekler.length > 6) return { secenekler: [], hata: 'En çok 6 seçenek olabilir.' }
+  if (secenekler.length > EN_COK_SECENEK) return { secenekler: [], hata: `En çok ${EN_COK_SECENEK} seçenek olabilir.` }
   return { secenekler, hata: null }
 }
 
 /** Seçenek adı yazılmadıysa otomatik adlar: seçimde A, B, C...; sıralamada 1, 2, 3... (resimler slaytta, öğrenci numarayı sıralar). */
 export function otomatikSecenekler(tur: 'secim' | 'siralama', sayi: number): AnketSecenegi[] {
-  const n = Math.min(6, Math.max(2, Math.round(sayi)))
+  const n = Math.min(EN_COK_SECENEK, Math.max(EN_AZ_SECENEK, Math.round(sayi)))
   return Array.from({ length: n }, (_, i) => ({ ad: tur === 'secim' ? String.fromCharCode(65 + i) : String(i + 1) }))
 }
 
@@ -48,6 +52,14 @@ export function bordaMatrisi(siralamalar: { o: string; n: number }[], n: number)
     })
   }
   return m
+}
+
+/** Genel sıralama: Borda puanına göre; eşit puanlı seçenekler aynı sırayı alır (1, 1, 3 gibi). Sıra çıktıda puana göre azalan dizilir. */
+export function genelSiralama(puanlar: number[]): { secenek: number; sira: number; puan: number }[] {
+  const sirali = puanlar.map((puan, secenek) => ({ secenek, puan })).sort((a, b) => b.puan - a.puan || a.secenek - b.secenek)
+  const cikti: { secenek: number; sira: number; puan: number }[] = []
+  sirali.forEach((x, i) => cikti.push({ ...x, sira: i > 0 && sirali[i - 1].puan === x.puan ? cikti[i - 1].sira : i + 1 }))
+  return cikti
 }
 
 /** Sonuçların CSV'si (Excel için ; ayracı yerine virgül, UTF-8 BOM çağıran tarafta eklenir). */

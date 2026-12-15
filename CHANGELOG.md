@@ -1,5 +1,31 @@
 # Sürüm Geçmişi
 
+## v0.128.0 (15 Aralık 2026)
+Veritabanı: 0090 ve 0091 15 Aralık 2026'da Supabase MCP apply_migration ile canlıya uygulandı (önce canlı fonksiyon gövdeleri yerel tabanla karşılaştırıldı; sonra kısıt ve gövdeler doğrulandı).
+
+### Sahne: çift gösterge ve enerji çubuğu
+- Alttaki ortak öğrenci şeridi artık sahnenin kendi öğrenci satırı olan oyunlarda çıkmaz (`lib/kadroKurali.ts`, `KENDI_KADROSU`: ejderha, arena, zombi, roket, kale, kule, halat). Orman ve bilgi merdiveni görünen sayıyı sınırladığı, hocayla yarış ve mahalle kapışması öğrenci göstermediği için şeritle kalır. ⋯ menüsüne "Alt öğrenci şeridi: açık/kapalı" anahtarı eklendi (varsayılan sahneye göre, tercih bu bilgisayarda saklanır).
+- Kale asker satırında gösterilmeyen askerler "+N" ile belirtilir.
+- Yeni `EnerjiCubugu` bileşeni (`lib/enerjiCubugu.ts`: 0..100 sınırlı, `hsl(enerji*1.2, 80%, 50%)`; rakam yok, `title` ve `aria-label` "enerji N"). Kadro şeridi, Kale, Kule ve Halat'taki her öğrencinin üstünde aynı çubuk durur; "son cevap" renk çizgisi (`SON_RENK`) kaldırıldı. Sağ panele (`EnerjiPaneli`) dokunulmadı. Orman ve bilgi merdiveninde öğrenci başına enerji verisi olmadığı (oyunun kendi durumu: kalp, doğru sayısı) için çubuk eklenmedi.
+- Yeni oyun alanı oranı ölçümü (`ders-gunu-testi.mjs --senaryo 29`, rapor `denetim/v0.128.0/alan-orani.md`): Kale, Kule, Halat, Mahalle Kapışması, Orman; 1366x768 ve 1920x1080; 30 ve 100 oyuncu: hepsi en az %70, öğrenci başına en fazla bir çubuk. Prova çubuğunda 30 oyuncu seçeneği eklendi.
+
+### Telefonda slayt: resim varsayılan (0091)
+- Telefon modu artık resmin ön koşulu değil. Resim varsayılan; "Veri tasarrufu" açıkken yazı görünür; slaytın yazısı yoksa tasarrufta bile resim iner ("Yazı yok, resim gösteriliyor"). Resim yüklenemezse yazı açık kalır; resmin altında "Yazıyı göster" geçişi (oturum boyunca hatırlanır).
+- Perdedeki slaytın bir sonraki sayfası telefona önceden iner (tek ileri slayt).
+- Hocaya bilgi: PDF'te seçilebilir yazı yoksa yükleme sonunda uyarı, sunum kartında "yazısız" rozeti. "Telefon modu kapalıyken yalnız yazı" diyen metinler güncellendi.
+- Not: 0033 (14 Kasım) depo trafiği için görseli telefon moduna bağlamıştı; hoca kararıyla (15 Aralık) geri alındı. Görseller webp, ortalama 38 KB; 100 öğrenci bir derste yaklaşık 76 MB indirir (ücretsiz plan ayda 5 GB).
+
+### Anket ve sıralama: 10 seçenek (0090)
+- Seçenek sınırı 6'dan 10'a çıktı (`EN_COK_SECENEK`; sunucuda `katki_gonder` ve `contributions.taraf` 0-9). Akış düzenle seçici 2-10; sıralama için "resimlerinde numara olduğundan emin ol" uyarısı.
+- Perde matrisi 10 sütunda ölçeklenir (sütun başlığı yalnız numara, yazı boyu seçenek sayısına göre); "Genel sıralama" satırı eklendi (eşit puan aynı sırayı alır). Telefonda 10 satır sıkı düzende (↑ ↓ düğmeleri 48 px; genel `button` min 40 px kuralı Tailwind sınıfını ezdiği için `!` ile zorlandı). 1366x768'de 10x10 matris taşmasın diye 8+ seçenekte açıklama satırı gizlenir ve satır aralığı daralır.
+
+### Menü
+- Sahne ⋯ menüsü dış tıklamada, Esc'de, bir düğmeye ya da bağlantıya tıklanınca ve sahne adımı/oyun/final değişince kapanır; `data-menu-acik` taşıyan kap içindeki öğeler menüyü açık tutar (`lib/disTikKapat.ts`). Sahne araç çubuğu tablet ve bilgisayar içindir; 390 genişlikte denenmedi (çubuk yana kayıyor), 768 ve 1366 denendi. Başka `<details>` menü yok (kalanlar içerik bölümü).
+
+### Testler
+- Yeni senaryolar: 29 (alan oranı), 30 (100 botla 10 seçenekli sıralama; 0090 canlıda gerekir), 31 (telefonda slayt; 0091 canlıda gerekir), 32 (menü, geçti).
+- sql-test: 0090 (10 seçenek, 11 reddi, tekrarlı sıra reddi) ve 0006 testi yeni telefon davranışına göre güncellendi.
+
 ## v0.127.1 (15 Aralık 2026)
 Veritabanı değişikliği yok. Uygulama koduna dokunulmadı.
 

@@ -5,7 +5,7 @@ import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu } from '../lib/tipler'
 import { youtubeGomme } from '../lib/video'
 import { gorselMi } from '../lib/foto'
-import { bordaMatrisi, siralamaOku, siralamaYaz } from '../lib/anket'
+import { bordaMatrisi, genelSiralama, siralamaOku, siralamaYaz } from '../lib/anket'
 
 type Adim = NonNullable<DersDurumu['adim']>
 
@@ -365,18 +365,23 @@ function AnketSonucu({ adim, buyuk }: { adim: Adim; buyuk: boolean }) {
   const siralama = adim.anket === 'siralama'
   const matris = siralama ? bordaMatrisi(adim.siralamalar ?? [], secenekler.length) : null
   if (matris) {
+    const n = secenekler.length
     const kisi = matris.length ? matris[0].reduce((t, x) => t + x, 0) : 0
     const enCok = matris.map((s) => Math.max(...s))
+    const genel = genelSiralama(sayilar)
+    // Sütun sayısı arttıkça yazı küçülür; 10 x 10 matris 1366x768'de taşmaz (hücreler kare, sütun başlığı yalnız numara)
+    const yazi = buyuk ? (n <= 5 ? 'text-3xl' : n <= 7 ? 'text-2xl' : 'text-lg') : 'text-xs'
+    const hucre = buyuk ? (n <= 5 ? 'py-1.5' : n <= 7 ? 'py-1' : 'py-0') : 'py-1'
     return (
-      <div className="space-y-3" data-denetim="anket-sonucu">
-        <p className={`text-slate-400 ${buyuk ? 'text-lg' : 'text-xs'}`}>Her satır bir seçenek, her sütun bir sıra: kaç kişi o seçeneği o sıraya koydu ({kisi} kişi)</p>
+      <div className={buyuk && n > 7 ? 'space-y-1.5' : 'space-y-3'} data-denetim="anket-sonucu">
+        <p className={`text-slate-400 ${buyuk ? (n > 7 ? 'text-sm' : 'text-lg') : 'text-xs'}`}>Her satır bir seçenek, her sütun bir sıra: kaç kişi o seçeneği o sıraya koydu ({kisi} kişi)</p>
         <div className="overflow-x-auto">
-          <table className={`w-full border-separate border-spacing-1 text-center tabular-nums ${buyuk ? 'text-2xl' : 'text-xs'}`} data-denetim="anket-matris">
+          <table className={`w-full border-separate text-center tabular-nums ${buyuk && n > 7 ? 'border-spacing-x-1 border-spacing-y-0.5' : 'border-spacing-1'} ${yazi}`} data-denetim="anket-matris" data-sutun={n}>
             <thead>
               <tr className="text-slate-400">
-                <th className="text-left font-semibold">Seçenek</th>
+                <th className="text-left font-semibold">Seçenek \ Sıra</th>
                 {secenekler.map((_, k) => (
-                  <th key={k} className="font-semibold">{k + 1}. sıra</th>
+                  <th key={k} className="font-semibold">{k + 1}</th>
                 ))}
                 <th className="font-semibold">Puan</th>
               </tr>
@@ -384,9 +389,9 @@ function AnketSonucu({ adim, buyuk }: { adim: Adim; buyuk: boolean }) {
             <tbody>
               {secenekler.map((s, i) => (
                 <tr key={i}>
-                  <td className="text-left font-extrabold whitespace-nowrap">{s.ad}</td>
-                  {matris[i].map((n, k) => (
-                    <td key={k} className={`rounded-lg py-1 ${n > 0 && n === enCok[i] ? 'bg-violet-500/50 font-extrabold' : 'bg-white/5'}`}>{n}</td>
+                  <td className="text-left font-extrabold whitespace-nowrap max-w-[14ch] truncate">{s.ad}</td>
+                  {matris[i].map((c, k) => (
+                    <td key={k} className={`rounded-lg ${hucre} ${c > 0 && c === enCok[i] ? 'bg-violet-500/50 font-extrabold' : 'bg-white/5'}`}>{c}</td>
                   ))}
                   <td className="font-extrabold text-amber-200">{sayilar[i] ?? 0}</td>
                 </tr>
@@ -394,7 +399,15 @@ function AnketSonucu({ adim, buyuk }: { adim: Adim; buyuk: boolean }) {
             </tbody>
           </table>
         </div>
-        <p className={`text-slate-500 ${buyuk ? 'text-base' : 'text-[11px]'}`}>Puan: birinci sıra en yüksek puanı alır (Borda). Koyu hücre: o seçeneğin en çok konduğu sıra.</p>
+        <div data-denetim="genel-siralama" className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${buyuk ? (n > 7 ? 'text-sm' : 'text-xl') : 'text-xs'}`}>
+          <span className="font-semibold text-slate-400">Genel sıralama:</span>
+          {genel.map((g) => (
+            <span key={g.secenek} className="font-extrabold whitespace-nowrap">
+              {g.sira}. {secenekler[g.secenek].ad} <span className="font-normal text-slate-400">({g.puan})</span>
+            </span>
+          ))}
+        </div>
+        {!(buyuk && n > 7) && <p className={`text-slate-500 ${buyuk ? 'text-base' : 'text-[11px]'}`}>Puan: birinci sıra en yüksek puanı alır (Borda). Koyu hücre: o seçeneğin en çok konduğu sıra.</p>}
       </div>
     )
   }
@@ -500,14 +513,14 @@ function AnketFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
           ))}
         </div>
       ) : (
-        <ol className="space-y-2">
+        <ol className={dizi.length > 6 ? 'space-y-1' : 'space-y-2'} data-denetim="siralama-listesi">
           {dizi.map((idx, k) => (
-            <li key={idx} className="flex items-center gap-2 rounded-2xl bg-white/5 border border-white/10 p-2">
+            <li key={idx} className={`flex items-center gap-2 rounded-2xl bg-white/5 border border-white/10 ${dizi.length > 6 ? 'p-0.5 pl-2' : 'p-2'}`}>
               <span className="w-6 text-center font-extrabold text-ze-yellow">{k + 1}</span>
-              {secenekler[idx].gorsel && <img src={secenekler[idx].gorsel} alt="" className="h-12 w-12 rounded-xl object-cover" />}
+              {secenekler[idx].gorsel && <img src={secenekler[idx].gorsel} alt="" className={`${dizi.length > 6 ? 'h-9 w-9' : 'h-12 w-12'} rounded-xl object-cover`} />}
               <span className="flex-1 font-bold text-sm">{secenekler[idx].ad}</span>
-              <button aria-label={`${secenekler[idx].ad} yukarı`} disabled={!acik || k === 0} onClick={() => tasi(k, -1)} className="min-h-11 min-w-11 rounded-xl bg-white/10 disabled:opacity-30">↑</button>
-              <button aria-label={`${secenekler[idx].ad} aşağı`} disabled={!acik || k === dizi.length - 1} onClick={() => tasi(k, 1)} className="min-h-11 min-w-11 rounded-xl bg-white/10 disabled:opacity-30">↓</button>
+              <button aria-label={`${secenekler[idx].ad} yukarı`} disabled={!acik || k === 0} onClick={() => tasi(k, -1)} className="min-h-12! min-w-12! rounded-xl bg-white/10 disabled:opacity-30">↑</button>
+              <button aria-label={`${secenekler[idx].ad} aşağı`} disabled={!acik || k === dizi.length - 1} onClick={() => tasi(k, 1)} className="min-h-12! min-w-12! rounded-xl bg-white/10 disabled:opacity-30">↓</button>
             </li>
           ))}
         </ol>

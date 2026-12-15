@@ -73,6 +73,8 @@ import { RozetSeridi } from '../bilesenler/Rozetler'
 import { kisaAdres, kokAdres } from '../lib/adres'
 import SiganMetin from '../bilesenler/SiganMetin'
 import SahneKadro from '../bilesenler/SahneKadro'
+import { useDisTikKapat } from '../lib/disTikKapat'
+import { seritGorunsunMu, seritTercihiOku, seritTercihiYaz, type SeritTercihi } from '../lib/kadroKurali'
 import { DURUM_OLAYI, PERDE_OLAYI, yanitGecerli } from '../lib/oturumYazimi'
 import { tazeleGonder, useTazele, useTazeleKanali } from '../lib/tazele'
 import { useNabiz } from '../lib/nabiz'
@@ -274,6 +276,10 @@ export default function Sahne() {
     }
   })
   const oyunKilitli = !!kahootAkisi && zapootOyunu !== null
+  // Alt öğrenci şeridi tercihi (oto: sahnenin kendi öğrenci satırı varsa şerit çıkmaz) ve ⋯ menüsünün kapanma davranışı
+  const [seritTercihi, setSeritTercihi] = useState<SeritTercihi>(seritTercihiOku)
+  const seritVar = seritGorunsunMu(zapootOyunu, seritTercihi)
+  const [menuOgesi, setMenuOgesi] = useState<HTMLDetailsElement | null>(null)
   // Final açılınca ve kapanınca telefonlara haber verilir (herkese açık Broadcast kanalı, HTTP ile; telefon kendi sonucunu RPC ile çeker)
   const ilkFinal = useRef(true)
   useEffect(() => {
@@ -579,6 +585,7 @@ export default function Sahne() {
   }, [oturum?.aktif_adim, oturum?.soru_durum])
 
   const aktifSira = useMemo(() => adimlar.findIndex((a) => a.id === oturum?.aktif_adim), [adimlar, oturum?.aktif_adim])
+  useDisTikKapat(menuOgesi, `${aktifSira}|${zapootOyunu ?? ''}|${lobi ? 1 : 0}|${finalAcik ? 1 : 0}`)
   const aktif = aktifSira >= 0 ? adimlar[aktifSira] : null
   const slaytGorunumu = aktif?.tur === 'slayt'
 
@@ -1255,7 +1262,7 @@ export default function Sahne() {
           ⏱ {oturum.sure_ezme} sn
         </span>
       ) : null}
-      <details className="relative">
+      <details className="relative" ref={setMenuOgesi}>
         <summary className="ikincil-buton cursor-pointer list-none select-none" title="Yoklama, kod, tam ekran ve diğer ayarlar">
           ⋯
         </summary>
@@ -1320,6 +1327,19 @@ export default function Sahne() {
             </select>
           </label>
           <SureAyari oturumId={oturum.id} deger={oturum.sure_ezme ?? null} degisti={(v) => setOturum((o) => (o ? { ...o, sure_ezme: v } : o))} />
+          <button
+            className="ikincil-buton text-left"
+            aria-pressed={seritVar}
+            data-denetim="alt-serit-anahtari"
+            onClick={() => {
+              const yeni: SeritTercihi = seritVar ? 'kapat' : 'ac'
+              setSeritTercihi(yeni)
+              seritTercihiYaz(yeni)
+            }}
+            title="Sahnenin altındaki öğrenci avatarları. Varsayılan: sahnenin kendi öğrenci satırı varsa kapalı"
+          >
+            {seritVar ? '🧑‍🎓 Alt öğrenci şeridi: açık' : '🧑‍🎓 Alt öğrenci şeridi: kapalı'}
+          </button>
           <button className="ikincil-buton text-left" aria-pressed={muzikAcik} onClick={() => muzikAyarla(!muzikAcik)}>
             {muzikAcik ? '🎵 Yarışma müziği: açık' : '🎵 Yarışma müziği: kapalı'}
           </button>
@@ -1470,7 +1490,7 @@ export default function Sahne() {
       {/* Sahnesi olmayan takım yarışmasında takım toplamları ve üyeler sağdaki panelde görünür */}
       {kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} soruAcik={oturum.soru_durum === 'acik'} />}
       {/* Her yarışmada (sahneli ya da sahnesiz, takımlı ya da bireysel) öğrencilerin tamamı alttaki kadro şeridindedir */}
-      {kahootAkisi && zapootOyunu === null && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
+      {kahootAkisi && zapootOyunu === null && seritVar && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
       <Cizim oturum={oturum.id} anahtar={oturum.aktif_adim ?? 'yok'} mod={cizimModu} kapat={() => setCizimModu('kapali')} bitti={!!oturum.bitti} ac={() => setCizimModu('lazer')} modDegistir={setCizimModu} kodDegistir={() => setKodGoster((g) => !g)} />
       {notAcik && <PerdeNotu key={oturum.id} dersId={oturum.course_id} baglam={`${new Date().toLocaleString('tr-TR')} · ${oturum.courses.ad}${oturum.baslik ? ` · ${oturum.baslik}` : ''}`} kapat={() => setNotAcik(false)} />}
       <TepkiKatmani oturum={oturum.id} etkin={tepkiAcik && !quizAcik && !lobi && !finalAcik} beklet={aktif?.tur === 'soru' && oturum.soru_durum === 'acik'} ayar={tepkiAyarla} />
@@ -1573,8 +1593,8 @@ export default function Sahne() {
       <NisanPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       <KavgaPaneli oturum={oturum.id} anahtar={null} mod="perde" />
       {oyunKilitli && zapootOyunu && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} soruAcik={oturum.soru_durum === 'acik'} />}
-      {/* Ejderha, arena, zombi ve roket her oyuncuyu enerji barıyla zaten sahnede gösterir; altta ikinci bir kadro şeridi açılmaz */}
-      {oyunKilitli && zapootOyunu && !['ejderha', 'arena', 'zombi', 'roket'].includes(zapootOyunu) && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
+      {/* Sahnenin kendi öğrenci satırı varsa (KENDI_KADROSU) altta ikinci bir kadro şeridi açılmaz; hoca menüden değiştirebilir */}
+      {oyunKilitli && zapootOyunu && seritVar && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
     </>
   )
 }

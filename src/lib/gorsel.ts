@@ -1,5 +1,5 @@
-// Telefon modunda perdedeki slaytın görselini depodan indirir (öğrenci telefonu ve hoca kumandası).
-// Erişim kuralı veritabanındadır: yalnızca telefon modundaki açık dersin perdedeki slaytı okunabilir.
+// Perdedeki slaytın görselini depodan indirir (öğrenci telefonu ve hoca kumandası).
+// Erişim kuralı veritabanındadır (0091): yalnızca açık dersin perdedeki slaytı ve aynı sunumun sonraki sayfası okunabilir.
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
@@ -68,4 +68,12 @@ export function useSlaytGorseli(yol: string | null | undefined): { url: string |
   }, [yol])
 
   return { url, gecis: !!yol && yuklenen !== yol && !hata, hata }
+}
+
+/** Bir ileri slaytın görselini sessizce önceden indirir (aynı yol önbellekte varsa istek gitmez). Hata sessizce yutulur. */
+export function useOnYukle(yol: string | null | undefined, hazir: boolean) {
+  useEffect(() => {
+    if (!yol || !hazir) return
+    void gorseliGetir(yol).catch(() => {})
+  }, [yol, hazir])
 }

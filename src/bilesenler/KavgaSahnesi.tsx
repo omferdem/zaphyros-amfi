@@ -128,7 +128,7 @@ export default function KavgaSahnesi({ d, soru, toplam, bekleyen = 0, kucult }: 
           )
         })}
       </ul>
-      <div ref={alan} className="relative flex-1 min-h-0 rounded-3xl overflow-hidden border border-white/10" style={arkaPlan('arka-sokak.webp', `url("${gorselAdresi('arka-arena.webp')}"), linear-gradient(180deg, #312e81, #1e293b)`)}>
+      <div ref={alan} data-denetim="oyun-alani" className="relative flex-1 min-h-0 rounded-3xl overflow-hidden border border-white/10" style={arkaPlan('arka-sokak.webp', `url("${gorselAdresi('arka-arena.webp')}"), linear-gradient(180deg, #312e81, #1e293b)`)}>
         <div className="absolute inset-x-0 bottom-[8%] h-[70%] flex items-end justify-around px-[4%]">
           {d.dovusculer.map((x, i) => {
             const b = takimBilgisi(x.takim)

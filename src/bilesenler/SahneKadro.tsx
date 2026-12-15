@@ -1,4 +1,4 @@
-// Sahnenin altındaki avatar şeridi: oyundaki her öğrencinin avatarı, üstünde son cevabının rengi (yeşil doğru, kırmızı yanlış), ALTINDA ADI (isimKurali: 40'a kadar
+// Sahnenin altındaki avatar şeridi: oyundaki her öğrencinin avatarı, üstünde enerji çubuğu (EnerjiCubugu: yeşilden kırmızıya), ALTINDA ADI (isimKurali: 40'a kadar
 // tam ad, 72'ye kadar ilk ad, üstünde sayfalı şerit). Puan yoktur (canlı sıralama sağdaki kutuda). Sıra sabittir (takım, alfabe).
 // Takım rengi avatarın altındaki çizgidir.
 import { useContext, useEffect, useMemo, useState } from 'react'
@@ -12,10 +12,9 @@ import { KATMAN, SahneIcinde, useUstKatman } from '../lib/katmanlar'
 import { useEnerjiler } from './EnerjiPaneli'
 import { usePerdeDegiskeni } from './PerdeKabugu'
 import AvatarSimgesi from './Avatar'
+import EnerjiCubugu from './EnerjiCubugu'
 
 export type { KadroPuani }
-
-const SON_RENK = { arti: 'bg-emerald-400', eksi: 'bg-rose-500', bos: 'bg-white/20' }
 
 export default function SahneKadro({ oturum }: { oturum: string }) {
   const veri = useEnerjiler(oturum, null)
@@ -89,13 +88,13 @@ export function KadroSeridi({ veri, puanlar }: { veri: { oyuncular: EnerjiliOyun
               className="flex flex-col items-center justify-end"
               style={{ width: y.en, height: y.boy }}
               data-kadro-hucre
-              data-son={o.son ?? ''}
+              data-enerji={o.enerji}
               data-puan={o.puan}
               data-sira={o.sira ?? ''}
               data-takim={typeof anahtar === 'number' ? anahtar : undefined}
-              title={`${o.ad}: ${o.dogru} doğru, soru puanı ${o.puan}`}
+              title={`${o.ad}: enerji ${Math.round(o.enerji)}, ${o.dogru} doğru, soru puanı ${o.puan}`}
             >
-              <span className={`block h-[4px] rounded-full ${o.son ? SON_RENK[o.son] : 'bg-white/10'}`} style={{ width: y.en - 4 }} aria-hidden />
+              <EnerjiCubugu enerji={o.enerji} genislik={y.en - 4} yukseklik={4} />
               <span className="mt-[2px] block rounded-[3px]" style={{ width: y.avatar, height: y.avatar, borderBottom: `2px solid ${t?.hex ?? 'transparent'}` }}>
                 <AvatarSimgesi ad={o.ad} className="w-full h-full text-[8px]" />
               </span>

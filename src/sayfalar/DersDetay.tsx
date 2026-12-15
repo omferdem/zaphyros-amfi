@@ -284,9 +284,9 @@ function Oturumlar(props: {
       .catch(() => setAkislar([]))
   }, [ders.subject_id])
 
-  // Telefon modunda görseli hazır olmayan sunum varsa öğrenci yalnızca metni görür; başlamadan uyarılır.
+  // Görseli hazır olmayan sunum varsa öğrenci telefonunda yalnızca yazıyı görür (v0.128'den beri resim varsayılan); başlamadan uyarılır.
   useEffect(() => {
-    if (!telefonModu || !akisId) {
+    if (!akisId) {
       setGorselsiz([])
       return
     }
@@ -302,7 +302,7 @@ function Oturumlar(props: {
         }
         setGorselsiz([...adlar])
       })
-  }, [telefonModu, akisId])
+  }, [akisId])
 
   async function baslat(e: React.FormEvent) {
     e.preventDefault()
@@ -375,7 +375,7 @@ function Oturumlar(props: {
         </label>
         <label className="flex items-center gap-2 text-sm text-slate-300 w-fit cursor-pointer">
           <input type="checkbox" checked={telefonModu} onChange={(e) => setTelefonModu(e.target.checked)} className="accent-indigo-500" />
-          Projeksiyon yok: telefondan yöneteceğim, slaytlar öğrencilerin telefonunda görünsün
+          Projeksiyon yok: telefondan yöneteceğim (kumanda ve 6 haneli kodla katılım)
         </label>
         {telefonModu && (
           <p className="text-xs text-slate-400">
@@ -385,7 +385,7 @@ function Oturumlar(props: {
         )}
         {gorselsiz.length > 0 && (
           <p className="text-sm text-amber-300">
-            Şu sunumların telefon görselleri hazır değil, öğrenciler yalnızca metni görür: {gorselsiz.join(', ')}. "Ders
+            Şu sunumların telefon görselleri hazır değil, öğrenciler telefonlarında yalnızca yazıyı görür: {gorselsiz.join(', ')}. "Ders
             akışları" sekmesindeki sunum kitaplığından hazırlayabilirsin.
           </p>
         )}

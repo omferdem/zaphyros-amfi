@@ -17,7 +17,8 @@ import { periyodik } from '../lib/yukKalkani'
 import { kanalSagligi } from '../lib/kanalSagligi'
 import { yenidenSorulsunMu } from '../lib/geride'
 import { EtkinlikCevabi } from '../bilesenler/Etkinlik'
-import { useSlaytGorseli } from '../lib/gorsel'
+import { useOnYukle, useSlaytGorseli } from '../lib/gorsel'
+import { slaytGosterimi, sonrakiSlaytYolu } from '../lib/slaytYolu'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import SinifDugmeleri from '../bilesenler/SinifDugmeleri'
 import { BuradayimPenceresi } from '../bilesenler/Buradayim'
@@ -587,12 +588,32 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
   // Hocanın açtığı ısınma turu: kart 15 saniye görünür, soru açılırsa kaybolur
   const [kapanan, setKapanan] = useState(0)
   const isinmaTuru = atis.isinma > kapanan && !!atis.mod && !durum?.bitti && adim?.soru_durum !== 'acik'
-  // Veri tasarrufu: açıkken slayt görseli telefona indirilmez (yalnızca slaytın yazısı görünür)
+  // Slayt telefonda varsayılan olarak resimle görünür (telefon modu ön koşul değil). Veri tasarrufu açıksa yazı gösterilir;
+  // slaytın yazısı yoksa tasarrufta bile resim iner. Resim yüklenemezse yazı açık kalır.
   const [tasarruf, setTasarruf] = useState(() => oku('amfi_veri_tasarrufu') === '1')
-  const gorselGoster = !!adim?.gorsel && !!durum?.telefon_modu && !tasarruf
-  const gorsel = useSlaytGorseli(adim?.tur === 'slayt' && gorselGoster ? adim.gorsel : null)
-  const [kartMesgul, setKartMesgul] = useState(false)
   const satirlar = slaytMetniniTemizle(adim?.tur === 'slayt' ? adim.metin ?? '' : '').split('\n').filter(Boolean)
+  const gosterim = slaytGosterimi({ gorselVar: adim?.tur === 'slayt' && !!adim.gorsel, yaziVar: satirlar.length > 0, tasarruf })
+  const gorselGoster = gosterim.resim
+  const gorsel = useSlaytGorseli(adim?.tur === 'slayt' && gorselGoster ? adim.gorsel : null)
+  // Yalnız bir ileri slayt önceden iner (tüm sunum değil); mevcut resim geldikten sonra
+  useOnYukle(adim?.tur === 'slayt' ? sonrakiSlaytYolu(adim.gorsel, adim.sayfa_no, adim.sayfa_sayisi) : null, gorselGoster && !!gorsel.url)
+  const [yaziAcik, setYaziAcik] = useState(() => {
+    try {
+      return sessionStorage.getItem('amfi_slayt_yazisi') === '1'
+    } catch {
+      return false
+    }
+  })
+  function yaziDegistir() {
+    const yeni = !yaziAcik
+    setYaziAcik(yeni)
+    try {
+      sessionStorage.setItem('amfi_slayt_yazisi', yeni ? '1' : '0')
+    } catch {
+      /* önemsiz */
+    }
+  }
+  const [kartMesgul, setKartMesgul] = useState(false)
 
   return (
     <main className="min-h-screen p-4 pb-28 flex flex-col gap-4 max-w-lg mx-auto">
@@ -623,9 +644,9 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
 
       {isinmaTuru && !kimliksiz && <IsinmaKarti key={atis.isinma} mod={atis.mod!} sureMs={15_000} kapat={() => setKapanan(atis.isinma)} />}
 
-      {adim?.tur === 'slayt' && adim.gorsel && durum?.telefon_modu && (
-        <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10">
-          <span className="text-xs text-slate-300">Veri tasarrufu (slayt görsellerini gizle)</span>
+      {adim?.tur === 'slayt' && adim.gorsel && (
+        <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10" data-denetim="veri-tasarrufu">
+          <span className="text-xs text-slate-300">Veri tasarrufu (resim yerine yazı göster)</span>
           <button
             role="switch"
             aria-checked={tasarruf}
@@ -769,16 +790,28 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
                   {gorsel.hata ? 'Görsel yüklenemedi. Aşağıdaki metne bak.' : 'Slayt yükleniyor…'}
                 </div>
               ))}
+            {gosterim.yaziNotu && (
+              <p className="text-xs text-slate-400" data-denetim="yazi-yok-notu">
+                Yazı yok, resim gösteriliyor.
+              </p>
+            )}
             {satirlar.length ? (
               gorselGoster ? (
-                <details className="text-sm text-slate-300" open={gorsel.hata}>
-                  <summary className="cursor-pointer text-slate-400">Slaytın metni</summary>
-                  <div className="mt-2 space-y-2">
-                    {satirlar.map((s, i) => (
-                      <p key={i}>{s}</p>
-                    ))}
-                  </div>
-                </details>
+                <div className="text-sm text-slate-300" data-denetim="slayt-yazisi">
+                  <button type="button" className="ikincil-buton !py-1.5 !px-3 text-xs" aria-expanded={yaziAcik || gorsel.hata} onClick={yaziDegistir}>
+                    {yaziAcik || gorsel.hata ? 'Yazıyı gizle' : 'Yazıyı göster'}
+                  </button>
+                  {(yaziAcik || gorsel.hata) && (
+                    <div className="mt-2 space-y-2">
+                      <h2 className="text-lg font-extrabold leading-snug">{satirlar[0]}</h2>
+                      {satirlar.slice(1).map((s, i) => (
+                        <p key={i} className="text-base leading-relaxed">
+                          {s}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ) : (
                 <>
                   <h1 className="text-xl font-extrabold leading-snug">{satirlar[0]}</h1>
@@ -790,7 +823,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
                 </>
               )
             ) : gorselGoster ? null : (
-              <p className="text-slate-400">{durum?.telefon_modu ? 'Bu slaytta yazı yok.' : 'Bu slaytta yazı yok; perdeye bak.'}</p>
+              <p className="text-slate-400">Bu slaytta yazı yok; perdeye bak.</p>
             )}
             {durum?.ekran_goruntusu !== false && (satirlar.length > 0 || gorsel.url) && (
               <button

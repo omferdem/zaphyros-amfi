@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.128.2 (15 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Sahne
+- **Sınıf nabzı:** soru açıkken hocanın üst çubuğunda küçük bir gösterge cevap veren sayısını ve çevrimiçi telefon sayısını çubukla gösterir (ör. ✍ 12/30). Büyük kutular kapanmaz. Sayı mevcut 2 saniyelik cevap sayımından gelir, yeni sorgu eklenmedi. Çubuk dar olduğunda (900 px altı) gizlenir, çünkü "Bitir" düğmesini kesiyordu.
+
+### Testler
+- Senaryo 32: açık soruda sınıf nabzı çubukta görünür. Cevap sayısının artışı bu sürümde ayrıca denenmedi (sayı, perdedeki "N cevap" ile aynı kaynaktan gelir).
+
 ## v0.128.1 (15 Aralık 2026)
 Veritabanı değişikliği yok.
 

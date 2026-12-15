@@ -1230,6 +1230,17 @@ const SENARYOLAR = {
         await p.keyboard.press('s')
         denetle('S tuşu ikinci basışta sade görünümü kapatır', (await sadeDurum()) === 'false')
       }
+      if (w === 1366) {
+        // Açık soruda sınıf nabzı (dar çubukta gizlenir: Bitir düğmesini kesmesin) (cevap sayısı) üst çubukta görünür
+        await p.keyboard.press('Escape')
+        await p.locator('body').click({ position: { x: 300, y: 500 } })
+        await p.keyboard.press('ArrowRight')
+        await bekle(1500)
+        await p.keyboard.press('ArrowRight')
+        await bekle(1500)
+        const nabiz = p.locator('[data-denetim="sinif-nabzi"]')
+        denetle('açık soruda sınıf nabzı üst çubukta görünür', await gorunur(nabiz, 8000), await nabiz.innerText().catch(() => ''))
+      }
       await p.screenshot({ path: join(CIKTI, `32-menu-${w}.png`) })
     }
   },

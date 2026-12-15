@@ -167,6 +167,8 @@ export default function Sahne() {
   const [kodGoster, setKodGoster] = useState(true)
   // Sade görünüm (S tuşu ya da ⋯ menüsü): enerji paneli, alt öğrenci şeridi ve kod şeridi kapanır (hata bildirimleri açık kalır); yalnız oyun alanı ve araç çubuğu kalır
   const [sade, setSade] = useState(false)
+  // Sınıf nabzı: açık soruda cevap veren / çevrimiçi sayısı araç çubuğunda küçük bir çubukla görünür (SoruSahnesi bildirir)
+  const [nabiz, setNabiz] = useState<{ cevap: number; cevrimici: number } | null>(null)
   const [kumandaAcik, setKumandaAcik] = useState(false)
   const [puanAcik, setPuanAcik] = useState(false)
   const [kahootSecimi, setZapootSecimi] = useState(false)
@@ -1263,6 +1265,17 @@ export default function Sahne() {
         📱
       </button>
       <span data-etiket="3" className="hidden @[1100px]:block"><DersSayaci oturum={oturum.id} /></span>
+      {nabiz && oturum.soru_durum === 'acik' && (
+        <span data-denetim="sinif-nabzi" className="hidden @[900px]:flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-1 text-xs font-bold whitespace-nowrap" title={`Cevap veren ${nabiz.cevap}${nabiz.cevrimici > 0 ? ` / çevrimiçi ${nabiz.cevrimici}` : ''}`} aria-label={`Sınıf nabzı: ${nabiz.cevap} cevap${nabiz.cevrimici > 0 ? `, ${nabiz.cevrimici} çevrimiçi` : ''}`}>
+          <span aria-hidden>✍</span>
+          <span className="tabular-nums">{nabiz.cevap}{nabiz.cevrimici > 0 ? `/${nabiz.cevrimici}` : ''}</span>
+          {nabiz.cevrimici > 0 && (
+            <span aria-hidden className="h-1.5 w-12 overflow-hidden rounded-full bg-white/15">
+              <span className="block h-full rounded-full bg-emerald-400 transition-[width] duration-500" style={{ width: `${Math.min(100, Math.round((nabiz.cevap / nabiz.cevrimici) * 100))}%` }} />
+            </span>
+          )}
+        </span>
+      )}
       {oturum.sure_ezme ? (
         <span data-denetim="sure-rozeti-arac" className="rounded-full bg-fuchsia-600/80 px-2 py-1 text-xs font-bold whitespace-nowrap" title={`Süre: ${oturum.sure_ezme} sn (hoca ayarı); ⋯ menüsünden değiştirilir`}>
           ⏱ {oturum.sure_ezme} sn
@@ -1422,6 +1435,7 @@ export default function Sahne() {
           duraklat={duraklatDegistir}
           // Provada sanal öğrenciler "buradayım" yollamaz: herkes cevapladı sayılması için katılanların hepsi beklenir
           cevrimici={provaMi ? Math.max(cevrimici, gelenler.length) : cevrimici}
+          nabizBildir={setNabiz}
           otoGec={otoGec}
           ileri={aktifSira < adimlar.length - 1 ? ileri : undefined}
           otoIleri={otoIleri && !!kahootAkisi && !lobi && !finalAcik && ustKatman < KATMAN.menu && (cevrimici > 0 || gelenler.length > 0) && aktifSira < adimlar.length - 1 ? ileri : undefined}
@@ -2073,6 +2087,7 @@ function SoruSahnesi({
   soruDurum,
   oyunKilitli,
   cevrimici = 0,
+  nabizBildir,
   otoGec = false,
   otoIleri,
   ileri,
@@ -2088,6 +2103,8 @@ function SoruSahnesi({
   soruDurum: 'acik' | 'sonuc' | null
   /** Derse bağlı telefon sayısı (presence); herkes cevap verdiyse soru kendiliğinden kapanır */
   cevrimici?: number
+  /** Açık soruda cevap ve çevrimiçi sayısını üst çubuğa bildirir; soru kapanınca null */
+  nabizBildir?: (n: { cevap: number; cevrimici: number } | null) => void
   otoGec?: boolean
   /** Verilirse (Zapoot ve oyunlar) sonuç birkaç saniye göründükten sonra bu çağrılır ve sonraki soruya geçilir */
   otoIleri?: () => void
@@ -2157,6 +2174,11 @@ function SoruSahnesi({
     return () => window.removeEventListener(SURE_OLAYI, dinle)
   }, [oturumId, adimId, kalanKur])
 
+  useEffect(() => {
+    if (!nabizBildir) return
+    nabizBildir(soruDurum === 'acik' ? { cevap, cevrimici } : null)
+    return () => nabizBildir(null)
+  }, [nabizBildir, soruDurum, cevap, cevrimici])
   // Gelen cevaplar soru açıkken 2 saniyede bir sayılır (kimin ne seçtiği sonuçta açıklanır).
   useEffect(() => {
     if (soruDurum !== 'acik') return

@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.127.1 (15 Aralık 2026)
+Veritabanı değişikliği yok. Uygulama koduna dokunulmadı.
+
+### Bakım
+- GitHub Actions aksiyonları Node.js 24 ile çalışan sürümlere yükseltildi: `checkout` v7, `setup-node` v7, `configure-pages` v6, `upload-pages-artifact` v5, `deploy-pages` v5 (beş iş akışında). Yayın çalışmalarındaki "Node.js 20 is deprecated" uyarısı bununla kalkar.
+- README güncel duruma getirildi: eski "v0.2.1, Faz 1" satırı yerine CHANGELOG'a yönlendirme; ortak sistem ve davetle hoca katılımı anlatıldı, bağımsız kopya isteğe bağlı olarak kaldı.
+- CLAUDE.md: Faz 5b'nin v0.37.0'da uygulandığı yazıldı; migration listesine `0071`-`0073` eklendi (canlıda var, Supabase migration geçmişinde kaydı yok, 15 Aralık 2026'da canlıda doğrulandı); aynı sürüm numarasının iki commit'te kullanılmaması kuralı eklendi.
+- YOL-HARITASI: Faz 6'daki eski "her hoca kendi kopyasını kurar" kararının yerini ortak sistemin aldığı not edildi.
+
+### Not
+- Bu sürüm iş akışı dosyalarını değiştirdiği için "Sürüm etiketi" iş akışı `v0.127.1` etiketini atamayabilir. Atanmazsa yerel oturumdan atılır: `git tag v0.127.1 <commit> && git push origin v0.127.1`.
+
 ## v0.127.0 (14 Aralık 2026)
 Veritabanı değişikliği yok.
 
@@ -40,6 +52,8 @@ Veritabanı değişikliği yok.
 
 ## v0.123.0 (13 Aralık 2026)
 Veritabanı değişikliği yok.
+
+Not (15 Aralık 2026): `v0.123.0` numarası iki commit'te kullanıldı. Etiket bu sürümün asıl commit'inde (270a161) duruyor. Ardından gelen 094119b yalnızca yük koşusu raporunu (`denetim/v0.123.0/yuk.md`) ekleyip yayını yeniden tetikledi; uygulama kodu değişmediği için ayrı sürüm sayılmaz ve etiketi yok.
 
 ### Düzeltme: anket ve sıralama, kullanıcının anlattığı biçime getirildi
 - Önceki sürümde seçeneklere tek tek görsel adresi yazmak gerekiyordu. Şimdi resimler bir slayt kartında yan yana durur; sıralama etkinliği "Seçenek sayısı" seçilerek eklenir, seçenekler 1, 2, 3… diye otomatik numaralanır (anket için A, B, C…). İstenirse seçeneklere kendi adın verilebilir.

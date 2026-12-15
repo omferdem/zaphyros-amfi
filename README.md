@@ -2,10 +2,13 @@
 
 Üniversite dersleri için canlı ders sistemi. Hoca derse projeksiyondan başlar, öğrenciler QR kodu okutup telefonlarının tarayıcısından katılır. Yoklama, slayt, quiz, tartışma ve oyunlar tek akışta, hocanın kontrolünde ilerler.
 
-**Durum:** v0.2.1, Faz 1 (QR yoklama) tamam. Canlı adres: https://zapedu.app/
+**Durum:** Derslerde kullanılıyor. Güncel sürüm ve yapılan değişiklikler `CHANGELOG.md` içinde. Canlı adres: https://zapedu.app/
 
-## Kendi kopyanı kurmak
-Her hoca kendi bağımsız kopyasını kurar; verileri yalnızca kendi Supabase projesinde durur. Adım adım anlatım: `docs/KURULUM.md`.
+## Başka hocalar
+ZAPEDU ortak bir sistemdir: tek site ve tek Supabase projesi. Başka bir hoca, kurulumun sahibinin gönderdiği davetle e-posta adresiyle katılır; her hocanın dersleri, öğrencileri ve yoklamaları kendisine özel kalır.
+
+## Kendi kopyanı kurmak (isteğe bağlı)
+Ayrı ve bağımsız bir kopya isteyen hoca onu kendisi kurabilir; o durumda veriler yalnızca kendi Supabase projesinde durur. Adım adım anlatım: `docs/KURULUM.md`.
 
 ## Yerelde çalıştırma
 ```

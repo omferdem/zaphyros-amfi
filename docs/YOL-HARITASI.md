@@ -89,7 +89,7 @@ Kullanıcı istekleri (13 Kasım 2026):
 Kullanıcı isteği (13 Kasım 2026): başka bir hoca, kullanıcının verdiği bir davet linkinden e-posta ve şifreyle üye olup hemen ders işleyebilsin (kurulum yapmadan). Veri modeli buna hazır (her kayıt `teacher_id` ile ayrı, RLS ile yalıtılı); eksik olan davet linki, kayıt ekranı ve sahibin davet yönetimi. KARAR (13 Kasım 2026, kullanıcı): programın kontrolü sahibinde kalacak ve ileride Zapoot gibi ticari olarak satılabilecek; bu yüzden "her hoca kendi kopyasını kurar" kararı yerine ORTAK SİSTEM seçildi (tek Supabase projesi, davet linkiyle hoca katılımı). Sonuçları: ortak kotalar (200 eşzamanlı Realtime, 500 MB veritabanı, 1 GB depo) kalabalıklaşınca Pro plana geçişi gerektirir; sahip diğer hocaların öğrencilerinin veri sorumlusu olur (KVKK aydınlatma metni ve kullanım koşulları gerekir); sahip için hoca yönetimi (davet, askıya alma) paneli gerekir. Uygulama sırası kullanıcının diğer taleplerinden sonra planlanacak.
 
 ## Faz 6: Dağıtım paketi (v1.0)
-Karar (v0.2.1): Merkezi çok hocalı sistem yerine her hoca kendi bağımsız kopyasını kurar (`docs/KURULUM.md`).
+Eski karar (v0.2.1): her hoca kendi bağımsız kopyasını kurar. 13 Kasım 2026'da ortak sisteme geçildi (Faz 5b); bağımsız kopya (`docs/KURULUM.md`) isteğe bağlı olarak kalır.
 - Kurulum kılavuzunun gerçek bir ikinci hocayla denenmesi
 - Sürüm notları ve güncelleme rehberi (yeni migration'ları uygulama)
 - İsteğe bağlı: kurulum sahibinin aynı kopyaya yardımcı hoca ekleyebilmesi

@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.128.5 (16 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Kumanda
+- Oyun özeti kartı (yardım gereken üç kişi ve katılmayanlar zaten vardı) artık **en çok gelişen** (açılan soruların ikinci yarısındaki doğru eksi ilk yarısındaki doğru, en az 4 soru) ve **en hızlı** (sürenin ilk üçte birinde verilen doğru sayısı) üçer kişiyi de gösterir. Artışı ya da hızlı doğrusu olmayan listeye girmez.
+- Kart yalnız hocanın telefonundadır; adlar perdede gösterilmez (yardım gereken öğrenci sınıf önünde işaretlenmesin).
+
+### Testler
+- `takimEnerjisi.test.ts` (gelişim ve hız). Senaryo 35: 6 sanal öğrenci, 6 soru, Kumanda'da üç liste; perdede kart yok.
+
 ## v0.128.4 (16 Aralık 2026)
 Veritabanı değişikliği yok.
 

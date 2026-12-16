@@ -1,6 +1,6 @@
 import { zombiGoster } from '../lib/zombiGoster'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { takimEnerjileri, type EnerjiliOyuncu, type TakimEnerjisi } from '../lib/takimEnerjisi'
+import { oyunSonuOzeti, takimEnerjileri, type EnerjiliOyuncu, type TakimEnerjisi } from '../lib/takimEnerjisi'
 import { ortakKaynak, type KaynakDurumu } from '../lib/ortakKaynak'
 import { kaleHaritaVerisi } from './KaleHaritasi'
 import { usePerdeDegiskeni } from './PerdeKabugu'
@@ -100,13 +100,26 @@ export default function EnerjiPaneli({ oturum, soruAcik = false }: { oturum: str
   )
 }
 
-/** Telefon kumandası: en az doğrusu olan üç öğrenci ve katılmayanlar (yalnız hoca görür). */
+/** Telefon kumandası: yardım gereken, en çok gelişen ve en hızlı üçer öğrenci ile katılmayanlar (yalnız hoca görür, perdede gösterilmez). */
 export function EnerjiOzeti({ oturum, anahtar }: { oturum: string; anahtar: string }) {
   const { oyuncular } = useEnerjiler(oturum, anahtar)
   const oynayan = oyuncular.filter((o) => o.oynadi)
   const katilmayan = oyuncular.length - oynayan.length
   if (oynayan.length === 0) return null
   const dusuk = [...oynayan].sort((a, b) => a.dogru - b.dogru || a.ad.localeCompare(b.ad, 'tr')).slice(0, 3)
+  const { gelisen, hizli } = oyunSonuOzeti(oyuncular)
+  const liste = (baslik: string, renk: string, kayitlar: EnerjiliOyuncu[], deger: (o: EnerjiliOyuncu) => string, denetim: string) =>
+    kayitlar.length > 0 && (
+      <div className="space-y-1" data-denetim={denetim}>
+        <p className={`text-xs font-bold ${renk}`}>{baslik}</p>
+        {kayitlar.map((o, i) => (
+          <p key={`${o.ad}-${i}`} className="flex justify-between gap-2 text-sm">
+            <span className="truncate">{o.ad}</span>
+            <span className="font-mono whitespace-nowrap">{deger(o)}</span>
+          </p>
+        ))}
+      </div>
+    )
   return (
     <section className="cam-panel rounded-2xl p-3 space-y-2" data-denetim="enerji-ozeti">
       <p className="text-xs font-bold text-amber-200">Yardım gereken</p>
@@ -116,6 +129,8 @@ export function EnerjiOzeti({ oturum, anahtar }: { oturum: string; anahtar: stri
           <span className="font-mono">{o.dogru} doğru</span>
         </p>
       ))}
+      {liste('En çok gelişen', 'text-emerald-300', gelisen, (o) => `+${o.gelisim} doğru`, 'ozet-gelisen')}
+      {liste('En hızlı', 'text-cyan-300', hizli, (o) => `${o.hizliSay} hızlı`, 'ozet-hizli')}
       {katilmayan > 0 && (
         <p className="text-sm text-slate-300" data-katilmayan={katilmayan}>
           Katılmayan {katilmayan} kişi

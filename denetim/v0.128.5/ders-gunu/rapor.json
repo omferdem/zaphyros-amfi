@@ -1,0 +1,83 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 1,
+      "ad": "karekod 8 sn içinde değişti (pencere 6 sn)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 1,
+      "ad": "yoklama kapalıyken kodla gelen derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 1,
+      "ad": "kodla gelen yoklamaya yazılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefon soruyu görür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "kilit / sekme dönüşünde telefon güncel soruyu gösterir",
+      "gecti": true,
+      "not": "Gün sorusu 4?"
+    },
+    {
+      "senaryo": 3,
+      "ad": "doğru cevaptan sonra beceri (atış) ekranı açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefonun üst şeridinde puan ve doğru sayısı yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "sekme dönüşünde atış ekranı ya da sonucu durur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefon yenilenince beceri aşaması doğru durumda döner",
+      "gecti": true,
+      "not": "ejderha-atis"
+    },
+    {
+      "senaryo": 35,
+      "ad": "Kumanda'da özet kartı görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 35,
+      "ad": "en çok gelişen listesi çıkar",
+      "gecti": true,
+      "not": "Yardım gereken\n\nSanal 3\n0 doğru\n\nSanal 4\n0 doğru\n\nSanal 5\n0 doğru\n\nEn çok gelişen\n\nSanal 1\n+3 doğru\n\nEn hızlı\n\nSanal 2\n6 hızlı\n\nSanal 1\n3 hızlı"
+    },
+    {
+      "senaryo": 35,
+      "ad": "en hızlı listesi çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 35,
+      "ad": "perdede özet yok",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

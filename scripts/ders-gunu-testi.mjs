@@ -1295,6 +1295,36 @@ const SENARYOLAR = {
     await anon.removeChannel(kanal)
   },
 
+  // 35: oyun sonrası hoca özeti Kumanda'da: yardım gereken, en çok gelişen ve en hızlı (perdede yok)
+  async 35() {
+    const s = await sahneKur('35')
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    const o = await oyunBaslat(s, 'zombi')
+    const adimlar = tamam(await hoca.from('lesson_steps').select('id, sira').eq('lesson_id', o.lesson_id).order('sira'))
+    const { cihazlar } = await sanalOyuncular(s.id, 6)
+    for (const [i, adim] of adimlar.entries()) {
+      await yaz(s.id, { aktif_adim: adim.id, soru_durum: 'acik' })
+      await bekle(800)
+      const dogru = (await anon.rpc('test_dogru_index', { p_session: s.id })).data?.dogru_index ?? 0
+      // 1. oyuncu yalnız ikinci yarıda bilir (gelişen), 2. oyuncu her zaman bilir (hızlı), ötekiler bilmez
+      await Promise.all(cihazlar.map((c, k) => anon.rpc('cevap_ver', { p_session: s.id, p_cihaz: c, p_secim: k === 1 || (k === 0 && i >= adimlar.length / 2) ? dogru : (dogru + 1) % 4 })))
+      await yaz(s.id, { soru_durum: 'sonuc' })
+      await bekle(500)
+    }
+    const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
+    const k = await sayfaAc(390, 844)
+    await k.goto(`${BASE}#/kumanda?s=${s.id}&k=${anahtar}`)
+    await k.getByRole('tab', { name: /Zapoot ve Quiz/ }).click({ timeout: 20000 })
+    const kart = k.locator('[data-denetim="enerji-ozeti"]')
+    denetle('Kumanda\'da özet kartı görünür', await gorunur(kart, 25000))
+    denetle('en çok gelişen listesi çıkar', await gorunur(kart.locator('[data-denetim="ozet-gelisen"]'), 10000), await kart.innerText().catch(() => ''))
+    denetle('en hızlı listesi çıkar', await gorunur(kart.locator('[data-denetim="ozet-hizli"]'), 10000))
+    denetle('perdede özet yok', (await perde.locator('[data-denetim="enerji-ozeti"]').count()) === 0)
+    await k.screenshot({ path: join(CIKTI, '35-kumanda-ozet.png'), fullPage: true })
+  },
+
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)
   async 18() {
     const s = await sahneKur('18')

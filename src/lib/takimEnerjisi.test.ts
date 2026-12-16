@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { enerjiHesapla } from './oyunMotoru'
-import { takimEnerjileri } from './takimEnerjisi'
+import { oyunSonuOzeti, takimEnerjileri } from './takimEnerjisi'
 
 describe('takım enerjisi', () => {
   const sonuclar = [
@@ -54,5 +54,24 @@ describe('takım enerjisi', () => {
     expect(enerjiHesapla([-1, -1, 1]).enerji).toBe(65)
     expect(enerjiHesapla([-1]).enerji).toBe(40)
     expect(enerjiHesapla([1, -1]).enerji).toBe(55)
+  })
+})
+
+describe('oyun sonu özeti', () => {
+  const oyuncu = (ad: string, sonuc: (1 | 0 | -1 | null)[], hizli: (1 | 0)[] = []) => ({ ad, sonuc, hizli })
+  it('gelişim yarıların farkı, hız hızlı doğru sayısı; artışı olmayan listeye girmez', () => {
+    const { oyuncular } = takimEnerjileri(
+      [
+        oyuncu('Yükselen', [0, 0, 1, 1, null], [0, 0, 1, 1]),
+        oyuncu('Sabit', [1, 1, 1, 1], [1, 0, 0, 0]),
+        oyuncu('Az', [0, 1, 1], []),
+      ],
+      [],
+      0,
+    )
+    expect(oyuncular.map((o) => o.gelisim)).toEqual([2, 0, null])
+    const o = oyunSonuOzeti(oyuncular)
+    expect(o.gelisen.map((x) => x.ad)).toEqual(['Yükselen'])
+    expect(o.hizli.map((x) => x.ad)).toEqual(['Yükselen', 'Sabit'])
   })
 })

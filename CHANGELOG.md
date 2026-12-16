@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.128.3 (16 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Soru bankası
+- **Zorluk işareti:** her sorunun altında geçmiş doğru oranı ve cevap sayısı yazar (ör. "Geçmişte %72 doğru (34 cevap)"). En az 5 cevapta %90 ve üstü "çok kolay", %30 ve altı "çok zor" işareti alır. Hocanın kendi oturumlarının cevaplarından hesaplanır (RLS), gizli canlı prova oturumları sayılmaz. Hiç sorulmamış soruda satır yoktur. Aynı ders içeriği görünümü (Soru arşivi, ders içeriği sayfası, etkinlik alanı) aynı bileşeni kullanır.
+
+### Testler
+- `soruZorlugu.test.ts` (oran ve eşikler). Senaryo 33: 10 sanal öğrenci, biri herkesin, biri tek kişinin bildiği iki soru; bankada %100 "çok kolay" ve %10 "çok zor".
+
 ## v0.128.2 (15 Aralık 2026)
 Veritabanı değişikliği yok.
 

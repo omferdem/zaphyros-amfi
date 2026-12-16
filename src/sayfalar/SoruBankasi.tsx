@@ -8,6 +8,8 @@ import { paketTuru } from '../lib/gecis'
 import SoruFormu, { type SoruDegisikligi } from '../bilesenler/SoruFormu'
 import { BICIMLER, metniIndir, soruMetniOku, soruMetniYaz, type SoruBicimi } from '../lib/soruBicimi'
 import { metinSor, onayla } from '../lib/pencere'
+import { soruCevaplari } from '../lib/veri'
+import { zorlukEtiketi, zorlukOzeti, type ZorlukKaydi } from '../lib/soruZorlugu'
 
 const SURELER = [10, 15, 20, 30, 45, 60, 90, 120]
 
@@ -37,6 +39,7 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
   const [arama, setArama] = useState('')
   const [sekme, setSekme] = useState<'tumu' | 'quiz' | 'kahoot' | 'paketsiz'>('tumu')
   const [kullanim, setKullanim] = useState<Map<string, string[]>>(new Map())
+  const [zorluk, setZorluk] = useState<Map<string, ZorlukKaydi>>(new Map())
   const [secili, setSecili] = useState<Map<string, Soru>>(new Map())
   const [acikBaska, setAcikBaska] = useState<string | null>(null)
   const [baska, setBaska] = useState<{ icerik: { id: string; ad: string }; sorular: Soru[] }[] | null>(null)
@@ -55,6 +58,14 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
   useEffect(() => {
     if (sorular) soruKullanimi(sorular).then(setKullanim).catch(() => setKullanim(new Map()))
   }, [sorular])
+
+  // Kimlikler aynıysa (süre, paket düzenlemesi) geçmiş cevaplar yeniden çekilmez
+  const soruKimlikleri = (sorular ?? []).map((s) => s.id).join(',')
+  useEffect(() => {
+    soruCevaplari(soruKimlikleri ? soruKimlikleri.split(',') : [])
+      .then((c) => setZorluk(zorlukOzeti(c)))
+      .catch(() => setZorluk(new Map()))
+  }, [soruKimlikleri])
 
   const onizleme = useMemo(() => (metin.trim() ? soruMetniOku(metin, bicim) : null), [metin, bicim])
   const gruplar = useMemo(() => paketleriGrupla(sorular ?? []), [sorular])
@@ -547,6 +558,15 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
                           <span className="text-emerald-300">✓ {s.dogru}</span>
                           <span className="text-slate-400"> · {s.yanlislar.join(' · ')}</span>
                         </p>
+                        {zorluk.get(s.id) && (
+                          <p className="text-xs mt-1 flex flex-wrap items-center gap-2 text-slate-400" data-denetim="soru-zorluk">
+                            <span>
+                              Geçmişte %{zorluk.get(s.id)!.oran} doğru ({zorluk.get(s.id)!.n} cevap)
+                            </span>
+                            {zorlukEtiketi(zorluk.get(s.id)!) === 'kolay' && <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-bold text-emerald-300">çok kolay</span>}
+                            {zorlukEtiketi(zorluk.get(s.id)!) === 'zor' && <span className="rounded-full bg-rose-500/20 px-2 py-0.5 font-bold text-rose-300">çok zor</span>}
+                          </p>
+                        )}
                       </div>
                       <select
                         aria-label="Paket"

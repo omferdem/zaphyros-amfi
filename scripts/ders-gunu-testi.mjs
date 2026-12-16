@@ -1245,6 +1245,34 @@ const SENARYOLAR = {
     }
   },
 
+  // 33: soru bankasında geçmiş doğru oranı ve "çok kolay / çok zor" işareti
+  async 33() {
+    const s = await sahneKur('33')
+    const { cihazlar } = await sanalOyuncular(s.id, 10)
+    for (const [i, adim] of s.adimlar.slice(0, 2).entries()) {
+      await yaz(s.id, { aktif_adim: adim.id, soru_durum: 'acik' })
+      await bekle(800)
+      const dogru = (await anon.rpc('test_dogru_index', { p_session: s.id })).data?.dogru_index ?? 0
+      // 1. soruyu herkes bilir (çok kolay), 2. soruyu yalnız biri bilir (çok zor)
+      await Promise.all(cihazlar.map((c, k) => anon.rpc('cevap_ver', { p_session: s.id, p_cihaz: c, p_secim: i === 0 || k === 0 ? dogru : (dogru + 1) % 4 })))
+      await yaz(s.id, { soru_durum: 'sonuc' })
+      await bekle(500)
+    }
+    const p = await sayfaAc(1366, 900, { girisli: true })
+    await p.goto(`${BASE}#/panel/soru-arsivi`)
+    await p.locator('[data-denetim="arsiv-icerik"]').selectOption(s.ders.subject_id, { timeout: 20000 })
+    const paket = p.locator('summary').filter({ hasText: 'Gun' }).first()
+    await paket.waitFor({ timeout: 20000 })
+    const zorluklar = p.locator('[data-denetim="soru-zorluk"]')
+    await zorluklar.first().waitFor({ state: 'attached', timeout: 15000 }).catch(() => {})
+    if (!(await zorluklar.first().isVisible().catch(() => false))) await paket.click()
+    denetle('cevaplanan iki soruda doğru oranı görünür', (await gorunur(zorluklar.first(), 15000)) && (await zorluklar.count()) === 2, `${await zorluklar.count()} satır`)
+    const metin = (await zorluklar.allInnerTexts()).join(' | ')
+    denetle('herkesin bildiği soru %100 ve "çok kolay"', /%100 doğru \(10 cevap\)[\s\S]*çok kolay/.test(metin), metin)
+    denetle('tek kişinin bildiği soru %10 ve "çok zor"', /%10 doğru \(10 cevap\)[\s\S]*çok zor/.test(metin), metin)
+    await p.screenshot({ path: join(CIKTI, '33-zorluk.png'), fullPage: false })
+  },
+
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)
   async 18() {
     const s = await sahneKur('18')

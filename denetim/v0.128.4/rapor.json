@@ -1,0 +1,17 @@
+{
+  "surum": "v0.128.4",
+  "sonuclar": [
+    {
+      "durum": "zapoot-uzun-soru",
+      "ekran": "projeksiyon",
+      "dosya": "zapoot-uzun-soru__projeksiyon.png",
+      "ihlaller": []
+    },
+    {
+      "durum": "zapoot-sonuc",
+      "ekran": "projeksiyon",
+      "dosya": "zapoot-sonuc__projeksiyon.png",
+      "ihlaller": []
+    }
+  ]
+}

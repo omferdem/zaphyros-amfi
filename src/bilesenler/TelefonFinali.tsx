@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { cihazKimligi } from '../lib/cihaz'
 import { oyuncuAnahtari } from '../lib/md5'
 import { supabase } from '../lib/supabase'
+import { Rozetlerim } from './Rozetler'
 import UiGorsel from './UiGorsel'
 
 interface Sonuc {
@@ -19,6 +20,13 @@ export default function TelefonFinali({ oturum }: { oturum: string }) {
   const [sonuc, setSonuc] = useState<Sonuc | null>(null)
   // Beceri aşaması olan oyunda perde "yetenek + soru" sırasını ve toplamını yollar
   const [oyunSirasi, setOyunSirasi] = useState<{ sira: number; oyuncu: number; baslik: string; yazi: string } | null>(null)
+  // Rozetleri perde final sırasında hesaplatır: kart açıldıktan kısa süre sonra sorulur
+  const [rozetHazir, setRozetHazir] = useState(false)
+  useEffect(() => {
+    if (!sonuc) return setRozetHazir(false)
+    const t = setTimeout(() => setRozetHazir(true), 2500)
+    return () => clearTimeout(t)
+  }, [sonuc])
   useEffect(() => {
     const kanal = supabase.channel(finalKanali(oturum), { config: { broadcast: { self: false } } })
     kanal.on('broadcast', { event: 'final' }, async () => {
@@ -46,7 +54,7 @@ export default function TelefonFinali({ oturum }: { oturum: string }) {
   const oyuncu = oyunSirasi?.oyuncu ?? sonuc.oyuncu
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-6" role="dialog" aria-label="Yarışma sonucun">
-      <div className="glass-panel rounded-3xl p-6 text-center space-y-3 max-w-sm w-full animate-pop">
+      <div className="glass-panel rounded-3xl p-6 text-center space-y-3 max-w-sm w-full animate-pop max-h-[92vh] overflow-y-auto">
         <p className="flex justify-center">
           <UiGorsel ad={sira === 1 ? 'madalya-altin' : sira === 2 ? 'madalya-gumus' : sira === 3 ? 'madalya-bronz' : 'podyum'} boyut={96} />
         </p>
@@ -78,6 +86,7 @@ export default function TelefonFinali({ oturum }: { oturum: string }) {
             <p className="text-[11px] text-slate-400">en iyi seri</p>
           </div>
         </div>
+        {rozetHazir && <Rozetlerim oturum={oturum} bitti />}
         <button className="btn-primary w-full py-3 rounded-2xl font-display font-bold" onClick={() => setSonuc(null)}>
           Tamam
         </button>

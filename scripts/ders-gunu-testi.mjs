@@ -1273,6 +1273,28 @@ const SENARYOLAR = {
     await p.screenshot({ path: join(CIKTI, '33-zorluk.png'), fullPage: false })
   },
 
+  // 34: oyun sonunda telefonda kişisel özet: sıra, puan, doğru, seri ve o oturumda kazanılan rozet
+  async 34() {
+    const s = await sahneKur('34')
+    const tel = await telefonKatil(await kodAl(s.id), '901')
+    await yaz(s.id, { aktif_adim: s.adimlar[0].id, soru_durum: 'acik' })
+    const dogru = (await anon.rpc('test_dogru_index', { p_session: s.id })).data?.dogru_index ?? 0
+    const cihaz = await tel.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((k) => /cihaz/i.test(k))))
+    await anon.rpc('cevap_ver', { p_session: s.id, p_cihaz: cihaz, p_secim: dogru })
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    tamam(await hoca.rpc('rozetleri_hesapla', { p_session: s.id }))
+    await bekle(1500)
+    const kanal = anon.channel(`final:${s.id}`, { config: { broadcast: { ack: true } } })
+    await new Promise((r) => kanal.subscribe((durum) => durum === 'SUBSCRIBED' && r()))
+    await kanal.send({ type: 'broadcast', event: 'final', payload: {} })
+    const kart = tel.getByRole('dialog', { name: 'Yarışma sonucun' })
+    denetle('final kartı telefonda açılır', await gorunur(kart, 15000))
+    denetle('kartta doğru sayısı ve en iyi seri yazar', /doğru[\s\S]*en iyi seri/.test(await kart.innerText().catch(() => '')))
+    denetle('kartta kazanılan rozet görünür', await gorunur(kart.locator('[data-rozet="ilk-dogru"]'), 10000))
+    await tel.screenshot({ path: join(CIKTI, '34-telefon-final.png') })
+    await anon.removeChannel(kanal)
+  },
+
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)
   async 18() {
     const s = await sahneKur('18')

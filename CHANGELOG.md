@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.128.4 (16 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Telefon
+- Oyun sonu kartına (sıra, puan, doğru, en iyi seri zaten vardı) o oturumda kazanılan ve derste biriken rozetler eklendi. Perde rozetleri final sırasında hesapladığı için kart açıldıktan 2,5 saniye sonra sorulur. Rozet yoksa hiçbir şey çizilmez. Kart uzarsa kendi içinde kayar.
+
+### Testler
+- Senaryo 34: cevap veren telefon, final kartında doğru sayısı, seri ve "İlk doğru" rozeti. Final yayını testten gönderildi; perdeden açılan final yolu ayrıca denenmedi.
+
 ## v0.128.3 (16 Aralık 2026)
 Veritabanı değişikliği yok.
 

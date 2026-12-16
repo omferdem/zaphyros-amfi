@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Ders, Ogrenci, Oturum, PuanSatiri, Yoklama } from '../lib/tipler'
 import { eskiAcikOturum } from '../lib/eskiOturum'
+import DersRaporu from '../bilesenler/DersRaporu'
 import EtkinlikSonuclari from '../bilesenler/EtkinlikSonuclari'
 import KayipDenemeleri from '../bilesenler/KayipDenemeleri'
 import { bitirOnayi, ogrencileriGetir, ortakTelefonlar, oturumGetir, oturumlariGetir, oturumYoklamalari, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
@@ -175,6 +176,19 @@ export default function OturumDetay() {
           Excel'e aktar
         </button>
       </section>
+
+      {oturum.tur !== 'etkinlik' && (
+        <DersRaporu
+          oturumId={oturumId}
+          icerikId={oturum.courses.subject_id}
+          ders={dersEtiketi(oturum.courses)}
+          oturumAdi={oturumAdi(oturum)}
+          tarih={tarihSaat(oturum.basladi)}
+          ogrenciler={ogrenciler}
+          yoklamalar={yoklamalar}
+          puanlar={puanlar}
+        />
+      )}
 
       <EtkinlikSonuclari oturum={oturumId} />
 

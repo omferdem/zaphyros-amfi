@@ -1325,6 +1325,38 @@ const SENARYOLAR = {
     await k.screenshot({ path: join(CIKTI, '35-kumanda-ozet.png'), fullPage: true })
   },
 
+  // 36: oturum sayfasında ders raporu (indirilen HTML) ve zor soruyu akışa tekrar sorusu olarak ekleme
+  async 36() {
+    const s = await sahneKur('36')
+    const { cihazlar } = await sanalOyuncular(s.id, 4)
+    await yaz(s.id, { aktif_adim: s.adimlar[0].id, soru_durum: 'acik' })
+    await bekle(800)
+    const dogru = (await anon.rpc('test_dogru_index', { p_session: s.id })).data?.dogru_index ?? 0
+    await Promise.all(cihazlar.map((c, k) => anon.rpc('cevap_ver', { p_session: s.id, p_cihaz: c, p_secim: k === 0 ? dogru : (dogru + 1) % 4 })))
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    const hedef = tamam(await hoca.from('lessons').insert({ subject_id: s.ders.subject_id, ad: 'Sonraki hafta', sira: 1 }).select('id').single())
+    const p = await sayfaAc(1366, 900, { girisli: true, indirme: true })
+    await p.goto(`${BASE}#/panel/oturum/${s.id}`)
+    const kart = p.locator('[data-denetim="ders-raporu"]')
+    denetle('ders raporu kartı görünür', await gorunur(kart, 20000))
+    denetle('zor soru listelenir ve seçili gelir', (await gorunur(kart.locator('[data-denetim="zor-sorular"]'), 15000)) && (await kart.locator('input[type="checkbox"]').count()) === 1 && (await kart.locator('input[type="checkbox"]').isChecked()))
+    const bekleyen = p.waitForEvent('download', { timeout: 20000 })
+    await kart.getByRole('button', { name: /Raporu indir/ }).click()
+    const dosya = await bekleyen
+    const yol = join(CIKTI, '36-ders-raporu.html')
+    await dosya.saveAs(yol)
+    const html = readFileSync(yol, 'utf8')
+    denetle('raporda yoklama, sıralama, sorular ve tekrar listesi var', ['Yoklama:', 'Yarışma sıralaması', 'Sorular (zordan kolaya)', 'Tekrar edilmeye değer sorular'].every((x) => html.includes(x)))
+    await kart.getByLabel('Tekrar soruları için akış').selectOption(hedef.id)
+    await kart.getByRole('button', { name: /tekrar sorusu olarak ekle/ }).click()
+    denetle('ekleme mesajı çıkar', await gorunur(kart.getByText(/1 soru "Sonraki hafta" akışının sonuna eklendi/), 10000))
+    await kart.getByRole('button', { name: /tekrar sorusu olarak ekle/ }).click()
+    denetle('ikinci kez eklenmez', await gorunur(kart.getByText(/zaten var/), 10000))
+    const adimlar = tamam(await hoca.from('lesson_steps').select('question_id, tur').eq('lesson_id', hedef.id))
+    denetle('akışta tek soru adımı var', adimlar.length === 1 && adimlar[0].tur === 'soru')
+    await p.screenshot({ path: join(CIKTI, '36-oturum-sayfasi.png'), fullPage: true })
+  },
+
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)
   async 18() {
     const s = await sahneKur('18')

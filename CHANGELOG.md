@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.129.0 (16 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Oturum sayfası: ders raporu
+- **Raporu indir:** yoklama (gelenler, gelmeyenler), yarışma sıralaması, soru bazında doğru oranı (zordan kolaya), tekrar edilmeye değer sorular ve anket/kelime bulutu sonuçları tek bir HTML dosyasında; tarayıcıda açılıp yazdırılabilir ya da PDF'e kaydedilebilir. Hocanın gizlediği katkılar rapora girmez.
+- **Zor sorular:** en az 3 cevabı olup yarıdan azı doğru cevaplanan sorular listelenir ve seçili gelir; seçilen bir akışın sonuna "tekrar sorusu" olarak eklenir. Akışta zaten olan soru ikinci kez eklenmez.
+- Etkinlik (ders dışı) oturumlarında kart gösterilmez. Rapor dosyasında öğrenci adları ve numaraları vardır; dosyayı paylaşırken buna dikkat edin.
+
+### Testler
+- `dersRaporu.test.ts`. Senaryo 36: rapor indirilir ve bölümleri kontrol edilir, zor soru akışa eklenir, ikinci eklemede yinelenmez.
+
 ## v0.128.5 (16 Aralık 2026)
 Veritabanı değişikliği yok.
 

@@ -1,0 +1,131 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 1,
+      "ad": "karekod 8 sn içinde değişti (pencere 6 sn)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 1,
+      "ad": "yoklama kapalıyken kodla gelen derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 1,
+      "ad": "kodla gelen yoklamaya yazılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefon soruyu görür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "kilit / sekme dönüşünde telefon güncel soruyu gösterir",
+      "gecti": true,
+      "not": "Gün sorusu 4?"
+    },
+    {
+      "senaryo": 3,
+      "ad": "doğru cevaptan sonra beceri (atış) ekranı açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefonun üst şeridinde puan ve doğru sayısı yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "sekme dönüşünde atış ekranı ya da sonucu durur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 3,
+      "ad": "telefon yenilenince beceri aşaması doğru durumda döner",
+      "gecti": true,
+      "not": "ejderha-atis"
+    },
+    {
+      "senaryo": 23,
+      "ad": "ad yazılmadan onay düğmesi pasif",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 23,
+      "ad": "kaybolacak veri sayıları yazılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 23,
+      "ad": "yanlış adla düğme pasif kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 23,
+      "ad": "doğru adla düğme açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 23,
+      "ad": "şube silinir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 23,
+      "ad": "yedek indirilmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 36,
+      "ad": "ders raporu kartı görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 36,
+      "ad": "zor soru listelenir ve seçili gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 36,
+      "ad": "raporda yoklama, sıralama, sorular ve tekrar listesi var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 36,
+      "ad": "ekleme mesajı çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 36,
+      "ad": "ikinci kez eklenmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 36,
+      "ad": "akışta tek soru adımı var",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

@@ -2,7 +2,7 @@
 // Veri ve giriş aynı Supabase projesindedir; uygulama yalnızca daha rahat bir pencere sağlar:
 // oturum hatırlanır, tam ekran sahne, dış bağlantılar tarayıcıda açılır, bağlantı koparsa yeniden dener.
 // Web tarafı her yayında kendiliğinden güncellenir; bu kabuğun yeniden kurulması gerekmez.
-const { app, BrowserWindow, Menu, shell, session, ipcMain } = require('electron')
+const { app, BrowserWindow, Menu, shell, session, ipcMain, powerSaveBlocker } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
 
@@ -72,6 +72,24 @@ function pencereOlustur() {
     if (ana.isFullScreen()) return
     const buyuk = ana.isMaximized()
     ayarYaz({ pencere: { ...(buyuk ? ayarOku().pencere : ana.getBounds()), buyuk } })
+  })
+
+  // Sahne ekranı açıkken ekran uykuya geçmesin: hoca telefondan (kumanda) slayt yönetirken bilgisayara dokunmaz.
+  // Sayfa başka yere gidince engel kalkar.
+  let uykuEngeli = null
+  const uykuKontrol = (adres) => {
+    const sahne = /#\/sahne\//.test(adres)
+    if (sahne && uykuEngeli === null) uykuEngeli = powerSaveBlocker.start('prevent-display-sleep')
+    else if (!sahne && uykuEngeli !== null) {
+      powerSaveBlocker.stop(uykuEngeli)
+      uykuEngeli = null
+    }
+  }
+  ana.webContents.on('did-navigate', (_o, adres) => uykuKontrol(adres))
+  ana.webContents.on('did-navigate-in-page', (_o, adres) => uykuKontrol(adres))
+  ana.on('closed', () => {
+    if (uykuEngeli !== null) powerSaveBlocker.stop(uykuEngeli)
+    uykuEngeli = null
   })
 
   const site = new URL(siteAdresi())

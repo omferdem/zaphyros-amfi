@@ -6,6 +6,7 @@
 - Tarayıcı sekmesi yerine ayrı bir pencere ve masaüstü kısayolu. Pencerenin yeri ve boyutu hatırlanır.
 - Oturum uygulamada kalıcıdır (şifreyle girdikten sonra e-posta gerekmez).
 - `F11` tam ekran; projeksiyonda sahne için uygundur.
+- Sahne sayfası (`#/sahne/...`) açıkken ekran uykuya geçmez (powerSaveBlocker); kumandayla ders yönetirken bilgisayar kararmaz. Sayfa başka yere gidince engel kalkar. Bu değişiklik için uygulamanın yeniden kurulması gerekir (v0.130.0).
 - "Videoyu aç" gibi dış bağlantılar varsayılan tarayıcıda açılır.
 - İnternet kopunca "İnternete ulaşılamıyor" sayfası çıkar ve bağlantı gelince kendiliğinden yeniden dener.
 - Web uygulaması her yayında kendiliğinden güncellenir. Uygulama canlı siteyi açtığı için kabuğu yeniden kurmak gerekmez.

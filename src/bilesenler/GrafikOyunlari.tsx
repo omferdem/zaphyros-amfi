@@ -272,7 +272,12 @@ export function OyunKabugu<D, V = Veri>({
               </button>
             </div>
             {ozet(d)}
-            <button className="parlak-buton rounded-xl px-3 py-1.5 text-sm font-bold w-full" onClick={() => setBuyuk(true)}>
+            <button className="parlak-buton rounded-xl px-3 py-1.5 text-sm font-bold w-full" onClick={() => {
+                setBuyuk(true)
+                // Büyük sahne tam ekranda açılır (düğme tıklaması izin için yeterli); zaten tam ekransa dokunulmaz
+                if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => {})
+              }}
+            >
               {buyutMetni}
             </button>
           </div>

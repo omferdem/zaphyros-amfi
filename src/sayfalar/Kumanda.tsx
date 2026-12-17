@@ -28,6 +28,7 @@ import { EnerjiOzeti } from '../bilesenler/EnerjiPaneli'
 import AtisDugmeleri from '../bilesenler/AtisDugmeleri'
 import { onayla } from '../lib/pencere'
 import { tazeleGonder, useTazeleKanali } from '../lib/tazele'
+import { DURUM_OLAYI } from '../lib/oturumYazimi'
 import { useNabiz } from '../lib/nabiz'
 import { hedefAdimAnahtari } from '../lib/veri'
 
@@ -160,6 +161,8 @@ export default function Kumanda() {
     })
     setMesgul(false)
     tazeleGonder(oturum, 'perde')
+    // Yoklama özeti (düğmenin "aç / kapat" yazısı) beklemeden yenilenir; yoksa düğme 30 saniyeye kadar eski kalır ve işlevsiz sanılır
+    window.dispatchEvent(new Event(DURUM_OLAYI))
     if (error || (data as { hata?: string })?.hata) setHata('Komut gönderilemedi. Tekrar dene.')
     else {
       setHata(null)

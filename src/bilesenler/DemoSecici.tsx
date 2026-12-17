@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { KAHOOT_ISARETI } from '../lib/gecis'
+import { haftayaGoreSirala } from '../lib/haftaSirasi'
 import type { Akis, Icerik } from '../lib/tipler'
 
 export default function DemoSecici({ icerikler }: { icerikler: Icerik[] }) {
@@ -25,7 +26,7 @@ export default function DemoSecici({ icerikler }: { icerikler: Icerik[] }) {
       .order('sira')
       .order('olusturuldu')
     if (error) setHata(true)
-    else setAkislar(data as Akis[])
+    else setAkislar(haftayaGoreSirala(data as Akis[], (a) => a.ad))
   }
 
   const gruplar = icerikler.map((i) => ({ icerik: i, akislar: (akislar ?? []).filter((a) => a.subject_id === i.id) })).filter((g) => g.akislar.length > 0)

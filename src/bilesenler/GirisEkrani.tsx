@@ -7,7 +7,7 @@ export default function GirisEkrani({ sol, sag, className = '' }: { sol: React.R
   return (
     <div data-denetim="giris-ekrani" className={`w-full flex-1 min-h-0 grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-stretch ${className}`}>
       <section className="cam-panel rounded-3xl p-4 lg:p-6 flex flex-col items-center justify-center gap-4 min-h-0">{sol}</section>
-      <section className="cam-panel rounded-3xl p-5 lg:p-8 flex flex-col gap-4 min-h-0">{sag}</section>
+      <section className="cam-panel rounded-3xl p-5 lg:p-8 flex flex-col gap-4 min-h-0 overflow-y-auto">{sag}</section>
     </div>
   )
 }

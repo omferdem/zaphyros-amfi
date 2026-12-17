@@ -1,6 +1,7 @@
 // Soru paketleri: sorular ders içeriğinin soru bankasında durur; hangi pakete ait oldukları her sorunun
 // ek bilgisinde (ek.paket) yazar. ZOMR dosyasına #PAKET:ad satırı yazılırsa o da paket adı olur.
 import type { Soru } from './tipler'
+import { haftayaGoreSirala } from './haftaSirasi'
 
 export function paketAdi(s: Pick<Soru, 'ek'>): string {
   return (s.ek?.paket ?? '').trim()
@@ -12,7 +13,7 @@ export interface PaketGrubu {
   sorular: Soru[]
 }
 
-/** Soruları pakete göre gruplar: paketler ilk görüldükleri sırayla, paketsiz sorular en sonda. */
+/** Soruları pakete göre gruplar: paketler ilk görüldükleri sırayla (hafta numaralılar sayısal sırayla), paketsiz sorular en sonda. */
 export function paketleriGrupla(sorular: Soru[]): PaketGrubu[] {
   const harita = new Map<string, Soru[]>()
   for (const s of sorular) {
@@ -20,7 +21,7 @@ export function paketleriGrupla(sorular: Soru[]): PaketGrubu[] {
     harita.set(ad, [...(harita.get(ad) ?? []), s])
   }
   const gruplar = [...harita.entries()].map(([ad, l]) => ({ ad, sorular: l }))
-  return [...gruplar.filter((g) => g.ad), ...gruplar.filter((g) => !g.ad)]
+  return [...haftayaGoreSirala(gruplar.filter((g) => g.ad), (g) => g.ad), ...gruplar.filter((g) => !g.ad)]
 }
 
 /** Yeni adımların akışta nereye gireceği: sona, başa ya da bir adımın hemen arkasına. */

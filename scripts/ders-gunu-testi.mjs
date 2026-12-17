@@ -1357,6 +1357,222 @@ const SENARYOLAR = {
     await p.screenshot({ path: join(CIKTI, '36-oturum-sayfasi.png'), fullPage: true })
   },
 
+  // 37: kalabalık takım lobisinde Başlat görünür kalır ve listeler üst üste binmez; hafta akışları sayısal sıralanır
+  async 37() {
+    const s = await sahneKur('37')
+    // 10. hafta akışı önce açılır; liste yine de 1, 2, 10 sırasıyla gelmeli
+    for (const [i, ad] of ['10. hafta: z', '1. hafta: a', '2. hafta: b'].entries()) tamam(await hoca.from('lessons').insert({ subject_id: s.ders.subject_id, ad, sira: 10 + i }).select('id').single())
+    const { cihazlar } = await sanalOyuncular(s.id, 60)
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(2500)
+    await yaz(s.id, { kumanda_istek: { tur: 'kahoot', paket: 'Gun', mod: 'okculuk', adet: 6, zorluk: 'orta', sure: 6, t: Date.now() } })
+    const baslat = perde.getByRole('button', { name: /▶ Başlat/ }).first()
+    denetle('takım lobisi açılır', await gorunur(baslat, 25000))
+    await bekle(1500)
+    // Takımlar açıldıktan sonra katılanların çoğu takımını seçer, bir kısmı seçmez
+    for (const [i, c] of cihazlar.entries()) if (i % 9 !== 8) await anon.rpc('takim_sec', { p_session: s.id, p_cihaz: c, p_takim: (i % 6) + 1 })
+    await bekle(5000)
+    const kutu = await baslat.boundingBox()
+    const gorunum = perde.viewportSize()
+    denetle('Başlat düğmesi ekranda görünür', !!kutu && kutu.y >= 0 && kutu.y + kutu.height <= gorunum.height + 1, JSON.stringify(kutu))
+    const taban = await perde.evaluate(() => {
+      const sag = document.querySelector('[data-denetim="lobi-kod"]')?.closest('section')?.nextElementSibling
+      const dugmeler = document.querySelector('[data-denetim="lobi-dugmeleri"]')
+      if (dugmeler?.parentElement) dugmeler.parentElement.scrollTop = 1e6 // en alta kaydır: düğme çubuğu listenin üstünde kalmamalı
+      const r = (e) => (e ? e.getBoundingClientRect() : null)
+      const a = r(sag)
+      const b = r(dugmeler)
+      return { sagAlt: a?.bottom ?? null, dugmeUst: b?.top ?? null, tasma: sag ? sag.scrollHeight - sag.clientHeight : null }
+    })
+    denetle('sağ liste düğmelerin üstüne taşmaz', taban.sagAlt !== null && taban.dugmeUst !== null && taban.sagAlt <= taban.dugmeUst + 1, JSON.stringify(taban))
+    await perde.screenshot({ path: join(CIKTI, '37-takim-lobisi.png') })
+    // Hafta sırası: akış listesi sayısal
+    const panel = await sayfaAc(1366, 900, { girisli: true })
+    await panel.goto(`${BASE}#/panel/ders/${s.ders.id}`)
+    const secici = panel.locator('select.giris-kutusu', { has: panel.locator('option', { hasText: '10. hafta: z' }) }).first()
+    await secici.waitFor({ state: 'attached', timeout: 20000 }).catch(() => {})
+    const secenekler = await secici.locator('option').allInnerTexts().catch(() => [])
+    const i1 = secenekler.findIndex((x) => x.includes('1. hafta: a'))
+    const i2 = secenekler.findIndex((x) => x.includes('2. hafta: b'))
+    const i10 = secenekler.findIndex((x) => x.includes('10. hafta: z'))
+    denetle('akış seçicide 10. hafta 2. haftadan sonra gelir', i1 > -1 && i2 > i1 && i10 > i2, secenekler.join(' | '))
+  },
+
+  // 38 yalnız istenince koşar (--senaryo 38): kumanda düğme taraması; hiç istek göndermeyen ve ekranı değiştirmeyen düğmeleri listeler
+  async 38() {
+    const s = await sahneKur('38')
+    await sanalOyuncular(s.id, 6)
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(2500)
+    const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
+    const k = await sayfaAc(390, 844)
+    let istek = 0
+    k.on('request', (r) => {
+      if (/supabase\.co|\/rest\/v1|\/rpc\//.test(r.url()) && r.method() !== 'GET') istek++
+    })
+    await k.goto(`${BASE}#/kumanda?s=${s.id}&k=${anahtar}`)
+    await bekle(2500)
+    const atla = /Dersi bitir|Etkinliği bitir|Kopyalandı|Kod:/
+    async function tara(durum) {
+      for (const sekme of [/^🎬 Ders$/, /Zapoot ve Quiz/, /Ayarlar/]) {
+        await k.getByRole('tab', { name: sekme }).click().catch(() => {})
+        await bekle(700)
+        const yer = k.locator('main button:visible')
+        const n = await yer.count()
+        const goruldu = new Set()
+        for (let i = 0; i < n; i++) {
+          const b = yer.nth(i)
+          const ad = ((await b.innerText({ timeout: 1500 }).catch(() => '')) || (await b.getAttribute('aria-label').catch(() => '')) || '?').replace(/\s+/g, ' ').trim().slice(0, 50)
+          if (!ad || atla.test(ad) || goruldu.has(ad) || /^(🎬|🎮|⚙️)/.test(ad)) continue
+          goruldu.add(ad)
+          if (!(await b.isEnabled().catch(() => false))) {
+            console.log(`AUDIT ${durum} | ${sekme} | ${ad} -> devre dışı`)
+            continue
+          }
+          const once = await k.locator('main').innerText()
+          const i0 = istek
+          const ok = await b.click({ timeout: 2000 }).then(() => true).catch(() => false)
+          if (!ok) {
+            console.log(`AUDIT ${durum} | ${sekme} | ${ad} -> TIKLANAMADI`)
+            continue
+          }
+          await bekle(1300)
+          const sonra = await k.locator('main').innerText()
+          const etki = istek - i0
+          const degisti = sonra !== once
+          console.log(`AUDIT ${durum} | ${sekme} | ${ad} -> istek:${etki} ekran:${degisti ? 'değişti' : 'aynı'}${etki === 0 && !degisti ? '  <<< ETKİSİZ' : ''}`)
+        }
+      }
+    }
+    await tara('yoklama')
+    await yaz(s.id, { aktif_adim: s.adimlar[0].id, soru_durum: 'acik' })
+    await bekle(2500)
+    await tara('soru-acik')
+    await yaz(s.id, { aktif_adim: s.adimlar[1].id, soru_durum: 'sonuc' })
+    await bekle(2500)
+    await tara('soru-sonuc')
+    await oyunBaslat(s, 'halat').catch((e) => console.log('AUDIT oyun başlamadı', e.message))
+    await bekle(3000)
+    await tara('oyun')
+    await k.screenshot({ path: join(CIKTI, '38-kumanda.png'), fullPage: true })
+  },
+
+  // 39: kumandanın yalnız Broadcast ile giden düğmeleri perdede gerçekten etki eder (emoji, ses, müzik, kalem, kod, lazer)
+  async 39() {
+    const s = await sahneKur('39')
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
+    const k = await sayfaAc(390, 844)
+    await k.goto(`${BASE}#/kumanda?s=${s.id}&k=${anahtar}`)
+    await bekle(2500)
+    const ls = (ad) => perde.evaluate((a) => localStorage.getItem(a), ad)
+    const kapa = async (sekme) => {
+      await k.getByRole('tab', { name: sekme }).click()
+      await bekle(600)
+    }
+    // Yoklama düğmesinin yazısı basınca hemen değişmeli (eskiden 30 saniyeye kadar eski kalıyordu)
+    await k.getByRole('button', { name: 'Yoklamayı aç', exact: true }).click()
+    denetle('"Yoklamayı aç" basınca yazı hemen "Yoklamayı kapat" olur', await gorunur(k.getByRole('button', { name: 'Yoklamayı kapat', exact: true }), 4000))
+    await k.getByRole('button', { name: 'Yoklamayı kapat', exact: true }).click()
+    denetle('"Yoklamayı kapat" basınca yazı hemen geri döner', await gorunur(k.getByRole('button', { name: /^Yoklamayı (yeniden )?aç$/ }), 4000))
+    await kapa(/Ayarlar/)
+    const emoji = k.locator('section', { hasText: 'Emoji tepkileri' })
+    await emoji.getByRole('button', { name: 'Kapalı', exact: true }).click()
+    await bekle(2500)
+    denetle('emoji "Kapalı" perdede kapatır', (await ls('amfi_tepki')) === '0', String(await ls('amfi_tepki')))
+    await emoji.getByRole('button', { name: 'Açık', exact: true }).click()
+    await bekle(2500)
+    denetle('emoji "Açık" perdede geri açar', (await ls('amfi_tepki')) === '1', String(await ls('amfi_tepki')))
+    await k.getByRole('button', { name: '🔊 Efektler açık' }).click()
+    await bekle(2500)
+    const sesAnahtari = await perde.evaluate(() => Object.keys(localStorage).filter((x) => /ses/i.test(x) && !/muzik|duzey/i.test(x)))
+    denetle('"Efektler açık" perdede sesi açar', sesAnahtari.length > 0 && (await ls(sesAnahtari[0])) === '1', JSON.stringify(sesAnahtari))
+    await k.getByRole('button', { name: '🔇 Efektler kapalı' }).click()
+    await bekle(2500)
+    denetle('"Efektler kapalı" perdede sesi kapatır', sesAnahtari.length > 0 && (await ls(sesAnahtari[0])) === '0')
+    await k.getByRole('button', { name: '🎵 Müzik açık' }).click()
+    await bekle(2500)
+    const muzikAnahtari = await perde.evaluate(() => Object.keys(localStorage).filter((x) => /muzik/i.test(x) && !/duzey/i.test(x)))
+    denetle('"Müzik açık" perdede müziği açar', muzikAnahtari.length > 0 && (await ls(muzikAnahtari[0])) === '1', JSON.stringify(muzikAnahtari))
+    // Ders sekmesi: kalem, kod gizle, lazer
+    await kapa(/^🎬 Ders$/)
+    const kalemBar = perde.locator('b', { hasText: /^✏️ Kalem$/ })
+    denetle('çizim katmanı başta kapalı', (await kalemBar.count()) === 0)
+    await k.getByRole('button', { name: /Kalem: kapalı/ }).click()
+    denetle('kumandadaki Kalem perdede çizim araç çubuğunu açar', await gorunur(kalemBar, 8000))
+    await k.getByRole('button', { name: /Lazeri kapat/ }).click()
+    await bekle(1500)
+    denetle('"Lazeri kapat" perdedeki çizim katmanını kapatır', (await kalemBar.count()) === 0)
+    // Kod şeridi: önce görünür, kumandadan gizlenir, tekrar gelir
+    await yaz(s.id, { aktif_adim: s.adimlar[0].id, soru_durum: 'acik' })
+    await bekle(2500)
+    const kodSeridi = perde.locator('[data-denetim="kod"]')
+    const once = await kodSeridi.count()
+    await k.getByRole('button', { name: /Karekodu gizle \/ göster/ }).click()
+    await bekle(2500)
+    const sonra = await kodSeridi.count()
+    denetle('"Karekodu gizle / göster" perdede kod şeridini değiştirir', once !== sonra, `${once} -> ${sonra}`)
+    await k.getByRole('button', { name: /Karekodu gizle \/ göster/ }).click()
+    await bekle(2500)
+    denetle('ikinci basış kod şeridini geri getirir', (await kodSeridi.count()) === once)
+  },
+
+  // 40: sahne açıkken ekran uyku kilidi alınır, ders bitince bırakılır; oyundaki "Sahneyi büyüt" tarayıcıyı tam ekrana alır
+  async 40() {
+    const s = await sahneKur('40')
+    await sanalOyuncular(s.id, 4)
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.context().grantPermissions(['screen-wake-lock']).catch(() => {})
+    await perde.addInitScript(() => {
+      window.__kilit = { istendi: 0, alindi: 0, birakildi: 0, hata: '' }
+      const wl = navigator.wakeLock
+      if (!wl) return
+      const asil = wl.request.bind(wl)
+      wl.request = async (t) => {
+        window.__kilit.istendi++
+        const k = await asil(t).catch((e) => {
+          window.__kilit.hata = String(e)
+          throw e
+        })
+        window.__kilit.alindi++
+        const b = k.release.bind(k)
+        k.release = () => {
+          window.__kilit.birakildi++
+          return b()
+        }
+        return k
+      }
+    })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await bekle(3000)
+    const kilit = () => perde.evaluate(() => window.__kilit)
+    const destek = await perde.evaluate(() => !!navigator.wakeLock)
+    denetle('tarayıcı uyku kilidini destekliyor (yoksa bu sınama anlamsız)', destek)
+    denetle('sahne açılınca uyku kilidi istenir', (await kilit()).istendi >= 1, JSON.stringify(await kilit()))
+    await oyunBaslat(s, 'zombi')
+    // Oyuncular varken büyük sahne kendiliğinden açılır; hoca küçültüp "Sahneyi büyüt"e basar
+    const kucult = perde.getByRole('button', { name: /^Küçült$/ }).first()
+    await kucult.waitFor({ timeout: 25000 }).catch(() => {})
+    await kucult.click().catch(() => {})
+    const buyut = perde.getByRole('button', { name: /(Piramidi|Sahneyi) büyüt/ }).first()
+    denetle('oyunda büyüt düğmesi görünür', await gorunur(buyut, 20000))
+    denetle('başta tam ekran değil', !(await perde.evaluate(() => !!document.fullscreenElement)))
+    await buyut.click()
+    await bekle(1500)
+    denetle('büyüt düğmesi tarayıcıyı tam ekrana alır', await perde.evaluate(() => !!document.fullscreenElement))
+    await perde.evaluate(() => document.exitFullscreen?.()).catch(() => {})
+    // Ders bitince kilit bırakılır
+    await yaz(s.id, { bitti: new Date().toISOString() })
+    await bekle(4000)
+    // Başsız tarayıcı kilidi reddedebilir; alındıysa bırakılması da gerekir
+    const son = await kilit()
+    denetle('ders bitince alınan uyku kilidi bırakılır', son.alindi === son.birakildi, JSON.stringify(son))
+  },
+
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)
   async 18() {
     const s = await sahneKur('18')

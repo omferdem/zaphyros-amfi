@@ -78,6 +78,7 @@ import { seritGorunsunMu, seritTercihiOku, seritTercihiYaz, type SeritTercihi } 
 import { DURUM_OLAYI, PERDE_OLAYI, yanitGecerli } from '../lib/oturumYazimi'
 import { tazeleGonder, useTazele, useTazeleKanali } from '../lib/tazele'
 import { useNabiz } from '../lib/nabiz'
+import { useEkranUyanik } from '../lib/ekranUyanik'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
 interface KumandaIstegi {
@@ -156,6 +157,8 @@ export default function Sahne() {
   const [quizLobi, setQuizLobi] = useState<KumandaIstegi | null>(null)
   const [etkinlikHazirlaniyor, setEtkinlikHazirlaniyor] = useState(!!aramaParametreleri.get('etkinlik'))
   const [oturum, setOturum] = useState<(Oturum & { courses: Ders }) | null | undefined>(undefined)
+  // Ders sürerken ekran uykuya geçmesin (kumandadan yönetilirken bilgisayara dokunulmaz)
+  useEkranUyanik(!!oturum && !oturum.bitti)
   const [mevcut, setMevcut] = useState(0)
   const [gelenler, setGelenler] = useState<Gelen[]>([])
   // Kalabalık sınıfta (60+) ya da ekran takılınca ağır efektler kapanır

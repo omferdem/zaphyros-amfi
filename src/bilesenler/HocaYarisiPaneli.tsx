@@ -143,7 +143,11 @@ export default function HocaYarisiPaneli({ oturum, anahtar, mod, dugme = true }:
         </span>
         <Gorsel ad="ogrenci-sinif.webp" emoji="" className="w-12 h-12" />
         {perde && (
-          <button className="text-xs text-slate-300 hover:text-white" onClick={() => { setKapatildi(false); setBuyuk(true) }} title="Büyük sahneyi aç">
+          <button className="text-xs text-slate-300 hover:text-white" onClick={() => {
+            setKapatildi(false)
+            setBuyuk(true)
+            if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => {})
+          }} title="Büyük sahneyi aç">
             ⛶
           </button>
         )}

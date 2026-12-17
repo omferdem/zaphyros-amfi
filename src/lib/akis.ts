@@ -4,6 +4,7 @@ import type { Adim, AdimAyari, Akis, Soru, Sunum } from './tipler'
 import type { ZomrSorusu } from './zomr'
 import { adimSirasi, type Konum } from './paket'
 import { KAHOOT_ISARETI } from './gecis'
+import { haftayaGoreSirala } from './haftaSirasi'
 export { haftaSatirlari } from './haftaPlani'
 import type { PdfBelgesi } from './pdf'
 
@@ -153,7 +154,8 @@ export async function akislariGetir(icerikId: string): Promise<Akis[]> {
     .order('sira')
     .order('olusturuldu')
   if (error) throw error
-  return data as Akis[]
+  // Hafta numaralı akışlar sayısal sıraya dizilir (10. hafta 9. haftadan sonra gelir)
+  return haftayaGoreSirala(data as Akis[], (a) => a.ad)
 }
 
 export async function akisGetir(id: string): Promise<Akis | null> {

@@ -1,5 +1,18 @@
 # Sürüm Geçmişi
 
+## v0.130.0 (17 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Düzeltmeler
+- **Akış sırası:** "10. hafta" artık "9. haftadan" sonra gelir. Hafta numaralı akışlar (ders sayfası, hafta planı, demo seçici, ders raporundaki akış listesi) ve hafta numaralı soru paketleri sayısal sıraya dizilir; "Giriş" gibi numarasız akışlar yerinde kalır. Önce 10. hafta açılmış, sonra diğerleri eklenmişse sıra eskiden bozuk geliyordu.
+- **Takım lobisi:** çok oyunculu takım oyununda liste aşağı taşıp altındaki ayarlarla üst üste biniyor, ▶ Başlat ekranın altında kalıyordu. Ayarlar ve düğmeler artık altta sabit çubukta durur; dört ve daha çok takım iki sırada dizilir, karekod takımlı lobide biraz küçülür, uzun listeler taşmaz.
+- **Ekran uykuya geçmesin:** sahne açıkken ve ders sürerken tarayıcı ekran uyku kilidi (Screen Wake Lock) alınır; kumandayla slayt yönetirken bilgisayar uykuya geçmez. Masaüstü uygulamasında sahne sayfası açıkken ekran uykusu engellenir (uygulamanın yeniden kurulması gerekir). Uykudaki bilgisayarı telefondan uyandırmak mümkün değildir; amaç hiç uykuya geçmemesidir.
+- **Oyunda "büyüt" düğmesi:** "Sahneyi büyüt" ve "Piramidi büyüt" düğmeleri büyük sahneyi açarken tarayıcıyı da tam ekrana alır. Hocayla yarış panelindeki ⛶ düğmesi de öyle.
+- **Kumanda, yoklama düğmesi:** "Yoklamayı aç / kapat" basılınca yazı 30 saniyeye kadar eski kalıyordu; düğme işlevsiz sanılıp tekrar basılınca yoklama geri kapanıyordu. Yazı artık hemen değişir.
+
+### Testler
+- `haftaSirasi.test.ts`. Senaryo 37: 60 öğrencili altı takımlı lobi (Başlat ekranda, liste taşmaz) ve akış sırası. Senaryo 39: kumandanın emoji, ses, müzik, kalem, kod ve lazer düğmeleri perdede etki eder; yoklama yazısı hemen değişir. Senaryo 40: uyku kilidi alınır ve bırakılır, büyüt düğmesi tam ekrana alır. Senaryo 38 (yalnız istenince): kumanda düğme taraması.
+
 ## v0.129.0 (16 Aralık 2026)
 Veritabanı değişikliği yok.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dengeliSec, elleSecilenler, havuzSirasinaDiz, paketPaylari } from './soruSec'
+import { adediDegistir, dengeliSec, elleSecilenler, havuzSirasinaDiz, paketPaylari } from './soruSec'
 
 const paket = (ad: string, n: number) => ({
   ad,
@@ -54,6 +54,26 @@ describe('dengeliSec', () => {
   })
   it('istek paket toplamını aşarsa hepsini verir', () => {
     expect(dengeliSec([paket('A', 3)], 99, (x) => x)).toHaveLength(3)
+  })
+})
+
+describe('adediDegistir', () => {
+  const havuz = paket('A', 20).sorular
+  const secili = ['A2', 'A5', 'A9', 'A14']
+  it('artınca eldekiler kalır, yenileri son sorulmayanlardan gelir, paket sırası korunur', () => {
+    const s = adediDegistir(secili, havuz, 10, (x) => x, new Set(['A1', 'A3']))
+    expect(new Set(s).size).toBe(10)
+    expect(s).toEqual(expect.arrayContaining(secili))
+    expect(s).not.toContain('A1')
+    expect(s).toEqual(havuz.filter((x) => s.includes(x)))
+  })
+  it('azalınca yalnız eldekilerden bırakır', () => {
+    const s = adediDegistir(secili, havuz, 2, (x) => x)
+    expect(s).toHaveLength(2)
+    expect(secili).toEqual(expect.arrayContaining(s))
+  })
+  it('havuzdan fazlası istenirse hepsini verir', () => {
+    expect(adediDegistir(secili, havuz, 99, (x) => x)).toEqual(havuz)
   })
 })
 

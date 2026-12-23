@@ -28,7 +28,7 @@ import { OyunSihirbazi, type TurIstegi } from '../bilesenler/OyunSihirbazi'
 import { Final, Lobi, takimliMi } from '../bilesenler/LobiFinal'
 import TepkiKatmani from '../bilesenler/TepkiKatmani'
 import Cizim, { type CizimModu } from '../bilesenler/Cizim'
-import { dengeliSec, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
+import { adediDegistir, dengeliSec, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
 import PerdeNotu from '../bilesenler/PerdeNotu'
 import { oyunuAc, TAKIM_SECILEBILIR } from '../lib/oyunAc'
 import { yarimMi, yarimOku, yarimYaz, type YarimOyun } from '../lib/oyunDevam'
@@ -172,7 +172,7 @@ export default function Sahne() {
   const [kahootSecimi, setZapootSecimi] = useState(false)
   const [oyunSecimi, setOyunSecimi] = useState(false)
   const [kartOyunu, setKartOyunu] = useState<OyunAnahtari | null>(null)
-  const [lobi, setLobi] = useState<{ ad: string; mod: OyunAnahtari | null; sayi: number; sureDk: number | null; ilk: string | null } | null>(null)
+  const [lobi, setLobi] = useState<{ ad: string; mod: OyunAnahtari | null; sayi: number; sureDk: number | null; ilk: string | null; secim: { akis: string; tur: string; adimlar: string[]; sorular: { id: string }[]; havuz: { id: string }[] } | null } | null>(null)
   const [finalAcik, setFinalAcik] = useState(false)
   // Üstte açık olan tam ekran sahne (oyun, pencere, lobi, final): alttaki ders ekranı gizlenir ve ilerlemez
   const ustKatman = useUstKatman()
@@ -797,7 +797,7 @@ export default function Sahne() {
     setKartOyunu(null)
     setTurModu(mod)
     setTurTakimli(takimliMi(mod) || (mod !== null && TAKIM_SECILEBILIR.includes(mod) && grup !== null))
-    if (lobiyle) setLobi({ ad: paketAdi, mod, sayi: sorular.length, sureDk: lobiyle.sureDk, ilk: idler[0] ?? null })
+    if (lobiyle) setLobi({ ad: paketAdi, mod, sayi: sorular.length, sureDk: lobiyle.sureDk, ilk: idler[0] ?? null, secim: lobiyle.havuz && !lobiyle.sureDk ? { akis: id, tur: turId, adimlar: idler, sorular, havuz: lobiyle.havuz } : null })
     setGeriAl({ tur: turId, ad: mod ? OYUNLAR[mod].ad : 'Zapoot', kural: !lobiyle && mod ? OYUNLAR[mod].kural : null, kalan: 5 })
   }
 
@@ -832,6 +832,30 @@ export default function Sahne() {
       /* önemsiz */
     }
     window.dispatchEvent(new CustomEvent(OYUN_OLAYI, { detail: { oyun: yeni } }))
+  }
+
+  // Lobide soru sayısı: turun soruları yeniden yazılır. Kimse cevap vermemiştir, oyun ▶ Başlat ile açılır
+  const [adetMesgul, setAdetMesgul] = useState(false)
+  async function lobiAdedi(adet: number) {
+    const secim = lobi?.secim
+    if (!secim || adetMesgul || adet === secim.sorular.length) return
+    setAdetMesgul(true)
+    try {
+      const sorular = adediDegistir(secim.sorular, secim.havuz, adet, (s) => s.id, sonSorulanlar(oturumId))
+      const yeni = await adimlarEkle(secim.akis, 0, sorular.map((s) => ({ tur: 'soru' as const, question_id: s.id, ayar: {}, tur_id: secim.tur })))
+      const { error } = await supabase.from('lesson_steps').delete().in('id', secim.adimlar)
+      if (error) {
+        await supabase.from('lesson_steps').delete().in('id', yeni)
+        throw error
+      }
+      turuKaydet(oturumId, sorular.map((s) => s.id))
+      setAdimlar((await adimlariGetir(secim.akis)).filter((x) => x.tur_id === secim.tur))
+      setLobi((l) => (l?.secim?.tur === secim.tur ? { ...l, sayi: sorular.length, ilk: yeni[0] ?? null, secim: { ...secim, adimlar: yeni, sorular } } : l))
+    } catch {
+      void bildir('Soru sayısı değiştirilemedi. Bağlantını kontrol edip tekrar dene.')
+    } finally {
+      setAdetMesgul(false)
+    }
   }
 
   async function lobidenBasla() {
@@ -1022,7 +1046,7 @@ export default function Sahne() {
         zorlukBekleyenAyarla(i.zorluk === 'kolay' || i.zorluk === 'zor' ? i.zorluk : 'orta')
         hizBekleyenAyarla(i.hiz === 'yavas' || i.hiz === 'normal' || i.hiz === 'hizli' ? i.hiz : null)
         const grupSayisi = i.sure >= 2 && i.sure <= 10 ? i.sure : null
-        await kahootaGit(grup.ad, secilen, mod, grupSayisi, i.lobi !== false ? { ad: grup.ad, sorular: secilen, mod, grup: grupSayisi, sureDk: null, zorluk: i.zorluk === 'kolay' || i.zorluk === 'zor' ? i.zorluk : 'orta', hiz: i.hiz === 'yavas' || i.hiz === 'normal' || i.hiz === 'hizli' ? i.hiz : undefined } : null)
+        await kahootaGit(grup.ad, secilen, mod, grupSayisi, i.lobi !== false ? { ad: grup.ad, sorular: secilen, havuz: grup.sorular, mod, grup: grupSayisi, sureDk: null, zorluk: i.zorluk === 'kolay' || i.zorluk === 'zor' ? i.zorluk : 'orta', hiz: i.hiz === 'yavas' || i.hiz === 'normal' || i.hiz === 'hizli' ? i.hiz : undefined } : null)
       } else {
         const secilenQ = havuzSirasinaDiz(dengeliSec([{ ad: grup.ad, sorular: grup.sorular }], Math.min(i.adet ?? 20, grup.sorular.length), (s) => s.id, sonSorulanlar(oturum.course_id)), grup.sorular)
         turuKaydet(oturum.course_id, secilenQ.map((s) => s.id))
@@ -1374,6 +1398,7 @@ export default function Sahne() {
           adres={kisaAdres()}
           girisAdresi={kod ? girisAdresi(kod) : undefined}
           etkinlikMi={etkinlikMi}
+          soruAdedi={lobi.secim ? { havuz: lobi.secim.havuz.length, mesgul: adetMesgul, sec: (n) => void lobiAdedi(n) } : undefined}
           basla={lobidenBasla}
           iptal={() => void dersedon().then(() => setLobi(null))}
           ayarlar={
@@ -1402,8 +1427,8 @@ export default function Sahne() {
         </div>
       )}
       {geriAl && (
-        // Lobide oyun adının üstüne binmesin diye altta durur
-        <div className={`fixed left-1/2 -translate-x-1/2 ${lobi ? 'bottom-3' : 'top-14'} ${KATMAN_SINIFI.yardim} flex flex-col items-center gap-2 max-w-[92vw]`} role="status" data-denetim="geri-al">
+        // Lobide başlığa ve ▶ Başlat'a binmesin diye sol üstte durur
+        <div className={`fixed top-14 ${lobi ? 'left-3' : 'left-1/2 -translate-x-1/2'} ${KATMAN_SINIFI.yardim} flex flex-col items-center gap-2 max-w-[92vw]`} role="status" data-denetim="geri-al">
           <button className="rounded-full bg-slate-950/95 border border-amber-300/60 text-amber-100 font-bold text-sm px-4 py-2 shadow-xl whitespace-nowrap" onClick={() => void geriAlUygula()}>
             ↶ Geri al: {geriAl.ad} ({geriAl.kalan})
           </button>
@@ -2132,7 +2157,7 @@ function SoruSahnesi({
         {/* Başlangıç sahnesi ilk sorunun sonucu açılana kadar durur ve kendi kendine oynamaz. Sonrasında gerçek verili oyun
             sahnesi vardır; o, oyun boyunca birikir ve soru değişince başa dönmez. Sonuç açıldığında hiç cevap yoksa oyunun
             gösterecek verisi olmaz: perde boş kalmasın diye başlangıç sahnesi (oyun sahnesinin altında) durur. */}
-        {(sonuc ? toplamCevap === 0 : (durum?.sira ?? 1) === 1) && <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar.length > 0 ? oyunKilitli.adlar : takmaAdlar} demo={false} />}
+        {(sonuc ? toplamCevap === 0 : (durum?.sira ?? 1) === 1) && <OyunOnizleme oyun={oyunKilitli.oyun} adlar={oyunKilitli.adlar.length > 0 ? oyunKilitli.adlar : takmaAdlar} demo={false} toplam={durum?.toplam} />}
         <YorumBandi />
         {durum?.final_turu && !sonuc && !beceriOyunuMu(oyunKilitli.oyun) && <FinalTuruDuyurusu />}
         {durum && !sonuc && (() => {

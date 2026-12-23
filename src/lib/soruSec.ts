@@ -68,6 +68,17 @@ export function havuzSirasinaDiz<T>(secilen: T[], havuz: T[]): T[] {
   return [...secilen].sort((a, b) => (sira.get(a) ?? 0) - (sira.get(b) ?? 0))
 }
 
+/**
+ * Lobide soru sayısı değişince yeni seçim: azalırsa eldekilerden bırakılır, artarsa eldekiler kalır ve havuzdan eklenir
+ * (son turlarda sorulmamış olanlar önce). Sonuç havuzun sırasındadır.
+ */
+export function adediDegistir<T>(secili: T[], havuz: T[], adet: number, kimlik: (s: T) => string, son: Set<string> = new Set(), rastgele: () => number = Math.random): T[] {
+  if (adet <= secili.length) return havuzSirasinaDiz(dengeliSec([{ ad: '', sorular: secili }], adet, kimlik, new Set(), rastgele), havuz)
+  const eldeki = new Set(secili.map(kimlik))
+  const kalan = havuz.filter((s) => !eldeki.has(kimlik(s)))
+  return havuzSirasinaDiz([...secili, ...dengeliSec([{ ad: '', sorular: kalan }], adet - secili.length, kimlik, son, rastgele)], havuz)
+}
+
 const GECMIS_SAYISI = 2
 
 /** Son iki turda sorulmuş soru kimlikleri (oturum başına tarayıcıda tutulur). */

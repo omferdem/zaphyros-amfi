@@ -40,7 +40,7 @@ export function hizliTur(oturumId: string, oyun: OyunAnahtari, grup: number | nu
     oturumId,
     secilen.map((s) => s.id),
   )
-  return { ad: paket.ad, sorular: secilen, mod: oyun, grup, sureDk: null, zorluk: 'orta', soruSure }
+  return { ad: paket.ad, sorular: secilen, havuz: paket.sorular, mod: oyun, grup, sureDk: null, zorluk: 'orta', soruSure }
 }
 
 export interface OneriYaniti {
@@ -64,7 +64,8 @@ export function useOneriYaniti(oturum: string, icerikId: string | undefined, haf
     kanal
       .on('broadcast', { event: 'iste' }, () => {
         const { icerikId: icerik, hafta: h } = girdi.current
-        if (!icerik) return
+        // Akışı olmayan ders: perde açıktır ama önerilecek paket yoktur
+        if (!icerik) return void kanal.httpSend('yanit', { oneriler: [], paket: null }).catch(() => {})
         if (!son || son.hafta !== h || Date.now() - son.an > TAZELIK)
           son = { an: Date.now(), hafta: h, yanit: Promise.all([onerileriGetir(), paketleriGetir(icerik, h)]).then(([oneriler, p]) => ({ oneriler, paket: p[0]?.ad ?? null })) }
         void son.yanit.then((y) => kanal.httpSend('yanit', { ...y })).catch(() => (son = null))
@@ -76,23 +77,31 @@ export function useOneriYaniti(oturum: string, icerikId: string | undefined, haf
   }, [oturum, etkin])
 }
 
-/** Kumanda: bölüm açılınca perdeden öneri ister. `undefined`: bekleniyor, `null`: perde cevap vermedi */
+/** Kumanda: bölüm açılınca perdeden öneri ister, cevap gelene kadar 5 saniyede bir yineler. `undefined`: bekleniyor, `null`: perde cevap vermedi */
 export function useOneriIste(oturum: string, etkin: boolean): OneriYaniti | null | undefined {
   const [yanit, setYanit] = useState<OneriYaniti | null | undefined>(undefined)
   useEffect(() => {
     if (!etkin) return
+    let geldi = false
     const kanal = supabase.channel(kanalAdi(oturum))
+    const iste = () => void kanal.httpSend('iste', {}).catch(() => {})
     kanal
       .on('broadcast', { event: 'yanit' }, ({ payload }) => {
         const y = payload as OneriYaniti | null
-        if (Array.isArray(y?.oneriler)) setYanit(y)
+        if (!Array.isArray(y?.oneriler)) return
+        geldi = true
+        setYanit(y)
       })
       .subscribe((durum) => {
-        if (durum === 'SUBSCRIBED') void kanal.httpSend('iste', {}).catch(() => {})
+        if (durum === 'SUBSCRIBED') iste()
       })
-    const t = setTimeout(() => setYanit((y) => y ?? null), 5000)
+    const t = setInterval(() => {
+      if (geldi) return clearInterval(t)
+      setYanit((y) => y ?? null)
+      iste()
+    }, 5000)
     return () => {
-      clearTimeout(t)
+      clearInterval(t)
       void supabase.removeChannel(kanal)
     }
   }, [oturum, etkin])

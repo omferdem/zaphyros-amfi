@@ -5,9 +5,6 @@ import { paketleriGrupla } from '../lib/paket'
 import { paketleriSirala } from '../lib/gecis'
 import { dengeliSec, elleSecilenler, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
 import SoruSecici from './SoruSecici'
-import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
-import { GRUPLU_OYUNLAR, grupSayilari } from '../lib/oyunAc'
-import { ZORLUKLAR, ZORLUK_ACIKLAMASI, ZORLUK_OYUNLARI, zorlukBekleyenAyarla, type Zorluk } from '../lib/zorluk'
 import type { Soru } from '../lib/tipler'
 import {
   maddeAnalizi,
@@ -22,7 +19,7 @@ import {
   type QuizDeneme,
 } from '../lib/quiz'
 import { useSahne } from '../lib/katmanlar'
-import { bildir, onayla } from '../lib/pencere'
+import { onayla } from '../lib/pencere'
 
 /** Perde üstünde açılan tam ekran kutu. */
 function Kutu({ baslik, kapat, children }: { baslik: string; kapat?: () => void; children: React.ReactNode }) {
@@ -53,138 +50,6 @@ function useSorular(icerikId: string) {
       .catch(() => setHata(true))
   }, [icerikId])
   return { sorular, hata }
-}
-
-/** "Zapoot'a git": hafta hafta hazırlanmış paketlerden birini seç; seçilince canlı yarışma başlar. */
-export function KahootSecici({
-  icerikId,
-  hafta,
-  sec,
-  kapat,
-}: {
-  icerikId: string
-  hafta: number | null
-  sec: (paketAdi: string, sorular: Soru[], mod: OyunAnahtari | null, grup: number | null) => Promise<void>
-  kapat: () => void
-}) {
-  const { sorular, hata } = useSorular(icerikId)
-  const [mesgul, setMesgul] = useState<string | null>(null)
-  // undefined = her paketin önerilen modu (paketin ek bilgisindeki "mod"); yoksa bireysel
-  const [mod, setMod] = useState<OyunAnahtari | null | undefined>(undefined)
-  const [zorluk, setZorluk] = useState<Zorluk>('orta')
-  const [grup, setGrup] = useState<number>(3)
-  const liste = useMemo(() => (sorular ? paketleriSirala(paketleriGrupla(sorular), 'kahoot', hafta) : []), [sorular, hafta])
-
-  function onerilenMod(l: Soru[]): OyunAnahtari | null {
-    const m = l[0]?.ek?.mod
-    return m && m in OYUNLAR ? (m as OyunAnahtari) : null
-  }
-  function modu(l: Soru[]): OyunAnahtari | null {
-    return mod === undefined ? onerilenMod(l) : mod
-  }
-
-  async function baslat(ad: string, l: Soru[]) {
-    setMesgul(ad)
-    try {
-      await sec(ad, l, modu(l), GRUPLU_OYUNLAR.includes(modu(l) as OyunAnahtari) ? grup : null)
-    } catch {
-      void bildir('Zapoot açılamadı. Bağlantını kontrol edip tekrar dene.')
-      setMesgul(null)
-    }
-  }
-
-  return (
-    <Kutu baslik="🎮 Zapoot'a git" kapat={kapat}>
-      <p className="text-sm text-slate-300">Bir paket seç: sorular tek tek perdeye gelir, puan tablosu tutulur. Bitince “Derse dön” ile kaldığın slayttan devam edersin.</p>
-      <div className="space-y-1.5">
-        <h3 className="text-xs font-bold text-slate-300">Nasıl oynansın?</h3>
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setMod(undefined)}
-            className={`rounded-full border px-3 py-1.5 text-sm ${mod === undefined ? 'border-emerald-300 bg-emerald-500/25 font-bold' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
-            title="Her paket için hazırlanmış önerilen oyun modu kullanılır"
-          >
-            ✨ Önerilen
-          </button>
-          {([null, 'takim', 'halat', 'hoca', 'zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'merdiven', 'okculuk', 'dart', 'nisan', 'kavga'] as (OyunAnahtari | null)[]).map((k) => (
-            <button
-              key={k ?? 'bireysel'}
-              onClick={() => setMod(k)}
-              className={`rounded-full border px-3 py-1.5 text-sm ${mod === k ? 'border-indigo-300 bg-indigo-500/25 font-bold' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
-              title={k ? OYUNLAR[k].nasil : 'Herkes kendi adına yarışır; bireysel puan tablosu tutulur.'}
-            >
-              {k ? `${OYUNLAR[k].emoji} ${OYUNLAR[k].ad}` : '🧑 Bireysel'}
-            </button>
-          ))}
-        </div>
-        <p className="text-xs text-slate-400">
-          {mod === undefined ? 'Her paket kendi önerilen modunda açılır (kartta yazar); istersen yukarıdan değiştir.' : mod ? OYUNLAR[mod].nasil : 'Herkes kendi adına yarışır; bireysel puan tablosu tutulur.'}
-        </p>
-        {mod && GRUPLU_OYUNLAR.includes(mod) && (
-          <div className="space-y-1.5 pt-1">
-            <h3 className="text-xs font-bold text-slate-300">Kaç grup olsun?</h3>
-            <div className="flex flex-wrap gap-2">
-              {grupSayilari(mod).map((n) => (
-                <button
-                  key={n}
-                  onClick={() => setGrup(n)}
-                  className={`rounded-full border px-3 py-1.5 text-sm ${grup === n ? 'border-emerald-300 bg-emerald-500/25 font-bold' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
-                >
-                  {n} grup
-                </button>
-              ))}
-              <button onClick={() => setMod(null)} className="rounded-full border border-white/10 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-sm">
-                🧑 Herkes bireysel
-              </button>
-            </div>
-            <p className="text-xs text-slate-400">Öğrenciler telefonlarından grubunu seçer; puanlar grup bazında toplanır.</p>
-          </div>
-        )}
-        {mod === 'halat' && <p className="text-xs text-slate-400">Halat çekme her zaman 2 takımdır.</p>}
-        {mod && ZORLUK_OYUNLARI.includes(mod) && (
-          <div className="space-y-1.5 pt-1">
-            <h3 className="text-xs font-bold text-slate-300">Zorluk</h3>
-            <div className="flex flex-wrap gap-2 items-center">
-              {ZORLUKLAR.map((z) => (
-                <button
-                  key={z.anahtar}
-                  onClick={() => {
-                    setZorluk(z.anahtar)
-                    zorlukBekleyenAyarla(z.anahtar)
-                  }}
-                  className={`rounded-full border px-3 py-1.5 text-sm ${zorluk === z.anahtar ? 'border-emerald-300 bg-emerald-500/25 font-bold' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
-                >
-                  {z.ad}
-                </button>
-              ))}
-              <span className="text-xs text-slate-400">{ZORLUK_ACIKLAMASI[mod]?.[zorluk]}</span>
-            </div>
-          </div>
-        )}
-      </div>
-      {hata && <p className="text-rose-300 text-sm">Paketler yüklenemedi.</p>}
-      {!sorular && !hata && <p className="text-slate-400 text-sm">Yükleniyor…</p>}
-      {sorular && liste.length === 0 && <p className="text-slate-400 text-sm">Bu içerikte Zapoot paketi yok. Ders düzenleme sayfasından soru paketi ekleyebilirsin.</p>}
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {liste.map((p) => (
-          <li key={p.ad}>
-            <button
-              disabled={mesgul !== null}
-              onClick={() => baslat(p.ad, p.sorular)}
-              className={`w-full text-left rounded-2xl border p-3 transition ${p.onerilen ? 'border-emerald-300/60 bg-emerald-500/10' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
-            >
-              <b className="block text-sm">{p.ad}</b>
-              <span className="text-xs text-slate-400">
-                {p.sorular.length} soru {p.onerilen && <span className="text-emerald-300 font-bold">· bu haftanın paketi</span>}
-              </span>
-              <span className="block text-xs text-fuchsia-300">{modu(p.sorular) ? `${OYUNLAR[modu(p.sorular) as OyunAnahtari].emoji} ${OYUNLAR[modu(p.sorular) as OyunAnahtari].ad}` : '🧑 Bireysel'}</span>
-              {mesgul === p.ad && <span className="block text-xs text-indigo-300">Açılıyor…</span>}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </Kutu>
-  )
 }
 
 function yuzde(o: number | null): string {

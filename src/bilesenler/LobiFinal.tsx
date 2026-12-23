@@ -47,6 +47,7 @@ export function Lobi({
   basla,
   iptal,
   ayarlar,
+  soruAdedi,
   ornekTakimSayisi,
   quizMi = false,
 }: {
@@ -75,6 +76,8 @@ export function Lobi({
   iptal: () => void;
   /** Oyuna özgü lobi ayarları (düğmelerin üstünde) */
   ayarlar?: React.ReactNode;
+  /** Verilirse soru sayısı lobide değiştirilir; değişirken Başlat beklemededir */
+  soruAdedi?: { havuz: number; mesgul: boolean; sec: (adet: number) => void };
 }) {
   const katman = useSahne("lobi");
   const takimli = takimliAyar ?? takimliMi(mod);
@@ -204,7 +207,7 @@ export function Lobi({
     ? adlar.length
     : Math.max(cevrimici, adlar.length);
   // Etkinlikte oyun, oyuncu gelmeden başlamaz
-  const baslayabilir = !etkinlik || katilanSayisi > 0;
+  const baslayabilir = (!etkinlik || katilanSayisi > 0) && !soruAdedi?.mesgul;
   baslayabilirRef.current = baslayabilir;
   // takim_listesi adları sunucuda kısaltılmış olabilir; takma adlar etkinlikte olduğu gibi döner
   const takimdakiler = new Set(gorunenTakimlar.flatMap((t) => t.adlar));
@@ -442,7 +445,33 @@ export function Lobi({
             data-denetim="lobi-dugmeleri"
           >
             {ayarlar}
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {soruAdedi && soruAdedi.havuz > 10 && (
+                <div
+                  className="flex flex-wrap items-center justify-center gap-2 mr-3"
+                  role="group"
+                  aria-label="Soru sayısı"
+                  data-denetim="lobi-adet"
+                >
+                  <span className="text-sm font-bold text-slate-300">
+                    Kaç soru?
+                  </span>
+                  {[
+                    ...[10, 20, 30, 40].filter((n) => n < soruAdedi.havuz),
+                    soruAdedi.havuz,
+                  ].map((n) => (
+                    <button
+                      key={n}
+                      aria-pressed={soruSayisi === n}
+                      disabled={soruAdedi.mesgul}
+                      onClick={() => soruAdedi.sec(n)}
+                      className={`rounded-full border px-4 py-1.5 ${soruSayisi === n ? "border-emerald-300 bg-emerald-500/25 font-bold" : "border-white/15 bg-white/5"}`}
+                    >
+                      {n === soruAdedi.havuz ? `Hepsi (${n})` : n}
+                    </button>
+                  ))}
+                </div>
+              )}
               {takimli && (
                 <>
                   <button
@@ -464,7 +493,11 @@ export function Lobi({
                 disabled={!baslayabilir}
                 onClick={() => setSayim(5)}
               >
-                {baslayabilir ? "▶ Başlat" : "⏳ İlk oyuncu bekleniyor"}
+                {baslayabilir
+                  ? "▶ Başlat"
+                  : soruAdedi?.mesgul
+                    ? "⏳ Sorular hazırlanıyor"
+                    : "⏳ İlk oyuncu bekleniyor"}
               </button>
               <button className="ikincil-buton" onClick={iptal}>
                 Vazgeç

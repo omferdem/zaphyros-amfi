@@ -1,0 +1,161 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 45,
+      "ad": "1366: çubukta Etkinlik ve Araçlar var, eski tekil düğmeler yok",
+      "gecti": true,
+      "not": "📋 Yoklama ekranı Gün Akışı ◀ 4 / 4 ▶ 🎮 Etkinlik 🧰 Araçlar ⏱ 50:00 ⋯ ⏹ Dersi bitir"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: açılan kalem çubukta vurgulu görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: kalem açıkken Araçlar paneli çizim katmanının üstündedir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: tek dokunuşla kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366x768: yoklama açıkken de menüde kaydırma çubuğu yok",
+      "gecti": true,
+      "not": "633 / 633"
+    },
+    {
+      "senaryo": 45,
+      "ad": "kapatılan ekran görüntüsü ayarı yeni derste de kapalı gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "yeni bilgisayarda ses varsayılan olarak kapalıdır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "slaytta \"Soru sor\" ilk sırada, 20. dakikada \"Sıkıldım\" görünür",
+      "gecti": true,
+      "not": "Soru sor, Parmak kaldır, Sıkıldım"
+    },
+    {
+      "senaryo": 45,
+      "ad": "\"Soru sor\" bütün genişliktedir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "yoklama ekranında \"Sıkıldım\" görünmez, \"Parmak kaldır\" kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "soruda \"Sıkıldım\" görünmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "öneriler: son oynatılan dart, en çok oynatılan kule, denenmemiş bir oyun; prova sayılmaz",
+      "gecti": true,
+      "not": "dart, kule, kale"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: Etkinlik > öneri iki tıklamada oyun lobisini açar",
+      "gecti": true,
+      "not": "{\"mod\":\"kule\",\"grup\":4}"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: oyun sihirbazında bütün oyunlar kapalı gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: üç başlık altında 15 oyun",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: oyun resimleri yüklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: çubukta Etkinlik ve Araçlar var, eski tekil düğmeler yok",
+      "gecti": true,
+      "not": "📋 Yoklama ekranı Gün Akışı ◀ 4 / 4 ▶ 🎮 Etkinlik 🧰 Araçlar ⏱ 50:00 ⋯ ⏹ Dersi bitir"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: açılan kalem çubukta vurgulu görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: kalem açıkken Araçlar paneli çizim katmanının üstündedir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: tek dokunuşla kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: Etkinlik > öneri iki tıklamada oyun lobisini açar",
+      "gecti": true,
+      "not": "{\"mod\":\"kule\",\"grup\":4}"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: oyun sihirbazında bütün oyunlar kapalı gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: üç başlık altında 15 oyun",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: oyun resimleri yüklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "kumandada perdeden gelen üç öneri görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "kumandada öneriye dokununca perdede lobi açılır",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

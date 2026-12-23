@@ -44,7 +44,7 @@ async function temizle() {
 
 let sunucu
 if (!ADRES) {
-  execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
+  if (!process.argv.includes('--hazir')) execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
   sunucu = spawn('npx', ['vite', 'preview', '--port', '4186', '--strictPort'], { cwd: KOK, shell: true, stdio: 'ignore' })
   for (let i = 0; i < 40; i++) {
     try {

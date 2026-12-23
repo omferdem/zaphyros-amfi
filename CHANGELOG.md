@@ -1,5 +1,21 @@
 # Sürüm Geçmişi
 
+## v0.134.0 (23 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Sahne
+- Oyunda yan yana duran iki "Bitir" ayrıldı: **Oyunu bitir** ve **Dersi bitir** (etkinlikte "Etkinliği bitir"). Dar ekranda ikisi de kısa yazılır.
+- Lobide **Kaç soru?** (10, 20, 30, 40, Hepsi): öneriyle ya da kumandadan açılan oyunun soru sayısı lobiden çıkmadan değişir. Artınca eldeki sorular kalır, eksik olanlar aynı paketten eklenir. Paket 10 soruyu geçmiyorsa ve oyun sihirbazdan açıldıysa çıkmaz (sihirbazda sayı zaten seçilir).
+- "Geri al" bandı lobide sol üste alındı; ▶ Başlat düğmesinin üstüne biniyordu.
+- İlk soruda oyun sahnesi oyunun gerçek soru sayısını yazar; hep "0 / 12" yazıyordu.
+
+### Kumanda
+- Sahne ekranı kapalıyken "Bilgisayardaki sahne ekranından cevap gelmiyor" yazar; sahne açılınca oyun önerileri kendiliğinden gelir.
+
+### Kod ve test
+- Kullanılmayan eski oyun seçici (`KahootSecici`) silindi.
+- Senaryo 46 ve `adediDegistir` birim testleri.
+
 ## v0.133.0 (23 Aralık 2026)
 Veritabanı değişikliği yok. Hiçbir işlev kaldırılmadı; klavye kısayolları aynı.
 

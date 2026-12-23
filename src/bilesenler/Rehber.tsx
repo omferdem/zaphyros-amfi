@@ -18,7 +18,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
       'Yoklamayı aç, perdedeki karekodu öğrencilere okut (karekod 6 saniyede bir değişir). Geç gelen ders koduyla derse girer ama yoklamaya yazılmaz; istersen yoklamayı yeniden aç.',
       'Karekod gösteremiyorsan (projeksiyon yoksa) ⋯ menüsünün Yoklama bölümündeki “Kodla yoklama (yedek)” ile süreli aç; bu kayıtlar listede “⌨ kodla” görünür.',
       'Akışı yukarıdaki listeden seç. Önceki derste yarım kalan akışın başında ↺ durur; seçince kaldığın yerden açılır.',
-      'Konu bitince “🎮 Etkinlik”e bas. Üç oyun önerisi çıkar (“Kale ile başla” gibi); birine dokununca haftanın paketiyle lobi açılır. Ayar yapmak için aynı panelden Zapoot, Oyunlar ya da Quiz’i seç. Bitince “↩ Derse dön” kaldığın slayta götürür.',
+      'Konu bitince “🎮 Etkinlik”e bas. Üç oyun önerisi çıkar (“Kale ile başla” gibi); birine dokununca haftanın paketiyle lobi açılır; soru sayısını lobide “Kaç soru?” satırından değiştirebilirsin. “🏁 Oyunu bitir” yalnız oyunu, “⏹ Dersi bitir” dersi kapatır. Ayar yapmak için aynı panelden Zapoot, Oyunlar ya da Quiz’i seç. Bitince “↩ Derse dön” kaldığın slayta götürür.',
       '“🧰 Araçlar”da not, tahta, kalem, lazer, puan tablosu ve kumanda karekodu durur. Açık olan araç çubukta renkli görünür, dokununca kapanır.',
       'Telefondan yönetmek için “🧰 Araçlar”daki kumanda karekodunu okut; projeksiyon yoksa yoklamayı “telefondan yönet” seçeneğiyle aç.',
     ],

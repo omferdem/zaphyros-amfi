@@ -286,7 +286,7 @@ const ONIZLEME_TOPLAM = 12
  * `demo` açıksa sahte oyuncularla kendi kendine oynar (örnek); kapalıysa gerçek katılımcıların adlarıyla başlangıç hâlini gösterir.
  * Tam ekran çizilir; üstüne düğmeler z-[60] ile konulur.
  */
-export default function OyunOnizleme({ oyun, adlar, demo, takimSayisi }: { oyun: OyunAnahtari; adlar: string[]; demo: boolean; takimSayisi?: number }) {
+export default function OyunOnizleme({ oyun, adlar, demo, takimSayisi, toplam = ONIZLEME_TOPLAM }: { oyun: OyunAnahtari; adlar: string[]; demo: boolean; takimSayisi?: number; /** Gerçek oyunun soru sayısı (örnekte sabittir) */ toplam?: number }) {
   const [k, setK] = useState(demo ? 2 : 0)
   const [cevapBekle, setCevapBekle] = useState(false)
 
@@ -297,8 +297,8 @@ export default function OyunOnizleme({ oyun, adlar, demo, takimSayisi }: { oyun:
       return sahte.map((s, i) => ({ ad: adlar[i] || s.ad, sonuc: s.sonuc }))
     }
     const liste = adlar.length > 0 ? adlar : []
-    return liste.map((ad) => ({ ad, sonuc: Array.from({ length: ONIZLEME_TOPLAM }, () => null) as SonucDizisi }))
-  }, [demo, adlar])
+    return liste.map((ad) => ({ ad, sonuc: Array.from({ length: toplam }, () => null) as SonucDizisi }))
+  }, [demo, adlar, toplam])
 
   useEffect(() => {
     if (!demo) return
@@ -314,8 +314,8 @@ export default function OyunOnizleme({ oyun, adlar, demo, takimSayisi }: { oyun:
   }, [k, demo])
 
   const sahne = useMemo(
-    () => oyunSahnesiUret({ oyun, oyuncular, k, toplam: ONIZLEME_TOPLAM, kapat: () => {}, cevapBekle, takimSayisi, kadroGoster: demo }),
-    [oyun, oyuncular, k, cevapBekle, takimSayisi, demo],
+    () => oyunSahnesiUret({ oyun, oyuncular, k, toplam, kapat: () => {}, cevapBekle, takimSayisi, kadroGoster: demo }),
+    [oyun, oyuncular, k, toplam, cevapBekle, takimSayisi, demo],
   )
   // Gerçek oyun sahnesi açılınca önizleme gizlenmekle kalmaz, hiç çizilmez: gizli kopyanın aynı adlı SVG maske ve
   // kırpmaları gerçek sahnenin görsellerini de yok ediyordu

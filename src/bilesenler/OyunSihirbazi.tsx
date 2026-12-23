@@ -21,6 +21,8 @@ import { ROKET_KURALLARI, type RoketKurali } from '../lib/roket'
 export interface TurIstegi {
   ad: string
   sorular: Soru[]
+  /** Paketin bütün soruları: verilirse lobide soru sayısı değiştirilebilir (sihirbazda sayı zaten seçilir, boş kalır) */
+  havuz?: Soru[]
   mod: OyunAnahtari | null
   grup: number | null
   /** Süreyle bitecek oyunlarda dakika; soru sayısıyla bitenlerde boş */

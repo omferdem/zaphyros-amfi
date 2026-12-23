@@ -102,6 +102,11 @@ export default function KumandaBaslat({ oturum, anahtar }: { oturum: string; ana
 
       {bolum === 'oyun' && (
         <div className="space-y-3">
+          {oneri === null && (
+            <p role="status" data-denetim="kumanda-perde-yok" className="rounded-xl border border-amber-300/40 bg-amber-500/10 p-2.5 text-sm text-amber-100">
+              Bilgisayardaki sahne ekranından cevap gelmiyor. Oyun orada açılır: sahneyi açınca öneriler burada görünür.
+            </p>
+          )}
           {oneri && oneri.paket && (
             <div className="space-y-1.5" data-denetim="kumanda-onerileri">
               <p className="text-xs font-bold text-slate-300">Tek dokunuşla: {oneri.paket}</p>

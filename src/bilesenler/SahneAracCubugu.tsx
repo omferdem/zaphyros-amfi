@@ -210,8 +210,9 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
       )}
       {oyunda ? (
         <>
-          <button className="ikincil-buton" onClick={o.finalAc} title="Oyunu bitir ve final podyumunu göster">
-            🏁 Bitir
+          <button className="ikincil-buton" onClick={o.finalAc} aria-label="Oyunu bitir" title="Oyunu bitir ve final podyumunu göster">
+            🏁 <span className="@[1000px]:hidden">Bitir</span>
+            <span className="hidden @[1000px]:inline">Oyunu bitir</span>
           </button>
           <button className={`parlak-buton rounded-xl px-4 py-1.5 text-sm font-bold ${aktifSira === adimlar.length - 1 ? 'nabiz' : ''}`} onClick={o.dersedon} title="Zapoottan çık, kaldığın slayta dön">
             ↩ {etkinlikMi ? 'Oyundan çık' : 'Derse dön'}
@@ -366,8 +367,9 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
           </>
         )}
       </AcilirPanel>
-      <button className="tehlike-buton whitespace-nowrap" onClick={o.dersiBitir} title={etkinlikMi ? 'Etkinliği bitir' : 'Dersi bitir'}>
-        ⏹ Bitir
+      <button className="tehlike-buton whitespace-nowrap" onClick={o.dersiBitir} title={etkinlikMi ? 'Etkinliği bitir' : 'Dersi bitir'} aria-label={etkinlikMi ? 'Etkinliği bitir' : 'Dersi bitir'}>
+        ⏹ <span className="@[1000px]:hidden">Bitir</span>
+        <span className="hidden @[1000px]:inline">{etkinlikMi ? 'Etkinliği bitir' : 'Dersi bitir'}</span>
       </button>
     </div>
   )

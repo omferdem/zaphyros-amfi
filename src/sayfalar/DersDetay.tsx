@@ -2,12 +2,15 @@ import { eskiAcikOturum } from '../lib/eskiOturum'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import type { Akis, Ders, Ogrenci, Oturum, Yoklama } from '../lib/tipler'
-import { bitirOnayi, dersGetir, dersYoklamalari, misafirKatilimlari, ogrencileriGetir, oturumBaslat, oturumlariGetir, oturumuBitir } from '../lib/veri'
+import type { Ders, Ogrenci, Oturum, Yoklama } from '../lib/tipler'
+import { bitirOnayi, dersGetir, dersYoklamalari, misafirKatilimlari, ogrencileriGetir, haftayaBagla, HaftaDoluHatasi, oturumlariGetir, oturumuBitir } from '../lib/veri'
 import { dosyadanAyristir, metindenAyristir, type AyristirmaSonucu } from '../lib/sinifListesi'
 import { misafirYoklamalari, raporHesapla, raporuExceleAktar } from '../lib/rapor'
 import { oturumAdi, tarihSaat } from '../lib/bicim'
-import { akislariGetir, icerikSil } from '../lib/akis'
+import { icerikSil } from '../lib/akis'
+import { baslatmaBilgileri, type BaslatmaBilgisi } from '../lib/dersBaslatma'
+import { bosHaftalar } from '../lib/dersOnerisi'
+import SubeBaslat from '../bilesenler/SubeBaslat'
 import { dersiDuzenle, subeEtiketi, subeleriAc, subeleriGetir, type DersSatiri } from '../lib/plan'
 import { icerigiDisaAktar } from '../lib/icerikAktar'
 import { subeleriYedekle, yedegiIndir } from '../lib/subeYedegi'
@@ -32,7 +35,7 @@ export default function DersDetay() {
   const [hata, setHata] = useState<string | null>(null)
   const ilkYukleme = useRef(true)
   const [parametreler] = useSearchParams()
-  // Hafta planından gelindiyse (?akis=) seçili akışla oturum başlatma formu açılır.
+  // Hafta planından gelindiyse (?akis=) başlatma ayarları o akış seçili olarak açılır.
   const baslangicAkis = useRef(parametreler.get('akis'))
 
   const yukle = useCallback(async () => {
@@ -262,14 +265,7 @@ function Oturumlar(props: {
   baslangicAkis?: string | null
 }) {
   const { ders, ogrenciler, oturumlar, yoklamalar, yenile, baslangicAkis } = props
-  const navigate = useNavigate()
-  const [baslik, setBaslik] = useState('')
-  const [akislar, setAkislar] = useState<Akis[]>([])
-  const [akisId, setAkisId] = useState(baslangicAkis ?? '')
-  const [yoklamaAl, setYoklamaAl] = useState(true)
-  const [telefonModu, setTelefonModu] = useState(false)
-  const [gorselsiz, setGorselsiz] = useState<string[]>([])
-  const [basliyor, setBasliyor] = useState(false)
+  const [bilgi, setBilgi] = useState<BaslatmaBilgisi | null>(null)
   const [hata, setHata] = useState<string | null>(null)
 
   const sayilar = useMemo(() => {
@@ -278,43 +274,29 @@ function Oturumlar(props: {
     return m
   }, [yoklamalar])
 
+  // Oturum listesi her yenilendiğinde öneri de yenilenir (haftaya bağlama, bitirme, silme)
   useEffect(() => {
-    akislariGetir(ders.subject_id)
-      .then(setAkislar)
-      .catch(() => setAkislar([]))
-  }, [ders.subject_id])
-
-  // Görseli hazır olmayan sunum varsa öğrenci telefonunda yalnızca yazıyı görür (v0.128'den beri resim varsayılan); başlamadan uyarılır.
-  useEffect(() => {
-    if (!akisId) {
-      setGorselsiz([])
-      return
+    let iptal = false
+    baslatmaBilgileri([ders])
+      .then((m) => !iptal && setBilgi(m.get(ders.id) ?? null))
+      .catch(() => !iptal && setHata('Başlatma bilgisi yüklenemedi. Sayfayı yenile.'))
+    return () => {
+      iptal = true
     }
-    supabase
-      .from('lesson_steps')
-      .select('presentations(ad, gorseller_hazir)')
-      .eq('lesson_id', akisId)
-      .not('presentation_id', 'is', null)
-      .then(({ data }) => {
-        const adlar = new Set<string>()
-        for (const r of (data ?? []) as unknown as { presentations: { ad: string; gorseller_hazir: boolean } | null }[]) {
-          if (r.presentations && !r.presentations.gorseller_hazir) adlar.add(r.presentations.ad)
-        }
-        setGorselsiz([...adlar])
-      })
-  }, [akisId])
+  }, [ders, oturumlar])
 
-  async function baslat(e: React.FormEvent) {
-    e.preventDefault()
-    setBasliyor(true)
+  // Yoklaması olup haftaya bağlanmamış dersler: hoca seçerek bağlar, kendiliğinden tahminle yazılmaz
+  const birim = ders.yoklama_birimi ?? 'hafta'
+  const kendiYoklamasi = useMemo(() => new Set(yoklamalar.filter((y) => !y.baska_sube).map((y) => y.session_id)), [yoklamalar])
+  const bos = useMemo(() => bosHaftalar(oturumlar, ders.yoklama_sayisi ?? 15), [oturumlar, ders.yoklama_sayisi])
+  async function bagla(o: Oturum, hafta: number) {
     setHata(null)
     try {
-      const id = await oturumBaslat(ders.id, baslik || akislar.find((a) => a.id === akisId)?.ad || '', akisId || null, yoklamaAl, telefonModu)
-      navigate(telefonModu ? `/kumanda?s=${id}` : `/sahne/${id}`)
-    } catch {
-      setHata('Oturum başlatılamadı.')
-      setBasliyor(false)
+      await haftayaBagla(ders.id, o.id, hafta)
+    } catch (e) {
+      setHata(e instanceof HaftaDoluHatasi ? `${hafta}. ${birim} bu arada dolmuş; başka birini seç.` : 'Haftaya bağlanamadı. Bağlantını kontrol et.')
     }
+    await yenile()
   }
 
   async function bitir(o: Oturum) {
@@ -336,65 +318,20 @@ function Oturumlar(props: {
 
   return (
     <div className="space-y-5">
-      <YoklamaHaftalari ders={ders} ogrenciler={ogrenciler} oturumlar={oturumlar} yoklamalar={yoklamalar} yenile={yenile} />
+      <section className="cam-panel rounded-2xl p-5 space-y-3" data-denetim="ders-baslat">
+        {bilgi ? <SubeBaslat sube={ders} ogrenciSayisi={ogrenciler.length} bilgi={bilgi} baslangicAkis={baslangicAkis} /> : <p className="text-sm text-slate-400">Yükleniyor…</p>}
+      </section>
+      {hata && <p className="text-sm text-rose-300">{hata}</p>}
 
-      <form onSubmit={baslat} className="cam-panel rounded-2xl p-5 space-y-3">
-        <h2 className="font-bold">Ek ders başlat (yoklama haftasından bağımsız)</h2>
-        {ogrenciler.length === 0 && yoklamaAl && (
-          <p className="text-sm text-amber-300">
-            Yoklama için önce sınıf listesini yükle; listede olmayan numaralar yoklamaya giremez. Yoklamasız başlatmak için
-            aşağıdaki kutuyu kaldır.
-          </p>
-        )}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <select className="giris-kutusu sm:!w-64" value={akisId} onChange={(e) => setAkisId(e.target.value)}>
-            <option value="">Akış yok</option>
-            {akislar.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.ad}
-              </option>
-            ))}
-          </select>
-          <input
-            maxLength={200}
-            className="giris-kutusu"
-            placeholder={`Başlık (isteğe bağlı, ör. ${oturumlar.length + 1}. hafta)`}
-            value={baslik}
-            onChange={(e) => setBaslik(e.target.value)}
-          />
-          <button
-            disabled={basliyor || (yoklamaAl && ogrenciler.length === 0)}
-            className="parlak-buton rounded-xl px-5 py-2.5 font-bold whitespace-nowrap disabled:opacity-50"
-          >
-            {telefonModu ? 'Başlat ve kumandayı aç' : 'Başlat ve sahneyi aç'}
-          </button>
-        </div>
-        <label className="flex items-center gap-2 text-sm text-slate-300 w-fit cursor-pointer">
-          <input type="checkbox" checked={yoklamaAl} onChange={(e) => setYoklamaAl(e.target.checked)} className="accent-indigo-500" />
-          Yoklama al (kapalıysa QR çıkmaz; gerekirse dersin içinde açabilirsin)
-        </label>
-        <label className="flex items-center gap-2 text-sm text-slate-300 w-fit cursor-pointer">
-          <input type="checkbox" checked={telefonModu} onChange={(e) => setTelefonModu(e.target.checked)} className="accent-indigo-500" />
-          Projeksiyon yok: telefondan yöneteceğim (kumanda ve 6 haneli kodla katılım)
-        </label>
-        {telefonModu && (
-          <p className="text-xs text-slate-400">
-            Ders telefondaki kumandada açılır. Öğrenciler sitenin adresine girip kumandada görünen 6 haneli kodu yazar.
-            {yoklamaAl && ' Yoklama da bu kodla alınır.'}
-          </p>
-        )}
-        {gorselsiz.length > 0 && (
-          <p className="text-sm text-amber-300">
-            Şu sunumların telefon görselleri hazır değil, öğrenciler telefonlarında yalnızca yazıyı görür: {gorselsiz.join(', ')}. "Ders
-            akışları" sekmesindeki sunum kitaplığından hazırlayabilirsin.
-          </p>
-        )}
-        <p className="text-xs text-slate-400">
-          Sahne ekranını projeksiyona yansıt. Akış seçersen perdede akışın ilk adımı açılır; ilerlemek için klavyenin ok
-          tuşlarını ya da telefonundaki kumandayı kullan.
-        </p>
-        {hata && <p className="text-sm text-rose-300">{hata}</p>}
-      </form>
+      <YoklamaHaftalari
+        ders={ders}
+        ogrenciler={ogrenciler}
+        oturumlar={oturumlar}
+        yoklamalar={yoklamalar}
+        yenile={yenile}
+        siradaki={bilgi?.oneri.yoklamaHaftasi ?? null}
+        akis={bilgi?.oneri.akisId ? { id: bilgi.oneri.akisId, ad: bilgi.oneri.akisAd! } : null}
+      />
 
       {oturumlar.length === 0 ? (
         <p className="text-sm text-slate-400">Bu derste henüz oturum yok.</p>
@@ -404,8 +341,21 @@ function Oturumlar(props: {
             <li key={o.id} className="cam-panel rounded-2xl p-4 flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{oturumAdi(o)}</p>
-                <p className="text-xs text-slate-400">{tarihSaat(o.basladi)}</p>
+                <p className="text-xs text-slate-400">
+                  {tarihSaat(o.basladi)}
+                  {o.hafta_no != null && ` · yoklama ${birim === 'ders' ? 'dersi' : 'haftası'} ${o.hafta_no}`}
+                </p>
               </div>
+              {o.hafta_no == null && kendiYoklamasi.has(o.id) && bos.length > 0 && (
+                <select className="giris-kutusu !w-auto !py-1.5 text-xs" aria-label={`${oturumAdi(o)} dersini haftaya bağla`} value="" onChange={(e) => e.target.value && bagla(o, Number(e.target.value))}>
+                  <option value="">Haftaya bağla…</option>
+                  {bos.map((n) => (
+                    <option key={n} value={n}>
+                      {n}. {birim}
+                    </option>
+                  ))}
+                </select>
+              )}
               <span className="text-sm">
                 <b>{sayilar.get(o.id) ?? 0}</b>
                 <span className="text-slate-400"> / {ogrenciler.length}</span>

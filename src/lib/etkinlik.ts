@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import { sorulariEkle, sorulariGetir } from './akis'
+import { adimIsaretiniBosalt, sorulariEkle, sorulariGetir } from './akis'
 
 /** Anasayfadaki dört etkinlik bölümü. Her birinin soru bankası gizli bir derse bağlıdır. */
 export type EtkinlikBolumu = 'zapoot' | 'oyun' | 'quiz' | 'ders'
@@ -105,6 +105,7 @@ export async function etkinlikSil(e: EtkinlikSatiri, icerikId: string): Promise<
     }
   }
   if (e.akis_id && !kalan.some((k) => k.akis_id === e.akis_id)) {
+    await adimIsaretiniBosalt([e.akis_id]).catch(() => {})
     const sonuc = await supabase.from('lessons').delete().eq('id', e.akis_id)
     if (sonuc.error) throw sonuc.error
   }

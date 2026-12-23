@@ -53,11 +53,11 @@ try {
   s.on('pageerror', (e) => hatalar.push(e.message))
   async function baslat() {
     await s.goto(`${BASE}#/panel/ders/${ders.id}`)
-    const secim = s.locator('form select').first()
-    await secim.waitFor({ timeout: 15000 })
-    await s.waitForFunction((id) => !!document.querySelector(`form select option[value="${id}"]`), akis.id, { timeout: 15000 })
-    await secim.selectOption(akis.id)
-    await s.getByRole('button', { name: 'Başlat ve sahneyi aç' }).click()
+    // İkinci çağrıda ilk ders hâlâ açık olabilir: o zaman "yeni ders başlat" açılır
+    await s.locator('[data-denetim="sube-baslat"]').waitFor({ timeout: 15000 })
+    await s.getByRole('button', { name: /^(değiştir|Bunu kapatıp yeni ders başlat)$/ }).click()
+    await s.locator('[data-denetim="baslat-ayar"] select').first().selectOption(akis.id)
+    await s.getByRole('button', { name: /▶ (Derse başla|Yeni ders)/ }).click()
     await s.waitForURL(/sahne\//, { timeout: 15000 })
     return s.url().match(/sahne\/([0-9a-f-]{36})/)[1]
   }

@@ -1,0 +1,91 @@
+// Şubenin bugünkü dersi için öneri: hangi akış, hangi yoklama haftası (saf fonksiyonlar).
+// Akış numarası ile yoklama haftası ayrı kavramdır: bir akış iki hafta sürebilir, birbirine eşitlenmez.
+
+export interface OneriOturumu {
+  basladi: string
+  lesson_id: string | null
+  hafta_no: number | null
+  /** Oturumun kaldığı adımın akıştaki sırası (1'den başlar); adım yoksa ya da silinmişse null */
+  sira: number | null
+  /** Akışın adım sayısı */
+  toplam: number
+  /** Derse katılan kişi sayısı (yoklama ya da oyun); bilinmiyorsa boş */
+  katilan?: number
+}
+
+export interface OneriGirdisi {
+  oturumlar: OneriOturumu[]
+  /** Şubenin akışları, ders sırasıyla (gizli ⚡ akışlar olmadan) */
+  akislar: { id: string; ad: string }[]
+  /** Dönemin ilk günü (YYYY-AA-GG) */
+  donemBaslangici: string | null
+  yoklamaSayisi: number
+  birim?: 'hafta' | 'ders'
+  bugun?: Date
+}
+
+/** yarim: kaldığı adımdan; bastan: açılmış ama ilerlenmemiş; siradaki: önceki bitti; ilk: hiç ders yok; bitti: bütün akışlar tamam; akis-yok */
+export type OneriNedeni = 'yarim' | 'bastan' | 'siradaki' | 'ilk' | 'bitti' | 'akis-yok'
+
+export interface DersOnerisi {
+  akisId: string | null
+  akisAd: string | null
+  /** Boş hafta kalmadıysa null */
+  yoklamaHaftasi: number | null
+  neden: OneriNedeni
+  sira?: number
+  toplam?: number
+}
+
+/** kalinanAdim ile aynı kural: ilk adımdan ileri gidilmişse yarımdır; son adıma varılmışsa akış bitmiştir. */
+export function akisDurumu(o: { sira: number | null; toplam: number }): 'baslamadi' | 'yarim' | 'bitti' {
+  if (o.sira === null || o.toplam === 0) return 'baslamadi'
+  if (o.sira >= o.toplam) return 'bitti'
+  return o.sira > 1 ? 'yarim' : 'baslamadi'
+}
+
+/** Dönem başlangıcından bugüne takvim haftası (ilk 7 gün 1. hafta); başlangıçtan önce 0 ya da eksi. */
+export function takvimHaftasi(donemBaslangici: string, bugun: Date): number {
+  const [y, a, g] = donemBaslangici.slice(0, 10).split('-').map(Number)
+  const gun = (Date.UTC(bugun.getFullYear(), bugun.getMonth(), bugun.getDate()) - Date.UTC(y, a - 1, g)) / 86_400_000
+  return Math.floor(gun / 7) + 1
+}
+
+/** Yoklaması açılmamış haftalar */
+export function bosHaftalar(oturumlar: { hafta_no?: number | null }[], yoklamaSayisi: number): number[] {
+  const dolu = new Set(oturumlar.map((o) => o.hafta_no))
+  return Array.from({ length: yoklamaSayisi }, (_, i) => i + 1).filter((n) => !dolu.has(n))
+}
+
+export function dersOnerisi(g: OneriGirdisi): DersOnerisi {
+  const bos = bosHaftalar(g.oturumlar, g.yoklamaSayisi)
+  // Birim "ders" ise (ör. haftada iki ders) takvim haftası ders numarası değildir: sıradaki boş ders alınır
+  const takvim = g.donemBaslangici && g.birim !== 'ders' ? takvimHaftasi(g.donemBaslangici, g.bugun ?? new Date()) : null
+  const yoklamaHaftasi = takvim !== null && bos.includes(takvim) ? takvim : (bos[0] ?? null)
+
+  if (g.akislar.length === 0) return { akisId: null, akisAd: null, yoklamaHaftasi, neden: 'akis-yok' }
+  // Şubenin katılımlı dersi varsa kimsenin katılmadığı oturum deneme sayılır (hoca evde akışı denemiş olabilir)
+  const akisli = g.oturumlar.filter((o) => g.akislar.some((a) => a.id === o.lesson_id)).sort((a, b) => b.basladi.localeCompare(a.basladi))
+  const son = akisli.find((o) => o.katilan === undefined || o.katilan > 0) ?? akisli[0]
+  const sec = (i: number, neden: OneriNedeni, ek: Partial<DersOnerisi> = {}): DersOnerisi => ({ akisId: g.akislar[i].id, akisAd: g.akislar[i].ad, yoklamaHaftasi, neden, ...ek })
+  if (!son) return sec(0, 'ilk')
+
+  const i = g.akislar.findIndex((a) => a.id === son.lesson_id)
+  const durum = akisDurumu(son)
+  if (durum === 'yarim') return sec(i, 'yarim', { sira: son.sira!, toplam: son.toplam })
+  if (durum === 'baslamadi') return sec(i, 'bastan')
+  if (i + 1 < g.akislar.length) return sec(i + 1, 'siradaki')
+  return { akisId: null, akisAd: null, yoklamaHaftasi, neden: 'bitti' }
+}
+
+/** Düğmede okunur ad: "7. hafta: Varlık meselesi" -> "7. hafta, Varlık meselesi" */
+export function akisDugmeAdi(ad: string): string {
+  return ad.trim().replace(/^(\d{1,2}\s*\.\s*hafta)\s*[:\-–]\s*/i, '$1, ')
+}
+
+const AYRILMA = ["Ocak'tan", "Şubat'tan", "Mart'tan", "Nisan'dan", "Mayıs'tan", "Haziran'dan", "Temmuz'dan", "Ağustos'tan", "Eylül'den", "Ekim'den", "Kasım'dan", "Aralık'tan"]
+/** "16 Aralık'tan" */
+export function gundenBeri(iso: string): string {
+  const d = new Date(iso)
+  return `${d.getDate()} ${AYRILMA[d.getMonth()]}`
+}

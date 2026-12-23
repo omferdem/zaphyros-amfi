@@ -1,5 +1,36 @@
 # Sürüm Geçmişi
 
+## v0.131.0 (23 Aralık 2026)
+Veritabanı: `0092_eski_oturum_ve_icerik_silme.sql` (canlıya uygulanması onay bekliyor).
+
+### Ana sayfa: bugünkü ders tek düğmeyle
+- En üstte **Bugün**: açık ders varsa o, altında şubeler ve her birinde "▶ Derse başla: 7. hafta, Varlık meselesi" düğmesi. Düğme şubenin son dersine bakar: akış yarım kaldıysa kaldığı yerden, bittiyse sıradaki akışla başlar.
+- Alt satırda "Yoklama haftası 10 · değiştir". Hafta, dönem başlangıcından bugüne takvim haftasıdır; doluysa ya da dönem dışındaysa ilk boş hafta. Akış numarasıyla yoklama haftası birbirine bağlanmaz.
+- "Değiştir" altında akış, yoklama haftası, başlık, "yoklama alma" ve "projeksiyon yok" seçilir. Ayrı onay penceresi yok.
+- Öğrencisi olan dersler önce gelir; öğrencisi ve oturumu olmayanlar kapalı "Hazırlık (N)" başlığında. Zapoot, Oyunlar, Quiz ve TEK Ders derslerin altında tek satır küçük düğme. Perdedeki hocam, Demo, Soru arşivi, dönem işlemleri, notlar, geri yükleme ve hesap yedeği kapalı "Araçlar" bölümünde. Afiş görseli kalktı.
+- Kimsenin katılmadığı oturum, şubenin katılımlı dersi varsa deneme sayılır ve önerinin sırasını bozmaz.
+
+### Ders başlatma tek yola indi
+- Eskiden bir yol yalnız haftayı, öteki yalnız akışı yazıyordu; bu yüzden gerçek dersler yoklama haftalarında "alınmadı" görünüyordu. Artık her başlatma `dersiBaslat` üzerinden geçer ve ikisini birlikte yazar. "Ek ders başlat" formu kalktı.
+- Seçilen haftanın oturumu zaten varsa hiçbir şey değişmez; "O oturuma devam et" ya da "İlk boş haftaya yaz" sorulur.
+- Yoklama haftaları kartındaki "Yoklamayı aç" da sıradaki akışı bağlar. Yoklaması alınmayan ders haftaya yazılmaz.
+- Sonuna kadar gidilmiş akış yeniden açılırsa son adımdan değil baştan başlar.
+
+### Haftasız eski dersler ve unutulan oturum
+- Yoklaması olup haftası boş derslerin satırında "Haftaya bağla" seçicisi (yalnız boş haftalar) ve üstte "4 dersin yoklaması haftaya bağlı değil" uyarısı. Kendiliğinden yazılmaz.
+- 12 saatten eski açık derste "Devam" yerine "16 Aralık'tan açık kalmış" yazar: "Kapat ve bugünün dersini başlat" ya da "O derse dön".
+- Sunucu, 12 saatten eski ve son 2 saatte yoklama, cevap ya da katkı almamış oturumları saatte bir kapatır (0092). Kayıt silinmez.
+
+### Dönem tarihi
+- Yeni dönemde tarih ada göre önerilir (Bahar: Şubat ortası, Güz: Eylül sonu, pazartesiye denk gelir); eskiden seçili dönemin bir yıl sonrası yazılıyordu. Başlangıç tarihi sonradan düzenlenebilir. Tarih adındaki yıllarla tutmuyorsa "2026-2027 Bahar 18.10.2027'de başlıyor, doğru mu?" diye sorulur, önerilen tarihe tek dokunuşla geçilir.
+
+### İçerik silme ve artık dosyalar
+- Bir derste kullanılmış akış ve onu içeren içerik silinemiyordu ("adım bu akışta yok" hatası), üstelik dosyaları hatadan önce siliniyordu. Tetikleyici düzeltildi (0092), site de silmeden önce adım işaretini boşaltır.
+- `scripts/depo-temizligi.mjs`: içeriği artık olmayan depo klasörlerini listeler, listeye özel onay koduyla Storage API üzerinden siler.
+
+### Testler
+- `dersOnerisi.test.ts`, `donemTarihi.test.ts`, `0092` sql testi. Senaryo 41: ana sayfadan başlatma, doğru akış ve hafta, haftaya bağlama, dolu hafta. Senaryo 42: unutulan oturum, dönem tarihi, hafta planı bağlantısı. Senaryo 43: kullanılmış akışın silinmesi.
+
 ## v0.130.0 (17 Aralık 2026)
 Veritabanı değişikliği yok.
 

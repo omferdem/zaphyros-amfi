@@ -134,10 +134,24 @@ export async function sunumSil(sunum: Sunum): Promise<void> {
 }
 
 /**
+ * Silinecek akışlarla yapılmış derslerin adım işaretini boşaltır: işaret doluyken veritabanı silmeyi reddeder (0092'den önceki
+ * kurulumlar) ve içeriğin dosyaları silinmiş, kendisi kalmış olur. Oturum ve yoklama kayıtları kalır.
+ */
+export async function adimIsaretiniBosalt(akisIdler: string[]): Promise<void> {
+  for (let i = 0; i < akisIdler.length; i += 40) {
+    const { error } = await supabase.from('sessions').update({ aktif_adim: null }).in('lesson_id', akisIdler.slice(i, i + 40)).not('aktif_adim', 'is', null)
+    if (error) throw error
+  }
+}
+
+/**
  * Hiçbir döneme bağlı olmayan ders içeriğini siler: önce sunum dosyaları ve görselleri depodan, sonra
  * kayıtlar (akışlar ve sunumlar içerikle birlikte silinir). Dersi olan içerik veritabanınca korunur.
  */
 export async function icerikSil(icerikId: string): Promise<void> {
+  const { data: akislar, error: e0 } = await supabase.from('lessons').select('id').eq('subject_id', icerikId)
+  if (e0) throw e0
+  await adimIsaretiniBosalt((akislar ?? []).map((a) => a.id as string))
   const sunumlar = await sunumlariGetir(icerikId)
   if (sunumlar.length) await supabase.storage.from(KOVA).remove(sunumlar.map((s) => sunumYolu(icerikId, s.id)))
   for (const s of sunumlar) await gorselleriSil(icerikId, s.id)

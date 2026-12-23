@@ -823,6 +823,7 @@ const SENARYOLAR = {
     const s = await sahneKur('25')
     const p = await sayfaAc(1366, 768, { girisli: true })
     await p.goto(`${BASE}#/panel`)
+    await p.getByText('🧰 Araçlar').click({ timeout: 20000 })
     await p.locator('[data-denetim="soru-arsivi"]').click({ timeout: 20000 })
     await p.waitForURL(/soru-arsivi/, { timeout: 10000 })
     await p.locator('[data-denetim="arsiv-icerik"]').waitFor({ timeout: 20000 })
@@ -1573,6 +1574,176 @@ const SENARYOLAR = {
     denetle('ders bitince alınan uyku kilidi bırakılır', son.alindi === son.birakildi, JSON.stringify(son))
   },
 
+  // 41: ana sayfadan tek düğmeyle ders: doğru akış ve hafta yazılır, ders sayfasında o hafta alınmış görünür; dolu hafta sorulur
+  async 41() {
+    const s = await sahneKur('41')
+    const gunEkle = (n) => new Date(Date.now() - n * 86400_000)
+    const { term_id } = tamam(await hoca.from('courses').select('term_id').eq('id', s.ders.id).single())
+    // Dönem 60 gün önce başladı: bugün 9. takvim haftası
+    const bas = gunEkle(60)
+    tamam(await hoca.from('terms').update({ baslangic: `${bas.getFullYear()}-${String(bas.getMonth() + 1).padStart(2, '0')}-${String(bas.getDate()).padStart(2, '0')}` }).eq('id', term_id).select('id'))
+    // Aynı dersin 3 şubesi daha (gerçek ders gibi 4 şube) ve öğrencisiz bir hazırlık dersi
+    tamam(await hoca.from('courses').update({ sube: 'A' }).eq('id', s.ders.id).select('id'))
+    for (const sube of ['B', 'C', 'D']) {
+      const d = tamam(await hoca.from('courses').insert({ ad: 'TEST-BOT Gun 41', term_id, sube, subject_id: s.ders.subject_id }).select('id').single())
+      tamam(await hoca.from('students').insert({ course_id: d.id, ogrenci_no: '901', ad_soyad: 'Deneme Öğrenci' }).select('id'))
+    }
+    tamam(await hoca.from('courses').insert({ ad: 'TEST-BOT Gun 41 bos', term_id }).select('id').single())
+    // Akış adları: 1. hafta bitti, 2. hafta sırada. Geçen haftaki ders haftasız (eski usul) ve yoklamalı
+    tamam(await hoca.from('lessons').update({ ad: '1. hafta: Bitmiş konu' }).eq('id', s.akis.id).select('id'))
+    const iki = tamam(await hoca.from('lessons').insert({ subject_id: s.ders.subject_id, ad: '2. hafta: Varlık meselesi', sira: 1 }).select('id').single())
+    const ikiAdim = tamam(await hoca.from('lesson_steps').insert([0, 1, 2].map((i) => ({ lesson_id: iki.id, sira: i, tur: 'fikir', ayar: { soru: `Varlık sorusu ${i + 1}`, mod: 'acik' } }))).select('id, sira'))
+    await yaz(s.id, { aktif_adim: s.adimlar[2].id, basladi: gunEkle(7).toISOString() })
+    await yaz(s.id, { bitti: gunEkle(6.9).toISOString() })
+    const ogr = tamam(await hoca.from('students').select('id').eq('course_id', s.ders.id))
+    tamam(await hoca.from('attendance').insert({ session_id: s.id, student_id: ogr[0].id, yontem: 'elle' }).select('session_id'))
+
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.addInitScript((id) => localStorage.setItem('amfi_secili_donem', id), term_id)
+    await p.goto(`${BASE}#/panel`)
+    const dugmeler = p.getByRole('button', { name: /▶ Derse başla/ })
+    await dugmeler.first().waitFor({ timeout: 20000 })
+    await bekle(800)
+    const gorunen = async (s) => {
+      const h = s.viewportSize().height
+      let n = 0
+      for (const d of await s.getByRole('button', { name: /▶ Derse başla/ }).all()) {
+        const k = await d.boundingBox()
+        if (k && k.y >= 0 && k.y + k.height <= h) n++
+      }
+      return n
+    }
+    denetle('1366x768: en az iki "Derse başla" kaydırmadan görünür', (await gorunen(p)) >= 2, String(await gorunen(p)))
+    await p.screenshot({ path: join(CIKTI, '41-panel-1366.png') })
+    denetle('öğrencisiz ders Hazırlık başlığında ve kapalı', (await gorunur(p.getByText('Hazırlık (1)'), 3000)) && !(await p.getByRole('heading', { name: 'TEST-BOT Gun 41 bos' }).isVisible()))
+    const tel = await sayfaAc(390, 844, { girisli: true })
+    await tel.addInitScript((id) => localStorage.setItem('amfi_secili_donem', id), term_id)
+    await tel.goto(`${BASE}#/panel`)
+    await tel.getByRole('button', { name: /▶ Derse başla/ }).first().waitFor({ timeout: 20000 })
+    await bekle(800)
+    denetle('390x844: en az iki "Derse başla" kaydırmadan görünür', (await gorunen(tel)) >= 2, String(await gorunen(tel)))
+    denetle('telefonda yatay taşma yok', (await tel.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0)
+    await tel.screenshot({ path: join(CIKTI, '41-panel-390.png') })
+
+    const a = dugmeler.first()
+    denetle('düğme biten akıştan sonrakini önerir', (await a.innerText()).includes('2. hafta, Varlık meselesi'), await a.innerText())
+    denetle('yoklama haftası takvimden gelir (9)', await gorunur(p.getByText('Yoklama haftası 9').first(), 2000))
+    await p.getByRole('button', { name: 'değiştir' }).first().click()
+    denetle('"değiştir" akış, hafta, yoklama alma ve projeksiyon yok seçeneklerini açar', (await p.locator('[data-denetim="baslat-ayar"] select').count()) === 2 && (await p.locator('[data-denetim="baslat-ayar"] input[type="checkbox"]').count()) === 2)
+    await p.screenshot({ path: join(CIKTI, '41-degistir.png') })
+    await a.click()
+    await p.waitForURL(/sahne/, { timeout: 20000 })
+    denetle('onay penceresi çıkmadan sahne açılır, karekod görünür', await gorunur(p.getByAltText('Yoklama QR kodu'), 20000))
+    const yeni = /sahne\/([0-9a-f-]+)/.exec(p.url())[1]
+    const kayit = tamam(await hoca.from('sessions').select('lesson_id, hafta_no, aktif_adim, yoklama_acik').eq('id', yeni).single())
+    denetle('oturuma hem akış hem hafta yazılır', kayit.lesson_id === iki.id && kayit.hafta_no === 9 && kayit.yoklama_acik, JSON.stringify(kayit))
+    await p.screenshot({ path: join(CIKTI, '41-sahne-yoklama.png') })
+    // Derse geçince doğru akışın ilk adımı gelir
+    await p.getByRole('button', { name: 'Yoklamayı bitir ve derse geç' }).first().click({ timeout: 10000 })
+    await bekle(3000)
+    const sonra = await oturumOku(yeni)
+    denetle('derse geçince doğru akışın ilk adımı açılır', sonra.lesson_id === iki.id && sonra.aktif_adim === ikiAdim.find((x) => x.sira === 0).id, JSON.stringify(sonra))
+    await p.screenshot({ path: join(CIKTI, '41-sahne-ders.png') })
+    tamam(await hoca.from('attendance').insert({ session_id: yeni, student_id: ogr[1].id, yontem: 'elle' }).select('session_id'))
+
+    // Ders sayfası: 9. hafta alınmış, eski ders haftaya bağlı değil uyarısı ve bağlama
+    await p.goto(`${BASE}#/panel/ders/${s.ders.id}`)
+    const hafta9 = p.locator('li', { has: p.locator('span', { hasText: /^9\.$/ }) })
+    denetle('ders sayfasında 9. hafta alınmış görünür', await gorunur(hafta9.getByText('1 / 4 katıldı'), 20000))
+    denetle('haftasız ders uyarısı', await gorunur(p.getByText('1 dersin yoklaması haftaya bağlı değil'), 5000))
+    denetle('"Ek ders başlat" formu kalktı', (await p.getByText('Ek ders başlat').count()) === 0)
+    await p.screenshot({ path: join(CIKTI, '41-ders-sayfasi.png'), fullPage: true })
+    const bagla = p.getByLabel(/haftaya bağla/)
+    denetle('seçicide yalnız boş haftalar var', !(await bagla.locator('option').allInnerTexts()).includes('9. hafta'))
+    await bagla.selectOption('8')
+    await p.getByText('1 dersin yoklaması haftaya bağlı değil').waitFor({ state: 'detached', timeout: 10000 }).catch(() => {})
+    denetle('haftaya bağla 8. haftaya yazar, uyarı kalkar', tamam(await hoca.from('sessions').select('hafta_no').eq('id', s.id).single()).hafta_no === 8 && (await p.locator('[data-denetim="bagsiz-ders"]').count()) === 0)
+
+    // Dolu hafta: eski oturumun akışı ezilmez, hocaya sorulur
+    await p.getByRole('button', { name: /yeni ders başlat/ }).click()
+    const ayar = p.locator('[data-denetim="baslat-ayar"]')
+    await ayar.locator('select').nth(1).selectOption('8')
+    await p.getByRole('button', { name: /▶ Yeni ders/ }).click()
+    denetle('dolu haftada "devam et / ilk boş haftaya yaz" sorulur', await gorunur(p.locator('[data-denetim="hafta-dolu"]'), 10000))
+    await p.screenshot({ path: join(CIKTI, '41-hafta-dolu.png') })
+    const eski = tamam(await hoca.from('sessions').select('lesson_id, bitti').eq('id', s.id).single())
+    denetle('sorulurken hiçbir oturum değişmez', eski.lesson_id === s.akis.id && eski.bitti !== null && (await oturumOku(yeni)).bitti === null)
+    await p.getByRole('button', { name: /İlk boş haftaya yaz/ }).click()
+    await p.waitForURL((u) => /sahne/.test(u.href) && !u.href.includes(yeni), { timeout: 20000 })
+    const ucuncu = tamam(await hoca.from('sessions').select('hafta_no, bitti').eq('course_id', s.ders.id).order('basladi', { ascending: false }).limit(1))[0]
+    denetle('ilk boş haftaya yazılır, önceki açık ders kapanır', ucuncu.hafta_no === 1 && (await oturumOku(yeni)).bitti !== null, JSON.stringify(ucuncu))
+  },
+
+  // 42: unutulan oturum, dönem tarihi uyarısı, sıkışık ana sayfa araçları, hafta planı bağlantısı, akışı kullanılmış içeriğin silinmesi
+  async 42() {
+    const s = await sahneKur('42')
+    const { term_id } = tamam(await hoca.from('courses').select('term_id').eq('id', s.ders.id).single())
+    const eskiAn = new Date(Date.now() - 30 * 3600_000)
+    await yaz(s.id, { aktif_adim: s.adimlar[1].id, basladi: eskiAn.toISOString() })
+    const donemAd = tamam(await hoca.from('terms').select('ad, baslangic').eq('id', term_id).single())
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.addInitScript((id) => localStorage.setItem('amfi_secili_donem', id), term_id)
+    await p.goto(`${BASE}#/panel`)
+    denetle('12 saatten eski açık ders "açık kalmış" diye yazar', await gorunur(p.getByText(/(tan|ten|dan|den) açık kalmış/), 20000))
+    const kart42 = p.locator('section', { has: p.getByRole('heading', { name: 'TEST-BOT Gun 42' }) })
+    denetle('"Devam" düğmesi çıkmaz, "O derse dön" vardır', (await kart42.getByRole('button', { name: /▶ Devam/ }).count()) === 0 && (await kart42.getByRole('button', { name: 'O derse dön' }).count()) === 1 && (await p.locator('[data-denetim="acik-ders"]', { hasText: 'Gun 42' }).count()) === 0)
+    await p.screenshot({ path: join(CIKTI, '42-unutulan.png') })
+    await p.getByRole('button', { name: /Kapat ve bugünün dersini başlat/ }).click()
+    await p.waitForURL(/sahne/, { timeout: 20000 })
+    const yeni = /sahne\/([0-9a-f-]+)/.exec(p.url())[1]
+    const y = tamam(await hoca.from('sessions').select('lesson_id, hafta_no').eq('id', yeni).single())
+    denetle('unutulan ders kapanır, yarım kalan akış yeni derste sürer', (await oturumOku(s.id)).bitti !== null && yeni !== s.id && y.lesson_id === s.akis.id && y.hafta_no !== null, JSON.stringify(y))
+    denetle('hedef adım saklanır (kaldığı adım)', (await p.evaluate((k) => localStorage.getItem(k), `amfi_hedef_${yeni}`)) === s.adimlar[1].id)
+
+    // Araçlar kapalı gelir; dönem tarihi düzenlenir, ad ile tutmayan tarih sorulur
+    await p.goto(`${BASE}#/panel`)
+    await p.getByText('🧰 Araçlar').waitFor({ timeout: 20000 })
+    denetle('Araçlar kapalı gelir, afiş görseli yok', (await p.locator('[data-denetim="hoca-gorunumu"]').count()) === 0 && !(await p.content()).includes('ui-arka-panel'))
+    denetle('açık ders en üstte', await gorunur(p.locator('[data-denetim="acik-ders"]').getByRole('button', { name: /▶ Devam/ }), 15000))
+    await p.getByText('🧰 Araçlar').click()
+    await p.getByRole('button', { name: 'Dönemin adını ve tarihini değiştir' }).click()
+    await p.getByLabel('Dönem adı').fill('TEST-GUN 2026-2027 Bahar')
+    await p.getByLabel('Dönemin başlangıç tarihi').fill('2027-10-18')
+    denetle('uyuşmayan tarih yazarken uyarır', await gorunur(p.getByText("18.10.2027'de başlıyor, doğru mu?"), 3000))
+    await p.screenshot({ path: join(CIKTI, '42-araclar.png'), fullPage: true })
+    await p.getByRole('button', { name: 'Vazgeç' }).first().click()
+    // Yeni dönem formu: ada göre tarih, kaydedilmez
+    await p.getByRole('button', { name: '+ Yeni dönem planla' }).click()
+    await p.getByPlaceholder(/Dönem adı/).fill('2027-2028 Bahar')
+    denetle('yeni dönemde Bahar Şubat ortasını önerir', (await p.getByLabel('Başlangıç tarihi', { exact: true }).inputValue()) === '2028-02-14')
+    await p.getByPlaceholder(/Dönem adı/).fill('2027-2028 Güz')
+    denetle('yeni dönemde Güz Eylül sonunu önerir', (await p.getByLabel('Başlangıç tarihi', { exact: true }).inputValue()) === '2027-09-27')
+    denetle('hiçbir şey kaydedilmedi', JSON.stringify(tamam(await hoca.from('terms').select('ad, baslangic').eq('id', term_id).single())) === JSON.stringify(donemAd))
+
+    // Hafta planından gelince seçilen akış hazır; "yoklama alma" haftaya yazmaz
+    await hoca.from('sessions').update({ bitti: new Date().toISOString() }).eq('id', yeni)
+    await p.goto(`${BASE}#/panel/ders/${s.ders.id}?akis=${s.akis.id}`)
+    const ayar = p.locator('[data-denetim="baslat-ayar"]')
+    await ayar.waitFor({ timeout: 20000 })
+    denetle('?akis= ile ayarlar açık ve akış seçili', (await ayar.locator('select').first().inputValue()) === s.akis.id)
+    await ayar.getByText('Yoklama alma').click()
+    await p.getByRole('button', { name: /▶ Derse başla/ }).click()
+    await p.waitForURL(/sahne/, { timeout: 20000 })
+    const yoklamasiz = tamam(await hoca.from('sessions').select('hafta_no, yoklama_acik, aktif_adim').eq('id', /sahne\/([0-9a-f-]+)/.exec(p.url())[1]).single())
+    denetle('yoklama alınmayan ders haftaya yazılmaz, doğrudan akış açılır', yoklamasiz.hafta_no === null && !yoklamasiz.yoklama_acik && yoklamasiz.aktif_adim !== null, JSON.stringify(yoklamasiz))
+  },
+
+  // 43: derste kullanılmış (kaldığı adım dolu) akış silinebilir; oturum ve yoklama kalır
+  async 43() {
+    const s = await sahneKur('43')
+    await yaz(s.id, { aktif_adim: s.adimlar[1].id })
+    await yaz(s.id, { bitti: new Date().toISOString() })
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.goto(`${BASE}#/panel/ders/${s.ders.id}/duzenle`)
+    const satir = p.locator('li', { hasText: 'Gün Akışı' }).first()
+    await satir.getByRole('button', { name: /Sil/ }).click({ timeout: 20000 })
+    await p.locator('[data-denetim="pencere"]').getByRole('button', { name: /sil/i }).click()
+    await bekle(3000)
+    const kalan = tamam(await hoca.from('lessons').select('id').eq('id', s.akis.id)).length
+    const o = tamam(await hoca.from('sessions').select('lesson_id, aktif_adim').eq('id', s.id))
+    denetle('kullanılmış akış silinir, oturum kalır', kalan === 0 && o.length === 1 && o[0].lesson_id === null && o[0].aktif_adim === null, JSON.stringify({ kalan, o }))
+  },
+
   // 18: duraklatma atış penceresini de dondurur (ejderha atışı)
   async 18() {
     const s = await sahneKur('18')
@@ -1730,7 +1901,8 @@ const SENARYOLAR = {
     const yukle = async (yol) => {
       await s.goto(`${BASE}#/panel`)
       await s.reload()
-      await s.getByText('Şube yedeğini geri yükle').click({ timeout: 15000 })
+      await s.getByText('🧰 Araçlar').click({ timeout: 15000 })
+      await s.getByText('📥 Şube yedeğini geri yükle').click({ timeout: 15000 })
       await s.getByLabel('Yedek dosyası').setInputFiles(yol)
       await s.getByLabel('Hangi döneme?').selectOption({ label: 'TEST-GUN' })
       await s.getByRole('button', { name: 'Yedeği yükle' }).click()

@@ -13,7 +13,7 @@ import HesapYedegi from '../bilesenler/HesapYedegi'
 import NotDefteri from '../bilesenler/NotDefteri'
 import {
   bosDonemiSil,
-  donemAdiniDegistir,
+  donemiDuzenle,
   donemDersleri,
   donemiPlanla,
   donemleriGetir,
@@ -24,7 +24,9 @@ import {
 } from '../lib/plan'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { onayla } from '../lib/pencere'
-import { gorselAdresi } from '../bilesenler/Gorsel'
+import { baslatmaBilgileri, type BaslatmaBilgisi } from '../lib/dersBaslatma'
+import { donemTarihUyarisi, onerilenBaslangic } from '../lib/donemTarihi'
+import { tarih } from '../lib/bicim'
 import HocaGorunumu from '../bilesenler/HocaGorunumu'
 
 const SECILI_DONEM = 'amfi_secili_donem'
@@ -56,13 +58,15 @@ function virguleBol(metin: string): string[] {
   return [...new Set(metin.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean))]
 }
 
-/** Hocanın ana sayfası: dönem seçici, dönemdeki dersler ve şubeleri, yeni ders ve yeni dönem planlama. */
+/** Hocanın ana sayfası: önce bugünkü ders (açık ders ya da şubelerin "Derse başla" düğmeleri), sonra etkinlikler ve araçlar. */
 export default function Panel() {
   const [donemler, setDonemler] = useState<Donem[] | null>(null)
   const [secili, setSecili] = useState<string | null>(null)
   const [dersler, setDersler] = useState<DersSatiri[] | null>(null)
   const [icerikler, setIcerikler] = useState<Icerik[]>([])
   const [hata, setHata] = useState<string | null>(null)
+  const [bilgiler, setBilgiler] = useState<Map<string, BaslatmaBilgisi> | null>(null)
+  const [araclarAcik, setAraclarAcik] = useState(false)
 
   const donemleriYukle = useCallback(async (secilecek?: string) => {
     try {
@@ -104,6 +108,19 @@ export default function Panel() {
     dersleriYukle(secili)
   }, [secili, donemler, dersleriYukle])
 
+  // "Derse başla" düğmelerinin verisi (akış, hafta, açık ders) bütün şubeler için birlikte okunur
+  useEffect(() => {
+    setBilgiler(null)
+    if (!dersler) return
+    let iptal = false
+    baslatmaBilgileri(dersler)
+      .then((m) => !iptal && setBilgiler(m))
+      .catch(() => !iptal && setHata('Ders bilgileri yüklenemedi. Sayfayı yenile.'))
+    return () => {
+      iptal = true
+    }
+  }, [dersler])
+
   const donem = donemler?.find((d) => d.id === secili) ?? null
 
   // Derslere göre gruplama: aynı içeriğin şubeleri bir arada
@@ -112,6 +129,14 @@ export default function Panel() {
     for (const d of dersler ?? []) m.set(d.subject_id, [...(m.get(d.subject_id) ?? []), d])
     return [...m.values()]
   }, [dersler])
+  const ogrenci = (g: DersSatiri[]) => g.reduce((n, s) => n + (s.students[0]?.count ?? 0), 0)
+  // Öğrencisi olan dersler önce; öğrencisi de oturumu da olmayanlar "Hazırlık" altında
+  const { asil, hazirlik } = useMemo(() => {
+    const bos = (g: DersSatiri[]) => ogrenci(g) === 0 && g.every((s) => (bilgiler?.get(s.id)?.oturumlar.length ?? 0) === 0)
+    const asilG = gruplar.filter((g) => !bos(g))
+    return { asil: [...asilG.filter((g) => ogrenci(g) > 0), ...asilG.filter((g) => ogrenci(g) === 0)], hazirlik: gruplar.filter(bos) }
+  }, [gruplar, bilgiler])
+  const acikDersler = (dersler ?? []).filter((d) => bilgiler?.get(d.id)?.acik)
 
   // Hiçbir dönemde dersi olmayan içerikler (dönemleri silinmiş ya da kullanılmamış)
   const [kullanilanIcerikler, setKullanilanIcerikler] = useState<Set<string>>(new Set())
@@ -134,35 +159,14 @@ export default function Panel() {
     donemleriYukle(secili ?? undefined)
   }
 
+  const kart = (g: DersSatiri[]) => <DersKarti key={g[0].subject_id} subeler={g} donem={donem!} bilgiler={bilgiler} degisti={() => secili && dersleriYukle(secili)} hataVer={setHata} />
+
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Yoklamasız etkinlikler">
-        {(Object.keys(BOLUMLER) as EtkinlikBolumu[]).map((k) => (
-          <Link
-            key={k}
-            to={`/panel/etkinlik/${k}`}
-            className="rounded-3xl border border-white/10 bg-gradient-to-br from-violet-600/40 to-pink-500/30 p-4 hover:from-violet-500/50 hover:to-pink-400/40 transition"
-          >
-            <div className="text-2xl font-extrabold">
-              {k === 'ders' ? <span className="mr-2 inline-block w-[60px] text-center align-middle text-5xl leading-none" aria-hidden>📚</span> : <UiGorsel ad={k === 'oyun' ? 'oyunlar' : k} boyut={60} className="mr-2" />} {BOLUMLER[k].ad}
-            </div>
-            <p className="mt-1 text-xs text-slate-200">{BOLUMLER[k].aciklama}</p>
-            <p className="mt-1 text-[11px] text-slate-300/80">Yoklamasız, kodla giriş</p>
-          </Link>
-        ))}
-      </div>
-      <HocaGorunumu />
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="w-full text-center text-3xl font-extrabold rounded-2xl border border-white/10 px-6 py-6 [text-shadow:0_2px_10px_rgba(2,6,23,0.8)]" style={{ backgroundImage: `linear-gradient(rgba(2,6,23,0.15), rgba(2,6,23,0.15)), url("${gorselAdresi('ui-arka-panel.webp')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
-          Derslerim
-        </h1>
+        <h1 className="text-2xl font-extrabold flex-1">Bugün</h1>
         {donemler && donemler.length > 0 && (
-          <select
-            aria-label="Dönem"
-            className="giris-kutusu !w-auto !py-2 font-semibold"
-            value={secili ?? ''}
-            onChange={(e) => setSecili(e.target.value)}
-          >
+          <select aria-label="Dönem" className="giris-kutusu !w-auto !py-1.5 text-sm font-semibold" value={secili ?? ''} onChange={(e) => setSecili(e.target.value)}>
             {donemler.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.ad}
@@ -170,44 +174,52 @@ export default function Panel() {
             ))}
           </select>
         )}
-        {icerikler.length > 0 && <DemoSecici icerikler={icerikler} />}
-        <Link to="/panel/soru-arsivi" className="ikincil-buton" data-denetim="soru-arsivi" title="Quiz ve Zapoot paketlerinin hepsi: paket adı ve soruları değiştir">
-          🗂️ Soru arşivi
-        </Link>
       </div>
 
       {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
+      {donem && <TarihUyarisi donem={donem} degisti={() => donemleriYukle(donem.id)} hataVer={setHata} />}
 
-      {donem && (
-        <DonemAraclari
-          donem={donem}
-          bosMu={dersler?.length === 0}
-          degisti={(yeniId) => donemleriYukle(yeniId ?? donem.id)}
-          hataVer={setHata}
-        />
-      )}
-
-      {donemler === null || (secili && dersler === null) ? (
+      {donemler === null || (secili && (dersler === null || (bilgiler === null && !hata))) ? (
         <p className="text-sm text-slate-400">Yükleniyor…</p>
       ) : donemler.length === 0 ? (
-        <div className="flex items-center gap-3">
-          <UiGorsel ad="bos-liste" boyut={88} />
-          <p className="text-sm text-slate-400">Henüz dönem yok. Aşağıdan ilk dönemini aç.</p>
-        </div>
-      ) : gruplar.length === 0 ? (
-        <p className="text-sm text-slate-400">Bu dönemde henüz ders yok. Aşağıdan ekle ya da bir önceki dönemin yapısını kopyala.</p>
+        <>
+          <div className="flex items-center gap-3">
+            <UiGorsel ad="bos-liste" boyut={88} />
+            <p className="text-sm text-slate-400">Henüz dönem yok. Aşağıdan ilk dönemini aç.</p>
+          </div>
+          <YeniDonem donemler={[]} secili={null} tamam={(id) => donemleriYukle(id)} hataVer={setHata} acik />
+        </>
       ) : (
-        <div className="space-y-3">
-          <HazirlikKontrolu dersler={(dersler ?? []).map((d) => ({ id: d.id, ad: [d.ad, d.sube].filter(Boolean).join(' · ') }))} />
-          {gruplar.map((g) => (
-            <DersKarti key={g[0].subject_id} subeler={g} donem={donem!} degisti={() => secili && dersleriYukle(secili)} hataVer={setHata} />
-          ))}
+        <div className="space-y-3" data-denetim="bugun">
+          {acikDersler.length > 0 && (
+            <section className="cam-panel rounded-2xl p-4 space-y-3 border border-emerald-300/40" data-denetim="acik-ders">
+              {acikDersler.map((d) => (
+                <div key={d.id} className="space-y-2">
+                  <h2 className="font-bold">
+                    Açık ders: {d.ad}
+                    {d.sube?.trim() && <span className="text-indigo-300"> · {d.sube.trim()}</span>}
+                  </h2>
+                  <SubeBaslat sube={d} ogrenciSayisi={d.students[0]?.count ?? 0} bilgi={bilgiler!.get(d.id)!} />
+                </div>
+              ))}
+            </section>
+          )}
+          {gruplar.length === 0 && <p className="text-sm text-slate-400">Bu dönemde henüz ders yok. Aşağıdan ekle ya da Araçlar bölümünden bir önceki dönemin yapısını kopyala.</p>}
+          {asil.map(kart)}
+          {hazirlik.length > 0 && (
+            // Dönemde yalnız hazırlık varsa (yeni açılmış dönem) liste açık gelir
+            <details key={`${secili}-${asil.length === 0}`} open={asil.length === 0} data-denetim="hazirlik-dersleri">
+              <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">Hazırlık ({hazirlik.length})</summary>
+              <p className="mt-2 text-xs text-slate-400">Öğrencisi ve oturumu olmayan dersler. Sınıf listesi yüklenince yukarıya çıkar.</p>
+              <div className="mt-3 space-y-3">{hazirlik.map(kart)}</div>
+            </details>
+          )}
         </div>
       )}
 
-      {donem ? (
+      {donem && dersler && (
         // Dersi olan dönemde ekleme formu kapalı durur: ders günü ekranı sade kalsın
-        <details className="group" open={gruplar.length === 0}>
+        <details key={`yeni-${donem.id}-${gruplar.length === 0}`} className="group" open={gruplar.length === 0}>
           <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">+ Yeni ders ekle</summary>
           <div className="mt-3">
             <YeniDers
@@ -221,43 +233,64 @@ export default function Panel() {
             />
           </div>
         </details>
-      ) : (
-        donemler?.length === 0 && <YeniDonem donemler={[]} secili={null} tamam={(id) => donemleriYukle(id)} hataVer={setHata} acik />
       )}
+      {gruplar.length > 0 && <HazirlikKontrolu dersler={(dersler ?? []).map((d) => ({ id: d.id, ad: [d.ad, d.sube].filter(Boolean).join(' · ') }))} />}
 
-      {donemler && donemler.length > 0 && <YeniDonem donemler={donemler} secili={secili} tamam={(id) => donemleriYukle(id)} hataVer={setHata} />}
-
-      <details className="group">
-        <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">📓 Genel notlarım</summary>
-        <div className="mt-3">
-          <NotDefteri baslik="Genel notlar" />
+      <section aria-label="Yoklamasız etkinlik" className="space-y-2">
+        <h2 className="text-sm font-bold text-slate-300">Yoklamasız etkinlik</h2>
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(BOLUMLER) as EtkinlikBolumu[]).map((k) => (
+            <Link key={k} to={`/panel/etkinlik/${k}`} className="ikincil-buton !py-1.5 !px-3 inline-flex items-center gap-1.5" title={`${BOLUMLER[k].aciklama} Yoklamasız, kodla giriş.`}>
+              {k === 'ders' ? <span aria-hidden>📚</span> : <UiGorsel ad={k === 'oyun' ? 'oyunlar' : k} boyut={22} />}
+              {BOLUMLER[k].ad}
+            </Link>
+          ))}
         </div>
-      </details>
+      </section>
 
       {donemler && donemler.length > 0 && (
-        <YedektenYukle donemler={donemler} secili={secili} icerikler={icerikler} tamam={() => secili && dersleriYukle(secili)} />
-      )}
-
-      <HesapYedegi />
-
-      {kullanilmayan.length > 0 && (
-        <section className="cam-panel rounded-2xl p-5 space-y-2">
-          <h2 className="font-bold">Hiçbir dönemde dersi olmayan içerikler</h2>
-          <p className="text-sm text-slate-400">
-            Bu içeriklerin akışları ve sunumları duruyor. Yeni bir ders açarken "Ders içeriği" listesinden seçerek yeniden
-            kullanabilir ya da silebilirsin.
-          </p>
-          <ul className="divide-y divide-white/5">
-            {kullanilmayan.map((i) => (
-              <li key={i.id} className="py-2 flex items-center gap-3 text-sm">
-                <span className="flex-1">{i.ad}</span>
-                <button className="tehlike-buton !py-1 !px-2 text-xs" onClick={() => icerigiSil(i)}>
-                  Sil
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <details open={araclarAcik} onToggle={(e) => e.target === e.currentTarget && setAraclarAcik(e.currentTarget.open)} data-denetim="araclar">
+          <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">🧰 Araçlar</summary>
+          {araclarAcik && (
+            <div className="mt-3 space-y-4">
+              <HocaGorunumu />
+              <div className="flex flex-wrap items-center gap-3">
+                <Link to="/panel/soru-arsivi" className="ikincil-buton" data-denetim="soru-arsivi" title="Quiz ve Zapoot paketlerinin hepsi: paket adı ve soruları değiştir">
+                  🗂️ Soru arşivi
+                </Link>
+                {icerikler.length > 0 && <DemoSecici icerikler={icerikler} />}
+              </div>
+              {donem && <DonemAraclari donem={donem} bosMu={dersler?.length === 0} degisti={(yeniId) => donemleriYukle(yeniId ?? donem.id)} hataVer={setHata} />}
+              <YeniDonem donemler={donemler} secili={secili} tamam={(id) => donemleriYukle(id)} hataVer={setHata} />
+              <details className="group">
+                <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">📓 Genel notlarım</summary>
+                <div className="mt-3">
+                  <NotDefteri baslik="Genel notlar" />
+                </div>
+              </details>
+              <YedektenYukle donemler={donemler} secili={secili} icerikler={icerikler} tamam={() => secili && dersleriYukle(secili)} />
+              <HesapYedegi />
+              {kullanilmayan.length > 0 && (
+                <section className="cam-panel rounded-2xl p-5 space-y-2">
+                  <h2 className="font-bold">Hiçbir dönemde dersi olmayan içerikler</h2>
+                  <p className="text-sm text-slate-400">
+                    Bu içeriklerin akışları ve sunumları duruyor. Yeni bir ders açarken "Ders içeriği" listesinden seçerek yeniden kullanabilir ya da silebilirsin.
+                  </p>
+                  <ul className="divide-y divide-white/5">
+                    {kullanilmayan.map((i) => (
+                      <li key={i.id} className="py-2 flex items-center gap-3 text-sm">
+                        <span className="flex-1">{i.ad}</span>
+                        <button className="tehlike-buton !py-1 !px-2 text-xs" onClick={() => icerigiSil(i)}>
+                          Sil
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+          )}
+        </details>
       )}
     </div>
   )
@@ -265,7 +298,44 @@ export default function Panel() {
 
 // ---------------------------------------------------------------------------
 
-/** Seçili dönemin adını değiştirme ve boşsa silme. */
+/** Başlangıç tarihi dönemin adındaki yıllarla tutmuyorsa sorar; önerilen tarihe tek dokunuşla geçilir. */
+function TarihUyarisi({ donem, degisti, hataVer }: { donem: Donem; degisti: () => void; hataVer: (m: string | null) => void }) {
+  const anahtar = `zapedu_donem_tarihi_dogru_${donem.id}_${donem.baslangic}`
+  const [kabul, setKabul] = useState<string | null>(null)
+  const metin = donemTarihUyarisi(donem.ad, donem.baslangic)
+  const oneri = onerilenBaslangic(donem.ad)
+  if (!metin || kabul === anahtar || oku(anahtar)) return null
+  async function duzelt() {
+    hataVer(null)
+    try {
+      await donemiDuzenle(donem.id, { baslangic: oneri! })
+      degisti()
+    } catch {
+      hataVer('Dönem tarihi değiştirilemedi.')
+    }
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm text-amber-100 bg-amber-500/10 rounded-xl p-3" data-denetim="donem-tarihi">
+      <span>{metin}</span>
+      {oneri && (
+        <button className="ikincil-buton !py-1 text-xs" onClick={duzelt}>
+          {tarih(oneri)} yap
+        </button>
+      )}
+      <button
+        className="text-xs underline"
+        onClick={() => {
+          sakla(anahtar, '1')
+          setKabul(anahtar)
+        }}
+      >
+        Doğru, böyle kalsın
+      </button>
+    </div>
+  )
+}
+
+/** Seçili dönemin adını ve başlangıç tarihini değiştirme, boşsa silme. */
 function DonemAraclari({
   donem,
   bosMu,
@@ -279,21 +349,23 @@ function DonemAraclari({
 }) {
   const [duzenle, setDuzenle] = useState(false)
   const [ad, setAd] = useState(donem.ad)
+  const [bas, setBas] = useState(donem.baslangic.slice(0, 10))
 
   useEffect(() => {
     setAd(donem.ad)
+    setBas(donem.baslangic.slice(0, 10))
     setDuzenle(false)
-  }, [donem.id, donem.ad])
+  }, [donem.id, donem.ad, donem.baslangic])
 
   async function kaydet(e: React.FormEvent) {
     e.preventDefault()
     hataVer(null)
     try {
-      await donemAdiniDegistir(donem.id, ad)
+      await donemiDuzenle(donem.id, { ad, baslangic: bas })
       setDuzenle(false)
       degisti()
     } catch {
-      hataVer('Dönem adı değiştirilemedi. Aynı adda başka bir dönem olabilir.')
+      hataVer('Dönem kaydedilemedi. Aynı adda başka bir dönem olabilir.')
     }
   }
 
@@ -312,8 +384,10 @@ function DonemAraclari({
     <div className="flex flex-wrap items-center gap-3 text-sm text-slate-400">
       <span>Başlangıç: {new Date(donem.baslangic).toLocaleDateString('tr-TR')}</span>
       {duzenle ? (
-        <form onSubmit={kaydet} className="flex gap-2">
-          <input autoFocus required maxLength={40} className="giris-kutusu !py-1.5 !w-56" value={ad} onChange={(e) => setAd(e.target.value)} />
+        <form onSubmit={kaydet} className="flex flex-wrap items-center gap-2">
+          <input autoFocus required maxLength={40} className="giris-kutusu !py-1.5 !w-56" aria-label="Dönem adı" value={ad} onChange={(e) => setAd(e.target.value)} />
+          <input required type="date" aria-label="Dönemin başlangıç tarihi" className="giris-kutusu !py-1.5 !w-44" value={bas} onChange={(e) => setBas(e.target.value)} />
+          {donemTarihUyarisi(ad, bas) && <span className="text-xs text-amber-200">{donemTarihUyarisi(ad, bas)}</span>}
           <button className="ikincil-buton !py-1.5">Kaydet</button>
           <button type="button" className="ikincil-buton !py-1.5" onClick={() => setDuzenle(false)}>
             Vazgeç
@@ -321,7 +395,7 @@ function DonemAraclari({
         </form>
       ) : (
         <button className="underline hover:text-white" onClick={() => setDuzenle(true)}>
-          Dönemin adını değiştir
+          Dönemin adını ve tarihini değiştir
         </button>
       )}
       {bosMu && (
@@ -337,11 +411,13 @@ function DonemAraclari({
 function DersKarti({
   subeler,
   donem,
+  bilgiler,
   degisti,
   hataVer,
 }: {
   subeler: DersSatiri[]
   donem: Donem
+  bilgiler: Map<string, BaslatmaBilgisi> | null
   degisti: () => void
   hataVer: (m: string | null) => void
 }) {
@@ -364,7 +440,7 @@ function DersKarti({
   }
 
   return (
-    <section className="cam-panel kart-hover rounded-3xl p-5 pt-6 space-y-3 relative overflow-hidden">
+    <section className="cam-panel kart-hover rounded-3xl p-4 pt-5 space-y-3 relative overflow-hidden">
       <div className={`absolute inset-x-0 top-0 h-1.5 bg-linear-to-r ${vurgu(ilk.subject_id)}`} aria-hidden />
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
@@ -386,17 +462,20 @@ function DersKarti({
       <ul className="grid gap-2.5 sm:grid-cols-2">
         {subeler.map((s, si) => (
           <li key={s.id} className="rounded-xl bg-zemin/80 border border-white/10 p-3 space-y-2">
-            {subeler.length > 1 && (
-              <span className="flex justify-end gap-1 -mb-1">
-                <button type="button" aria-label={`${subeEtiketi(s.sube, subeler.length)} şubesini yukarı al`} disabled={si === 0} className="text-xs px-1.5 rounded bg-white/5 disabled:opacity-30" onClick={async () => { try { await subeYerDegistir(subeler, si, si - 1); degisti() } catch { hataVer('Sıra kaydedilemedi.') } }}>↑</button>
-                <button type="button" aria-label={`${subeEtiketi(s.sube, subeler.length)} şubesini aşağı al`} disabled={si === subeler.length - 1} className="text-xs px-1.5 rounded bg-white/5 disabled:opacity-30" onClick={async () => { try { await subeYerDegistir(subeler, si, si + 1); degisti() } catch { hataVer('Sıra kaydedilemedi.') } }}>↓</button>
-              </span>
-            )}
-            <Link to={`/panel/ders/${s.id}`} className="flex justify-between items-baseline text-sm hover:text-turkuaz transition-colors">
-              <strong>{subeEtiketi(s.sube, subeler.length)}</strong>
-              <span className="font-mono text-xs text-slate-400">{s.students[0]?.count ?? 0} öğrenci</span>
-            </Link>
-            <SubeBaslat dersId={s.id} sayi={s.yoklama_sayisi ?? 15} birim={s.yoklama_birimi ?? 'hafta'} />
+            <div className="flex items-center gap-2">
+              <Link to={`/panel/ders/${s.id}`} className="flex-1 flex justify-between items-baseline text-sm hover:text-turkuaz transition-colors">
+                <strong>{subeEtiketi(s.sube, subeler.length)}</strong>
+                <span className="font-mono text-xs text-slate-400">{s.students[0]?.count ?? 0} öğrenci</span>
+              </Link>
+              {subeler.length > 1 && (
+                <span className="flex gap-1">
+                  <button type="button" aria-label={`${subeEtiketi(s.sube, subeler.length)} şubesini yukarı al`} disabled={si === 0} className="text-xs px-1.5 rounded bg-white/5 disabled:opacity-30" onClick={async () => { try { await subeYerDegistir(subeler, si, si - 1); degisti() } catch { hataVer('Sıra kaydedilemedi.') } }}>↑</button>
+                  <button type="button" aria-label={`${subeEtiketi(s.sube, subeler.length)} şubesini aşağı al`} disabled={si === subeler.length - 1} className="text-xs px-1.5 rounded bg-white/5 disabled:opacity-30" onClick={async () => { try { await subeYerDegistir(subeler, si, si + 1); degisti() } catch { hataVer('Sıra kaydedilemedi.') } }}>↓</button>
+                </span>
+              )}
+            </div>
+            {bilgiler?.get(s.id)?.acik && <p className="text-xs font-bold text-emerald-300">● Ders açık, düğmesi yukarıda</p>}
+            {bilgiler?.get(s.id) && !bilgiler.get(s.id)!.acik && <SubeBaslat sube={s} ogrenciSayisi={s.students[0]?.count ?? 0} bilgi={bilgiler.get(s.id)!} />}
           </li>
         ))}
       </ul>
@@ -526,16 +605,14 @@ function YeniDonem({
   const [kaynak, setKaynak] = useState<string>(secili ?? '')
   const [mesgul, setMesgul] = useState(false)
 
-  useEffect(() => {
-    setKaynak(secili ?? '')
-    // Varsayılan başlangıç: seçili dönemin bir yıl sonrası (gelecek yılın aynı dönemi); istersen değiştir.
-    const d = donemler.find((x) => x.id === secili)
-    if (d) {
-      const t = new Date(d.baslangic)
-      t.setFullYear(t.getFullYear() + 1)
-      setBaslangic(t.toISOString().slice(0, 10))
-    }
-  }, [secili, donemler])
+  // Hoca tarihe dokunmadıysa ada göre önerilir: "Bahar" Şubat ortası, "Güz" Eylül sonu
+  const [tarihElle, setTarihElle] = useState(false)
+  useEffect(() => setKaynak(secili ?? ''), [secili])
+  function adYaz(yeni: string) {
+    setAd(yeni)
+    const oneri = onerilenBaslangic(yeni)
+    if (oneri && !tarihElle) setBaslangic(oneri)
+  }
 
   async function planla(e: React.FormEvent) {
     e.preventDefault()
@@ -544,6 +621,7 @@ function YeniDonem({
     try {
       const id = await donemiPlanla(ad, baslangic, kaynak || null)
       setAd('')
+      setTarihElle(false)
       setAcik(false)
       tamam(id)
     } catch {
@@ -574,7 +652,7 @@ function YeniDonem({
           className="giris-kutusu"
           placeholder="Dönem adı (ör. 2027-2028 Güz)"
           value={ad}
-          onChange={(e) => setAd(e.target.value)}
+          onChange={(e) => adYaz(e.target.value)}
         />
         <input
           required
@@ -582,9 +660,13 @@ function YeniDonem({
           aria-label="Başlangıç tarihi"
           className="giris-kutusu"
           value={baslangic}
-          onChange={(e) => setBaslangic(e.target.value)}
+          onChange={(e) => {
+            setTarihElle(true)
+            setBaslangic(e.target.value)
+          }}
         />
       </div>
+      {donemTarihUyarisi(ad, baslangic) && <p className="text-sm text-amber-200">{donemTarihUyarisi(ad, baslangic)}</p>}
       {donemler.length > 0 && (
         <label className="block space-y-1">
           <span className="text-sm text-slate-300">Ders ve şube yapısı</span>

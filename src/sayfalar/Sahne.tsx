@@ -696,7 +696,9 @@ export default function Sahne() {
     const { data } = await supabase.from('lesson_steps').select('id').eq('lesson_id', deger).is('tur_id', null).order('sira').order('id').limit(1)
     const baslangic = (data?.[0]?.id as string | undefined) ?? null
     // Bu şubede bu akış daha önce yarım kaldıysa kaldığı adımdan devam edilir (hoca "başa dön" diyebilir)
-    const kalinan = oturum ? await kalinanAdim(oturum.course_id, deger).catch(() => null) : null
+    const k = oturum ? await kalinanAdim(oturum.course_id, deger).catch(() => null) : null
+    // Sonuna kadar gidilmiş akış yeniden açılırsa baştan başlar
+    const kalinan = k && k.sira < k.toplam ? k : null
     const ilk = kalinan?.adimId ?? baslangic
     setDevam(kalinan ? { akis: deger, baslangic, metin: `${kalinan.sira} / ${kalinan.toplam}. adımdan devam ediliyor` } : null)
     const { error } = await supabase.from('sessions').update({ lesson_id: deger, aktif_adim: ilk }).eq('id', oturumId)

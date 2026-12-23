@@ -55,8 +55,8 @@ export async function donemiPlanla(ad: string, baslangic: string, kaynakId: stri
   return data as string
 }
 
-export async function donemAdiniDegistir(donemId: string, ad: string): Promise<void> {
-  const { error } = await supabase.from('terms').update({ ad: ad.trim() }).eq('id', donemId)
+export async function donemiDuzenle(donemId: string, alanlar: { ad?: string; baslangic?: string }): Promise<void> {
+  const { error } = await supabase.from('terms').update({ ...alanlar, ...(alanlar.ad !== undefined ? { ad: alanlar.ad.trim() } : {}) }).eq('id', donemId)
   if (error) throw error
 }
 

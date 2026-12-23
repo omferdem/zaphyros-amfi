@@ -1,77 +1,207 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { haftaYoklamasiAc } from '../lib/veri'
-import { onayla } from '../lib/pencere'
+import { dersiBaslat, HaftaDoluHatasi, oturumuSurdur } from '../lib/veri'
+import type { BaslatmaBilgisi } from '../lib/dersBaslatma'
+import { akisDugmeAdi, bosHaftalar, gundenBeri } from '../lib/dersOnerisi'
+import { tarih } from '../lib/bicim'
 
-interface Durum {
-  acikOturum: string | null
-  acikHafta: number | null
-  siradaki: number | null
-  birim: 'hafta' | 'ders'
+export interface BaslatSubesi {
+  id: string
+  yoklama_sayisi?: number
+  yoklama_birimi?: 'hafta' | 'ders'
 }
 
-/**
- * Şube satırındaki tek dokunuşluk "Derse başla": açık bir ders varsa sahneye döner; yoksa şubenin sıradaki
- * yoklama haftasını açar (daha önce yoklaması alınmamış ilk hafta). Ayrıntılı yönetim için şube sayfası durur.
- */
-export default function SubeBaslat({ dersId, sayi, birim }: { dersId: string; sayi: number; birim: 'hafta' | 'ders' }) {
-  const gezin = useNavigate()
-  const [durum, setDurum] = useState<Durum | null>(null)
-  const [mesgul, setMesgul] = useState(false)
-  const [hata, setHata] = useState<string | null>(null)
+/** Soru ekranın altında kalmasın */
+const gorunureKaydir = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' })
 
+/** Görseli hazır olmayan sunum varsa öğrenci telefonunda yalnız yazıyı görür; başlamadan uyarılır. */
+function useGorselsiz(akisId: string | null, acik: boolean): string[] {
+  const [adlar, setAdlar] = useState<string[]>([])
   useEffect(() => {
+    setAdlar([])
+    if (!akisId || !acik) return
     let iptal = false
     supabase
-      .from('sessions')
-      .select('id, hafta_no, bitti, basladi')
-      .eq('course_id', dersId)
-      .order('basladi', { ascending: false })
-      .limit(200)
+      .from('lesson_steps')
+      .select('presentations(ad, gorseller_hazir)')
+      .eq('lesson_id', akisId)
+      .not('presentation_id', 'is', null)
       .then(({ data }) => {
-        if (iptal || !data) return
-        const kullanilan = new Set(data.filter((o) => o.hafta_no != null).map((o) => o.hafta_no as number))
-        const acik = data.find((o) => !o.bitti)
-        let siradaki: number | null = null
-        for (let n = 1; n <= sayi; n++) if (!kullanilan.has(n)) { siradaki = n; break }
-        setDurum({ acikOturum: (acik?.id as string | undefined) ?? null, acikHafta: (acik?.hafta_no as number | null | undefined) ?? null, siradaki, birim })
+        if (iptal) return
+        const k = new Set<string>()
+        for (const r of (data ?? []) as unknown as { presentations: { ad: string; gorseller_hazir: boolean } | null }[]) if (r.presentations && !r.presentations.gorseller_hazir) k.add(r.presentations.ad)
+        setAdlar([...k])
       })
     return () => {
       iptal = true
     }
-  }, [dersId, sayi, birim])
+  }, [akisId, acik])
+  return adlar
+}
 
-  async function basla() {
-    if (!durum) return
-    if (durum.acikOturum) return gezin(`/sahne/${durum.acikOturum}`)
-    if (durum.siradaki === null) return setHata('Bütün yoklama haftaları alınmış. Şube sayfasından sayıyı artırabilir ya da bir haftayı yeniden açabilirsin.')
-    if (!(await onayla({ baslik: `${durum.siradaki}. ${birim} yoklaması açılsın mı?`, onayEtiketi: 'Yoklamayı aç' }))) return
+/**
+ * Şubenin tek düğmeyle ders başlatması. Açık ders varsa ona döner; yoksa sıradaki akışı bugünün yoklama haftasına yazarak
+ * başlatır. Akış, hafta, "yoklama alma" ve "projeksiyon yok" seçimleri "değiştir" altında durur; ayrı onay penceresi yoktur.
+ */
+export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis = null }: { sube: BaslatSubesi; ogrenciSayisi: number; bilgi: BaslatmaBilgisi; baslangicAkis?: string | null }) {
+  const gezin = useNavigate()
+  const { oneri, akislar, acik, unutulan } = bilgi
+  const sayi = sube.yoklama_sayisi ?? 15
+  const birim = sube.yoklama_birimi ?? 'hafta'
+  // Hocanın elle seçtikleri; undefined ise öneri geçerlidir
+  const [secilenAkis, setSecilenAkis] = useState<string | null | undefined>(baslangicAkis && akislar.some((a) => a.id === baslangicAkis) ? baslangicAkis : undefined)
+  const [secilenHafta, setSecilenHafta] = useState<number | null | undefined>(undefined)
+  const [yoklamaAl, setYoklamaAl] = useState(true)
+  const [telefonModu, setTelefonModu] = useState(false)
+  const [baslik, setBaslik] = useState('')
+  const [ayar, setAyar] = useState(!!baslangicAkis)
+  const [cakisma, setCakisma] = useState<HaftaDoluHatasi | null>(null)
+  const [mesgul, setMesgul] = useState(false)
+  const [hata, setHata] = useState<string | null>(null)
+
+  const akisId = secilenAkis === undefined ? oneri.akisId : secilenAkis
+  const akis = akislar.find((a) => a.id === akisId) ?? null
+  const hafta = !yoklamaAl ? null : secilenHafta === undefined ? oneri.yoklamaHaftasi : secilenHafta
+  const bos = bosHaftalar(bilgi.oturumlar, sayi)
+  const gorselsiz = useGorselsiz(akis?.id ?? null, ayar)
+  const birimAdi = birim === 'ders' ? 'dersi' : 'haftası'
+
+  const git = (id: string, telefon: boolean) => gezin(telefon ? `/kumanda?s=${id}` : `/sahne/${id}`)
+
+  async function calistir(is: () => Promise<string>) {
+    if (mesgul) return
     setMesgul(true)
     setHata(null)
+    setCakisma(null)
     try {
-      const id = await haftaYoklamasiAc(dersId, durum.siradaki, birim, false)
-      gezin(`/sahne/${id}`)
-    } catch {
-      setHata('Yoklama açılamadı. Bağlantını kontrol et.')
+      git(await is(), telefonModu)
+    } catch (e) {
+      if (e instanceof HaftaDoluHatasi) setCakisma(e)
+      else setHata('Ders başlatılamadı. Bağlantını kontrol edip tekrar dene.')
       setMesgul(false)
     }
   }
+  const istek = (haftaNo: number | null) => ({ dersId: sube.id, akisId: akis?.id ?? null, haftaNo, yoklamaAl, telefonModu, baslik: baslik.trim() || akis?.ad || (haftaNo ? `${haftaNo}. ${birim}` : '') })
+  const baslat = (haftaNo = hafta) => calistir(() => dersiBaslat(istek(haftaNo)))
 
-  if (!durum) return null
-  const etiket = durum.acikOturum ? `▶ Devam${durum.acikHafta ? ` (${durum.acikHafta}. ${birim})` : ''}` : durum.siradaki !== null ? `▶ Başlat: ${durum.siradaki}. ${birim}` : null
-  if (!etiket) return null
-  return (
-    <>
-      <button
-        className={durum.acikOturum ? 'parlak-buton w-full rounded-xl py-2 text-xs font-bold disabled:opacity-50' : 'w-full rounded-xl py-2 text-xs font-bold border border-turkuaz/40 bg-white/[0.06] text-turkuaz hover:bg-white/10 transition-colors disabled:opacity-50'}
-        onClick={basla}
-        disabled={mesgul}
-        title={durum.acikOturum ? 'Açık dersin sahnesine dön' : 'Sıradaki yoklamayı aç ve sahneye geç'}
-      >
-        {mesgul ? 'Açılıyor…' : etiket}
+  const dersAdi = akis ? akisDugmeAdi(akis.ad) : hafta ? `${hafta}. ${birim} yoklaması` : 'akış seçilmedi'
+  const oneriyle = akis && akis.id === oneri.akisId
+  const nedenMetni = !oneriyle ? null : oneri.neden === 'yarim' ? `kaldığın yerden (${oneri.sira}/${oneri.toplam})` : null
+
+  const altSatir = (
+    <p className="text-xs text-slate-300 flex flex-wrap items-center gap-x-1.5">
+      <span>
+        {!yoklamaAl ? 'Yoklama alınmayacak' : hafta ? `Yoklama ${birimAdi} ${hafta}` : bos.length === 0 && secilenHafta === undefined ? `Boş yoklama ${birimAdi} kalmadı` : 'Yoklama haftasına yazılmayacak'}
+        {telefonModu && ' · projeksiyonsuz'} ·
+      </span>
+      <button type="button" className="underline text-turkuaz hover:text-white" aria-expanded={ayar} onClick={() => setAyar(!ayar)}>
+        {ayar ? 'kapat' : 'değiştir'}
       </button>
-      {hata && <span className="text-xs text-rose-300 ml-2">{hata}</span>}
-    </>
+      {nedenMetni && <span className="text-slate-400">· {nedenMetni}</span>}
+    </p>
+  )
+
+  const cakismaSorusu = cakisma && (
+    <div role="alert" ref={gorunureKaydir} className="rounded-xl bg-amber-500/10 border border-amber-300/30 p-3 space-y-2" data-denetim="hafta-dolu">
+      <p className="text-sm text-amber-100">
+        {cakisma.haftaNo}. {birim === 'ders' ? 'dersin' : 'haftanın'} oturumu var ({tarih(cakisma.basladi)}
+        {cakisma.akisAd ? `, ${cakisma.akisAd}` : ''}).
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button className="parlak-buton rounded-lg px-3 py-1.5 text-xs font-bold" onClick={() => calistir(() => oturumuSurdur(cakisma.oturumId, istek(null)))}>
+          O oturuma devam et
+        </button>
+        {bos.find((n) => n !== cakisma.haftaNo) && (
+          <button className="ikincil-buton !py-1.5 text-xs" onClick={() => baslat(bos.find((n) => n !== cakisma.haftaNo)!)}>
+            İlk boş {birim === 'ders' ? 'derse' : 'haftaya'} yaz ({bos.find((n) => n !== cakisma.haftaNo)}.)
+          </button>
+        )}
+      </div>
+    </div>
+  )
+
+  const ayarlar = ayar && (
+    <div className="rounded-xl bg-slate-950/60 border border-white/10 p-3 space-y-2.5" data-denetim="baslat-ayar">
+      <label className="block text-xs text-slate-300 space-y-1">
+        <span className="block">Akış</span>
+        <select className="giris-kutusu !py-1.5 text-sm" value={akis?.id ?? ''} onChange={(e) => setSecilenAkis(e.target.value || null)}>
+          <option value="">Akış yok (sahneden seçerim)</option>
+          {akislar.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.ad}
+            </option>
+          ))}
+        </select>
+      </label>
+      {yoklamaAl && (
+        <label className="block text-xs text-slate-300 space-y-1">
+          <span className="block">Yoklama {birimAdi}</span>
+          <select className="giris-kutusu !py-1.5 text-sm" value={hafta ?? ''} onChange={(e) => setSecilenHafta(e.target.value ? Number(e.target.value) : null)}>
+            {Array.from({ length: sayi }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>
+                {n}. {birim}
+                {bos.includes(n) ? '' : ' (dolu)'}
+              </option>
+            ))}
+            <option value="">Haftaya yazma (ek ders)</option>
+          </select>
+        </label>
+      )}
+      <label className="block text-xs text-slate-300 space-y-1">
+        <span className="block">Başlık (isteğe bağlı)</span>
+        <input maxLength={200} className="giris-kutusu !py-1.5 text-sm" placeholder={akis?.ad ?? (hafta ? `${hafta}. ${birim}` : 'Ek ders')} value={baslik} onChange={(e) => setBaslik(e.target.value)} />
+      </label>
+      <label className="flex items-center gap-2 text-sm text-slate-200 w-fit cursor-pointer">
+        <input type="checkbox" checked={!yoklamaAl} onChange={(e) => setYoklamaAl(!e.target.checked)} className="accent-indigo-500" />
+        Yoklama alma (gerekirse dersin içinde açılır)
+      </label>
+      <label className="flex items-center gap-2 text-sm text-slate-200 w-fit cursor-pointer">
+        <input type="checkbox" checked={telefonModu} onChange={(e) => setTelefonModu(e.target.checked)} className="accent-indigo-500" />
+        Projeksiyon yok (telefondaki kumandadan yönetirim)
+      </label>
+      {gorselsiz.length > 0 && <p className="text-xs text-amber-300">Telefon görselleri hazır olmayan sunum: {gorselsiz.join(', ')}. Öğrenciler bu slaytların yalnız yazısını görür.</p>}
+    </div>
+  )
+
+  const anaDugme = 'parlak-buton w-full rounded-xl px-3 py-2.5 text-sm font-bold text-left leading-snug disabled:opacity-50'
+  // Açık ders varken yenisi yalnız "yeni ders" açılınca görünür
+  if (acik)
+    return (
+      <div className="space-y-2" data-denetim="sube-baslat">
+        <button className={anaDugme} onClick={() => gezin(`/sahne/${acik.id}`)} title="Açık dersin sahnesine dön">
+          ▶ Devam{acik.hafta_no ? ` (${acik.hafta_no}. ${birim})` : ''}
+        </button>
+        <button type="button" className="text-xs underline text-slate-300 hover:text-white" aria-expanded={ayar} onClick={() => setAyar(!ayar)}>
+          {ayar ? 'Vazgeç' : 'Bunu kapatıp yeni ders başlat'}
+        </button>
+        {ayarlar}
+        {ayar && (
+          <button className="ikincil-buton w-full text-left" disabled={mesgul} onClick={() => baslat()}>
+            {mesgul ? 'Açılıyor…' : `▶ Yeni ders: ${dersAdi}`}
+          </button>
+        )}
+        {cakismaSorusu}
+        {hata && <p className="text-xs text-rose-300">{hata}</p>}
+      </div>
+    )
+
+  return (
+    <div className="space-y-2" data-denetim="sube-baslat">
+      {unutulan && <p className="text-xs font-bold text-amber-200">{gundenBeri(unutulan.basladi)} açık kalmış ders var</p>}
+      <button className={anaDugme} disabled={mesgul} onClick={() => baslat()} title={akis?.ad}>
+        <span className="line-clamp-2">{mesgul ? 'Açılıyor…' : unutulan ? `▶ Kapat ve bugünün dersini başlat: ${dersAdi}` : `▶ Derse başla: ${dersAdi}`}</span>
+      </button>
+      {altSatir}
+      {unutulan && (
+        <button type="button" className="ikincil-buton !py-1.5 text-xs" onClick={() => gezin(`/sahne/${unutulan.id}`)}>
+          O derse dön
+        </button>
+      )}
+      {ogrenciSayisi === 0 && yoklamaAl && <p className="text-xs text-amber-300">Sınıf listesi boş: listede olmayan numara yoklamaya giremez.</p>}
+      {cakismaSorusu}
+      {ayarlar}
+      {hata && <p className="text-xs text-rose-300">{hata}</p>}
+    </div>
   )
 }

@@ -16,12 +16,18 @@ export default function YoklamaHaftalari({
   oturumlar,
   yoklamalar,
   yenile,
+  akis = null,
+  siradaki = null,
 }: {
   ders: Ders
   ogrenciler: Ogrenci[]
   oturumlar: Oturum[]
   yoklamalar: Yoklama[]
   yenile: () => Promise<void>
+  /** Yeni açılan haftaya bağlanacak akış (şubenin sıradaki dersi) */
+  akis?: { id: string; ad: string } | null
+  /** "Derse başla" düğmesinin yazacağı hafta */
+  siradaki?: number | null
 }) {
   const navigate = useNavigate()
   const sayi = ders.yoklama_sayisi ?? 15
@@ -39,18 +45,14 @@ export default function YoklamaHaftalari({
     for (const y of yoklamalar) if (!y.baska_sube) m.set(y.session_id, (m.get(y.session_id) ?? 0) + 1)
     return m
   }, [yoklamalar])
-  // Sıradaki hafta: yoklaması henüz açılmamış ilk hafta
-  const siradaki = useMemo(() => {
-    for (let n = 1; n <= sayi; n++) if (!haftaOturumu.has(n)) return n
-    return null
-  }, [sayi, haftaOturumu])
+  const bagsiz = oturumlar.filter((o) => o.hafta_no == null && (katilan.get(o.id) ?? 0) > 0).length
 
   async function ac(n: number) {
     if (ogrenciler.length === 0 && !(await onayla({ baslik: 'Sınıf listesi boş. Yine de açılsın mı?', metin: 'Listede olmayan numaralar yoklamaya giremez.', onayEtiketi: 'Yine de aç' }))) return
     setMesgul(n)
     setHata(null)
     try {
-      const id = await haftaYoklamasiAc(ders.id, n, birim, telefonModu)
+      const id = await haftaYoklamasiAc(ders.id, n, birim, telefonModu, akis)
       navigate(telefonModu ? `/kumanda?s=${id}` : `/sahne/${id}`)
     } catch {
       setHata('Yoklama açılamadı. Bağlantını kontrol edip tekrar dene.')
@@ -98,9 +100,14 @@ export default function YoklamaHaftalari({
         </button>
       </div>
       <p className="text-sm text-slate-400">
-        Derse girdiğin {birim === 'ders' ? 'dersin' : 'haftanın'} yoklamasını aç; öğrenciler karekodu okutup katılır, sonra sahneden akışı seçip derse
-        geçersin. Yoklama akıştan bağımsızdır: bir akış iki hafta sürebilir. Aynı yoklamayı sonradan yeniden açarsan yeni gelenler de var yazılır.
+        Derse girdiğin {birim === 'ders' ? 'dersin' : 'haftanın'} yoklamasını aç; öğrenciler karekodu okutup katılır, sonra derse geçersin. Sıradaki akış
+        kendiliğinden bağlanır, sahneden değiştirebilirsin. Yoklama akıştan bağımsızdır: bir akış iki hafta sürebilir. Aynı yoklamayı sonradan yeniden açarsan yeni gelenler de var yazılır.
       </p>
+      {bagsiz > 0 && (
+        <p className="text-sm text-amber-200 bg-amber-500/10 rounded-xl p-3" data-denetim="bagsiz-ders">
+          {bagsiz} dersin yoklaması haftaya bağlı değil. Aşağıdaki oturum listesinden "Haftaya bağla" ile haftasını seç.
+        </p>
+      )}
       {ayarAcik && (
         <form onSubmit={ayarKaydet} className="rounded-xl bg-slate-950/60 border border-white/5 p-3 flex flex-wrap items-end gap-3">
           <label className="text-xs text-slate-300 space-y-1">
@@ -138,7 +145,7 @@ export default function YoklamaHaftalari({
               </div>
               {o ? (
                 <p className="text-xs text-slate-300">
-                  <b className="text-emerald-300">{k}</b> / {ogrenciler.length} katıldı
+                  <b className="text-emerald-300">✓ Alındı:</b> <b>{k}</b> / {ogrenciler.length} katıldı
                 </p>
               ) : (
                 <p className="text-xs text-slate-400">Yoklama alınmadı</p>

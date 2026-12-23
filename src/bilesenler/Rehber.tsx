@@ -5,7 +5,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
   {
     baslik: '📅 Ders öncesi',
     maddeler: [
-      'Derslerim sayfasında şubenin yanındaki “▶ Başlat” düğmesi sıradaki haftanın yoklamasını açar.',
+      'Ana sayfada şubenin “▶ Derse başla” düğmesi sıradaki akışı bugünün yoklama haftasına yazarak açar. Akışı, haftayı ya da yoklamayı “değiştir” ile seçersin.',
       'Akışı önceden dene: akış sayfasında “👁 Önizle” perdeyi ve öğrenci telefonunu yan yana gösterir.',
       'Bir oyunu gerçek perde ve gerçek telefonla denemek için oyun kartındaki “Dene”ye bas: önce oyunu seç ve Dene, telefonda bir kez cevap verip atış katmanını gör, perdede sonuca bakıp Sıfırla.',
       '“🧪 Hızlı prova” (önizlemede oyun adımı dışında “🎮 Oyunları izle”) sunucuya bağlanmadan, örnek öğrencilerle sahneyi baştan sona oynatır.',
@@ -26,7 +26,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
     baslik: '🛟 Sorun olursa',
     maddeler: [
       'Öğrenci giremiyor: perdedeki 6 haneli kodu söyle; listede yoksa Sınıf listesi sekmesinden ekle ya da yoklamada “var yaz” de.',
-      'Sayfayı yanlışlıkla kapattın ya da internet gitti: ders açık kalır. Derslerim sayfasında “▶ Devam” ile sahneye dönersin.',
+      'Sayfayı yanlışlıkla kapattın ya da internet gitti: ders açık kalır. Ana sayfada “▶ Devam” ile sahneye dönersin.',
       'Dersi yanlışlıkla bitirdin: oturum sayfasından “Dersi yeniden aç”.',
       'Yoklama yanlış alındı: Yoklama haftası kartındaki “İptal et” haftayı sıfırlar, yeniden başlatabilirsin.',
       'Bütün sesleri tek dokunuşla kapatmak için araç şeridindeki 🔊 düğmesini kullan; ses düzeyi ⋯ menüsündedir.',

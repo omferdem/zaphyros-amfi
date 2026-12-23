@@ -209,10 +209,6 @@ export const bitirOnayi = (etkinlik: boolean) =>
   etkinlik ? { baslik: ETKINLIGI_BITIR_SORUSU, onayEtiketi: 'Etkinliği bitir', tehlike: true } : { baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }
 
 /**
- * Yeni oturum açar; aynı dersin hâlâ açık kalmış eski oturumlarını kapatır.
- * Akış seçildiyse perdeye akışın ilk adımı gelir. Yoklama alınmayacaksa oturum yoklaması kapalı açılır.
- */
-/**
  * Bu şubede aynı akışla yapılmış son oturumun kaldığı adım (varsa). Böylece hoca bir sonraki hafta
  * "nerede kalmıştık" diye aramadan, akışı kaldığı yerden sürdürür. Zapoot geçişlerinin gizli (⚡) akışları sayılmaz.
  */
@@ -255,41 +251,103 @@ export async function sonAkisBilgisi(dersId: string): Promise<{ akisId: string; 
   return { akisId: secilen, ad: ad.get(secilen) as string, sira: k.sira, toplam: k.toplam }
 }
 
-export async function oturumBaslat(
-  dersId: string,
-  baslik: string,
-  akisId: string | null = null,
-  yoklamaAl = true,
-  telefonModu = false,
-): Promise<string> {
-  await supabase
-    .from('sessions')
-    .update({ yoklama_acik: false, bitti: new Date().toISOString(), bitis_nedeni: 'yeni_etkinlik' })
-    .eq('course_id', dersId)
-    .is('bitti', null)
-  let ilkAdim: string | null = null
-  if (akisId) {
-    const { data } = await supabase
-      .from('lesson_steps')
-      .select('id')
-      .eq('lesson_id', akisId)
-      .order('sira')
-      .order('id')
-      .limit(1)
-    ilkAdim = (data?.[0]?.id as string | undefined) ?? null
-    // Aynı akışın önceki oturumu yarım kaldıysa kaldığı adımdan başlanır
-    const kalinan = await kalinanAdim(dersId, akisId).catch(() => null)
-    if (kalinan) ilkAdim = kalinan.adimId
+/** Seçilen yoklama haftasının oturumu zaten var; hoca "devam et" ya da "ilk boş haftaya yaz" der. */
+export class HaftaDoluHatasi extends Error {
+  oturumId: string
+  haftaNo: number
+  basladi: string
+  akisAd: string | null
+  constructor(haftaNo: number, o: { id: string; basladi: string; lessons?: { ad: string } | null }) {
+    super('hafta-dolu')
+    this.haftaNo = haftaNo
+    this.oturumId = o.id
+    this.basladi = o.basladi
+    this.akisAd = o.lessons?.ad ?? null
   }
-  // Yoklama alınacaksa oturum yoklama ekranında açılır (karekod hoca derse geçene kadar durur); hedef adım saklanır
+}
+
+/** Haftanın oturumu varsa HaftaDoluHatasi fırlatır. */
+async function haftaBosMu(dersId: string, haftaNo: number): Promise<void> {
+  const { data, error } = await supabase.from('sessions').select('id, basladi, lessons(ad)').eq('course_id', dersId).eq('hafta_no', haftaNo).maybeSingle()
+  if (error) throw error
+  if (data) throw new HaftaDoluHatasi(haftaNo, data as unknown as { id: string; basladi: string; lessons: { ad: string } | null })
+}
+
+/** Şubenin (istenirse biri dışındaki) açık oturumlarını kapatır. */
+async function acikOturumlariKapat(dersId: string, haric: string | null = null): Promise<void> {
+  let sorgu = supabase.from('sessions').update({ yoklama_acik: false, bitti: new Date().toISOString(), bitis_nedeni: 'yeni_etkinlik' }).eq('course_id', dersId).is('bitti', null)
+  if (haric) sorgu = sorgu.neq('id', haric)
+  await sorgu
+}
+
+/** Akış açılırken gelinecek adım: önceki ders yarım kaldıysa kaldığı adım, yoksa (ya da akış bitmişse) ilk adım. */
+async function baslangicAdimi(dersId: string, akisId: string): Promise<string | null> {
+  const kalinan = await kalinanAdim(dersId, akisId).catch(() => null)
+  if (kalinan && kalinan.sira < kalinan.toplam) return kalinan.adimId
+  const { data } = await supabase.from('lesson_steps').select('id').eq('lesson_id', akisId).order('sira').order('id').limit(1)
+  return (data?.[0]?.id as string | undefined) ?? null
+}
+
+export interface BaslatmaIstegi {
+  dersId: string
+  akisId: string | null
+  /** Yoklama haftası; haftasız (ek ya da yoklamasız) ders için null */
+  haftaNo: number | null
+  yoklamaAl: boolean
+  telefonModu: boolean
+  baslik?: string
+}
+
+/**
+ * Dersi başlatmanın tek yolu: oturuma hem akışı hem yoklama haftasını yazar, hedef adımı saklar, şubenin öbür açık oturumunu
+ * kapatır. Haftanın oturumu varsa hiçbir şey değiştirmez, HaftaDoluHatasi fırlatır (eski oturumun akışı sessizce ezilmez).
+ * Yoklama alınacaksa oturum yoklama ekranında açılır; hoca derse geçince hedef adım gelir.
+ */
+export async function dersiBaslat({ dersId, akisId, haftaNo, yoklamaAl, telefonModu, baslik }: BaslatmaIstegi): Promise<string> {
+  if (haftaNo !== null) await haftaBosMu(dersId, haftaNo)
+  const adim = akisId ? await baslangicAdimi(dersId, akisId) : null
+  await acikOturumlariKapat(dersId)
   const { data, error } = await supabase
     .from('sessions')
-    .insert({ course_id: dersId, baslik: baslik.trim() || null, lesson_id: akisId, aktif_adim: yoklamaAl ? null : ilkAdim, yoklama_acik: yoklamaAl, telefon_modu: telefonModu })
+    .insert({
+      course_id: dersId,
+      baslik: baslik?.trim() || null,
+      lesson_id: akisId,
+      hafta_no: haftaNo,
+      aktif_adim: yoklamaAl ? null : adim,
+      yoklama_acik: yoklamaAl,
+      telefon_modu: telefonModu,
+    })
     .select('id')
     .single()
-  if (error) throw error
-  if (yoklamaAl && ilkAdim) sakla(hedefAdimAnahtari(data.id as string), ilkAdim)
+  if (error) {
+    // Aynı hafta bu arada başka cihazdan açıldıysa (tekil indeks) hocaya sorulur
+    if (error.code === '23505' && haftaNo !== null) await haftaBosMu(dersId, haftaNo)
+    throw error
+  }
+  if (yoklamaAl && adim) sakla(hedefAdimAnahtari(data.id as string), adim)
   return data.id as string
+}
+
+/** Var olan oturumu sürdürür: yeniden açılır, akışı değişmez (hiç akışı yoksa verilen akış bağlanır); öbür açık oturumlar kapanır. */
+export async function oturumuSurdur(oturumId: string, { dersId, akisId, yoklamaAl, telefonModu }: Pick<BaslatmaIstegi, 'dersId' | 'akisId' | 'yoklamaAl' | 'telefonModu'>): Promise<string> {
+  const { data: o, error: e1 } = await supabase.from('sessions').select('lesson_id').eq('id', oturumId).single()
+  if (e1) throw e1
+  await acikOturumlariKapat(dersId, oturumId)
+  const bagla = !o.lesson_id && akisId ? akisId : null
+  const adim = bagla ? await baslangicAdimi(dersId, bagla) : null
+  const { error } = await supabase
+    .from('sessions')
+    .update({ bitti: null, telefon_modu: telefonModu, ...(yoklamaAl ? { yoklama_acik: true } : {}), ...(bagla ? { lesson_id: bagla, aktif_adim: yoklamaAl ? null : adim } : {}) })
+    .eq('id', oturumId)
+  if (error) throw error
+  if (yoklamaAl && adim) sakla(hedefAdimAnahtari(oturumId), adim)
+  return oturumId
+}
+
+/** Yoklama haftasından bağımsız oturum (yoklamasız etkinlikler). Asıl iş dersiBaslat'tadır. */
+export function oturumBaslat(dersId: string, baslik: string, akisId: string | null = null, yoklamaAl = true, telefonModu = false): Promise<string> {
+  return dersiBaslat({ dersId, akisId, haftaNo: null, yoklamaAl, telefonModu, baslik })
 }
 
 /** Yoklama ekranından derse geçince açılacak adım (aynı cihazdaki kumanda için) */
@@ -317,25 +375,22 @@ export async function misafirKatilimlari(ogrenciler: Ogrenci[]): Promise<Misafir
 
 /**
  * Şubenin bir yoklama haftasını açar ve oturumun kimliğini döndürür. O haftanın oturumu varsa (aynı gün yeniden açma dahil)
- * o kullanılır: yoklama yeniden açılır ve yeni gelenler aynı yoklamaya yazılır. Yoksa akışsız yeni bir oturum açılır; hoca
- * akışı sahneden seçer. Şubenin öbür açık oturumları kapanır.
+ * o kullanılır: yoklama yeniden açılır ve yeni gelenler aynı yoklamaya yazılır. Yoksa verilen akışla yeni oturum açılır.
  */
-export async function haftaYoklamasiAc(dersId: string, haftaNo: number, birim: 'hafta' | 'ders' = 'hafta', telefonModu = false): Promise<string> {
-  const { data: mevcut, error: e1 } = await supabase.from('sessions').select('id').eq('course_id', dersId).eq('hafta_no', haftaNo).maybeSingle()
-  if (e1) throw e1
-  let kapat = supabase.from('sessions').update({ yoklama_acik: false, bitti: new Date().toISOString(), bitis_nedeni: 'yeni_etkinlik' }).eq('course_id', dersId).is('bitti', null)
-  if (mevcut) kapat = kapat.neq('id', mevcut.id as string)
-  await kapat
-  if (mevcut) {
-    const { error } = await supabase.from('sessions').update({ yoklama_acik: true, bitti: null, telefon_modu: telefonModu }).eq('id', mevcut.id as string)
-    if (error) throw error
-    return mevcut.id as string
+export async function haftaYoklamasiAc(dersId: string, haftaNo: number, birim: 'hafta' | 'ders' = 'hafta', telefonModu = false, akis: { id: string; ad: string } | null = null): Promise<string> {
+  const istek: BaslatmaIstegi = { dersId, akisId: akis?.id ?? null, haftaNo, yoklamaAl: true, telefonModu, baslik: akis?.ad ?? `${haftaNo}. ${birim}` }
+  try {
+    return await dersiBaslat(istek)
+  } catch (e) {
+    // Eski haftayı yeniden açmak yalnız yoklamayı açar; akışına dokunulmaz
+    if (e instanceof HaftaDoluHatasi) return oturumuSurdur(e.oturumId, { ...istek, akisId: null })
+    throw e
   }
-  const { data, error } = await supabase
-    .from('sessions')
-    .insert({ course_id: dersId, hafta_no: haftaNo, baslik: `${haftaNo}. ${birim}`, yoklama_acik: true, telefon_modu: telefonModu })
-    .select('id')
-    .single()
+}
+
+/** Haftasız kalmış bir oturumu yoklama haftasına bağlar. Hafta doluysa HaftaDoluHatasi fırlatır. */
+export async function haftayaBagla(dersId: string, oturumId: string, haftaNo: number): Promise<void> {
+  await haftaBosMu(dersId, haftaNo)
+  const { error } = await supabase.from('sessions').update({ hafta_no: haftaNo }).eq('id', oturumId).is('hafta_no', null)
   if (error) throw error
-  return data.id as string
 }

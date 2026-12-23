@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Akis, Ders, Sunum } from '../lib/tipler'
-import { akisOlustur, akisiCogalt, akislariGetir, gorselleriHazirla, sunumSil, sunumlariGetir } from '../lib/akis'
+import { akisOlustur, akisiCogalt, adimIsaretiniBosalt, akislariGetir, gorselleriHazirla, sunumSil, sunumlariGetir } from '../lib/akis'
 import { tarihSaat } from '../lib/bicim'
 import { icerigiDisaAktar, icerigiIceAktar, paketiOku } from '../lib/icerikAktar'
 import SoruBankasi from './SoruBankasi'
@@ -72,6 +72,7 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
 
   async function akisSil(a: Akis) {
     if (!(await onayla({ baslik: `"${a.ad}" akışı silinsin mi?`, metin: 'Sunum dosyaları kitaplıkta kalır.', onayEtiketi: 'Akışı sil', tehlike: true }))) return
+    await adimIsaretiniBosalt([a.id]).catch(() => {})
     const { error } = await supabase.from('lessons').delete().eq('id', a.id)
     if (error) setHata('Akış silinemedi.')
     yukle()

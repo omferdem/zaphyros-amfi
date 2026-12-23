@@ -1,5 +1,5 @@
 import { EN_AZ_SECENEK, EN_COK_SECENEK, otomatikSecenekler, secenekleriOku } from '../lib/anket'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Adim, AdimAyari, Akis, Soru, Sunum } from '../lib/tipler'
@@ -9,6 +9,9 @@ import { adimlarEkle, adimlariGetir, akislariGetir, akisGetir, akisSirala, sorul
 import { adimSirasi, konumuCoz } from '../lib/paket'
 import SoruPaketiEkle from '../bilesenler/SoruPaketiEkle'
 import DurakEkle from '../bilesenler/DurakEkle'
+import DersSonuCizgisi from '../bilesenler/DersSonuCizgisi'
+import { cikisAdayi, dersSonlari, soruAdimiMi } from '../lib/dersHizi'
+import { icerikHizi } from '../lib/dersBaslatma'
 import SunumSurukle from '../bilesenler/SunumSurukle'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { SlaytCizimi, usePdfBelgeleri } from '../bilesenler/Slayt'
@@ -114,6 +117,23 @@ export default function AkisDuzenle() {
 
   const sunumHaritasi = useMemo(() => new Map(sunumlar.map((s) => [s.id, s])), [sunumlar])
   const soruHaritasi = useMemo(() => new Map(sorular.map((s) => [s.id, s])), [sorular])
+  // Tahmini ders sonları: içeriğin şubelerinde işlenmiş derslerin hızına göre
+  const [hiz, setHiz] = useState<number | null>(null)
+  const icerikId = akis?.subject_id
+  useEffect(() => {
+    if (!icerikId) return
+    let iptal = false
+    icerikHizi(icerikId)
+      .then((h) => !iptal && setHiz(h))
+      .catch(() => {})
+    return () => {
+      iptal = true
+    }
+  }, [icerikId])
+  const sonlar = useMemo(() => dersSonlari(adimlar.length, hiz), [adimlar.length, hiz])
+  const cikis = useMemo(() => cikisAdayi(adimlar), [adimlar])
+  const [kopyalanan, setKopyalanan] = useState<string[]>([])
+  const [cikisMesgul, setCikisMesgul] = useState(false)
   const kullanilanSunumlar = useMemo(
     () => adimlar.flatMap((a) => (a.presentation_id ? [a.presentation_id] : [])),
     [adimlar],
@@ -246,6 +266,43 @@ export default function AkisDuzenle() {
               : a.ayar.soru || a.ayar.baslik || (a.tur === 'video' ? 'Video' : 'Etkinlik')
     const metin = `${i + 1}. ${ad.replace(/\s+/g, ' ')}`
     return metin.length > 64 ? `${metin.slice(0, 63)}…` : metin
+  }
+
+  /** Çıkış sorusunun kopyasını dersin son adımı yapar (`yer`: o adımın 1'den başlayan numarası). Asıl soru yerinde kalır. */
+  async function cikisiKopyala(yer: number) {
+    if (!akis || !cikis || cikisMesgul) return
+    const metin = cikis.tur === 'soru' ? soruHaritasi.get(cikis.question_id ?? '')?.soru : cikis.ayar.soru
+    const onay = await onayla({
+      baslik: 'Bu soru dersin sonuna eklensin mi?',
+      metin: `“${metin ?? 'Soru'}” (${kartTuru(cikis).ad.toLocaleLowerCase('tr')}). ${yer}. adım olarak kopyalanır; ${adimlar.indexOf(cikis) + 1}. adımdaki aslı akışta kalır.`,
+      onayEtiketi: 'Buraya ekle',
+    })
+    if (!onay) return
+    setCikisMesgul(true)
+    setHata(null)
+    let yeni: string[] = []
+    try {
+      yeni = await adimlarEkle(akis.id, 0, [{ tur: cikis.tur, ...(cikis.question_id ? { question_id: cikis.question_id } : {}), ayar: cikis.tur === 'soru' ? { ...cikis.ayar, durak: true } : cikis.ayar }])
+      const sira = adimlar.map((a) => a.id)
+      sira.splice(yer - 1, 0, ...yeni)
+      await akisSirala(akis.id, sira)
+      setKopyalanan((l) => [...l, ...yeni])
+    } catch {
+      // Yarım kalan kopya akışın sonunda durmasın
+      if (yeni.length) await supabase.from('lesson_steps').delete().in('id', yeni)
+      setHata('Çıkış sorusu eklenemedi. Bağlantını kontrol edip tekrar dene.')
+    }
+    await yukle()
+    setCikisMesgul(false)
+  }
+
+  async function cikisiGeriAl(id: string) {
+    setCikisMesgul(true)
+    const { error } = await supabase.from('lesson_steps').delete().eq('id', id)
+    if (error) setHata('Geri alınamadı. Bağlantını kontrol edip tekrar dene.')
+    else setKopyalanan((l) => l.filter((x) => x !== id))
+    await yukle()
+    setCikisMesgul(false)
   }
 
   async function etkinlikEkle(e: React.FormEvent) {
@@ -786,9 +843,10 @@ export default function AkisDuzenle() {
         <ol className="space-y-2">
           {adimlar.map((a, i) => {
             const sunum = a.presentation_id ? sunumHaritasi.get(a.presentation_id) : undefined
+            const dersNo = sonlar.indexOf(i + 1) + 1
             return (
+              <Fragment key={a.id}>
               <li
-                key={a.id}
                 draggable={duzenlenen !== a.id}
                 onDragStart={() => setSuruklenen(i)}
                 onDragEnd={() => setSuruklenen(null)}
@@ -920,6 +978,8 @@ export default function AkisDuzenle() {
                   />
                 )}
               </li>
+              {dersNo > 0 && <DersSonuCizgisi no={dersNo} mesgul={cikisMesgul} geriAl={kopyalanan.includes(a.id) ? () => void cikisiGeriAl(a.id) : undefined} cikisEkle={cikis && !soruAdimiMi(a.tur) ? () => void cikisiKopyala(i + 1) : undefined} />}
+              </Fragment>
             )
           })}
         </ol>

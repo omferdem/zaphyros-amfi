@@ -64,7 +64,7 @@ async function main() {
     log('derleniyor…')
     execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
   }
-  const sunucu = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: KOK, shell: true, stdio: 'ignore' })
+  const sunucu = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: KOK, shell: true, stdio: 'ignore' })
   for (let i = 0; i < 40; i++) {
     try {
       if ((await fetch(BASE)).ok) break
@@ -73,6 +73,8 @@ async function main() {
     }
     await bekle(500)
   }
+  // Sunucu açılmadıysa bütün ekranlar "açılamadı" yazardı; hemen dur
+  if (!(await fetch(BASE).catch(() => null))?.ok) throw new Error(`Önizleme sunucusu ${BASE} adresinde açılmadı`)
 
   // 2) Test hocası, ders, sorular, sunum, akış, oturum
   const sb = createClient(AYAR.supabaseUrl, AYAR.supabaseKey, { auth: { persistSession: false } })
@@ -269,12 +271,13 @@ async function main() {
   await tarayici.close()
   writeFileSync(join(CIKTI, 'rapor.json'), JSON.stringify({ surum: ETIKET, sonuclar }, null, 2))
   await temizle(sb)
-  sunucu.kill()
+  // Önce ağaç kapatılır; önce kabuk öldürülürse alttaki sunucu sahipsiz kalıp açık durur
   try {
     execSync(`taskkill /pid ${sunucu.pid} /T /F`, { stdio: 'ignore' })
   } catch {
     /* zaten kapandı */
   }
+  sunucu.kill()
 
   // Yanlış --durum adı hiçbir ekran yakalamadan "ihlal yok" diyordu: boş koşu başarısız sayılır
   if (!sonuclar.length) ihlalToplam.push('hiç ekran yakalanmadı: --durum / --ekran adlarını denetle (oyunlar için oyun-arena gibi)')

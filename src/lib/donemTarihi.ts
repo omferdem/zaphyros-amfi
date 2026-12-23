@@ -41,13 +41,17 @@ export function onerilenBaslangic(ad: string, bugun = new Date()): string | null
 }
 
 const BULUNMA = ["da", "de", "de", "te", "te", "te", "da", "de", "de", "da"]
-/** Tarih, adındaki yıllarla (ve mevsimle) tutmuyorsa soru metni; tutuyorsa ya da adda yıl yoksa null. */
+/** Tarih, adındaki yıllarla ve mevsimle (bahar ocak-mart, güz eylül-ekim) tutmuyorsa soru metni; tutuyorsa ya da adda yıl yoksa null. */
 export function donemTarihUyarisi(ad: string, baslangic: string): string | null {
-  const { mevsim, ilk, son } = coz(ad)
-  if (ilk === null || son === null) return null
+  const { mevsim, ...yillar } = coz(ad)
   const t = baslangic.slice(0, 10)
-  const alt = mevsim === 'bahar' ? `${son}-01-01` : `${ilk}-08-01`
-  const ust = mevsim === 'guz' ? `${ilk}-12-31` : `${Math.max(son, ilk + (mevsim ? 0 : 1))}-07-31`
+  // Yıl yazılmamışsa yalnız aya bakılır
+  const y0 = Number(t.slice(0, 4))
+  const ilk = yillar.ilk ?? (mevsim ? y0 : null)
+  const son = yillar.son ?? (mevsim ? y0 : null)
+  if (ilk === null || son === null) return null
+  const alt = mevsim === 'bahar' ? `${son}-01-01` : mevsim === 'guz' ? `${ilk}-09-01` : `${ilk}-08-01`
+  const ust = mevsim === 'bahar' ? `${son}-03-31` : mevsim === 'guz' ? `${ilk}-10-31` : `${Math.max(son, ilk + 1)}-07-31`
   // Mevsimi olmayan tek yıllı ad ("2026"): o takvim yılı yeterli
   if (!mevsim && ilk === son ? t.slice(0, 4) === String(ilk) : t >= alt && t <= ust) return null
   const [y, a, g] = t.split('-')

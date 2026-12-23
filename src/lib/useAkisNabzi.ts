@@ -5,31 +5,36 @@ import type { AdimTuru } from './tipler'
 
 /** Aynı akış birçok şubede önerilir: sorgu kart sayısı kadar yinelenmesin diye sonuç kısa süre saklanır. */
 const TAZELIK = 30_000
-const bellek = new Map<string, { an: number; metin: Promise<string | null> }>()
+export interface AkisOzeti {
+  /** Akış sağlığı satırı; gösterilecek bir şey yoksa null */
+  nabiz: string | null
+  adimSayisi: number
+}
+const bellek = new Map<string, { an: number; ozet: Promise<AkisOzeti> }>()
 
-async function oku(akisId: string): Promise<string | null> {
+async function oku(akisId: string): Promise<AkisOzeti> {
   const { data, error } = await supabase.from('lesson_steps').select('tur').eq('lesson_id', akisId).order('sira').order('id')
   if (error) throw error
-  return nabizMetni(data as { tur: AdimTuru }[])
+  return { nabiz: nabizMetni(data as { tur: AdimTuru }[]), adimSayisi: data.length }
 }
 
-/** Ders başlatma kartı için akış sağlığı satırı; gösterilecek bir şey yoksa ya da okunamazsa null. */
-export function useAkisNabzi(akisId: string | null): string | null {
-  const [metin, setMetin] = useState<string | null>(null)
+/** Ders başlatma kartı için akışın özeti; okunamazsa null. */
+export function useAkisNabzi(akisId: string | null): AkisOzeti | null {
+  const [ozet, setOzet] = useState<AkisOzeti | null>(null)
   useEffect(() => {
-    setMetin(null)
+    setOzet(null)
     if (!akisId) return
     let iptal = false
     let kayit = bellek.get(akisId)
     if (!kayit || Date.now() - kayit.an > TAZELIK) {
-      kayit = { an: Date.now(), metin: oku(akisId) }
+      kayit = { an: Date.now(), ozet: oku(akisId) }
       bellek.set(akisId, kayit)
-      kayit.metin.catch(() => bellek.delete(akisId))
+      kayit.ozet.catch(() => bellek.delete(akisId))
     }
-    kayit.metin.then((m) => !iptal && setMetin(m)).catch(() => {})
+    kayit.ozet.then((o) => !iptal && setOzet(o)).catch(() => {})
     return () => {
       iptal = true
     }
   }, [akisId])
-  return metin
+  return ozet
 }

@@ -1,0 +1,689 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 41,
+      "ad": "1366x768: en az iki \"Derse başla\" kaydırmadan görünür",
+      "gecti": true,
+      "not": "4"
+    },
+    {
+      "senaryo": 41,
+      "ad": "öğrencisiz ders Hazırlık başlığında ve kapalı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "390x844: en az iki \"Derse başla\" kaydırmadan görünür",
+      "gecti": true,
+      "not": "2"
+    },
+    {
+      "senaryo": 41,
+      "ad": "telefonda yatay taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "düğme biten akıştan sonrakini önerir",
+      "gecti": true,
+      "not": "▶ Derse başla: 2. hafta, Varlık meselesi"
+    },
+    {
+      "senaryo": 41,
+      "ad": "yoklama haftası takvimden gelir (9)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "işlenecek hafta ve yoklama haftası başlatmadan önce görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "\"diğer ayarlar\" yoklama alma ve projeksiyon yok seçeneklerini açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "onay penceresi çıkmadan sahne açılır, karekod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "oturuma hem akış hem hafta yazılır",
+      "gecti": true,
+      "not": "{\"lesson_id\":\"9759eed1-3ba0-4e5c-8772-0428d932ee90\",\"hafta_no\":9,\"aktif_adim\":null,\"yoklama_acik\":true}"
+    },
+    {
+      "senaryo": 41,
+      "ad": "derse geçince doğru akışın ilk adımı açılır",
+      "gecti": true,
+      "not": "{\"bitti\":null,\"yoklama_acik\":false,\"lesson_id\":\"9759eed1-3ba0-4e5c-8772-0428d932ee90\",\"aktif_adim\":\"c3794b82-4fd7-4c5a-83d4-3bdedefd0d7d\",\"soru_durum\":\"acik\",\"aktif_tur\":null}"
+    },
+    {
+      "senaryo": 41,
+      "ad": "ders sayfasında 9. hafta alınmış görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "haftasız ders uyarısı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "\"Ek ders başlat\" formu kalktı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "seçicide yalnız boş haftalar var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "haftaya bağla 8. haftaya yazar, uyarı kalkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "dolu haftada \"devam et / ilk boş haftaya yaz\" sorulur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "sorulurken hiçbir oturum değişmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "ilk boş haftaya yazılır, önceki açık ders kapanır",
+      "gecti": true,
+      "not": "{\"hafta_no\":1,\"bitti\":null}"
+    },
+    {
+      "senaryo": 12,
+      "ad": "hazırlık kontrolü: sunucu ve canlı bağlantı tamam, öğrenci ve paket sayılır",
+      "gecti": true,
+      "not": "🩺 Hazırlık kontrolü | Ders yapılabilir; sarı satırlara bak. | Kapat | Sunucu bağlantısı: Veritabanı yanıt veriyor. | Canlı bağlantı: Telefonlar perdeyi anında izleyebilir. | Ses: Ses ve müzik kapalı. İstersen sahnedeki menüden aç. | Tam ekran: Bu tarayıcı destekliyor. | TEST-BOT Gun 12: 4 öğrenci, 1 soru paketi. Açık dersin kodu 544829. | TEST-BOT Gun 41 · A: 4 öğrenci, 1 soru paketi. Açık dersin"
+    },
+    {
+      "senaryo": 12,
+      "ad": "yeni tarayıcıda ses ve müzik kapalı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "ana sayfada \"Demo / prova\" içerik akışlarını listeler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "seçilen akış önizlemede açılır (oyunları izle ve adımı dene)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "hızlı provada sahnenin \"Küçült\" düğmesi görünmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "Esc yalnız provayı kapatır, önizlemede kalınır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "önizlemeden ana sayfaya dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "soru açılınca 3-2-1 çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "lider değişince bant çıkar",
+      "gecti": true,
+      "not": "🚀 Sanal 2 oyunda öne geçti"
+    },
+    {
+      "senaryo": 12,
+      "ad": "son soruda FİNAL yazısı çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "podyumdan önce gerilim anı çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "gerilim kalkar, podyum görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "podyumda yetenek + soru toplamı yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "iki ayrı sıralama var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "finalde sıralamanın ilk onu görünür",
+      "gecti": true,
+      "not": "10 satır"
+    },
+    {
+      "senaryo": 12,
+      "ad": "turbo puanı toplamda soru puanına eklenir",
+      "gecti": true,
+      "not": "1. Sanal 2 8202 + 167 8369"
+    },
+    {
+      "senaryo": 12,
+      "ad": "\"Tümünü göster\" herkesi gösterir",
+      "gecti": true,
+      "not": "14 satır"
+    },
+    {
+      "senaryo": 12,
+      "ad": "1366x768: uzun listede \"Tamam\" ekranda kalır",
+      "gecti": true,
+      "not": "alt kenar 752"
+    },
+    {
+      "senaryo": 12,
+      "ad": "kapatılan final kendiliğinden geri gelmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "telefonda sıra yetenek + soru toplamına göre yazar",
+      "gecti": true,
+      "not": "ZAPHYROS |  | Deneme Ö. |  | soruda 3. · 0 puan · 0 doğru |  | TEST-BOT Gun 12 |  | Gün 12 |  | Deneme Ö. olarak girdin | Ben değilim |  | SORU 6 / 6 · HIZLI YARIŞMA🔥 FİNAL TURU ×2 PUAN | Gün sorusu 4? | YANLIŞ SEÇİM · DOĞRU: A |  | +0 puan |  | Toplam puanın | 0 |  | 🚀 Bu soruda turbo hakkın yok."
+    },
+    {
+      "senaryo": 20,
+      "ad": "dört görünüm listelenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 20,
+      "ad": "seçili hoca ana sayfada görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 20,
+      "ad": "dört görünümün dördü de seçilebilir",
+      "gecti": true,
+      "not": "[true,true,true,true]"
+    },
+    {
+      "senaryo": 20,
+      "ad": "seçim bu bilgisayarda saklanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 20,
+      "ad": "perdedeki hoca seçilen görünümü kullanır",
+      "gecti": true,
+      "not": "./gorseller/hoca-kadin-kapali-normal.webp"
+    },
+    {
+      "senaryo": 20,
+      "ad": "klasik hocaya geri dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova lobisinde takım sütunları ve üyeler görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova çubuğu alt şeritleri kapatmaz",
+      "gecti": true,
+      "not": "ok-alt-şerit-yok"
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova çubuğu açıkken alt boşluk (--prova-alt) yayınlanır",
+      "gecti": true,
+      "not": "218px"
+    },
+    {
+      "senaryo": 21,
+      "ad": "lobide Başlat düğmesi prova çubuğunun altında kalmaz",
+      "gecti": true,
+      "not": "ok"
+    },
+    {
+      "senaryo": 21,
+      "ad": "oyun sahnesinde prova çubuğuna binen alt şerit yok",
+      "gecti": true,
+      "not": "ok"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%70 (534/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (648/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (768/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 30/30"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%74 (566/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (642/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%70 (534/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (648/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (768/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 100/100"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%74 (566/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (642/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%76 (826/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%89 (960/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (1080/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 30/30"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%81 (878/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%91 (986/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%76 (826/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%89 (960/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (1080/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 100/100"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%81 (878/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%91 (986/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 53,
+      "ad": "tek dersle tahmin yazılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "kartta kalan ders sayısı yazar",
+      "gecti": true,
+      "not": "Kalan 15 adım, senin hızınla yaklaşık 1-2 ders"
+    },
+    {
+      "senaryo": 53,
+      "ad": "\"Baştan\" seçilince kalan bütün akıştır",
+      "gecti": true,
+      "not": "Kalan 40 adım, senin hızınla yaklaşık 3-4 ders"
+    },
+    {
+      "senaryo": 53,
+      "ad": "ders sonları çizilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "ne ekleneceği önce gösterilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "onaydan önce akış değişmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "soru dersin son adımı olarak kopyalanır, aslı kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "telefonda yana taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "geri al akışı eski hâline döndürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "ada uymayan dönem başlangıcı hafta planında sarı satırla yazar",
+      "gecti": true,
+      "not": "2026-2027 BAHAR 18.10.2027'de başlıyor, doğru mu? Tarihi Bugün sayfasında, Araçlar altından değiştirebilirsin."
+    },
+    {
+      "senaryo": 53,
+      "ad": "payda derste görünen telefonlardır",
+      "gecti": true,
+      "not": "0 / 2 telefon cevapladı\n\nHatırlat"
+    },
+    {
+      "senaryo": 53,
+      "ad": "cevap gelince sayı artar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "kumandada isim yazmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "cevaplamayan telefonda yazı çıkar ve titrer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "cevaplayan telefonda bir şey olmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "perdede hatırlatma ve sayı yazmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "adım başına en çok iki kez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "cevap verince yazı kalkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "12 dakika dolmadan satır çıkmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "12 dakikada kumandada satır çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "perdede çıkmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "\"Şimdi değil\" satırı kaldırır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "sayfa yenilense de susar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "içerik silinince üç klasördeki dosyalar da silinir",
+      "gecti": true,
+      "not": "{\"vardi\":[1,2,1],\"silinen\":4}"
+    }
+  ],
+  "sayfaHatalari": []
+}

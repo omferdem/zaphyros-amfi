@@ -1,12 +1,12 @@
 // Hoca nabzı: açık oturum varken hoca ekranlarından yalnız biri 10 saniyede bir küçük bir yayın yollar. Aynı
 // tarayıcıdaki sekmelerden biri kilidi tutar; başka cihazdaki kumanda perdenin nabzını duyuyorsa susar.
-import { useEffect } from 'react'
+import { useEffect, type RefObject } from 'react'
 import { NABIZ_ARALIGI, nabizGonderilsinMi, type NabizRolu } from './kanalSagligi'
 import { NABIZ_OLAYI, tazeleKonusu } from './tazele'
 import { yayinGonder } from './yayin'
 
-/** `basladi`: ders başlangıcı; nabza geçen süre (sn) olarak eklenir, telefon dersin kaçıncı dakikasında olduğunu buradan bilir */
-export function useNabiz(oturum: string, rol: NabizRolu, etkin: boolean, basladi: string | null = null): void {
+/** `telefon`: son 2 dakikada görünen telefon sayısı; kumanda bunu nabızdan okur, ayrıca dinlemez. `basladi`: ders başlangıcı; nabza geçen süre (sn) olarak eklenir, telefon dersin kaçıncı dakikasında olduğunu buradan bilir */
+export function useNabiz(oturum: string, rol: NabizRolu, etkin: boolean, basladi: string | null = null, telefon?: RefObject<number | null>): void {
   useEffect(() => {
     if (!etkin) return
     let sonPerde: number | null = null
@@ -19,7 +19,7 @@ export function useNabiz(oturum: string, rol: NabizRolu, etkin: boolean, basladi
     let zamanlayici: ReturnType<typeof setInterval> | undefined
     const basla = () => {
       const yolla = () => {
-        if (nabizGonderilsinMi(rol, sonPerde, Date.now())) void yayinGonder(tazeleKonusu(oturum), 'nabiz', { rol, ...(basladi ? { gecen: Math.max(0, Math.round((Date.now() - Date.parse(basladi)) / 1000)) } : {}) })
+        if (nabizGonderilsinMi(rol, sonPerde, Date.now())) void yayinGonder(tazeleKonusu(oturum), 'nabiz', { rol, ...(basladi ? { gecen: Math.max(0, Math.round((Date.now() - Date.parse(basladi)) / 1000)) } : {}), ...(telefon?.current != null ? { telefon: telefon.current } : {}) })
       }
       yolla()
       zamanlayici = setInterval(yolla, NABIZ_ARALIGI)
@@ -37,5 +37,5 @@ export function useNabiz(oturum: string, rol: NabizRolu, etkin: boolean, basladi
       birak()
       window.removeEventListener(NABIZ_OLAYI, duy)
     }
-  }, [oturum, rol, etkin, basladi])
+  }, [oturum, rol, etkin, basladi, telefon])
 }

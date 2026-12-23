@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSayac } from '../lib/duraklatma'
 import { supabase } from '../lib/supabase'
+import { fikirAnahtari, oyAnahtari } from '../lib/cevapKaydi'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu } from '../lib/tipler'
 import { youtubeGomme } from '../lib/video'
@@ -175,13 +176,6 @@ export function DurakladiNotu() {
       ⏸ Hocan duraklattı
     </p>
   )
-}
-
-function fikirAnahtari(oturum: string, adim: string) {
-  return `amfi_fikir_${oturum}_${adim}`
-}
-function oyAnahtari(oturum: string, adim: string) {
-  return `amfi_oy_${oturum}_${adim}`
 }
 
 /** Eski (oturumsuz) fikir ve oy kayıtlarını bir kez siler. */

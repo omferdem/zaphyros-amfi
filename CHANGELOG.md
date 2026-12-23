@@ -1,5 +1,19 @@
 # Sürüm Geçmişi
 
+## v0.139.0 (24 Aralık 2026)
+Canlıya uygulanan migration: `0097_kumanda_sessizlik.sql` (24 Aralık 2026). `kumanda_durumu` cevabına tek alan ekler, yeni tablo ve yeni istek yoktur.
+
+- **Ders hızı.** Katılımlı ve en az 30 dakika sürmüş derslerden şubenin ders başına ortanca adım sayısı bulunur; en az iki ders yoksa hiçbir şey yazılmaz. Başlatma kartında "Kalan 38 adım, senin hızınla yaklaşık 2-3 ders" satırı çıkar (kalan bir derse sığıyorsa çıkmaz).
+- **Ders sonu çizgisi.** Akış düzenlemede tahmini ders sonlarının altında "1. ders burada biter" yazar. Akış bütün şubelerde ortak olduğu için buradaki hız, içeriğin bütün şubelerinden hesaplanır.
+- **Çıkış sorusunu buraya al.** Akışın çıkış bileti (yoksa son sorusu) dersin son adımı olarak kopyalanır; aslı yerinde kalır. Önce ne ekleneceği gösterilir, "Çıkış sorusunu geri al" kopyayı kaldırır.
+- **Sessizlik satırı.** Slaytta 12 dakika cevap ya da katkı gelmezse yalnız kumandada "12 dakikadır sınıftan ses yok" yazar, altında "Hızlı durak" durur. "Şimdi değil" 12 dakika susturur. Yoklama, oyun, mola ve duraklatmada çıkmaz.
+- **Cevap verenler.** Soru, fikir ve oylama açıkken kumandada "24 / 37 telefon cevapladı" yazar; payda son 2 dakikada derste görünen telefonlardır. Sayı perdenin zaten gönderdiği nabızla gelir, ek istek yoktur.
+- **Hatırlat.** Yalnız cevaplamayan telefonlar kısa titrer ve "Hocan cevabını bekliyor" yazar. Adım başına en çok iki kez. İsim gösterilmez.
+- **Dönem tarihi.** Bahar ocak-mart, güz eylül-ekim dışında başlıyorsa hafta planında da sarı satır çıkar. Tarih kendiliğinden değişmez.
+- **Sahipsiz dosyalar.** İçerik silinirken depodaki sunum, slayt görseli ve fotoğraf dosyaları da silinir; dosya silinemezse içerik de silinmez. Eskiler için `scripts/depo-temizligi.mjs`: önce sayar ve listeler, `--sil` ile siler. Klasör adı içerik, ders ya da oturum olarak kayıtlıysa dokunmaz.
+- Ders günü testi başarısız olsa ya da kesilse de kurduğunu siler. Kalan "TEST-BOT Mod Dersi" silindi. Bot, takımı varsa yeniden takım seçmez. Görsel denetim ve taşma denetimi bitince deneme sunucularını açık bırakmaz.
+- Bugün sayfasında "Dersi önizle" bağlantısı düğmenin altındaki satıra alındı. v0.138.1'de ayrı satırdaydı ve telefonda ikinci şubenin "Derse başla" düğmesi ekranın altında kalıyordu.
+
 ## v0.138.1 (24 Aralık 2026)
 Canlıya uygulanan migration: `0096_metin_karti.sql` (24 Aralık 2026). Akışa metin kartı eklenebilir.
 

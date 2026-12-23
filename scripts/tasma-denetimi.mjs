@@ -59,7 +59,7 @@ function olcum() {
 
 async function main() {
   if (!arg('hazir')) execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
-  const sunucu = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: KOK, shell: true, stdio: 'ignore' })
+  const sunucu = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: KOK, shell: true, stdio: 'ignore' })
   for (let i = 0; i < 40; i++) {
     try {
       if ((await fetch(BASE)).ok) break
@@ -68,6 +68,8 @@ async function main() {
     }
     await bekle(500)
   }
+  // Sunucu açılmadıysa bütün ekranlar "açılamadı" yazardı; hemen dur
+  if (!(await fetch(BASE).catch(() => null))?.ok) throw new Error(`Önizleme sunucusu ${BASE} adresinde açılmadı`)
   const sb = createClient(AYAR.supabaseUrl, AYAR.supabaseKey, { auth: { persistSession: false } })
   const { data: giris, error: gh } = await sb.auth.signInWithPassword({ email: EPOSTA, password: SIFRE })
   if (gh || !giris.session) throw new Error('Test hocası girişi başarısız: ' + gh?.message)
@@ -136,12 +138,13 @@ async function main() {
   }
   await tarayici.close()
   await temizle()
-  sunucu.kill()
+  // Önce ağaç kapatılır; önce kabuk öldürülürse alttaki sunucu sahipsiz kalıp açık durur
   try {
     execSync(`taskkill /pid ${sunucu.pid} /T /F`, { stdio: 'ignore' })
   } catch {
     /* yoksa geç */
   }
+  sunucu.kill()
 
   const md = [`# Taşma denetimi ${ETIKET}`, '', `Ölçülen genişlikler: ${GENISLIKLER.join(', ')} px. Toplam bulgu: ${toplam}. Sahne yalnız 768 ve üstünde ölçülür (telefonda kumanda kullanılır).`, '', '| Sayfa | Genişlik | Sonuç |', '|---|---|---|']
   for (const r of satirlar) md.push(`| ${r.ad} | ${r.w} | ${r.bulgular.length ? r.bulgular.join('<br>') : 'temiz'} |`)

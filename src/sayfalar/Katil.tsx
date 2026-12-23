@@ -10,6 +10,7 @@ import { cihazKimligi, oku, sakla, sil } from '../lib/cihaz'
 import EtkinlikKodKarti from '../bilesenler/EtkinlikKodKarti'
 import type { DersDurumu } from '../lib/tipler'
 import SoruCevabi from '../bilesenler/SoruCevabi'
+import HatirlatmaNotu from '../bilesenler/HatirlatmaNotu'
 import IsinmaKarti from '../bilesenler/IsinmaKarti'
 import { useOyunDurumu } from '../lib/atisKanali'
 import { aralik } from '../lib/yoklamaAraligi'
@@ -931,9 +932,15 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
             )}
           </div>
         ) : adim?.tur === 'soru' ? (
-          <SoruCevabi key={`${adim.id}-${takma}`} oturum={oturum} adim={adim} yoklamali={ad !== null} numarali={dersMi} atis={atis} />
+          <>
+            <HatirlatmaNotu oturum={oturum} adim={adim} />
+            <SoruCevabi key={`${adim.id}-${takma}`} oturum={oturum} adim={adim} yoklamali={ad !== null} numarali={dersMi} atis={atis} />
+          </>
         ) : adim?.tur === 'fikir' || adim?.tur === 'oylama' || adim?.tur === 'video' ? (
-          <EtkinlikCevabi key={adim.id} oturum={oturum} adim={adim} telefonModu={!!durum?.telefon_modu} />
+          <>
+            <HatirlatmaNotu oturum={oturum} adim={adim} />
+            <EtkinlikCevabi key={adim.id} oturum={oturum} adim={adim} telefonModu={!!durum?.telefon_modu} />
+          </>
         ) : adim?.tur === 'yoklama' ? (
           <div className="m-auto text-center space-y-3 pop">
             <UiGorsel ad="yoklama" boyut={160} className="mx-auto !block" />

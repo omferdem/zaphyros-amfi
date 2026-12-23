@@ -6,6 +6,7 @@ import type { BaslatmaBilgisi } from '../lib/dersBaslatma'
 import { akisDugmeAdi, bosHaftalar, gundenBeri } from '../lib/dersOnerisi'
 import { tarih } from '../lib/bicim'
 import { useAkisNabzi } from '../lib/useAkisNabzi'
+import { kalanMetni } from '../lib/dersHizi'
 
 export interface BaslatSubesi {
   id: string
@@ -83,7 +84,9 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
   }, [akis?.id, akisAdi, bastanMi, secimDegisti])
   const gorselsiz = useGorselsiz(akis?.id ?? null, ayar)
   // Açık derste yalnız yeni ders açılırken gösterilir
-  const nabiz = useAkisNabzi(!acik || ayar ? (akis?.id ?? null) : null)
+  const akisOzeti = useAkisNabzi(!acik || ayar ? (akis?.id ?? null) : null)
+  const nabiz = akisOzeti?.nabiz
+  const kalan = akisOzeti && kalanMetni(akisOzeti.adimSayisi - (yarim && !bastan ? yarim.sira : 0), bilgi.hiz)
   const birimAdi = birim === 'ders' ? 'dersi' : 'haftası'
 
   const git = (id: string, telefon: boolean) => gezin(telefon ? `/kumanda?s=${id}` : `/sahne/${id}`)
@@ -110,6 +113,12 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
     return !i || i.durum === 'baslamadi' ? '' : i.durum === 'bitti' ? ' (işlendi)' : ` (yarım, ${i.sira}/${i.toplam})`
   }
 
+  const onizle = akis && (
+    <Link to={`/panel/akis/${akis.id}/onizle`} state={{ donus: yer.pathname.startsWith('/panel/ders/') ? `${yer.pathname}?akis=${akis.id}` : yer.pathname }} className="inline-block text-xs underline text-turkuaz hover:text-white" data-denetim="baslat-onizle">
+      👁 Dersi önizle
+    </Link>
+  )
+  // Önizleme bu satırdadır: ayrı satır olunca telefonda ikinci "Derse başla" ekranın altında kalıyordu
   const altSatir = (
     <p className="text-xs text-slate-300 flex flex-wrap items-center gap-x-1.5">
       <span>
@@ -119,16 +128,26 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
       <button type="button" className="underline text-turkuaz hover:text-white" aria-expanded={ayar} onClick={() => setAyar(!ayar)}>
         {ayar ? 'kapat' : 'diğer ayarlar'}
       </button>
+      {onizle}
     </p>
   )
 
-  const nabizSatiri = nabiz && akis && (
-    <p className="text-xs text-amber-200" data-denetim="akis-nabzi">
-      {nabiz} ·{' '}
-      <Link to={`/panel/akis/${akis.id}`} className="underline hover:text-white">
-        Durak ekle
-      </Link>
-    </p>
+  const nabizSatiri = akis && (nabiz || kalan) && (
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+      {nabiz && (
+        <p className="text-amber-200" data-denetim="akis-nabzi">
+          {nabiz} ·{' '}
+          <Link to={`/panel/akis/${akis.id}`} className="underline hover:text-white">
+            Durak ekle
+          </Link>
+        </p>
+      )}
+      {kalan && (
+        <p className="text-slate-300" data-denetim="ders-hizi">
+          {kalan}
+        </p>
+      )}
+    </div>
   )
 
   const cakismaSorusu = cakisma && (
@@ -187,11 +206,6 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
         </label>
       )}
       </div>
-      {akis && (
-        <Link to={`/panel/akis/${akis.id}/onizle`} state={{ donus: yer.pathname.startsWith('/panel/ders/') ? `${yer.pathname}?akis=${akis.id}` : yer.pathname }} className="inline-block text-xs underline text-turkuaz hover:text-white" data-denetim="baslat-onizle">
-          👁 Dersi önizle
-        </Link>
-      )}
       {yarim && (
         <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Nereden başlansın?">
           {([false, true] as const).map((b) => (
@@ -240,6 +254,7 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
           {ayar ? 'Vazgeç' : 'Bunu kapatıp yeni ders başlat'}
         </button>
         {ayar && secimler}
+        {ayar && onizle}
         {ayarlar}
         {nabizSatiri}
         {ayar && (

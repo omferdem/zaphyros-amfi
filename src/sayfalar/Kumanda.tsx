@@ -17,6 +17,8 @@ import TakimPaneli from '../bilesenler/TakimPaneli'
 import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
 import MerdivenPaneli from '../bilesenler/MerdivenPaneli'
 import KumandaDurak from '../bilesenler/KumandaDurak'
+import CevapDurumu from '../bilesenler/CevapDurumu'
+import { useTelefonSayisi } from '../lib/varlik'
 import KumandaBaslat from '../bilesenler/KumandaBaslat'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import ZombiPaneli from '../bilesenler/ZombiPaneli'
@@ -43,6 +45,8 @@ interface KumandaDurumu extends DersDurumu {
   puanlar: PuanSatiri[]
   /** Yoklama ekranından derse geçilecek adım (0068) */
   hedef_adim?: string | null
+  /** Slayttayken sınıftan son ses geleli geçen saniye (0097) */
+  sessiz_sn?: number | null
   adimlar: { id: string; tur: AdimTuru; sunum: string | null; sayfa_no: number | null; ozet: string | null; not?: string | null }[]
 }
 
@@ -135,6 +139,7 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
   useTazeleKanali(oturum)
   useNabiz(oturum, 'kumanda', !!durum && !durum.bitti)
   const suruyor = !!durum && !durum.bitti
+  const telefon = useTelefonSayisi(oturum, suruyor)
   const bildirildi = useRef(false)
   useEffect(() => {
     // İlk cevap gelene kadar "sürmüyor" denmez: yeni geçilen ders açılırken ikinci bir duyuru onu değiştirmesin
@@ -396,7 +401,7 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
         </button>
       )}
       {sekme === 'ders' && anahtar && <AtisDugmeleri oturum={oturum} anahtar={anahtar} soruDurumu={durum.adim?.soru_durum ?? null} />}
-      {sekme === 'ders' && anahtar && <KumandaDurak oturum={oturum} anahtar={anahtar} adimTuru={durum.adim?.tur} />}
+      {sekme === 'ders' && anahtar && <KumandaDurak oturum={oturum} anahtar={anahtar} adimTuru={durum.adim?.tur} sessizSn={durum.sessiz_sn} engel={durum.yoklama_acik || !!durum.quiz || !!sinif.d?.mola || !!durum.adim?.duraklatildi} />}
       {sekme === 'ders' && <LazerYuzeyi oturum={oturum} />}
       {sekme === 'ders' && anahtar && <KumandaNotu oturum={oturum} anahtar={anahtar} />}
       {sekme === 'ders' && <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} girisYanitla={sinif.girisYanitla} mod="kumanda" />}
@@ -470,6 +475,7 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
                   {durum.adim.soru_durum === 'acik' && durum.adim.kalan_ms != null && <KalanSure ms={durum.adim.kalan_ms} durakladi={!!durum.adim.duraklatildi} />}
                   {durum.adim.soru_durum === 'sonuc' && ' · sonuç perdede'}
                 </p>
+                <CevapDurumu key={durum.adim.id} oturum={oturum} adim={durum.adim} telefon={telefon} />
                 {durum.adim.soru_durum === 'acik' && (
                   <button className="parlak-buton rounded-xl px-4 py-2 text-sm font-bold w-full" disabled={mesgul} onClick={() => komut('sonuc_goster')}>
                     Cevabı göster
@@ -483,6 +489,7 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
                   {durum.adim.cevap_sayisi ?? 0} {durum.adim.tur === 'fikir' ? 'kişi yazdı' : 'oy'} ·{' '}
                   {durum.adim.soru_durum === 'acik' ? 'açık' : 'kapalı'}
                 </p>
+                <CevapDurumu key={durum.adim.id} oturum={oturum} adim={durum.adim} telefon={telefon} />
                 {durum.adim.tur === 'fikir' ? (
                   <KelimeBulutu fikirler={durum.adim.fikirler ?? []} gizle={fikriGizle} mod={durum.adim.mod} />
                 ) : (

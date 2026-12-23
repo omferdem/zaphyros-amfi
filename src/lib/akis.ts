@@ -119,10 +119,21 @@ export async function gorselleriHazirla(sunum: Sunum, durumBildir: (metin: strin
   }
 }
 
-async function gorselleriSil(icerikId: string, sunumId: string): Promise<void> {
-  const klasor = `${icerikId}/${sunumId}`
-  const { data } = await supabase.storage.from(GORSEL_KOVA).list(klasor, { limit: 1000 })
-  if (data?.length) await supabase.storage.from(GORSEL_KOVA).remove(data.map((f) => `${klasor}/${f.name}`))
+/** Klasördeki bütün dosyaları alt klasörleriyle siler. Alt klasörün kimliği boştur. */
+async function klasoruSil(kova: string, klasor: string): Promise<void> {
+  const adlar: { id: string | null; name: string }[] = []
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await supabase.storage.from(kova).list(klasor, { limit: 1000, offset, sortBy: { column: 'name', order: 'asc' } })
+    if (error) throw error
+    adlar.push(...data)
+    if (data.length < 1000) break
+  }
+  for (const a of adlar) if (a.id === null) await klasoruSil(kova, `${klasor}/${a.name}`)
+  const yollar = adlar.filter((a) => a.id !== null).map((a) => `${klasor}/${a.name}`)
+  for (let i = 0; i < yollar.length; i += 100) {
+    const { error } = await supabase.storage.from(kova).remove(yollar.slice(i, i + 100))
+    if (error) throw error
+  }
 }
 
 /** Sunumu ve onu kullanan bütün akış adımlarını siler (PDF ve sayfa görselleri de depodan kalkar). */
@@ -130,7 +141,7 @@ export async function sunumSil(sunum: Sunum): Promise<void> {
   const { error } = await supabase.from('presentations').delete().eq('id', sunum.id)
   if (error) throw error
   await supabase.storage.from(KOVA).remove([sunumYolu(sunum.subject_id, sunum.id)])
-  await gorselleriSil(sunum.subject_id, sunum.id)
+  await klasoruSil(GORSEL_KOVA, `${sunum.subject_id}/${sunum.id}`)
 }
 
 /**
@@ -145,16 +156,18 @@ export async function adimIsaretiniBosalt(akisIdler: string[]): Promise<void> {
 }
 
 /**
- * Hiçbir döneme bağlı olmayan ders içeriğini siler: önce sunum dosyaları ve görselleri depodan, sonra
- * kayıtlar (akışlar ve sunumlar içerikle birlikte silinir). Dersi olan içerik veritabanınca korunur.
+ * Hiçbir döneme bağlı olmayan ders içeriğini siler: önce depodaki klasörleri (sunum, slayt görseli, fotoğraf), sonra kayıtlar
+ * (akışlar ve sunumlar içerikle birlikte silinir). Sıra önemlidir: içerik silinince hocanın dosyalara yetkisi kalmaz. Dosya
+ * silinemezse içerik de silinmez, yeniden denenebilir. Dersi olan içeriğin dosyalarına dokunulmaz.
  */
 export async function icerikSil(icerikId: string): Promise<void> {
+  const { count, error: e1 } = await supabase.from('courses').select('id', { count: 'exact', head: true }).eq('subject_id', icerikId)
+  if (e1) throw e1
+  if (count) throw new Error('içeriğin dersi var')
   const { data: akislar, error: e0 } = await supabase.from('lessons').select('id').eq('subject_id', icerikId)
   if (e0) throw e0
   await adimIsaretiniBosalt((akislar ?? []).map((a) => a.id as string))
-  const sunumlar = await sunumlariGetir(icerikId)
-  if (sunumlar.length) await supabase.storage.from(KOVA).remove(sunumlar.map((s) => sunumYolu(icerikId, s.id)))
-  for (const s of sunumlar) await gorselleriSil(icerikId, s.id)
+  for (const kova of [KOVA, GORSEL_KOVA, 'etkinlik-fotograflari']) await klasoruSil(kova, icerikId)
   const { error } = await supabase.from('subjects').delete().eq('id', icerikId)
   if (error) throw error
 }

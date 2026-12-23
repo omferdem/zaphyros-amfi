@@ -36,6 +36,8 @@ async function temizle() {
       await hoca.from('courses').delete().eq('id', d.id)
       await hoca.from('subjects').delete().eq('id', d.subject_id)
     }
+    // Dersi silinmiş ama içeriği kalmış artıklar (yarıda kesilen koşu)
+    await hoca.from('subjects').delete().like('ad', desen)
   }
   await hoca.from('terms').delete().eq('ad', 'TEST-MOD')
 }

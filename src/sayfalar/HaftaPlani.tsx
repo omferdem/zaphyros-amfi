@@ -7,6 +7,7 @@ import TopluAkis from '../bilesenler/TopluAkis'
 import { akislariSirala, haftaPlaniGetir, subeEtiketi, subeleriGetir, type DersSatiri } from '../lib/plan'
 import { tarih } from '../lib/bicim'
 import { adaGoreHafta } from '../lib/gecis'
+import { donemTarihUyarisi } from '../lib/donemTarihi'
 
 /**
  * Bir dersin bir dönemdeki hafta planı: satırlar haftalar (akışlar), sütunlar şubeler.
@@ -107,6 +108,11 @@ export default function HaftaPlani() {
       </div>
 
       {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
+      {donemTarihUyarisi(donem.ad, donem.baslangic) && (
+        <p className="text-sm text-amber-100 bg-amber-500/10 rounded-xl p-3" data-denetim="donem-tarihi">
+          {donemTarihUyarisi(donem.ad, donem.baslangic)} Tarihi <Link to="/panel" className="underline">Bugün sayfasında</Link>, Araçlar altından değiştirebilirsin.
+        </p>
+      )}
 
       <div className="cam-panel rounded-2xl overflow-x-auto">
         <table className="w-full text-sm">

@@ -44,10 +44,22 @@ function yok(ad, not) {
 }
 
 async function temizle() {
-  const { data } = await hoca.from('courses').select('id, subject_id').like('ad', 'TEST-BOT Gun%')
-  for (const d of data ?? []) await hoca.from('courses').delete().eq('id', d.id)
-  for (const d of data ?? []) await hoca.from('subjects').delete().eq('id', d.subject_id)
+  const kalan = []
+  const { data } = await hoca.from('courses').select('id').like('ad', 'TEST-BOT Gun%')
+  for (const d of data ?? []) {
+    const { error } = await hoca.from('courses').delete().eq('id', d.id)
+    if (error) kalan.push(error.message)
+  }
+  // İçerikler ada göre aranır: yarıda kesilen koşuda dersi silinmiş, içeriği kalmış olabilir. Dosyalar içerikten önce silinir
+  // (içerik silinince yetki kalmaz).
+  const { data: icerikler } = await hoca.from('subjects').select('id').like('ad', 'TEST-BOT Gun%')
+  for (const i of icerikler ?? []) {
+    await dosyalariSil(i.id).catch((e) => kalan.push(e.message))
+    const { error } = await hoca.from('subjects').delete().eq('id', i.id)
+    if (error) kalan.push(error.message)
+  }
   await hoca.from('terms').delete().eq('ad', 'TEST-GUN')
+  if (kalan.length) console.log('TEMİZLİK EKSİK', kalan.slice(0, 3).join(' | '))
 }
 
 let tarayici
@@ -495,6 +507,8 @@ const SENARYOLAR = {
 
     await panel.goto(`${BASE}#/panel`)
     await panel.reload()
+    const araclar = panel.getByText('🧰 Araçlar')
+    await araclar.click({ timeout: 15000 })
     await panel.getByRole('button', { name: /Demo \/ prova/ }).click({ timeout: 15000 })
     const secici = panel.locator('[data-denetim="demo-secici"]')
     const akisBagi = secici.locator(`a[href*="${s.akis.id}"]`)
@@ -513,7 +527,7 @@ const SENARYOLAR = {
     denetle('Esc yalnız provayı kapatır, önizlemede kalınır', (await panel.locator('[data-denetim="prova-kapat"]').count()) === 0 && (await gorunur(panel.getByRole('button', { name: /Bu adımı dene/ }), 3000)))
     await panel.screenshot({ path: join(CIKTI, '12-demo-onizleme.png') })
     await panel.getByRole('link', { name: '← Ana sayfa' }).click()
-    denetle('önizlemeden ana sayfaya dönülür', await gorunur(panel.getByRole('button', { name: /Demo \/ prova/ })))
+    denetle('önizlemeden ana sayfaya dönülür', await gorunur(araclar))
 
     const perde = await sayfaAc(1920, 1080, { girisli: true })
     await perde.goto(`${BASE}#/sahne/${s.id}`)
@@ -929,6 +943,7 @@ const SENARYOLAR = {
     const s = await sahneKur('20')
     const p = await sayfaAc(1366, 768, { girisli: true })
     await p.goto(`${BASE}#/panel`)
+    await p.getByText('🧰 Araçlar').click({ timeout: 20000 })
     await p.locator('[data-denetim="hoca-gorunumu"] summary').click({ timeout: 20000 })
     const kartlar = p.locator('[data-denetim="hoca-gorunumu"] button')
     await kartlar.first().waitFor({ timeout: 10000 })
@@ -946,6 +961,7 @@ const SENARYOLAR = {
     const adres = await p.locator('[data-hoca] img').first().getAttribute('src').catch(() => null)
     denetle('perdedeki hoca seçilen görünümü kullanır', !!adres && adres.includes('hoca-kadin-kapali'), String(adres))
     await p.goto(`${BASE}#/panel`)
+    await p.getByText('🧰 Araçlar').click({ timeout: 20000 })
     await p.locator('[data-denetim="hoca-gorunumu"] summary').click({ timeout: 20000 })
     await bekle(1500)
     await kartlar.first().click({ timeout: 10000 })
@@ -957,6 +973,7 @@ const SENARYOLAR = {
     const s = await sahneKur('21')
     const panel = await sayfaAc(1366, 768, { girisli: true })
     await panel.goto(`${BASE}#/panel`)
+    await panel.getByText('🧰 Araçlar').click({ timeout: 20000 })
     await panel.getByRole('button', { name: /Demo \/ prova/ }).click({ timeout: 15000 })
     await panel.locator('[data-denetim="demo-secici"]').locator(`a[href*="${s.akis.id}"]`).click({ timeout: 15000 })
     await panel.getByRole('button', { name: /Oyunları izle/ }).click({ timeout: 15000 })
@@ -1019,6 +1036,7 @@ const SENARYOLAR = {
     for (const [w, h] of EKRANLAR) {
       const p = await sayfaAc(w, h, { girisli: true })
       await p.goto(`${BASE}#/panel`)
+      await p.getByText('🧰 Araçlar').click({ timeout: 20000 })
       await p.getByRole('button', { name: /Demo \/ prova/ }).click({ timeout: 15000 })
       await p.locator('[data-denetim="demo-secici"]').locator(`a[href*="${s.akis.id}"]`).click({ timeout: 15000 })
       await p.getByRole('button', { name: /Oyunları izle/ }).click({ timeout: 15000 })
@@ -2770,6 +2788,149 @@ const SENARYOLAR = {
     denetle('hoca karakteri yatay telefonda gizli', !(await p.locator('[data-hoca]').isVisible()))
   },
 
+  // 53: ders hızı, çıkış sorusunu kopyalama, dönem tarihi uyarısı, cevaplayan telefon sayısı, hatırlatma, sessizlik satırı, içerikle birlikte dosya silme
+  async 53() {
+    const s = await sahneKur('53', { bitti: new Date().toISOString() })
+    const icerik = s.ders.subject_id
+    const kartlar = tamam(await hoca.from('lesson_steps').insert([...Array.from({ length: 36 }, (_, i) => ({ lesson_id: s.akis.id, sira: 10 + i, tur: 'video', ayar: { baslik: `Kart ${i + 4}`, kart: true } })), { lesson_id: s.akis.id, sira: 60, tur: 'fikir', ayar: { soru: '🎟 Çıkış bileti: Bugünden ne kaldı?', mod: 'acik' } }]).select('id, sira'))
+    const adim = (n) => kartlar.find((k) => k.sira === n + 6).id // n: akıştaki sıra (4-39)
+    const bilet = kartlar.find((k) => k.sira === 60).id
+    const ogr = tamam(await hoca.from('students').select('id').eq('course_id', s.ders.id).limit(1).single()).id
+    const gun = 86400_000
+    const ders = async (once, n) => {
+      const bas = Date.now() - once * gun
+      const o = tamam(await hoca.from('sessions').insert({ course_id: s.ders.id, lesson_id: s.akis.id, aktif_adim: adim(n), yoklama_acik: false, basladi: new Date(bas).toISOString(), bitti: new Date(bas + 75 * 60_000).toISOString() }).select('id').single())
+      tamam(await hoca.from('attendance').insert({ session_id: o.id, student_id: ogr, yontem: 'elle' }).select('session_id'))
+    }
+    await hoca.from('sessions').delete().eq('id', s.id)
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    const hizSatiri = p.locator('[data-denetim="ders-hizi"]')
+    await ders(14, 13)
+    await p.goto(`${BASE}#/panel/ders/${s.ders.id}`)
+    await p.locator('[data-denetim="baslat-secim"]').first().waitFor({ timeout: 20000 })
+    await bekle(2000)
+    denetle('tek dersle tahmin yazılmaz', (await hizSatiri.count()) === 0)
+    await ders(7, 25)
+    await p.reload()
+    denetle('kartta kalan ders sayısı yazar', (await gorunur(hizSatiri, 20000)) && (await hizSatiri.first().innerText()) === 'Kalan 15 adım, senin hızınla yaklaşık 1-2 ders', await hizSatiri.first().innerText().catch(() => ''))
+    await p.screenshot({ path: join(CIKTI, '53-kart.png') })
+    await p.getByRole('button', { name: 'Baştan', exact: true }).first().click()
+    denetle('"Baştan" seçilince kalan bütün akıştır', (await hizSatiri.first().innerText()).startsWith('Kalan 40 adım'), await hizSatiri.first().innerText())
+
+    // Akış düzenleme
+    const sirali = async () => tamam(await hoca.from('lesson_steps').select('id, tur, ayar').eq('lesson_id', s.akis.id).order('sira').order('id'))
+    const once = (await sirali()).map((a) => a.id)
+    await p.goto(`${BASE}#/panel/akis/${s.akis.id}`)
+    const cizgi = p.locator('[data-denetim="ders-sonu"]')
+    await gorunur(cizgi, 20000)
+    denetle('ders sonları çizilir', (await cizgi.count()) === 3 && (await cizgi.first().innerText()).includes('1. ders burada biter') && (await cizgi.first().evaluate((x) => [...x.parentElement.querySelectorAll('li')].indexOf(x))) === 13)
+    await cizgi.first().scrollIntoViewIfNeeded()
+    await p.screenshot({ path: join(CIKTI, '53-cizgi.png') })
+    await cizgi.first().getByRole('button', { name: 'Çıkış sorusunu buraya al' }).click()
+    denetle('ne ekleneceği önce gösterilir', await gorunur(p.getByText(/Çıkış bileti: Bugünden ne kaldı.*13\. adım olarak kopyalanır; 40\. adımdaki aslı/)))
+    await bekle(400)
+    await p.screenshot({ path: join(CIKTI, '53-onay.png') })
+    denetle('onaydan önce akış değişmez', (await sirali()).length === 40)
+    await p.getByRole('button', { name: 'Buraya ekle' }).click()
+    const geri = cizgi.first().getByRole('button', { name: /geri al/ })
+    await gorunur(geri, 15000)
+    const kopyali = await sirali()
+    denetle('soru dersin son adımı olarak kopyalanır, aslı kalır', kopyali.length === 41 && /Çıkış bileti/.test(kopyali[12].ayar.soru) && kopyali[40].id === bilet)
+    await p.screenshot({ path: join(CIKTI, '53-eklendi.png') })
+    await p.setViewportSize({ width: 390, height: 844 })
+    await cizgi.first().scrollIntoViewIfNeeded()
+    denetle('telefonda yana taşma yok', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await bekle(800)
+    await p.screenshot({ path: join(CIKTI, '53-cizgi-390.png') })
+    await p.setViewportSize({ width: 1366, height: 768 })
+    await geri.click()
+    for (let i = 0; i < 20 && (await sirali()).length !== 40; i++) await bekle(400)
+    denetle('geri al akışı eski hâline döndürür', JSON.stringify((await sirali()).map((a) => a.id)) === JSON.stringify(once))
+
+    // Hafta planında dönem tarihi (yalnız ekranda değiştirilmiş veriyle)
+    const { term_id } = tamam(await hoca.from('courses').select('term_id').eq('id', s.ders.id).single())
+    await p.route('**/rest/v1/terms*', (r) => r.fulfill({ json: { id: term_id, ad: '2026-2027 BAHAR', baslangic: '2027-10-18' } }))
+    await p.goto(`${BASE}#/panel/plan/${term_id}/${icerik}`)
+    denetle('ada uymayan dönem başlangıcı hafta planında sarı satırla yazar', await gorunur(p.locator('[data-denetim="donem-tarihi"]'), 15000), await p.locator('[data-denetim="donem-tarihi"]').innerText().catch(() => ''))
+    await p.screenshot({ path: join(CIKTI, '53-donem.png') })
+    await p.unroute('**/rest/v1/terms*')
+
+    // Derste
+    const o = tamam(await hoca.from('sessions').insert({ course_id: s.ders.id, lesson_id: s.akis.id, aktif_adim: bilet, yoklama_acik: false, baslik: 'Sessiz' }).select('id').single())
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${o.id}`)
+    const kod = await kodAl(o.id)
+    const [t1, t2] = await Promise.all(['901', '902'].map((no) => telefonKatil(kod, no)))
+    for (const t of [t1, t2]) await t.evaluate(() => (navigator.vibrate = (d) => ((window.__titredi = (window.__titredi ?? 0) + 1), !!d)))
+    const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: o.id }))
+    const k = await sayfaAc(390, 844)
+    let sessiz = null
+    await k.route('**/rpc/kumanda_durumu', async (r) => {
+      const c = await r.fetch()
+      const v = await c.json()
+      await r.fulfill({ response: c, json: sessiz === null ? v : { ...v, sessiz_sn: v.adim?.tur === 'slayt' ? sessiz : null } })
+    })
+    await k.goto(`${BASE}#/kumanda?s=${o.id}&k=${anahtar}`)
+    const durum = k.locator('[data-denetim="cevap-durumu"]')
+    denetle('payda derste görünen telefonlardır', await gorunur(durum.getByText('0 / 2 telefon cevapladı'), 30000), await durum.innerText().catch(() => ''))
+    await t1.locator('textarea, input[type="text"], input:not([type])').first().fill('Bilginin kaynağı')
+    await t1.getByRole('button', { name: /gönder|fikir ekle/i }).first().click()
+    denetle('cevap gelince sayı artar', await gorunur(durum.getByText('1 / 2 telefon cevapladı'), 15000))
+    await durum.scrollIntoViewIfNeeded()
+    await k.screenshot({ path: join(CIKTI, '53-kumanda-cevap.png') })
+    denetle('kumandada isim yazmaz', !/Deneme/.test(await durum.innerText()))
+    await durum.getByRole('button', { name: 'Hatırlat', exact: true }).click()
+    const not = (t) => t.locator('[data-denetim="hatirlatma"]')
+    denetle('cevaplamayan telefonda yazı çıkar ve titrer', (await gorunur(not(t2), 8000)) && (await t2.evaluate(() => window.__titredi)) === 1)
+    denetle('cevaplayan telefonda bir şey olmaz', (await not(t1).count()) === 0 && !(await t1.evaluate(() => window.__titredi)))
+    denetle('perdede hatırlatma ve sayı yazmaz', !/Hocan cevabını bekliyor|telefon cevapladı/.test(await perde.locator('body').innerText()))
+    await t2.screenshot({ path: join(CIKTI, '53-telefon-hatirlatma.png') })
+    await durum.getByRole('button', { name: 'Bir kez daha hatırlat' }).click()
+    denetle('adım başına en çok iki kez', await durum.getByRole('button', { name: 'Hatırlatıldı' }).isDisabled())
+    await t2.locator('textarea, input[type="text"], input:not([type])').first().fill('İman ve akıl')
+    await t2.getByRole('button', { name: /gönder|fikir ekle/i }).first().click()
+    await not(t2).waitFor({ state: 'hidden', timeout: 8000 }).catch(() => {})
+    denetle('cevap verince yazı kalkar', (await not(t2).count()) === 0)
+
+    // Sessizlik: 0097 canlıda yokken alan cevaba burada eklenir
+    const sunum = await sunumKur(icerik, 'Sessiz sunum', ['Birinci slayt', 'İkinci slayt'], 2)
+    const slayt = tamam(await hoca.from('lesson_steps').insert({ lesson_id: s.akis.id, sira: 70, tur: 'slayt', presentation_id: sunum, sayfa_no: 1 }).select('id').single())
+    sessiz = 700
+    await yaz(o.id, { aktif_adim: slayt.id })
+    const satir = k.locator('[data-denetim="sessizlik"]')
+    await gorunur(k.getByRole('button', { name: /Hızlı durak/ }), 15000)
+    await bekle(1000)
+    denetle('12 dakika dolmadan satır çıkmaz', (await satir.count()) === 0)
+    sessiz = 725
+    denetle('12 dakikada kumandada satır çıkar', (await gorunur(satir, 12000)) && (await satir.innerText()).includes('12 dakikadır sınıftan ses yok'))
+    await satir.scrollIntoViewIfNeeded()
+    await k.screenshot({ path: join(CIKTI, '53-kumanda-sessiz.png') })
+    denetle('perdede çıkmaz', !(await perde.locator('body').innerText()).includes('ses yok'))
+    await satir.getByRole('button', { name: 'Şimdi değil' }).click()
+    denetle('"Şimdi değil" satırı kaldırır', (await satir.count()) === 0)
+    await k.reload()
+    await gorunur(k.getByRole('button', { name: /Hızlı durak/ }), 15000)
+    await bekle(1000)
+    denetle('sayfa yenilense de susar', (await satir.count()) === 0)
+
+    // İçerik silinince dosyaları da gider
+    tamam(await hoca.storage.from('etkinlik-fotograflari').upload(`${icerik}/deneme.jpg`, await perde.screenshot({ type: 'jpeg', quality: 30 }), { contentType: 'image/jpeg' }))
+    const dosya = async () => (await Promise.all([hoca.storage.from('sunumlar').list(icerik), hoca.storage.from('slayt-gorselleri').list(`${icerik}/${sunum}`), hoca.storage.from('etkinlik-fotograflari').list(icerik)])).map((x) => tamam(x).length)
+    const vardi = await dosya()
+    await perde.close()
+    tamam(await hoca.from('courses').delete().eq('id', s.ders.id).select('id'))
+    const silinen = []
+    p.on('response', async (r) => {
+      if (r.request().method() === 'DELETE' && r.url().includes('/storage/v1/object/')) silinen.push(...(await r.json().catch(() => [])).map((x) => x.name))
+    })
+    await p.goto(`${BASE}#/panel`)
+    await p.getByText('🧰 Araçlar').click({ timeout: 20000 })
+    await p.locator('li', { hasText: 'TEST-BOT Gun 53' }).getByRole('button', { name: 'Sil' }).click()
+    await p.getByRole('button', { name: 'İçeriği sil' }).click()
+    for (let i = 0; i < 30 && tamam(await hoca.from('subjects').select('id').eq('id', icerik)).length; i++) await bekle(500)
+    denetle('içerik silinince üç klasördeki dosyalar da silinir', tamam(await hoca.from('subjects').select('id').eq('id', icerik)).length === 0 && JSON.stringify(vardi) === '[1,2,1]' && silinen.length === 4, JSON.stringify({ vardi, silinen: silinen.length }))
+  },
+
   // 51: dersten düşen öğrenci yoklama hatası görmeden derse döner
   async 51() {
     const s = await sahneKur('51', { yoklama_acik: true })
@@ -2948,6 +3109,17 @@ function tabloYaz() {
   writeFileSync(join(KOK, 'denetim', ETIKET, 'ders-gunu.md'), metin)
 }
 
+// Ctrl+C ya da zaman aşımıyla kesilse de kurduğunu siler
+for (const i of ['SIGINT', 'SIGTERM', 'SIGBREAK'])
+  process.once(i, () => {
+    console.log('kesildi, temizleniyor')
+    void temizle().finally(() => process.exit(130))
+  })
+process.once('unhandledRejection', (e) => {
+  console.error(e)
+  void temizle().finally(() => process.exit(1))
+})
+
 async function main() {
   if (!process.argv.includes('--hazir')) execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
   const sunucu = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: KOK, shell: true, stdio: 'ignore' })
@@ -2975,8 +3147,8 @@ async function main() {
       for (const b of acikBaglamlar.splice(0)) await b.close().catch(() => {})
     }
   } finally {
-    await tarayici?.close()
-    await temizle()
+    await tarayici?.close().catch(() => {})
+    await temizle().catch((e) => console.log('TEMİZLİK EKSİK', e.message))
     try {
       execSync(`taskkill /F /T /PID ${sunucu.pid}`, { stdio: 'ignore' })
     } catch {

@@ -19,6 +19,14 @@ describe('dönem tarihi', () => {
     expect(donemTarihUyarisi('2026-2027 Güz', '2027-02-15')).toContain('doğru mu?')
     expect(donemTarihUyarisi('2026-2027 Bahar', '2026-02-15')).toBe("2026-2027 Bahar 15.02.2026'da başlıyor, doğru mu?")
   })
+  it('bahar ocak-mart, güz eylül-ekim dışındaysa sorulur; yıl yazılmamışsa aya bakılır', () => {
+    expect(donemTarihUyarisi('2026-2027 BAHAR', '2027-04-05')).not.toBeNull()
+    expect(donemTarihUyarisi('2026-2027 BAHAR', '2027-03-31')).toBeNull()
+    expect(donemTarihUyarisi('2026-2027 GÜZ', '2026-11-02')).not.toBeNull()
+    expect(donemTarihUyarisi('2026-2027 GÜZ', '2026-09-01')).toBeNull()
+    expect(donemTarihUyarisi('Bahar', '2027-10-18')).not.toBeNull()
+    expect(donemTarihUyarisi('Bahar', '2027-02-15')).toBeNull()
+  })
   it('tutan ya da yılı olmayan ad sorulmaz', () => {
     expect(donemTarihUyarisi('2026-2027 GÜZ', '2026-10-18')).toBeNull()
     expect(donemTarihUyarisi('2026-2027 BAHAR', '2027-02-15')).toBeNull()

@@ -201,7 +201,8 @@ export default function Sahne() {
   const [turBitis, setTurBitis] = useState<number | null>(null)
   const [provaAcik, setProvaAcik] = useState(false)
   const [rehberAcik, setRehberAcik] = useState(false)
-  const cevrimici = useVarlikSayisi(oturumId, true)
+  const telefonSayisi = useRef<number | null>(null)
+  const cevrimici = useVarlikSayisi(oturumId, true, telefonSayisi)
   const [otoGec, setOtoGecDurum] = useState(() => {
     try {
       return localStorage.getItem('amfi_oto_gec') !== '0'
@@ -596,7 +597,7 @@ export default function Sahne() {
 
   // Kumandadan "hemen bak" haberi gelince oturum satırı beklemeden sorulur
   useTazeleKanali(oturumId)
-  useNabiz(oturumId, 'perde', !!oturum && !oturum.bitti, oturum?.basladi ?? null)
+  useNabiz(oturumId, 'perde', !!oturum && !oturum.bitti, oturum?.basladi ?? null, telefonSayisi)
   // Panelden eşleşmiş telefon varsa kumanda onda kendiliğinden açılır
   const esTelefon = useDersDuyurusu(oturumId, !!oturum && !oturum.bitti && !provaMi)
   useTazele('perde', () => window.dispatchEvent(new Event(PERDE_OLAYI)), 0)

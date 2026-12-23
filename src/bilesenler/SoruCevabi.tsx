@@ -8,6 +8,7 @@ import NisanAtisi from './NisanAtisi'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
+import { cevapAnahtari } from '../lib/cevapKaydi'
 import type { DersDurumu, PuanSatiri } from '../lib/tipler'
 import { ZE_SIKLAR } from '../lib/yarisma'
 import { useSayac } from '../lib/duraklatma'
@@ -53,9 +54,6 @@ const acilsin = (atis: { mod: OyunAnahtari | null; bilinen: boolean } | undefine
 
 function takmaAdAnahtari(oturum: string) {
   return `amfi_takma_${oturum}`
-}
-function cevapAnahtari(adim: string) {
-  return `amfi_cevap_${adim}`
 }
 
 function kaleDurumMetni(k: KaleTelefonSatiri): { metin: string; sinif: string } {

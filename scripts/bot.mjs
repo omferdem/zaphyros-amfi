@@ -77,15 +77,25 @@ async function katil() {
 }
 
 let takimKuruldu = 0
+const takimDurumu = async (b) => (await sb.rpc('takim_durumum', { p_session: oturum, p_cihaz: b.cihaz })).data ?? {}
+/** Takımı olan bot yeniden seçmez. Oyun değişince üyelikler hep birlikte silinir; bu yüzden önce yalnız ilk bota bakılır. */
 async function takimlariKur() {
   if (!TAKIM) return
   const sececek = bot.slice(0, Math.max(0, bot.length - TAKIMSIZ))
+  if (sececek.length === 0) return
+  const ilk = await takimDurumu(sececek[0])
+  if (!ilk.sayi) return
+  if (!ilk.takim) sececek.forEach((b) => (b.takimTamam = false))
   const bekleyen = sececek.filter((b) => !b.takimTamam)
   if (bekleyen.length === 0) return
   let hata = null
   for (let i = 0; i < bekleyen.length; i += 10) {
     await Promise.all(
       bekleyen.slice(i, i + 10).map(async (b) => {
+        if ((await takimDurumu(b)).takim) {
+          b.takimTamam = true
+          return
+        }
         const k = bot.indexOf(b) % TAKIM + 1
         const { data, error } = await sb.rpc('takim_sec', { p_session: oturum, p_cihaz: b.cihaz, p_takim: k })
         if (error || data?.hata) hata = error?.message ?? data?.hata
@@ -218,9 +228,8 @@ async function dongu() {
   let sonAtisAdim = null
   let bos = 0
   while (true) {
-    // Hoca oyunu değiştirince takım üyelikleri silinir; botlar her 6 saniyede takımlarını yeniden seçer (takim_sec yinelenebilir)
-    if (TAKIM && ++dongu_no % 6 === 0) bot.forEach((b) => (b.takimTamam = false))
-    await takimlariKur()
+    // Hoca oyunu değiştirince takım üyelikleri silinir; durum 6 saniyede bir okunur (takımlar kurulana kadar saniyede bir)
+    if (TAKIM && (dongu_no++ % 6 === 0 || takimKuruldu < bot.length - TAKIMSIZ)) await takimlariKur()
     const { data: d, error } = await sb.rpc('ders_durumu', { p_session: oturum })
     if (error || !d || d.hata) {
       if (++bos > 5) throw new Error('ders durumu okunamadı')

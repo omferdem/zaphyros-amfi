@@ -11,6 +11,8 @@ export type Tazelenen = 'sinif' | 'oyun' | 'bilgi' | 'quiz' | 'perde' | 'varlik'
 const OLAY = 'amfi-tazele'
 /** Başka bir hoca ekranının nabzı duyuldu */
 export const NABIZ_OLAYI = 'amfi-nabiz'
+/** Hoca açık soruya cevap vermeyenlere hatırlattı */
+export const HATIRLAT_OLAYI = 'amfi-hatirlat'
 const kanalAdi = (oturum: string) => `tazele:${oturum}`
 /** Bütün sınıf aynı anda sormasın */
 const DAGILIM = 2500
@@ -34,6 +36,10 @@ export function useTazeleKanali(oturum: string, kanalNo = 0): void {
       .on('broadcast', { event: 'nabiz' }, ({ payload }) => {
         kanalSagligi.haber()
         window.dispatchEvent(new CustomEvent(NABIZ_OLAYI, { detail: payload }))
+      })
+      .on('broadcast', { event: 'hatirlat' }, ({ payload }) => {
+        kanalSagligi.haber()
+        window.dispatchEvent(new CustomEvent(HATIRLAT_OLAYI, { detail: payload }))
       })
       .subscribe()
     return () => {

@@ -1,3 +1,4 @@
+import { bosDeneme } from './dersOnerisi'
 import { supabase } from './supabase'
 import type { Ders, Ogrenci, Oturum, Yoklama } from './tipler'
 import type { CevapKaydi, KatilimKaydi } from './gelisim'
@@ -268,8 +269,19 @@ export class HaftaDoluHatasi extends Error {
 
 /** Haftanın oturumu varsa HaftaDoluHatasi fırlatır. */
 async function haftaBosMu(dersId: string, haftaNo: number): Promise<void> {
-  const { data, error } = await supabase.from('sessions').select('id, basladi, lessons(ad)').eq('course_id', dersId).eq('hafta_no', haftaNo).maybeSingle()
+  const { data, error } = await supabase
+    .from('sessions')
+    .select('id, basladi, bitti, lessons(ad), attendance(count), session_players(count)')
+    .eq('course_id', dersId)
+    .eq('hafta_no', haftaNo)
+    .maybeSingle()
   if (error) throw error
+  // Kimsenin katılmadığı bitmiş deneme haftayı tutmaz: oturum silinmez, yalnız haftası boşaltılır
+  if (data && bosDeneme(data as unknown as Parameters<typeof bosDeneme>[0])) {
+    const { error: e2 } = await supabase.from('sessions').update({ hafta_no: null }).eq('id', data.id)
+    if (e2) throw e2
+    return
+  }
   if (data) throw new HaftaDoluHatasi(haftaNo, data as unknown as { id: string; basladi: string; lessons: { ad: string } | null })
 }
 

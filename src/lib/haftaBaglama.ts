@@ -1,5 +1,5 @@
 // Haftaya bağlanmamış yoklamalı dersler için hafta önerisi (saf fonksiyon). Öneri yazılmaz; hoca görüp onaylar.
-import { bosHaftalar, takvimHaftasi } from './dersOnerisi'
+import { bosDeneme, bosHaftalar, takvimHaftasi } from './dersOnerisi'
 
 export interface BagsizDers {
   id: string
@@ -10,7 +10,7 @@ export interface BagsizDers {
 }
 
 export function bagsizDersler(
-  oturumlar: { id: string; basladi: string; hafta_no: number | null; katilan: number }[],
+  oturumlar: { id: string; basladi: string; hafta_no: number | null; katilan: number; bitti?: string | null }[],
   { donemBaslangici, yoklamaSayisi, birim }: { donemBaslangici: string | null; yoklamaSayisi: number; birim: 'hafta' | 'ders' },
 ): BagsizDers[] {
   const bos = new Set(bosHaftalar(oturumlar, yoklamaSayisi))
@@ -19,6 +19,7 @@ export function bagsizDersler(
   let sonNo = 0
   const sonuc: BagsizDers[] = []
   for (const o of sirali) {
+    if (bosDeneme(o)) continue
     if (o.hafta_no !== null) {
       sonNo = Math.max(sonNo, o.hafta_no)
       continue

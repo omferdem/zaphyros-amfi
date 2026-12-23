@@ -291,7 +291,7 @@ function Oturumlar(props: {
   // Yoklaması olup haftaya bağlanmamış dersler: hoca seçerek bağlar, kendiliğinden tahminle yazılmaz
   const birim = ders.yoklama_birimi ?? 'hafta'
   const kendiYoklamasi = useMemo(() => new Set(yoklamalar.filter((y) => !y.baska_sube).map((y) => y.session_id)), [yoklamalar])
-  const bos = useMemo(() => bosHaftalar(oturumlar, ders.yoklama_sayisi ?? 15), [oturumlar, ders.yoklama_sayisi])
+  const bos = useMemo(() => bosHaftalar(bilgi?.oturumlar ?? oturumlar, ders.yoklama_sayisi ?? 15), [bilgi, oturumlar, ders.yoklama_sayisi])
   async function bagla(o: Oturum, hafta: number) {
     setHata(null)
     try {

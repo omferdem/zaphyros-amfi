@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.138.1 (24 Aralık 2026)
+Migration yok.
+
+- **Kumandada lazer başta kapalı.** Dokunmatik yüzey yalnız "Lazer" ya da "Kalem" açılınca çıkar; aynı düğmeye yeniden basmak kapatır. Sayfayı kaydırırken lazer kendiliğinden açılmaz. Başka sekmeye geçince perdedeki lazer de kapanır.
+- **Dersi önizle.** Başlatma kartında seçili haftanın önizlemesi düzenleme sayfasına girmeden açılır, "Derse dön" aynı seçimle karta döndürür.
+- **Ders başlığı akışı izler.** Sahnede başka haftaya geçilince başlık eski haftanın adında kalıyordu. Hocanın elle yazdığı başlık değişmez.
+- **Boş deneme haftayı doldurmaz.** Kimsenin katılmadığı bitmiş oturum "Alındı" görünmez, haftası yeni derse açılır. Oturumun kendisi silinmez.
+- `npm audit`: react-router ve Vite güvenlik güncellemeleri (0 açık).
+
 ## v0.138.0 (23 Aralık 2026)
 Canlıya uygulanan migration'lar: `0094_yoklama_var.sql`, `0095_girisi_serbest_birak.sql`. Hazır, onay bekleyen: `0096_metin_karti.sql`.
 

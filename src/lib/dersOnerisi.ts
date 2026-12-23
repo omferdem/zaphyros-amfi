@@ -13,6 +13,7 @@ export interface OneriOturumu {
   toplam: number
   /** Derse katılan kişi sayısı (yoklama ya da oyun); bilinmiyorsa boş */
   katilan?: number
+  bitti?: string | null
 }
 
 export interface OneriGirdisi {
@@ -67,9 +68,16 @@ export function takvimHaftasi(donemBaslangici: string, bugun: Date): number {
   return Math.floor(gun / 7) + 1
 }
 
-/** Yoklaması açılmamış haftalar */
-export function bosHaftalar(oturumlar: { hafta_no?: number | null }[], yoklamaSayisi: number): number[] {
-  const dolu = new Set(oturumlar.map((o) => o.hafta_no))
+/** Bitmiş ve kimsenin katılmadığı oturum denemedir, yoklama haftasını doldurmaz. Katılım bilinmiyorsa deneme sayılmaz. */
+export function bosDeneme(o: { bitti?: string | null; katilan?: number; attendance?: { count: number }[]; session_players?: { count: number }[] }): boolean {
+  if (!o.bitti) return false
+  if (o.attendance && o.session_players) return (o.attendance[0]?.count ?? 0) + (o.session_players[0]?.count ?? 0) === 0
+  return o.katilan === 0
+}
+
+/** Yoklaması açılmamış (ya da yalnız denemesi yapılmış) haftalar */
+export function bosHaftalar(oturumlar: ({ hafta_no?: number | null } & Parameters<typeof bosDeneme>[0])[], yoklamaSayisi: number): number[] {
+  const dolu = new Set(oturumlar.filter((o) => !bosDeneme(o)).map((o) => o.hafta_no))
   return Array.from({ length: yoklamaSayisi }, (_, i) => i + 1).filter((n) => !dolu.has(n))
 }
 

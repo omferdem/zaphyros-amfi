@@ -75,7 +75,7 @@ export async function baslatmaBilgileri(subeler: BaslatilacakSube[]): Promise<Ma
     const oneriOturumlari = benim.map((o) => {
       const idler = (o.lesson_id && akisAdimlari.get(o.lesson_id)) || []
       const i = o.aktif_adim ? idler.indexOf(o.aktif_adim) : -1
-      return { basladi: o.basladi, lesson_id: o.lesson_id, hafta_no: o.hafta_no, sira: i < 0 ? null : i + 1, toplam: idler.length, katilan: Math.max(o.attendance[0]?.count ?? 0, o.session_players[0]?.count ?? 0) }
+      return { basladi: o.basladi, bitti: o.bitti, lesson_id: o.lesson_id, hafta_no: o.hafta_no, sira: i < 0 ? null : i + 1, toplam: idler.length, katilan: Math.max(o.attendance[0]?.count ?? 0, o.session_players[0]?.count ?? 0) }
     })
     const eski = !!acikOturum && eskiAcikOturum(acikOturum)
     sonuc.set(s.id, {

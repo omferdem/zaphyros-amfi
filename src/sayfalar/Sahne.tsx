@@ -719,9 +719,13 @@ export default function Sahne() {
     const kalinan = k && k.sira < k.toplam ? k : null
     const ilk = kalinan?.adimId ?? baslangic
     setDevam(kalinan ? { akis: deger, baslangic, metin: `${kalinan.sira} / ${kalinan.toplam}. adımdan devam ediliyor` } : null)
-    const { error } = await supabase.from('sessions').update({ lesson_id: deger, aktif_adim: ilk }).eq('id', oturumId)
+    // Başlık eski akışın adıysa yenisine uyar; hocanın elle yazdığı başlığa dokunulmaz
+    const ad = akislar.find((a) => a.id === deger)?.ad
+    const eskiAd = akislar.find((a) => a.id === oturum?.lesson_id)?.ad
+    const baslikEki = ad && ad !== oturum?.baslik && (!oturum?.baslik || oturum.baslik === eskiAd) ? { baslik: ad.slice(0, 200) } : {}
+    const { error } = await supabase.from('sessions').update({ lesson_id: deger, aktif_adim: ilk, ...baslikEki }).eq('id', oturumId)
     if (error) return void bildir('Akış açılamadı. Bağlantını kontrol edip tekrar dene.')
-    setOturum((o) => (o ? { ...o, lesson_id: deger, aktif_adim: ilk } : o))
+    setOturum((o) => (o ? { ...o, lesson_id: deger, aktif_adim: ilk, ...baslikEki } : o))
   }
 
   const donusAnahtari = `amfi_donus_${oturumId}`

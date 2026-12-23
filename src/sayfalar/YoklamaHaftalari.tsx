@@ -6,6 +6,7 @@ import { haftaYoklamasiAc } from '../lib/veri'
 import { onayla } from '../lib/pencere'
 import HaftaBaglama from '../bilesenler/HaftaBaglama'
 import type { BaslatmaBilgisi } from '../lib/dersBaslatma'
+import { bosDeneme } from '../lib/dersOnerisi'
 
 /**
  * Şubenin yoklama haftaları: hoca kaç yoklama (hafta ya da ders) alacağını belirler; derse girdiği haftanın yoklamasını açar,
@@ -45,7 +46,11 @@ export default function YoklamaHaftalari({
   const [hata, setHata] = useState<string | null>(null)
   const [ayarAcik, setAyarAcik] = useState(false)
 
-  const haftaOturumu = useMemo(() => new Map(oturumlar.filter((o) => o.hafta_no != null).map((o) => [o.hafta_no as number, o])), [oturumlar])
+  const haftaOturumu = useMemo(() => {
+    // Kimsenin katılmadığı deneme "Alındı" görünmez; hafta yeniden açılabilir
+    const deneme = new Set((bilgi?.oturumlar ?? []).filter(bosDeneme).map((o) => o.id))
+    return new Map(oturumlar.filter((o) => o.hafta_no != null && !deneme.has(o.id)).map((o) => [o.hafta_no as number, o]))
+  }, [oturumlar, bilgi])
   const katilan = useMemo(() => {
     const m = new Map<string, number>()
     for (const y of yoklamalar) if (!y.baska_sube) m.set(y.session_id, (m.get(y.session_id) ?? 0) + 1)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { dersiBaslat, HaftaDoluHatasi, oturumuSurdur } from '../lib/veri'
 import type { BaslatmaBilgisi } from '../lib/dersBaslatma'
@@ -53,6 +53,7 @@ function useGorselsiz(akisId: string | null, acik: boolean): string[] {
  */
 export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis = null, secimDegisti }: { sube: BaslatSubesi; ogrenciSayisi: number; bilgi: BaslatmaBilgisi; baslangicAkis?: string | null; /** Seçili akış ve "Baştan" değişince haber verir (hafta kutuları da aynı seçimi kullanır) */ secimDegisti?: (s: SecilenAkis) => void }) {
   const gezin = useNavigate()
+  const yer = useLocation()
   const { oneri, akislar, acik, unutulan } = bilgi
   const sayi = sube.yoklama_sayisi ?? 15
   const birim = sube.yoklama_birimi ?? 'hafta'
@@ -186,6 +187,11 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
         </label>
       )}
       </div>
+      {akis && (
+        <Link to={`/panel/akis/${akis.id}/onizle`} state={{ donus: yer.pathname.startsWith('/panel/ders/') ? `${yer.pathname}?akis=${akis.id}` : yer.pathname }} className="inline-block text-xs underline text-turkuaz hover:text-white" data-denetim="baslat-onizle">
+          👁 Dersi önizle
+        </Link>
+      )}
       {yarim && (
         <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Nereden başlansın?">
           {([false, true] as const).map((b) => (

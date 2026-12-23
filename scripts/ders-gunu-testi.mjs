@@ -1550,9 +1550,10 @@ const SENARYOLAR = {
     denetle('çizim katmanı başta kapalı', (await kalemBar.count()) === 0)
     await k.getByRole('button', { name: /Kalem: kapalı/ }).click()
     denetle('kumandadaki Kalem perdede çizim araç çubuğunu açar', await gorunur(kalemBar, 8000))
-    await k.getByRole('button', { name: /Lazeri kapat/ }).click()
+    await k.getByRole('button', { name: /Kalem: açık/ }).click()
     await bekle(1500)
-    denetle('"Lazeri kapat" perdedeki çizim katmanını kapatır', (await kalemBar.count()) === 0)
+    denetle('Kaleme yeniden basmak perdedeki çizim katmanını kapatır', (await kalemBar.count()) === 0)
+    denetle('dokunmatik yüzey lazer ve kalem kapalıyken görünmez', (await k.getByText('Dokunmatik yüzey').count()) === 0)
     // Kod şeridi: önce görünür, kumandadan gizlenir, tekrar gelir
     await yaz(s.id, { aktif_adim: s.adimlar[0].id, soru_durum: 'acik' })
     await bekle(2500)

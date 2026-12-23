@@ -43,6 +43,9 @@ export interface SahneAracCubuguOzellikleri {
   oyunaDon: () => void
   finalAc: () => void
   dersedon: () => void
+  /** Hızlı durak sorusu açık */
+  durakta: boolean
+  hizliDurak: (() => void) | null
   durakladi: boolean
   duraklat: () => void
   nabiz: { cevap: number; cevrimici: number } | null
@@ -151,8 +154,8 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
   return (
     <div ref={aracCubuguSigdir} className="flex w-full min-w-0 flex-nowrap items-center gap-1.5 [&_button]:whitespace-nowrap [&_button]:shrink-0 [&_button]:!py-1 [&_button]:!min-h-10 [&_button]:!min-w-10 [&_summary]:!py-1 [&_summary]:!min-h-10 [&_summary]:!min-w-10 [&_summary]:flex [&_summary]:items-center [&_summary]:justify-center">
       {kahootAkisi && (
-        <span className="min-w-0 shrink truncate text-sm font-bold hidden @[640px]:block" data-denetim="oyun-basligi" title={`${oturum.baslik ?? ''} · ${o.oyun ? OYUNLAR[o.oyun].ad : 'Zapoot'}`}>
-          {o.oyun ? OYUNLAR[o.oyun].ad : 'Zapoot'}
+        <span className="min-w-0 shrink truncate text-sm font-bold hidden @[640px]:block" data-denetim="oyun-basligi" title={`${oturum.baslik ?? ''} · ${o.durakta ? 'Hızlı durak' : o.oyun ? OYUNLAR[o.oyun].ad : 'Zapoot'}`}>
+          {o.durakta ? 'Hızlı durak' : o.oyun ? OYUNLAR[o.oyun].ad : 'Zapoot'}
           {oturum.baslik ? ` · ${oturum.baslik}` : ''}
         </span>
       )}
@@ -175,7 +178,7 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
         ))}
         {kahootAkisi && <option value={kahootAkisi.id}>{kahootAkisi.ad}</option>}
       </select>
-      {adimlar.length > 0 && (
+      {adimlar.length > 0 && !o.durakta && (
         <>
           <button className="ikincil-buton" onClick={o.geri} disabled={aktifSira <= 0} aria-label="Önceki adım">
             ◀
@@ -208,7 +211,11 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
           )}
         </span>
       )}
-      {oyunda ? (
+      {o.durakta ? (
+        <button className="parlak-buton rounded-xl px-4 py-1.5 text-sm font-bold" onClick={o.dersedon} title="Durağı bitir, kaldığın slayta dön">
+          ↩ Slayta dön
+        </button>
+      ) : oyunda ? (
         <>
           <button className="ikincil-buton" onClick={o.finalAc} aria-label="Oyunu bitir" title="Oyunu bitir ve final podyumunu göster">
             🏁 <span className="@[1000px]:hidden">Bitir</span>
@@ -229,6 +236,7 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
                 yarim={o.yarim}
                 oyunaDon={o.oyunaDon}
                 ac={o.pencere}
+                hizliDurak={o.hizliDurak}
                 basla={async (i) => {
                   o.pencere(null)
                   await o.hizliBasla.basla(i)
@@ -273,7 +281,7 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
       {o.kumandaAcik && <AcikArac ad="Kumanda" simge="📱" kapat={() => o.pencere(null)} />}
       <span className="flex-1" />
       {!kahootAkisi && <AkisSeridi adimlar={adimlar} sira={aktifSira} git={o.git} />}
-      {oturum.sure_ezme ? (
+      {oturum.sure_ezme && !o.durakta ? (
         <span data-denetim="sure-rozeti-arac" className="rounded-full bg-fuchsia-600/80 px-2 py-1 text-xs font-bold whitespace-nowrap" title={`Süre: ${oturum.sure_ezme} sn (hoca ayarı); ⋯ menüsündeki "Ses ve oyun ayarları" bölümünden değiştirilir`}>
           ⏱ {oturum.sure_ezme} sn
         </span>

@@ -19,6 +19,7 @@ export default function EtkinlikMenusu({
   oyunaDon,
   ac,
   basla,
+  hizliDurak,
   kapat,
 }: {
   oturumId: string
@@ -29,6 +30,8 @@ export default function EtkinlikMenusu({
   oyunaDon: () => void
   ac: (hangisi: 'kahoot' | 'oyun' | 'quiz') => void
   basla: (i: TurIstegi) => Promise<void>
+  /** Slayt açık değilse null */
+  hizliDurak: (() => void) | null
   kapat: () => void
 }) {
   const [oneriler, setOneriler] = useState<OyunOnerisi[] | null>(null)
@@ -73,6 +76,21 @@ export default function EtkinlikMenusu({
       {yarim && (
         <button className="ikincil-buton text-left !border-amber-300/60 !text-amber-100" data-oyuna-don onClick={oyunaDon} title={`${yarim.ad}: ${yarim.soru}. soruda kaldı (${yarim.toplam} soru). Aynı puanlar ve takımlarla devam eder.`}>
           ↪ Oyuna dön: {yarim.ad} ({yarim.soru}/{yarim.toplam})
+        </button>
+      )}
+      {icerikId && (
+        <button
+          className="ikincil-buton text-left disabled:opacity-50"
+          data-hizli-durak
+          disabled={!hizliDurak}
+          onClick={() => {
+            kapat()
+            hizliDurak?.()
+          }}
+          title={hizliDurak ? 'Kısayol: D' : 'Slayt açıkken çalışır'}
+        >
+          <b className="block text-sm">⏱ Hızlı durak (D)</b>
+          <span className="block text-xs text-slate-300">Haftanın paketinden tek soru, 20 sn; sonra bu slayta dönülür</span>
         </button>
       )}
       {!hata && paketler?.length !== 0 && icerikId && (

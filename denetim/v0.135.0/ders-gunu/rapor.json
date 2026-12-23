@@ -1,0 +1,329 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 46,
+      "ad": "sahne kapalıyken kumanda cevap gelmediğini söyler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "sahne açılınca öneriler kendiliğinden gelir, uyarı kalkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "lobide 10, 20 ve Hepsi (25) seçenekleri, 20 işaretli",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "1920: karekod ve kod panelin içinde",
+      "gecti": true,
+      "not": "299-811 / 220-890"
+    },
+    {
+      "senaryo": 46,
+      "ad": "1920: lobi düğmeleri ekrana sığar",
+      "gecti": true,
+      "not": "906+130"
+    },
+    {
+      "senaryo": 46,
+      "ad": "1366: karekod ve kod panelin içinde",
+      "gecti": true,
+      "not": "199-599 / 192-606"
+    },
+    {
+      "senaryo": 46,
+      "ad": "1366: lobi düğmeleri ekrana sığar",
+      "gecti": true,
+      "not": "622+130"
+    },
+    {
+      "senaryo": 46,
+      "ad": "Hepsi: 25 farklı soru, önceki 20 içinde",
+      "gecti": true,
+      "not": "20 -> 25"
+    },
+    {
+      "senaryo": 46,
+      "ad": "10: turda yalnız 10 soru kalır",
+      "gecti": true,
+      "not": "10"
+    },
+    {
+      "senaryo": 46,
+      "ad": "telefonda ilk soru açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "oyun yeni seçimin ilk sorusuyla başlar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "sahnede toplam 10 soru yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "çubukta \"Oyunu bitir\" ve \"Dersi bitir\" ayrı",
+      "gecti": true,
+      "not": "Hedefi Vur: Dart · Gün 46 ◀ ▶ ⏸ ✍ 0/1 🏁 Oyunu bitir ↩ Derse dön 🧰 Araçlar ⋯ ⏹ Dersi bitir"
+    },
+    {
+      "senaryo": 46,
+      "ad": "768: bitirme düğmesi ekran içinde",
+      "gecti": true,
+      "not": "760"
+    },
+    {
+      "senaryo": 6,
+      "ad": "\"Derse dön\" kaldığı adıma döner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 6,
+      "ad": "çıkılan oyunun cevapları saklanır",
+      "gecti": true,
+      "not": "4/4"
+    },
+    {
+      "senaryo": 6,
+      "ad": "\"Oyuna dön\" aynı turu aynı soruda açar",
+      "gecti": false,
+      "not": ""
+    },
+    {
+      "senaryo": 6,
+      "ad": "dönüşte perdede oyun görünür, \"Oyuna dön\" düğmesi kalkar",
+      "gecti": false,
+      "not": ""
+    },
+    {
+      "senaryo": 6,
+      "ad": "dönüşte eski cevaplar yerinde",
+      "gecti": true,
+      "not": "4/4"
+    },
+    {
+      "senaryo": 6,
+      "ad": "senaryo tamamlandı",
+      "gecti": false,
+      "not": "locator.click: Timeout 30000ms exceeded."
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: araç çubuğu ekrana sığar",
+      "gecti": true,
+      "not": "taşma 0px"
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: \"Kodu gizle\" ders kodunu kaldırır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: tam ekran düğmesi çalışır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: kumandadan ileri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: kumandadan geri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: araç çubuğu ekrana sığar",
+      "gecti": true,
+      "not": "taşma 0px"
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: \"Kodu gizle\" ders kodunu kaldırır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: tam ekran düğmesi çalışır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: kumandadan ileri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: kumandadan geri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "ana sayfada haftasız ders uyarısı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "35 günlük yedek hatırlatılır (tarih hesaptan gelir)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "son dersin günü önerilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "bugün dersi olan şubeler en üstte",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "saatler kaydedildi, saatsiz şube boş kaldı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "yalnız bugünküler, sıradaki ders önce",
+      "gecti": true,
+      "not": "[\"Çarşamba 23:50 · TEST-BOT Gun 44 · C\",\"Çarşamba 00:10 · TEST-BOT Gun 44 · A\"]"
+    },
+    {
+      "senaryo": 44,
+      "ad": "karttaki eş düğme kalkar, her şubenin tek düğmesi olur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "390x844: en az iki \"Derse başla\" kaydırmadan görünür, taşma yok",
+      "gecti": true,
+      "not": "2"
+    },
+    {
+      "senaryo": 44,
+      "ad": "390: formlar açıkken taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "haftalar tarihten önerilir, onaysız yazılmaz",
+      "gecti": true,
+      "not": "8,7"
+    },
+    {
+      "senaryo": 44,
+      "ad": "tek düğmeyle ikisi de haftasına bağlanır, uyarı kalkar",
+      "gecti": true,
+      "not": "{\"08f9c8b1-d4e9-4e4c-83ae-f5ae071e94af\":7,\"4bcba44d-c134-475e-a895-a7089d85856b\":8}"
+    },
+    {
+      "senaryo": 44,
+      "ad": "\"Sonra\" hatırlatmayı kapatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "yedek iner, tarihi hesaba yazılır",
+      "gecti": true,
+      "not": "tum-subeler-yedek-2026-12-23.amfi-yedek 2026-12-23T10:14:46.071Z"
+    },
+    {
+      "senaryo": 2,
+      "ad": "lobi (yoklama ekranı) yenilenince karekod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "soru ortasında yenileme: aynı soru, süre sürüyor",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "sonuç ekranında yenileme: sonuç açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun başında (oyuncu yok) yenileme: boş pist tam ekran açılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyuncu gelince büyük sahne açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun ortasında yenileme: sahne geri gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun modunda \"Küçült\" düğmesi görünmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun bitirilince podyum açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "1366x768: podyumda \"Tamam\" düğmesi ekranda",
+      "gecti": true,
+      "not": "alt kenar 752"
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun sonunda yenileme: podyum geri gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun sonunda yenileme: oyun durumu korunur",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

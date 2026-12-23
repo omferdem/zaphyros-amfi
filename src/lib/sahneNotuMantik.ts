@@ -4,6 +4,8 @@ export interface DonusNotu {
   lesson_id: string | null
   aktif_adim: string | null
   ad: string | null
+  /** Hızlı duraktan önceki toplu süre ayarı (sn); dönünce geri konur */
+  sure_ezme?: number | null
 }
 export interface SahneNotu {
   final?: string | null

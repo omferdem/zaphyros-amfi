@@ -1,5 +1,28 @@
 # Sürüm Geçmişi
 
+## v0.135.0 (23 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Akış sağlığı
+- Akış düzenle sayfasının üstünde ve ders başlatma kartında "En uzun etkileşimsiz bölüm: 20 slayt (2-21)" satırı. 8 slaydın altında görünmez.
+
+### Durak ekle (Akış düzenle)
+- Her 5-7 slaytta bir durak önerir; sırayla haftanın paketinden tek soru, kelime bulutu ve iki uçlu oylama. Soru, slaytın yazısıyla en çok ortak kelimesi olan paket sorusudur; yazı yoksa paketten sırayla gelir.
+- Öneri listesi satır satır değişir ya da kaldırılır, "Ekle" ile akışa girer, tek dokunuşla geri alınır.
+- Durakta kullanılan soru, yarışma ve quiz soru seçiminde "bu soru durakta kullanıldı" diye işaretlenir; lobide sayısı yazar. Kendiliğinden çıkarılmaz.
+
+### Hızlı durak (canlı ders)
+- Slayt açıkken **D** tuşu, Etkinlik > Hızlı durak ya da kumanda: tek soru, 20 saniye, sonuç, 12 saniye sonra aynı slayta dönüş (durdurulabilir). Puan tablosuna yazılır; lobi ve final açılmaz, derste ayarlı soru süresi geri gelir.
+
+### Başka içerikten hafta getir (ders içeriği sayfası)
+- Seçilen haftaların akışı, adımları, sunumları, telefon görselleri ve soru paketi kopyalanır; kaynak değişmez. Dosyalar depoda sunucu tarafında kopyalanır, PDF yeniden işlenmez.
+- Hafta hedefte varsa "Yanına ekle" (adına "(yeni)" eklenir) ya da "Yerine geçsin" (eski akış "(Arşiv)" ekiyle sona taşınır, geçmiş dersler ona bağlı kalır, yeni derste önerilmez).
+- Yarıda kalırsa "Kaldığı yerden sürdür"; kopya kayıt oluşmaz. Hocanın toplam dosya alanı 1 GB sınırıyla birlikte gösterilir.
+
+### Kod ve test
+- 1000'den çok sorusu olan içerikte soruların tamamı okunur (sunucu bir istekte en çok 1000 satır verir).
+- Senaryo 47 ve 48; akış nabzı, durak önerisi ve hafta kopyası birim testleri. Senaryo 6, v0.133'te Etkinlik paneline taşınan "Oyuna dön" düğmesine uyarlandı.
+
 ## v0.134.0 (23 Aralık 2026)
 Veritabanı değişikliği yok.
 

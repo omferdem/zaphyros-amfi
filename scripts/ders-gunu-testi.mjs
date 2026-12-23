@@ -101,6 +101,36 @@ async function sahneKur(ek, oturumEk = {}) {
   return { ders, akis, adimlar, id: o.id }
 }
 
+/** Gerçek bir PDF ve (istenirse) sayfa görselleriyle sunum kurar */
+async function sunumKur(icerik, ad, metinler, gorselSayisi) {
+  const b = await tarayici.newContext({ viewport: { width: 960, height: 540 } })
+  const s = await b.newPage()
+  const sayfa = (m, i) => `<section style="height:540px;page-break-after:always;padding:48px;box-sizing:border-box;font:32px sans-serif;background:hsl(${i * 37} 60% 90%)"><h1>${m.split('\n')[0]}</h1><p>${m.split('\n')[1] ?? ''}</p></section>`
+  await s.setContent(`<body style="margin:0">${metinler.map(sayfa).join('')}</body>`)
+  const pdf = await s.pdf({ width: '960px', height: '540px', printBackground: true })
+  const p = tamam(await hoca.from('presentations').insert({ subject_id: icerik, ad, sayfa_sayisi: metinler.length, metinler, gorseller_hazir: gorselSayisi > 0 }).select('id').single())
+  const yukle = async (kova, yol, govde, contentType) => {
+    const { error } = await hoca.storage.from(kova).upload(yol, govde, { contentType, upsert: true })
+    if (error) throw error
+  }
+  await yukle('sunumlar', `${icerik}/${p.id}.pdf`, pdf, 'application/pdf')
+  for (let i = 0; i < gorselSayisi; i++) {
+    await s.setContent(`<body style="margin:0">${sayfa(metinler[i], i)}</body>`)
+    await yukle('slayt-gorselleri', `${icerik}/${p.id}/${i + 1}`, await s.screenshot({ type: 'jpeg', quality: 60 }), 'image/jpeg')
+  }
+  await b.close()
+  return p.id
+}
+/** İçeriğin denemede yüklenen dosyalarını siler */
+async function dosyalariSil(icerik) {
+  const pdfler = tamam(await hoca.storage.from('sunumlar').list(icerik, { limit: 100 }))
+  if (pdfler.length) await hoca.storage.from('sunumlar').remove(pdfler.map((f) => `${icerik}/${f.name}`))
+  for (const k of tamam(await hoca.storage.from('slayt-gorselleri').list(icerik, { limit: 100 }))) {
+    const l = tamam(await hoca.storage.from('slayt-gorselleri').list(`${icerik}/${k.name}`, { limit: 200 }))
+    if (l.length) await hoca.storage.from('slayt-gorselleri').remove(l.map((f) => `${icerik}/${k.name}/${f.name}`))
+  }
+}
+
 /** Kumanda isteğiyle oyun başlatır; perde açık olmalı. Gizli oyun akışı yazılana kadar bekler. */
 async function oyunBaslat(s, mod, grup = 0) {
   const once = await oturumOku(s.id)
@@ -2161,8 +2191,13 @@ const SENARYOLAR = {
     denetle('"Derse dön" kaldığı adıma döner', o.lesson_id === s.akis.id && o.aktif_adim === s.adimlar[1].id)
     const cevaplar = tamam(await hoca.from('responses').select('cihaz_id').eq('session_id', s.id))
     denetle('çıkılan oyunun cevapları saklanır', kabul > 0 && cevaplar.length === kabul, `${cevaplar.length}/${kabul}`)
+    // v0.133'ten beri düğme Etkinlik panelinin içindedir
     const don = perde.locator('[data-oyuna-don]')
-    const vardi = await gorunur(don, 6000)
+    const donGorunur = async () => {
+      if (!(await don.first().isVisible())) await perde.locator('summary[title^="Etkinlik"]').click({ timeout: 6000 })
+      return gorunur(don, 6000)
+    }
+    const vardi = await donGorunur()
     if (vardi) await don.click()
     await bekle(4000)
     const d = await oturumOku(s.id)
@@ -2174,10 +2209,11 @@ const SENARYOLAR = {
     await perde.getByRole('button', { name: /Derse dön/ }).click()
     await bekle(3000)
     const e = await oturumOku(s.id)
-    denetle('ikinci çıkışta yine kaldığı slayta döner', e.aktif_adim === s.adimlar[1].id && (await gorunur(don)))
+    denetle('ikinci çıkışta yine kaldığı slayta döner', e.aktif_adim === s.adimlar[1].id && (await donGorunur()))
     for (const w of [1366, 1024]) {
       await perde.setViewportSize({ width: w, height: 768 })
       await bekle(800)
+      await donGorunur()
       const kutu = await don.boundingBox()
       denetle(`"Oyuna dön" ${w} genişlikte ekrana sığar`, !!kutu && kutu.x >= 0 && kutu.x + kutu.width <= w)
       await perde.screenshot({ path: join(CIKTI, `6-oyuna-don-dugmesi-${w}.png`) })
@@ -2198,7 +2234,7 @@ const SENARYOLAR = {
       yok('takım oyununa geri dönme', '0083 bu veritabanına henüz uygulanmadı.')
       return
     }
-    const gorundu = await gorunur(don, 6000)
+    const gorundu = await donGorunur()
     if (gorundu) await don.click()
     await bekle(4000)
     const t = await oturumOku(s.id)
@@ -2290,6 +2326,236 @@ const SENARYOLAR = {
     await ertesi.getByRole('button', { name: /Yoklamayı aç/ }).click()
     await bekle(2500)
     denetle('yoklama menüden yeniden açılır', (await oturumOku(s.id)).yoklama_acik === true)
+  },
+
+  // 47 yalnız istenince koşar (--senaryo 47): akış nabzı, Durak ekle ve geri al, sahnede ve kumandada hızlı durak
+  async 47() {
+    const s = await sahneKur('47')
+    const icerik = s.ders.subject_id
+    tamam(await hoca.from('lesson_steps').delete().eq('lesson_id', s.akis.id).select('id'))
+    tamam(await hoca.from('lessons').update({ ad: '6. hafta: Bilgi' }).eq('id', s.akis.id).select('id'))
+    const konular = ['Tanrı', 'Bilgi', 'Varlık', 'Ahlak', 'Kötülük', 'Mucize']
+    const sorular = tamam(
+      await hoca
+        .from('questions')
+        .insert(konular.map((k, i) => ({ subject_id: icerik, soru: `${k} hakkında hangisi söylenebilir?`, dogru: `${k} yanıtı`, yanlislar: ['Bir', 'İki', 'Üç'], sure_sn: 90, ek: { paket: '6. hafta: Zapoot' }, olusturuldu: new Date(Date.now() + i).toISOString() })))
+        .select('id, soru'),
+    )
+    const metinler = Array.from({ length: 20 }, (_, i) => (i === 2 ? 'Kötülük problemi\nKötülük neden vardır.' : i === 6 ? 'Mucizenin imkânı\nMucize doğa yasalarını aşar.' : `Slayt başlığı ${i + 1}\nİnsan aklı bu alanda sınırlı kalabilir.`))
+    const sunum = await sunumKur(icerik, 'Altıncı hafta', metinler, 0)
+    tamam(await hoca.from('lesson_steps').insert([{ lesson_id: s.akis.id, sira: 0, tur: 'yoklama' }, ...metinler.map((_, i) => ({ lesson_id: s.akis.id, sira: i + 1, tur: 'slayt', presentation_id: sunum, sayfa_no: i + 1 }))]).select('id'))
+    const adimlar = async (akis = s.akis.id) => tamam(await hoca.from('lesson_steps').select('id, tur, sayfa_no, ayar, question_id').eq('lesson_id', akis).order('sira').order('id'))
+
+    const duzen = await sayfaAc(1366, 768, { girisli: true })
+    await duzen.goto(`${BASE}#/panel/ders/${s.ders.id}`)
+    const kart = duzen.locator('[data-denetim="sube-baslat"]')
+    const yeni = kart.getByRole('button', { name: 'Bunu kapatıp yeni ders başlat' })
+    if (await gorunur(yeni)) await yeni.click()
+    denetle('ders başlatma kartında akış nabzı', await gorunur(kart.locator('[data-denetim="akis-nabzi"]', { hasText: 'En uzun etkileşimsiz bölüm: 20 slayt (2-21)' })))
+    await duzen.screenshot({ path: join(CIKTI, '47-baslat-karti.png') })
+    await duzen.goto(`${BASE}#/panel/akis/${s.akis.id}`)
+    const panel = duzen.locator('[data-denetim="durak-paneli"]')
+    denetle('akış düzenlede nabız satırı', await gorunur(panel.getByText('20 slayt (2-21)'), 15000))
+    await panel.getByRole('button', { name: '+ Durak ekle' }).click()
+    const satir = panel.locator('[data-denetim="durak-satiri"]')
+    await satir.first().waitFor()
+    const turler = await satir.locator('select[aria-label="Durak türü"]').evaluateAll((l) => l.map((x) => x.value))
+    denetle('iki durak önerilir: soru ve kelime bulutu', turler.join() === 'soru,bulut', turler.join())
+    const secili = await satir.first().locator('select[aria-label="Durak sorusu"]').evaluate((x) => x.selectedOptions[0].textContent)
+    denetle('soru slaytın yazısına göre seçilir', /Mucize/.test(secili), secili)
+    await bekle(800)
+    await duzen.screenshot({ path: join(CIKTI, '47-durak-onizleme.png') })
+    await satir.nth(1).locator('select[aria-label="Durak türü"]').selectOption('oylama')
+    await satir.nth(1).locator('textarea').fill('Akıl tek başına yeter mi?')
+    denetle('önizleme akışa yazmaz', (await adimlar()).length === 21)
+    await panel.getByRole('button', { name: 'Ekle (2 durak)' }).click()
+    denetle('eklenince geri al çıkar', await gorunur(panel.getByRole('button', { name: /Geri al/ })))
+    let a = await adimlar()
+    denetle('duraklar slaytların arasına girer', a.length === 23 && a.filter((x) => x.ayar.durak).map((x) => x.tur).join() === 'soru,oylama' && a.every((x, i) => !x.ayar.durak || (a[i - 1]?.tur === 'slayt' && a[i + 1]?.tur === 'slayt')), a.map((x) => x.tur[0]).join(''))
+    denetle('elle yazılan oylama metni kaydedilir', a.some((x) => x.ayar.soru === 'Akıl tek başına yeter mi?'))
+    await duzen.screenshot({ path: join(CIKTI, '47-durak-eklendi.png') })
+    await panel.getByRole('button', { name: /Geri al/ }).click()
+    await gorunur(panel.getByRole('button', { name: '+ Durak ekle' }))
+    a = await adimlar()
+    denetle('tek dokunuşla geri alınır', a.length === 21 && a.every((x) => x.tur === 'slayt' || x.tur === 'yoklama'))
+    await duzen.context().close()
+
+    // Sahnede hızlı durak
+    const slayt = a[3]
+    await yaz(s.id, { aktif_adim: slayt.id, sure_ezme: 45 })
+    const { cihazlar } = await sanalOyuncular(s.id, 3)
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    await perde.locator('summary[title^="Etkinlik"]').waitFor({ timeout: 20000 })
+    await bekle(2500)
+    const telefon = await telefonKatil(await kodAl(s.id), '901')
+    await perde.keyboard.press('d')
+    denetle('D tuşu slayta yakın soruyu açar', await gorunur(perde.getByText('Kötülük hakkında')))
+    let o = tamam(await hoca.from('sessions').select('lesson_id, aktif_adim, aktif_tur, soru_durum, sure_ezme').eq('id', s.id).single())
+    denetle('süre 20 saniye, lobi ve oyun turu yok', o.sure_ezme === 20 && o.aktif_tur === null && (await perde.locator('[data-denetim="lobi-dugmeleri"]').count()) === 0, JSON.stringify(o))
+    denetle('soru telefonda görünür', await gorunur(telefon.getByText('Kötülük hakkında')))
+    await bekle(500)
+    await perde.screenshot({ path: join(CIKTI, '47-hizli-durak.png') })
+    await telefon.screenshot({ path: join(CIKTI, '47-telefon.png') })
+    const { kabul, hata } = await sanalCevaplar(s.id, cihazlar)
+    denetle('cevaplar kabul edilir', kabul === 3, hata ?? '')
+    await gorunur(perde.getByRole('button', { name: /Slayta dönüş/ }), 30000)
+    await perde.screenshot({ path: join(CIKTI, '47-durak-sonuc.png') })
+    let dondu = false
+    for (let i = 0; i < 40 && !dondu; i++) {
+      await bekle(500)
+      o = tamam(await hoca.from('sessions').select('lesson_id, aktif_adim, sure_ezme').eq('id', s.id).single())
+      dondu = o.aktif_adim === slayt.id
+    }
+    denetle('sonuçtan sonra kendiliğinden aynı slayta döner, eski süre ayarı geri gelir', dondu && o.lesson_id === s.akis.id && o.sure_ezme === 45, JSON.stringify(o))
+    await bekle(2500)
+    denetle('dönünce podyum ve yarım oyun önerisi yok', (await perde.getByText(/Oyuna dön|Podyum/).count()) === 0)
+    const puan = tamam(await hoca.rpc('puan_tablosu', { p_session: s.id, p_limit: 10 }))
+    denetle('puan tablosuna yazılır', JSON.stringify(puan).includes('Sanal') && /"puan":\s*[1-9]/.test(JSON.stringify(puan)), JSON.stringify(puan).slice(0, 120))
+    await perde.screenshot({ path: join(CIKTI, '47-donus.png') })
+
+    // Etkinlik paneli, yenileme ve kumanda
+    await perde.locator('summary[title^="Etkinlik"]').click()
+    await perde.locator('[data-hizli-durak]').waitFor()
+    await bekle(1500)
+    await perde.screenshot({ path: join(CIKTI, '47-etkinlik-paneli.png') })
+    await perde.locator('[data-hizli-durak]').click()
+    denetle('Etkinlik panelinden açılır', await gorunur(perde.getByText('⏱ Hızlı durak').last()))
+    await bekle(1500)
+    await perde.reload()
+    const don = perde.getByRole('button', { name: '↩ Slayta dön' })
+    denetle('sayfa yenilense de durak sürer', await gorunur(don, 20000))
+    const ikinci = await adimlar((await oturumOku(s.id)).lesson_id)
+    denetle('aynı soru ikinci durakta gelmez', ikinci.length === 2 && ikinci[0].question_id !== ikinci[1].question_id)
+    await don.first().click()
+    await bekle(2500)
+    denetle('yenilemeden sonra da slayta dönülür', (await oturumOku(s.id)).aktif_adim === slayt.id)
+    const kumanda = await sayfaAc(390, 844)
+    await kumanda.goto(`${BASE}#/kumanda?s=${s.id}&k=${tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))}`)
+    const kd = kumanda.locator('[data-denetim="kumanda-durak"]')
+    await kd.getByRole('button', { name: /Hızlı durak/ }).click({ timeout: 20000 })
+    denetle('kumandadan durak açılır', await gorunur(don, 10000))
+    denetle('kumandada Slayta dön çıkar', await gorunur(kd.getByRole('button', { name: /Slayta dön/ }), 10000))
+    await kumanda.screenshot({ path: join(CIKTI, '47-kumanda.png') })
+    await kd.getByRole('button', { name: /Slayta dön/ }).click()
+    await bekle(4000)
+    denetle('kumandadan slayta dönülür', (await oturumOku(s.id)).aktif_adim === slayt.id)
+
+    // Durakta sorulan soru yarışma seçiminde işaretlenir, seçimden çıkmaz
+    await perde.locator('summary[title^="Etkinlik"]').click()
+    await perde.locator('[data-denetim="etkinlik-paneli"]').getByRole('button', { name: /Zapoot/ }).last().click()
+    await perde.getByRole('button', { name: /Soruları tek tek seç/ }).click({ timeout: 15000 })
+    denetle('soru seçiminde "durakta kullanıldı" işareti (3 soru)', (await gorunur(perde.locator('[data-denetim="durak-isareti"]'))) && (await perde.locator('[data-denetim="durak-isareti"]').count()) === 3)
+    await perde.locator('[data-denetim="durak-isareti"]').first().scrollIntoViewIfNeeded()
+    await perde.screenshot({ path: join(CIKTI, '47-isaret.png') })
+    denetle('soru bankası değişmez', sorular.length === 6)
+  },
+
+  // 48 yalnız istenince koşar (--senaryo 48): başka içerikten hafta getirme; yarıda kesilme, yerine geçme, yanına ekleme, telefonda görsel
+  async 48() {
+    const s = await sahneKur('48')
+    const hedef = s.ders.subject_id
+    const kaynak = tamam(await hoca.from('courses').insert({ ad: 'TEST-BOT Gun 48 kaynak', donem: 'TEST-GUN' }).select('subject_id').single()).subject_id
+    tamam(await hoca.from('lessons').update({ ad: '6. hafta: Eski' }).eq('id', s.akis.id).select('id'))
+    const paketli = tamam(await hoca.from('questions').insert(Array.from({ length: 5 }, (_, i) => ({ subject_id: kaynak, soru: `Kaynak sorusu ${i + 1}?`, dogru: 'Evet', yanlislar: ['Hayır'], ek: { paket: i < 4 ? '6. hafta: Yeni | Zapoot' : '7. hafta: Başka | Zapoot' } }))).select('id'))
+    const metinler = Array.from({ length: 9 }, (_, i) => `Kaynak slayt ${i + 1}\nAçıklama satırı`)
+    const sunum = await sunumKur(kaynak, 'Kaynak sunumu', metinler, 9)
+    const akis = tamam(await hoca.from('lessons').insert({ subject_id: kaynak, ad: '6. hafta: Yeni', sira: 6 }).select('id').single()).id
+    tamam(
+      await hoca
+        .from('lesson_steps')
+        .insert([
+          ...metinler.map((_, i) => ({ lesson_id: akis, sira: i + 1, tur: 'slayt', presentation_id: sunum, sayfa_no: i + 1, ayar: i ? {} : { not: 'Hoca notu' } })),
+          { lesson_id: akis, sira: 20, tur: 'fikir', ayar: { soru: 'Çıkış bileti?' } },
+          { lesson_id: akis, sira: 21, tur: 'soru', question_id: paketli[0].id, ayar: { durak: true } },
+        ].map((x) => ({ presentation_id: null, sayfa_no: null, question_id: null, ayar: {}, ...x })))
+        .select('id'),
+    )
+    const say = async (icerik) => {
+      const [l, p, q] = await Promise.all([
+        hoca.from('lessons').select('id, ad, sira, lesson_steps(tur, sayfa_no, ayar, presentation_id, question_id)').eq('subject_id', icerik).order('sira').then(tamam),
+        hoca.from('presentations').select('id, metinler, gorseller_hazir').eq('subject_id', icerik).then(tamam),
+        hoca.from('questions').select('id, ek').eq('subject_id', icerik).then(tamam),
+      ])
+      const gorsel = await Promise.all(p.map((x) => hoca.storage.from('slayt-gorselleri').list(`${icerik}/${x.id}`, { limit: 100 }).then(tamam)))
+      const pdf = tamam(await hoca.storage.from('sunumlar').list(icerik, { limit: 100 }))
+      return { l, p, q, gorsel: gorsel.flat().length, pdf: pdf.length }
+    }
+    try {
+      const kaynakOnce = JSON.stringify(await say(kaynak))
+      const p = await sayfaAc(1366, 900, { girisli: true })
+      await p.goto(`${BASE}#/panel/ders/${s.ders.id}/duzenle`)
+      const bolum = p.locator('[data-denetim="hafta-getir"]')
+      await bolum.getByRole('button', { name: 'Hafta seç' }).click({ timeout: 20000 })
+      const secenek = bolum.locator('select[aria-label="Kaynak içerik"]')
+      await secenek.locator(`option[value="${kaynak}"]`).waitFor({ state: 'attached', timeout: 15000 })
+      await secenek.selectOption(kaynak)
+      await bolum.getByRole('checkbox').first().check({ timeout: 15000 })
+      denetle('aynı hafta varsa karar istenir', (await gorunur(bolum.getByText('Bu hafta burada var: 6. hafta: Eski'))) && (await bolum.getByRole('button', { name: /karar ver/ }).isDisabled()))
+      await bolum.getByRole('radio', { name: 'Yerine geçsin' }).click()
+      const alan = bolum.locator('[data-denetim="dosya-alani"]')
+      denetle('dosya alanı ve eklenecek boyut gösterilir', (await gorunur(alan, 15000)) && /\/ 1 GB\. Bu seçim \d.* ekler/.test(await alan.innerText()), await alan.innerText().catch(() => ''))
+      await bolum.scrollIntoViewIfNeeded()
+      await p.screenshot({ path: join(CIKTI, '48-secim.png') })
+
+      // Görsellerin yarısında bağlantı kesilir
+      let kopya = 0
+      await p.route('**/storage/v1/object/copy', (r) => (++kopya > 5 ? r.abort() : r.continue()))
+      await bolum.getByRole('button', { name: '1 haftayı getir' }).click()
+      denetle('kesilince "Kaldığı yerden sürdür" çıkar', await gorunur(bolum.getByRole('button', { name: 'Kaldığı yerden sürdür' }), 30000))
+      await p.screenshot({ path: join(CIKTI, '48-yarim.png') })
+      const ara = await say(hedef)
+      denetle('yarımken eski akış yerinde durur, eksik kayıt görünmez', ara.l.length === 1 && ara.l[0].ad === '6. hafta: Eski' && ara.p.length === 0, `görsel ${ara.gorsel}`)
+      await p.unroute('**/storage/v1/object/copy')
+      // İkinci kesilme: akış satırı yazıldı, adımlar yazılamadı; sayfa da kapandı
+      await p.route('**/rest/v1/lesson_steps*', (r) => (r.request().method() === 'POST' ? r.abort() : r.continue()))
+      await bolum.getByRole('button', { name: 'Kaldığı yerden sürdür' }).click()
+      await p.getByText(/Aktarma yarıda kaldı/).waitFor({ timeout: 30000 })
+      await p.unroute('**/rest/v1/lesson_steps*')
+      await p.reload()
+      await bolum.getByRole('button', { name: 'Kaldığı yerden sürdür' }).click({ timeout: 20000 })
+      denetle('sayfa yenilendikten sonra tamamlanır', await gorunur(p.getByText(/1 hafta getirildi/), 30000))
+      await p.screenshot({ path: join(CIKTI, '48-bitti.png') })
+
+      const h = await say(hedef)
+      const yeni = h.l.find((x) => x.ad === '6. hafta: Yeni')
+      const eski = h.l.find((x) => x.id === s.akis.id)
+      const adet = (l, t) => l.lesson_steps.filter((x) => x.tur === t).length
+      denetle('sayılar kaynakla aynı, kopya kayıt yok', h.l.length === 2 && h.p.length === 1 && h.gorsel === 9 && h.pdf === 1 && h.q.length === 6 + 4 && yeni?.lesson_steps.length === 11 && adet(yeni, 'slayt') === 9 && adet(yeni, 'soru') === 1, `akış ${h.l.length}, sunum ${h.p.length}, görsel ${h.gorsel}, pdf ${h.pdf}, soru ${h.q.length}, adım ${yeni?.lesson_steps.length}`)
+      denetle('adımlar hedefin kendi kayıtlarını gösterir', yeni.lesson_steps.every((x) => (!x.presentation_id || x.presentation_id === h.p[0].id) && (!x.question_id || h.q.some((q) => q.id === x.question_id))) && yeni.lesson_steps.some((x) => x.ayar.not === 'Hoca notu'))
+      denetle('eski akış arşiv ekiyle sonda, adımları duruyor', eski.ad === '6. hafta: Eski (Arşiv)' && eski.sira > yeni.sira && eski.lesson_steps.length === 3)
+      denetle('geçmiş oturumun akış bağı bozulmaz', (await oturumOku(s.id)).lesson_id === s.akis.id)
+      denetle('kaynak içerik değişmez', JSON.stringify(await say(kaynak)) === kaynakOnce)
+
+      // Telefonda kopyalanan görsel açılır
+      const adim = tamam(await hoca.from('lesson_steps').select('id').eq('lesson_id', yeni.id).eq('sayfa_no', 2).single()).id
+      await yaz(s.id, { lesson_id: yeni.id, aktif_adim: adim })
+      const tel = await telefonKatil(await kodAl(s.id), '902')
+      const resim = tel.locator('img[alt^="Slayt"]')
+      const acildi = await gorunur(resim, 20000)
+      denetle('kopyalanan görsel telefonda açılır', acildi && (await resim.first().evaluate((x) => x.complete && x.naturalWidth > 100)))
+      await tel.screenshot({ path: join(CIKTI, '48-telefon.png') })
+      const perde = await sayfaAc(1366, 768, { girisli: true })
+      await perde.goto(`${BASE}#/sahne/${s.id}`)
+      await bekle(5000)
+      denetle('kopyalanan PDF perdede çizilir', await perde.locator('canvas').first().evaluate((c) => c.width > 300).catch(() => false))
+      await perde.screenshot({ path: join(CIKTI, '48-perde.png') })
+
+      // Yanına ekle: dosya ve soru yinelenmez, akışın adına (yeni) gelir
+      await bolum.getByRole('button', { name: 'Hafta seç' }).click()
+      await secenek.locator(`option[value="${kaynak}"]`).waitFor({ state: 'attached', timeout: 15000 })
+      await secenek.selectOption(kaynak)
+      await bolum.getByRole('checkbox').first().check({ timeout: 15000 })
+      await bolum.getByRole('radio', { name: 'Yanına ekle' }).click()
+      await bolum.getByRole('button', { name: '1 haftayı getir' }).click()
+      await bekle(1000)
+      await p.waitForFunction(() => !document.querySelector('[data-denetim="hafta-getir"] [role="status"]'), null, { timeout: 30000 })
+      const son = await say(hedef)
+      denetle('yanına ekle: "(yeni)" adıyla ikinci akış, sunum ve sorular yinelenmez', son.l.some((x) => x.ad === '6. hafta: Yeni (yeni)' && x.lesson_steps.length === 11) && son.p.length === 1 && son.q.length === 10 && son.gorsel === 9)
+    } finally {
+      // temizle() yalnız kayıtları siler; denemenin dosyaları burada kalkar
+      for (const icerik of [kaynak, hedef]) await dosyalariSil(icerik)
+    }
   },
 
   async 9() {

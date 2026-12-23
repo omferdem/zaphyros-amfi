@@ -256,14 +256,20 @@ export async function akisSirala(akisId: string, idler: string[]): Promise<void>
 // Soru bankası (ders içeriğine bağlı)
 
 export async function sorulariGetir(icerikId: string): Promise<Soru[]> {
-  const { data, error } = await supabase
-    .from('questions')
-    .select(SORU_ALANLARI)
-    .eq('subject_id', icerikId)
-    .order('olusturuldu')
-    .order('id')
-  if (error) throw error
-  return data as Soru[]
+  const hepsi: Soru[] = []
+  // Sunucu bir istekte en çok 1000 satır verir; hafta getirilen içeriklerde soru sayısı bunu geçer
+  for (;;) {
+    const { data, error } = await supabase
+      .from('questions')
+      .select(SORU_ALANLARI)
+      .eq('subject_id', icerikId)
+      .order('olusturuldu')
+      .order('id')
+      .range(hepsi.length, hepsi.length + 999)
+    if (error) throw error
+    hepsi.push(...(data as Soru[]))
+    if (data.length < 1000) return hepsi
+  }
 }
 
 export async function sorulariGetirIdIle(idler: string[]): Promise<Soru[]> {

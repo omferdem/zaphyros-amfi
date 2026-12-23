@@ -8,6 +8,7 @@ import { sunumYazisiz } from '../lib/slaytYolu'
 import { adimlarEkle, adimlariGetir, akislariGetir, akisGetir, akisSirala, sorulariAkisaYerlestir, sorulariGetir, sunumYukle, sunumlariGetir } from '../lib/akis'
 import { adimSirasi, konumuCoz } from '../lib/paket'
 import SoruPaketiEkle from '../bilesenler/SoruPaketiEkle'
+import DurakEkle from '../bilesenler/DurakEkle'
 import SunumSurukle from '../bilesenler/SunumSurukle'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { SlaytCizimi, usePdfBelgeleri } from '../bilesenler/Slayt'
@@ -461,6 +462,8 @@ export default function AkisDuzenle() {
 
       {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
 
+      <DurakEkle akis={akis} adimlar={adimlar} sunumlar={sunumHaritasi} sorular={sorular} yenile={yukle} />
+
       {/* Adım ekleme alanı uzun olduğu için akış doluyken kapalı durur; akışın kendisi (adım listesi) önce görünsün */}
       <details className="group" open={eklemeAcik} onToggle={(e) => setEklemeAcik(e.currentTarget.open)}>
       <summary className="ikincil-buton cursor-pointer list-none inline-block select-none mb-3">+ Adım ekle (slayt, etkinlik, soru paketi)</summary>
@@ -807,7 +810,7 @@ export default function AkisDuzenle() {
                     <>
                       <p className="text-sm font-semibold truncate">{soruHaritasi.get(a.question_id ?? '')?.soru ?? 'Soru'}</p>
                       <p className="text-xs text-slate-400 flex flex-wrap items-center gap-2 min-w-0" onMouseDown={(e) => e.stopPropagation()}>
-                        Bilgi yarışması ·
+                        {a.ayar.durak ? 'Durak: bilgi sorusu' : 'Bilgi yarışması'} ·
                         <select
                           aria-label="Cevap süresi"
                           className="giris-kutusu !w-auto !py-0.5 !px-1.5 text-xs"
@@ -826,6 +829,7 @@ export default function AkisDuzenle() {
                     <>
                       <p className="text-sm font-semibold truncate">{a.ayar.soru}</p>
                       <p className="text-xs text-slate-400 truncate">
+                        {a.ayar.durak && 'Durak · '}
                         {a.tur === 'fikir'
                           ? a.ayar.mod === 'acik'
                             ? `Açık uçlu soru · ${a.ayar.sure_sn ? `${a.ayar.sure_sn} sn · ` : ''}sen yansıtınca perdede kartlar`

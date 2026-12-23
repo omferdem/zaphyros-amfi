@@ -121,6 +121,8 @@ export interface AdimAyari {
   secenekler?: { ad: string; gorsel?: string }[]
   /** Metin kartı: adresi olmayan video adımı; metin baslik alanında durur */
   kart?: boolean
+  /** Slayt arasına konan tek soruluk durak (soru, kelime bulutu, oylama) */
+  durak?: boolean
   /** Hocanın bu adım için notu (yalnızca düzenleme ekranında görünür) */
   not?: string
 }

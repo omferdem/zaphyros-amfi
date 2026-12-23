@@ -7,6 +7,7 @@ import { onerileriGetir } from '../lib/oyunKullanimi'
 import type { OyunOnerisi } from '../lib/oyunOnerisi'
 import { paketleriGrupla } from '../lib/paket'
 import { dengeliSec, elleSecilenler, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
+import { useDurakSorulari } from '../lib/useDurakSorulari'
 import SoruSecici from './SoruSecici'
 import { HIZLAR, HIZ_OYUNLARI, ZORLUKLAR, ZORLUK_ACIKLAMASI, ZORLUK_OYUNLARI, onerilenHiz, type Hiz, type Zorluk } from '../lib/zorluk'
 import type { Soru } from '../lib/tipler'
@@ -140,6 +141,7 @@ export function OyunSihirbazi({
   const [zombiBeceri, setZombiBeceri] = useState(true)
   // null: soru sayısı kadar paketlerden otomatik çekilir; küme: yalnızca elle işaretlenen sorular
   const [secim, setSecim] = useState<Set<string> | null>(null)
+  const durakta = useDurakSorulari(icerikId, oturumId)
 
   useEffect(() => {
     sorulariGetir(icerikId)
@@ -406,7 +408,7 @@ export function OyunSihirbazi({
               )
             })}
           </ul>
-          {seciliPaketler.length > 0 && <SoruSecici gruplar={seciliPaketler} secim={secim} degistir={setSecim} />}
+          {seciliPaketler.length > 0 && <SoruSecici gruplar={seciliPaketler} secim={secim} degistir={setSecim} durakta={durakta} />}
         </div>
 
         <div className="space-y-1.5">

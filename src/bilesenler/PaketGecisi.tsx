@@ -4,6 +4,7 @@ import { sorulariGetir, sorulariGetirIdIle } from '../lib/akis'
 import { paketleriGrupla } from '../lib/paket'
 import { paketleriSirala } from '../lib/gecis'
 import { dengeliSec, elleSecilenler, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
+import { useDurakSorulari } from '../lib/useDurakSorulari'
 import SoruSecici from './SoruSecici'
 import type { Soru } from '../lib/tipler'
 import {
@@ -98,6 +99,7 @@ export function QuizPaneli({
   const liste = useMemo(() => (sorular ? paketleriSirala(paketleriGrupla(sorular), 'quiz', hafta) : []), [sorular, hafta])
   const secili = liste.find((p) => p.ad === paket)
   const [secim, setSecim] = useState<Set<string> | null>(null)
+  const durakta = useDurakSorulari(icerikId, null)
   const elle = secili && secim ? elleSecilenler([secili], secim) : null
 
   // Açık quiz var mı? (sayfa yenilense de panel kaldığı yerden sürer)
@@ -348,7 +350,7 @@ export function QuizPaneli({
           )}
         </div>
         <p className="text-xs text-slate-400">Seçilen sayı kadar soru paketten karışık çekilir; süre soru başına 1 dakika olarak önerilir, istersen aşağıdan değiştir.</p>
-        {secili && <SoruSecici key={secili.ad} gruplar={[secili]} secim={secim} degistir={setSecim} />}
+        {secili && <SoruSecici key={secili.ad} gruplar={[secili]} secim={secim} degistir={setSecim} durakta={durakta} />}
         {elle && <p className="text-xs text-emerald-300">Elle {elle.length} soru seçtin; soru sayısı bu quiz için kullanılmaz.</p>}
       </div>
       <div className="flex flex-wrap items-end gap-3">

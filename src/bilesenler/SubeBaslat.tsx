@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { dersiBaslat, HaftaDoluHatasi, oturumuSurdur } from '../lib/veri'
 import type { BaslatmaBilgisi } from '../lib/dersBaslatma'
 import { akisDugmeAdi, bosHaftalar, gundenBeri } from '../lib/dersOnerisi'
 import { tarih } from '../lib/bicim'
+import { useAkisNabzi } from '../lib/useAkisNabzi'
 
 export interface BaslatSubesi {
   id: string
@@ -65,6 +66,8 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
   const hafta = !yoklamaAl ? null : secilenHafta === undefined ? oneri.yoklamaHaftasi : secilenHafta
   const bos = bosHaftalar(bilgi.oturumlar, sayi)
   const gorselsiz = useGorselsiz(akis?.id ?? null, ayar)
+  // Açık derste yalnız yeni ders açılırken gösterilir
+  const nabiz = useAkisNabzi(!acik || ayar ? (akis?.id ?? null) : null)
   const birimAdi = birim === 'ders' ? 'dersi' : 'haftası'
 
   const git = (id: string, telefon: boolean) => gezin(telefon ? `/kumanda?s=${id}` : `/sahne/${id}`)
@@ -99,6 +102,15 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
         {ayar ? 'kapat' : 'değiştir'}
       </button>
       {nedenMetni && <span className="text-slate-400">· {nedenMetni}</span>}
+    </p>
+  )
+
+  const nabizSatiri = nabiz && akis && (
+    <p className="text-xs text-amber-200" data-denetim="akis-nabzi">
+      {nabiz} ·{' '}
+      <Link to={`/panel/akis/${akis.id}`} className="underline hover:text-white">
+        Durak ekle
+      </Link>
     </p>
   )
 
@@ -176,6 +188,7 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
           {ayar ? 'Vazgeç' : 'Bunu kapatıp yeni ders başlat'}
         </button>
         {ayarlar}
+        {nabizSatiri}
         {ayar && (
           <button className="ikincil-buton w-full text-left" disabled={mesgul} onClick={() => baslat()}>
             {mesgul ? 'Açılıyor…' : `▶ Yeni ders: ${dersAdi}`}
@@ -193,6 +206,7 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
         <span className="line-clamp-2">{mesgul ? 'Açılıyor…' : unutulan ? `▶ Kapat ve bugünün dersini başlat: ${dersAdi}` : `▶ Derse başla: ${dersAdi}`}</span>
       </button>
       {altSatir}
+      {nabizSatiri}
       {unutulan && (
         <button type="button" className="ikincil-buton !py-1.5 text-xs" onClick={() => gezin(`/sahne/${unutulan.id}`)}>
           O derse dön

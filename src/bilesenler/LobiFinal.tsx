@@ -48,6 +48,7 @@ export function Lobi({
   iptal,
   ayarlar,
   soruAdedi,
+  duraktaSorulan = 0,
   ornekTakimSayisi,
   quizMi = false,
 }: {
@@ -77,6 +78,8 @@ export function Lobi({
   /** Oyuna özgü lobi ayarları (düğmelerin üstünde) */
   ayarlar?: React.ReactNode;
   /** Verilirse soru sayısı lobide değiştirilir; değişirken Başlat beklemededir */
+  /** Seçili sorulardan kaçı durakta da var (yalnız bilgi; çıkarılmaz) */
+  duraktaSorulan?: number;
   soruAdedi?: { havuz: number; mesgul: boolean; sec: (adet: number) => void };
 }) {
   const katman = useSahne("lobi");
@@ -471,6 +474,14 @@ export function Lobi({
                     </button>
                   ))}
                 </div>
+              )}
+              {duraktaSorulan > 0 && (
+                <span
+                  className="text-sm text-amber-200"
+                  data-denetim="lobi-durak"
+                >
+                  {duraktaSorulan} soru durakta kullanıldı
+                </span>
               )}
               {takimli && (
                 <>

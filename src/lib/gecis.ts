@@ -12,6 +12,13 @@ export function kahootAkisiMi(ad: string | null | undefined): boolean {
   return !!ad && ad.startsWith(KAHOOT_ISARETI)
 }
 
+/** Yerine yenisi gelen akışın adına eklenir: geçmiş dersler ona bağlı kalır, yeni derste önerilmez. */
+export const ARSIV_EKI = '(Arşiv)'
+
+export function arsivMi(ad: string | null | undefined): boolean {
+  return !!ad && ad.trimEnd().endsWith(ARSIV_EKI)
+}
+
 /** "3. hafta: ..." gibi bir addan hafta numarasını alır. */
 export function adaGoreHafta(ad: string | null | undefined): number | null {
   const m = /^\s*(\d{1,2})\s*\.\s*hafta/i.exec(ad ?? '')
@@ -25,12 +32,12 @@ export function paketTuru(ad: string): 'quiz' | 'kahoot' {
 
 /**
  * Seçiciye gidecek paket listesi: istenen türdekiler, o anki haftanın paketi başta ("önerilen");
- * paketsiz sorular listelenmez.
+ * paketsiz sorular listelenmez. Haftada birden çok paket varsa eskisinin yerine getirilen (`ek.oncelik`) öne geçer.
  */
 export function paketleriSirala(gruplar: PaketGrubu[], tur: 'kahoot' | 'quiz', hafta: number | null): (PaketGrubu & { onerilen: boolean })[] {
   const uygun = gruplar.filter((g) => g.ad && (tur === 'quiz' ? true : paketTuru(g.ad) === 'kahoot'))
   const liste = uygun.map((g) => ({ ...g, onerilen: hafta !== null && adaGoreHafta(g.ad) === hafta && paketTuru(g.ad) === tur }))
-  const sira = (g: { ad: string; onerilen: boolean }) => (g.onerilen ? 0 : paketTuru(g.ad) === tur ? 1 : 2)
+  const sira = (g: PaketGrubu & { onerilen: boolean }) => (g.onerilen ? (g.sorular.some((s) => s.ek?.oncelik) ? 0 : 1) : paketTuru(g.ad) === tur ? 2 : 3)
   return liste
     .map((g, i) => ({ g, i }))
     .sort((a, b) => sira(a.g) - sira(b.g) || (adaGoreHafta(a.g.ad) ?? 99) - (adaGoreHafta(b.g.ad) ?? 99) || a.i - b.i)

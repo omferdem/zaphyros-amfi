@@ -19,6 +19,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
       'Karekod gösteremiyorsan (projeksiyon yoksa) ⋯ menüsünün Yoklama bölümündeki “Kodla yoklama (yedek)” ile süreli aç; bu kayıtlar listede “⌨ kodla” görünür.',
       'Akışı yukarıdaki listeden seç. Önceki derste yarım kalan akışın başında ↺ durur; seçince kaldığın yerden açılır.',
       'Konu bitince “🎮 Etkinlik”e bas. Üç oyun önerisi çıkar (“Kale ile başla” gibi); birine dokununca haftanın paketiyle lobi açılır; soru sayısını lobide “Kaç soru?” satırından değiştirebilirsin. “🏁 Oyunu bitir” yalnız oyunu, “⏹ Dersi bitir” dersi kapatır. Ayar yapmak için aynı panelden Zapoot, Oyunlar ya da Quiz’i seç. Bitince “↩ Derse dön” kaldığın slayta götürür.',
+      'Uzun anlatımın arasında D tuşuna ya da “🎮 Etkinlik › Hızlı durak”a bas: tek soru sorulur, sonuçtan sonra aynı slayta dönülür. Kumandada da var. Durakları önceden koymak için akışı düzenlerken “+ Durak ekle”yi kullan.',
       '“🧰 Araçlar”da not, tahta, kalem, lazer, puan tablosu ve kumanda karekodu durur. Açık olan araç çubukta renkli görünür, dokununca kapanır.',
       'Telefondan yönetmek için “🧰 Araçlar”daki kumanda karekodunu okut; projeksiyon yoksa yoklamayı “telefondan yönet” seçeneğiyle aç.',
     ],
@@ -45,6 +46,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
     baslik: '⌨️ Kısayollar (sahne)',
     maddeler: [
       '→ / boşluk / PageDown: sonraki adım   ← / PageUp: önceki adım (sunum kumandası da aynı tuşları gönderir)',
+      'D: hızlı durak (haftanın paketinden tek soru, 20 sn; sonra aynı slayta dönülür)',
       'K: kodu gizle/göster   F: tam ekran   P: süreyi duraklat/devam (quiz dahil)',
       'L: lazer işaretçi aç/kapat   S: sade görünüm (yalnız oyun alanı)   ?: bu rehberi aç/kapat   Esc: rehberi kapat',
       'Yazı yazılan bir kutudayken bu tuşlar çalışmaz; oyun lobisinde ve podyumda adım tuşları kapalıdır.',

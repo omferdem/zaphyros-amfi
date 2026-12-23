@@ -16,6 +16,7 @@ import SinifPaneli, { useSinifDurumu } from '../bilesenler/SinifPaneli'
 import TakimPaneli from '../bilesenler/TakimPaneli'
 import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
 import MerdivenPaneli from '../bilesenler/MerdivenPaneli'
+import KumandaDurak from '../bilesenler/KumandaDurak'
 import KumandaBaslat from '../bilesenler/KumandaBaslat'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
 import ZombiPaneli from '../bilesenler/ZombiPaneli'
@@ -315,6 +316,7 @@ export default function Kumanda() {
         </button>
       )}
       {sekme === 'ders' && anahtar && <AtisDugmeleri oturum={oturum} anahtar={anahtar} soruDurumu={durum.adim?.soru_durum ?? null} />}
+      {sekme === 'ders' && anahtar && <KumandaDurak oturum={oturum} anahtar={anahtar} adimTuru={durum.adim?.tur} />}
       {sekme === 'ders' && <LazerYuzeyi oturum={oturum} />}
       {sekme === 'ders' && anahtar && <KumandaNotu oturum={oturum} anahtar={anahtar} />}
       {sekme === 'ders' && <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="kumanda" />}

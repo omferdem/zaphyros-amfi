@@ -6,6 +6,7 @@ import { akisOlustur, akisiCogalt, adimIsaretiniBosalt, akislariGetir, gorseller
 import { tarihSaat } from '../lib/bicim'
 import { icerigiDisaAktar, icerigiIceAktar, paketiOku } from '../lib/icerikAktar'
 import SoruBankasi from './SoruBankasi'
+import HaftaGetir from '../bilesenler/HaftaGetir'
 import SunumSayfalari from '../bilesenler/SunumSayfalari'
 import TopluAkis from '../bilesenler/TopluAkis'
 import UiGorsel from '../bilesenler/UiGorsel'
@@ -183,6 +184,19 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
           yukle()
         }}
       />
+
+      {akislar && (
+        <HaftaGetir
+          hedef={ders.subject_id}
+          akislar={akislar}
+          sunumlar={sunumlar}
+          bitti={(m) => {
+            setBilgi(m)
+            setBankaSurumu((n) => n + 1)
+            void yukle()
+          }}
+        />
+      )}
 
       {akislar === null ? (
         <p className="text-sm text-slate-400">Yükleniyor…</p>

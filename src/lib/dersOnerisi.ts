@@ -1,6 +1,8 @@
 // Şubenin bugünkü dersi için öneri: hangi akış, hangi yoklama haftası (saf fonksiyonlar).
 // Akış numarası ile yoklama haftası ayrı kavramdır: bir akış iki hafta sürebilir, birbirine eşitlenmez.
 
+import { adaGoreHafta, arsivMi } from './gecis'
+
 export interface OneriOturumu {
   basladi: string
   lesson_id: string | null
@@ -63,18 +65,24 @@ export function dersOnerisi(g: OneriGirdisi): DersOnerisi {
   const takvim = g.donemBaslangici && g.birim !== 'ders' ? takvimHaftasi(g.donemBaslangici, g.bugun ?? new Date()) : null
   const yoklamaHaftasi = takvim !== null && bos.includes(takvim) ? takvim : (bos[0] ?? null)
 
-  if (g.akislar.length === 0) return { akisId: null, akisAd: null, yoklamaHaftasi, neden: 'akis-yok' }
+  // Arşivdeki akış yalnız yarım kaldıysa sürdürülür, yeni ders olarak önerilmez
+  const canli = g.akislar.filter((a) => !arsivMi(a.ad))
+  if (canli.length === 0) return { akisId: null, akisAd: null, yoklamaHaftasi, neden: 'akis-yok' }
   // Şubenin katılımlı dersi varsa kimsenin katılmadığı oturum deneme sayılır (hoca evde akışı denemiş olabilir)
   const akisli = g.oturumlar.filter((o) => g.akislar.some((a) => a.id === o.lesson_id)).sort((a, b) => b.basladi.localeCompare(a.basladi))
   const son = akisli.find((o) => o.katilan === undefined || o.katilan > 0) ?? akisli[0]
-  const sec = (i: number, neden: OneriNedeni, ek: Partial<DersOnerisi> = {}): DersOnerisi => ({ akisId: g.akislar[i].id, akisAd: g.akislar[i].ad, yoklamaHaftasi, neden, ...ek })
-  if (!son) return sec(0, 'ilk')
+  const sec = (a: { id: string; ad: string }, neden: OneriNedeni, ek: Partial<DersOnerisi> = {}): DersOnerisi => ({ akisId: a.id, akisAd: a.ad, yoklamaHaftasi, neden, ...ek })
+  if (!son) return sec(canli[0], 'ilk')
 
-  const i = g.akislar.findIndex((a) => a.id === son.lesson_id)
+  const sonAkis = g.akislar.find((a) => a.id === son.lesson_id)!
   const durum = akisDurumu(son)
-  if (durum === 'yarim') return sec(i, 'yarim', { sira: son.sira!, toplam: son.toplam })
-  if (durum === 'baslamadi') return sec(i, 'bastan')
-  if (i + 1 < g.akislar.length) return sec(i + 1, 'siradaki')
+  if (durum === 'yarim') return sec(sonAkis, 'yarim', { sira: son.sira!, toplam: son.toplam })
+  const h = adaGoreHafta(sonAkis.ad)
+  // Arşivlenen akışın yeri, aynı haftanın yeni akışıdır
+  const yerine = arsivMi(sonAkis.ad) ? canli.find((a) => h !== null && adaGoreHafta(a.ad) === h) : sonAkis
+  if (durum === 'baslamadi') return sec(yerine ?? canli[0], 'bastan')
+  const sonraki = yerine ? canli[canli.indexOf(yerine) + 1] : canli.find((a) => h !== null && (adaGoreHafta(a.ad) ?? 0) > h)
+  if (sonraki) return sec(sonraki, 'siradaki')
   return { akisId: null, akisAd: null, yoklamaHaftasi, neden: 'bitti' }
 }
 

@@ -77,3 +77,18 @@ describe('yardımcılar', () => {
     expect(gundenBeri('2026-12-16T12:00:00Z')).toBe("16 Aralık'tan")
   })
 })
+
+describe('arşivlenmiş akış', () => {
+  const akislar = [
+    { id: 'a5', ad: '5. hafta: Ruh' },
+    { id: 'y6', ad: '6. hafta: Bilgi (yeni içerik)' },
+    { id: 'a8', ad: '8. hafta: Değer' },
+    { id: 'e6', ad: '6. hafta: Bilgi (Arşiv)' },
+  ]
+  const oner = (lesson_id: string, sira: number) =>
+    dersOnerisi({ akislar, donemBaslangici: null, yoklamaSayisi: 15, oturumlar: [{ basladi: '2026-12-01T09:00:00Z', lesson_id, hafta_no: 1, sira, toplam: 9 }] })
+  it('yarım kaldıysa sürdürülür', () => expect(oner('e6', 4)).toMatchObject({ akisId: 'e6', neden: 'yarim' }))
+  it('bittiyse yerine gelen haftanın sonrakisi önerilir', () => expect(oner('e6', 9).akisId).toBe('a8'))
+  it('ilerlenmemişse yerine gelen akış önerilir', () => expect(oner('e6', 1).akisId).toBe('y6'))
+  it('son canlı akıştan sonra arşive geçilmez', () => expect(oner('a8', 9).neden).toBe('bitti'))
+})

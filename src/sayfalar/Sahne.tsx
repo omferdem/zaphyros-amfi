@@ -21,6 +21,8 @@ import { roketKuraliYaz } from '../lib/roket'
 import { adimlariGetir, adimlarEkle, akisGetir, akislariGetir, sorulariGetir, sunumlariGetirIdIle } from '../lib/akis'
 import { paketleriGrupla } from '../lib/paket'
 import { quizOlustur } from '../lib/quiz'
+import { DURAK_ISTEGI, DURAK_SURESI, durakAkisiMi, durakHazirla } from '../lib/hizliDurak'
+import { useDurakSorulari } from '../lib/useDurakSorulari'
 import { adaGoreHafta, kahootAkisAdi, kahootAkisiMi } from '../lib/gecis'
 import { kalinanAdim, sonAkisBilgisi } from '../lib/veri'
 import { QuizPaneli } from '../bilesenler/PaketGecisi'
@@ -288,7 +290,10 @@ export default function Sahne() {
       return null
     }
   })
-  const oyunKilitli = !!kahootAkisi && zapootOyunu !== null
+  // Hızlı durak da gizli bir akışta açılır ama oyun değildir: oyun panelleri, podyum ve yarım oyun kaydı onu ilgilendirmez
+  const durakta = durakAkisiMi(kahootAkisi?.ad)
+  const oyunAkisi = durakta ? null : kahootAkisi
+  const oyunKilitli = !!oyunAkisi && zapootOyunu !== null
   // Alt öğrenci şeridi tercihi (oto: sahnenin kendi öğrenci satırı varsa şerit çıkmaz)
   const [seritTercihi, setSeritTercihi] = useState<SeritTercihi>(seritTercihiOku)
   const seritVar = !sade && seritGorunsunMu(zapootOyunu, seritTercihi)
@@ -314,6 +319,7 @@ export default function Sahne() {
     }
   }, [durakladi])
   const duraklatRef = useRef<() => void>(() => {})
+  const durakRef = useRef<() => void>(() => {})
   duraklatRef.current = () => {
     if (!oturum || oturum.bitti || (!oturum.duraklatildi && !oturum.soru_durum)) return
     const dur = !oturum.duraklatildi
@@ -636,8 +642,11 @@ export default function Sahne() {
   )
   // Yoklama ekranında "ileri" (ok tuşu, sunum kumandası) ilk adıma değil, derste kalınan yere götürür
   const yoklamadanGec = useRef<(() => void) | null>(null)
-  const ileri = useCallback(() => (aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira])
-  const geri = useCallback(() => git(adimlar[aktifSira - 1]), [git, adimlar, aktifSira])
+  // Hızlı durakta "ileri" ve "geri" slayta döndürür; önceki durağın sorusuna gidilmez
+  const durakDonRef = useRef<() => Promise<void>>(async () => {})
+  const durakDonus = useCallback(() => void durakDonRef.current(), [])
+  const ileri = useCallback(() => (durakta ? durakDonus() : aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira, durakta, durakDonus])
+  const geri = useCallback(() => (durakta ? durakDonus() : git(adimlar[aktifSira - 1])), [git, adimlar, aktifSira, durakta, durakDonus])
 
   // Klavye ve sunum kumandası (clicker): sağ ok, PageDown, boşluk ileri; sol ok, PageUp geri.
   // Oyun lobisinde ve podyumda adım değişmez: "ileri" oyundan atıp ders akışına geçirmesin.
@@ -652,6 +661,8 @@ export default function Sahne() {
         void (yon === 'ileri' ? ileri() : geri())
       } else if (e.key === 'p' || e.key === 'P') {
         if (!tusKapali) duraklatRef.current()
+      } else if (e.key === 'd' || e.key === 'D') {
+        if (!tusKapali) durakRef.current()
       } else if (e.key === 'k' || e.key === 'K') {
         setKodGoster((g) => !g)
       } else if (e.key === 'f' || e.key === 'F') {
@@ -711,7 +722,7 @@ export default function Sahne() {
   }
 
   const donusAnahtari = `amfi_donus_${oturumId}`
-  function donusKaydi(): { lesson_id: string | null; aktif_adim: string | null; ad: string | null } | null {
+  function donusKaydi(): DonusNotu | null {
     try {
       return JSON.parse(localStorage.getItem(donusAnahtari) ?? 'null') ?? notDonus.current
     } catch {
@@ -836,6 +847,7 @@ export default function Sahne() {
 
   // Lobide soru sayısı: turun soruları yeniden yazılır. Kimse cevap vermemiştir, oyun ▶ Başlat ile açılır
   const [adetMesgul, setAdetMesgul] = useState(false)
+  const duraktaKullanilan = useDurakSorulari(icerikId, oturumId, !!lobi)
   async function lobiAdedi(adet: number) {
     const secim = lobi?.secim
     if (!secim || adetMesgul || adet === secim.sorular.length) return
@@ -900,7 +912,7 @@ export default function Sahne() {
   /** Çıkılan oyun yarımsa geri dönülebilsin diye hazırlanır; değilse null. */
   async function yarimHazirla(): Promise<YarimOyun | null> {
     const o = oturum
-    if (!o?.lesson_id || !kahootAkisi) return null
+    if (!o?.lesson_id || !oyunAkisi) return null
     const sonucta = o.soru_durum === 'sonuc'
     if (!yarimMi({ tur: aktifTur, adim: o.aktif_adim, sira: aktifSira, toplam: adimlar.length, sonucta, finalGoruldu: finalAcik || finaliGorulen.current === aktifTur })) return null
     const [tur, takim] = await Promise.all([
@@ -1018,6 +1030,63 @@ export default function Sahne() {
     }
   }
 
+  // Hızlı durak: haftanın paketinden slayta en yakın tek soru, ${DURAK_SURESI} saniye; sonuçtan sonra aynı slayta dönülür
+  const durakMesgul = useRef(false)
+  const durakOncesi = useRef<Adim[] | null>(null)
+  async function hizliDurak() {
+    if (!oturum || !icerikId || durakMesgul.current || durakta || lobi || finalAcik || quizAcik || quizLobi) return
+    if (!slaytGorunumu || !aktif) return toastGoster('Hızlı durak slayt açıkken çalışır', 'hata')
+    durakMesgul.current = true
+    try {
+      const slayt = sunumlar.get(aktif.presentation_id ?? '')?.metinler[(aktif.sayfa_no ?? 1) - 1] ?? ''
+      const d = await durakHazirla({ oturumId, icerikId, hafta: haftaNo, slayt, akistakiler: adimlar.flatMap((a) => (a.question_id ? [a.question_id] : [])) })
+      if (!d) return toastGoster(haftaNo ? `${haftaNo}. haftanın paketinde sorulmamış soru yok` : 'Bu akışın haftası belli değil, soru seçilemedi', 'hata')
+      const donus: DonusNotu = { lesson_id: oturum.lesson_id ?? null, aktif_adim: aktif.id, ad: akislar.find((a) => a.id === oturum.lesson_id)?.ad ?? null, sure_ezme: oturum.sure_ezme ?? null }
+      notDonus.current = donus
+      try {
+        localStorage.setItem(donusAnahtari, JSON.stringify(donus))
+      } catch {
+        /* önemsiz: nota da yazılır */
+      }
+      void sahneNotuYaz(oturumId, { donus })
+      const degisiklik = { lesson_id: d.akis.id, aktif_adim: d.adim.id, sure_ezme: d.sureSn === DURAK_SURESI ? null : DURAK_SURESI }
+      const { error } = await supabase.from('sessions').update(degisiklik).eq('id', oturumId)
+      if (error) throw error
+      tekAc(null)
+      durakOncesi.current = adimlar
+      setZapootAkisi(d.akis)
+      setAdimlar([d.adim])
+      setOturum((o) => (o ? { ...o, ...degisiklik, soru_durum: 'acik' } : o))
+    } catch {
+      toastGoster('Durak açılamadı. Bağlantını kontrol edip tekrar dene', 'hata')
+    } finally {
+      durakMesgul.current = false
+    }
+  }
+  durakRef.current = () => void hizliDurak()
+
+  durakDonRef.current = async () => {
+    if (!oturum || durakMesgul.current) return
+    durakMesgul.current = true
+    try {
+      const kayit = donusKaydi()
+      const degisiklik = { lesson_id: kayit?.lesson_id ?? null, aktif_adim: kayit?.aktif_adim ?? null, sure_ezme: kayit?.sure_ezme ?? null }
+      const { error } = kayit?.lesson_id ? await supabase.from('sessions').update(degisiklik).eq('id', oturumId) : { error: true }
+      // Kayıt yoksa ya da slayt bu arada silindiyse genel dönüş yolu en yakın adımı bulur
+      if (error) {
+        await supabase.from('sessions').update({ sure_ezme: degisiklik.sure_ezme }).eq('id', oturumId)
+        return await dersedon({ sakla: false })
+      }
+      setZapootAkisi(null)
+      if (durakOncesi.current) setAdimlar(durakOncesi.current)
+      setOturum((o) => (o ? { ...o, ...degisiklik, soru_durum: null } : o))
+      durakOncesi.current = null
+      localStorage.removeItem(donusAnahtari)
+    } finally {
+      durakMesgul.current = false
+    }
+  }
+
   istekIsleyici.current = async (i) => {
     if (!oturum || i.t === sonIstek.current) return
     sonIstek.current = i.t
@@ -1025,8 +1094,16 @@ export default function Sahne() {
     try {
       if (i.tur === 'derse_don') {
         setLobi(null)
-        if (kahootAkisi || oturum.aktif_tur) await dersedon()
+        if (durakta) await durakDonRef.current()
+        else if (kahootAkisi || oturum.aktif_tur) await dersedon()
         return
+      }
+      if (i.tur === 'kahoot' && i.paket === DURAK_ISTEGI) return void (await hizliDurak())
+      // Durak sürerken kumandadan oyun açılırsa 20 saniyelik süre oyuna taşınmaz; dönüş noktası slayt olarak kalır
+      if (durakta) {
+        const sure = donusKaydi()?.sure_ezme ?? null
+        await supabase.from('sessions').update({ sure_ezme: sure }).eq('id', oturumId)
+        setOturum((o) => (o ? { ...o, sure_ezme: sure } : o))
       }
       if (i.tur === 'quiz_bitir') {
         setQuizBitirSinyali((n) => n + 1)
@@ -1215,11 +1292,13 @@ export default function Sahne() {
       geri={() => void geri()}
       ileri={() => void ileri()}
       kahootAkisi={kahootAkisi}
+      durakta={durakta}
+      hizliDurak={slaytGorunumu ? durakRef.current : null}
       oyun={zapootOyunu}
       yarim={yarim}
       oyunaDon={() => void oyunaDon()}
       finalAc={() => setFinalAcik(true)}
-      dersedon={() => void dersedon()}
+      dersedon={durakta ? durakDonus : () => void dersedon()}
       durakladi={durakladi}
       duraklat={duraklatDegistir}
       nabiz={nabiz}
@@ -1286,8 +1365,9 @@ export default function Sahne() {
           cevrimici={provaMi ? Math.max(cevrimici, gelenler.length) : cevrimici}
           nabizBildir={setNabiz}
           otoGec={otoGec}
-          ileri={aktifSira < adimlar.length - 1 ? ileri : undefined}
-          otoIleri={otoIleri && !!kahootAkisi && !lobi && !finalAcik && ustKatman < KATMAN.menu && (cevrimici > 0 || gelenler.length > 0) && aktifSira < adimlar.length - 1 ? ileri : undefined}
+          ileri={durakta || aktifSira < adimlar.length - 1 ? ileri : undefined}
+          durak={durakta ? { don: durakDonus, geriSay: ustKatman < KATMAN.menu } : undefined}
+          otoIleri={otoIleri && !!oyunAkisi && !lobi && !finalAcik && ustKatman < KATMAN.menu && (cevrimici > 0 || gelenler.length > 0) && aktifSira < adimlar.length - 1 ? ileri : undefined}
           oyunKilitli={oyunKilitli && zapootOyunu ? { ad: OYUNLAR[zapootOyunu].ad, emoji: OYUNLAR[zapootOyunu].emoji, oyun: zapootOyunu, adlar: gelenler.map((g) => g.ad).filter(Boolean), zombiBeceri: !zombiBeceriKapali, ileri: aktifSira < adimlar.length - 1 ? ileri : undefined, geri: aktifSira > 0 ? geri : undefined, final: otoFinal } : undefined}
         />
       ) : aktif && (aktif.tur === 'fikir' || aktif.tur === 'oylama' || aktif.tur === 'video') ? (
@@ -1355,9 +1435,9 @@ export default function Sahne() {
         />
       )}
       {/* Sahnesi olmayan takım yarışmasında takım toplamları ve üyeler sağdaki panelde görünür */}
-      {!sade && kahootAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} soruAcik={oturum.soru_durum === 'acik'} />}
+      {!sade && oyunAkisi && zapootOyunu === null && turTakimli && !lobi && !finalAcik && <EnerjiPaneli oturum={oturum.id} soruAcik={oturum.soru_durum === 'acik'} />}
       {/* Her yarışmada (sahneli ya da sahnesiz, takımlı ya da bireysel) öğrencilerin tamamı alttaki kadro şeridindedir */}
-      {kahootAkisi && zapootOyunu === null && seritVar && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
+      {oyunAkisi && zapootOyunu === null && seritVar && !lobi && !finalAcik && <SahneKadro oturum={oturum.id} />}
       <Cizim oturum={oturum.id} anahtar={oturum.aktif_adim ?? 'yok'} mod={cizimModu} kapat={() => setCizimModu('kapali')} bitti={!!oturum.bitti} ac={() => setCizimModu('lazer')} modDegistir={setCizimModu} kodDegistir={() => setKodGoster((g) => !g)} />
       {notAcik && <PerdeNotu key={oturum.id} dersId={oturum.course_id} baglam={`${new Date().toLocaleString('tr-TR')} · ${oturum.courses.ad}${oturum.baslik ? ` · ${oturum.baslik}` : ''}`} kapat={() => setNotAcik(false)} />}
       <TepkiKatmani oturum={oturum.id} etkin={tepkiAcik && !quizAcik && !lobi && !finalAcik} beklet={aktif?.tur === 'soru' && oturum.soru_durum === 'acik'} ayar={tepkiAyarla} />
@@ -1398,6 +1478,7 @@ export default function Sahne() {
           adres={kisaAdres()}
           girisAdresi={kod ? girisAdresi(kod) : undefined}
           etkinlikMi={etkinlikMi}
+          duraktaSorulan={lobi.secim ? lobi.secim.sorular.filter((s) => duraktaKullanilan.has(s.id)).length : 0}
           soruAdedi={lobi.secim ? { havuz: lobi.secim.havuz.length, mesgul: adetMesgul, sec: (n) => void lobiAdedi(n) } : undefined}
           basla={lobidenBasla}
           iptal={() => void dersedon().then(() => setLobi(null))}
@@ -1446,7 +1527,7 @@ export default function Sahne() {
       {quizAcik && icerikId && <QuizPaneli etkinlik={etkinlikMi} dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
       <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="perde" />
-      <TakimPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} oyun={zapootOyunu} kaydir={!!kahootAkisi && zapootOyunu === null} />
+      <TakimPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} oyun={zapootOyunu} kaydir={!!oyunAkisi && zapootOyunu === null} />
       <HocaYarisiPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />
       <MerdivenPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />
       <ZombiPaneli oturum={oturum.id} anahtar={null} mod="perde" />
@@ -1935,6 +2016,7 @@ function SoruSahnesi({
   nabizBildir,
   otoGec = false,
   otoIleri,
+  durak,
   ileri,
   durakladi,
   duraklat,
@@ -1953,6 +2035,8 @@ function SoruSahnesi({
   otoGec?: boolean
   /** Verilirse (Zapoot ve oyunlar) sonuç birkaç saniye göründükten sonra bu çağrılır ve sonraki soruya geçilir */
   otoIleri?: () => void
+  /** Hızlı durak: sonuçtan sonra slayta dönülür; `geriSay` kapalıyken (pencere açık) sayaç durur */
+  durak?: { don: () => void; geriSay: boolean }
   /** Zapoot'ta perde oyunu seçiliyse: soru ekranı yerine yalnızca kontrol çubuğu çizilir (sorular telefonlardadır) */
   oyunKilitli?: { ad: string; emoji: string; oyun: OyunAnahtari; adlar: string[]; ileri?: () => void; geri?: () => void; final?: () => void; zombiBeceri?: boolean }
 }) {
@@ -1974,11 +2058,12 @@ function SoruSahnesi({
   const kapatildi = useRef<string | null>(null)
   const sonuc = soruDurum === 'sonuc'
   // İlk 5 her soruda değil, her 3 soruda bir (son soruda finalin podyumu vardır)
-  const araTablo = !!durum && durum.sira % 3 === 0 && durum.sira < durum.toplam
+  const araTablo = !durak && !!durum && durum.sira % 3 === 0 && durum.sira < durum.toplam
   const puanlar = usePuanlar(oturumId, sonuc && araTablo, 5)
   const [otoDurdu, setOtoDurdu] = useState(false)
   // Beceri aşaması olan oyunlarda nişan (8 sn) ve otomatik atış bitmeden sonraki soruya geçilmez
-  const otoSure = beceriOyunuMu(oyunKilitli?.oyun) || (oyunKilitli?.oyun === 'zombi' && oyunKilitli.zombiBeceri) ? 16 : oyunKilitli ? 10 : araTablo ? 10 : 6
+  const otoSure = beceriOyunuMu(oyunKilitli?.oyun) || (oyunKilitli?.oyun === 'zombi' && oyunKilitli.zombiBeceri) ? 16 : oyunKilitli ? 10 : durak ? 12 : araTablo ? 10 : 6
+  const otoGecis = durak ? (durak.geriSay ? durak.don : undefined) : otoIleri
   const [otoKalan, setOtoKalan] = useState<number | null>(null)
 
   // Soru bilgisi (şıkların karışık sırası sunucudan gelir) ve sonuç. Adım değişikliği veritabanına
@@ -2083,7 +2168,7 @@ function SoruSahnesi({
 
   // Sonuç birkaç saniye göründükten sonra sonraki soruya kendiliğinden geç (hoca "Dur" diyebilir)
   useEffect(() => {
-    if (!otoIleri || !sonuc || otoDurdu || durakladi || !durum) {
+    if (!otoGecis || !sonuc || otoDurdu || durakladi || !durum) {
       setOtoKalan(null)
       return
     }
@@ -2094,11 +2179,11 @@ function SoruSahnesi({
       if (k <= 0) {
         clearInterval(t)
         setOtoKalan(null)
-        otoIleri()
+        otoGecis()
       } else setOtoKalan(k)
     }, 250)
     return () => clearInterval(t)
-  }, [otoIleri, sonuc, otoDurdu, durakladi, otoSure, !!durum])
+  }, [otoGecis, sonuc, otoDurdu, durakladi, otoSure, !!durum])
 
   // Yorumcu bandı: oyunlarda sonuç açılınca sınıfın doğru oranına göre tek satırlık yorum
   const sinifOranlari = useRef<number[]>([])
@@ -2239,7 +2324,7 @@ function SoruSahnesi({
       {durum?.final_turu && !sonuc && <FinalTuruDuyurusu />}
       <header className="flex items-center gap-4">
         <p className="text-sm font-mono uppercase tracking-widest text-fuchsia-300">
-          🎯 Soru {durum ? `${durum.sira} / ${durum.toplam}` : ''}
+          {durak ? '⏱ Hızlı durak' : `🎯 Soru ${durum ? `${durum.sira} / ${durum.toplam}` : ''}`}
         </p>
       </header>
 
@@ -2249,7 +2334,7 @@ function SoruSahnesi({
         </SiganMetin>
         {!sonuc && kalan !== null && (
           <div className={`flex flex-col items-center gap-1 ${Math.ceil(kalan / 1000) <= 5 ? 'acil-halka' : ''}`}>
-            {durum?.sure_ezme && (
+            {!durak && durum?.sure_ezme && (
               <span data-denetim="sure-rozeti" className="rounded-full bg-fuchsia-600/80 px-2 py-0.5 text-xs font-bold whitespace-nowrap">
                 Süre: {durum.sure_ezme} sn (hoca ayarı)
               </span>
@@ -2309,12 +2394,12 @@ function SoruSahnesi({
         )}
         {otoKalan !== null && (
           <button className="ikincil-buton" onClick={() => setOtoDurdu(true)} title="Kendiliğinden geçişi bu soruda durdur">
-            ⏩ Sonraki soru {otoKalan} sn · ⏸ Durdur
+            {durak ? '↩ Slayta dönüş' : '⏩ Sonraki soru'} {otoKalan} sn · ⏸ Durdur
           </button>
         )}
         {sonuc && ileri && (
           <button className="parlak-buton rounded-xl px-5 py-2.5 font-bold" onClick={ileri}>
-            {durum && durum.sira < durum.toplam ? 'Sonraki soru ▶' : 'Sonraki adım ▶'}
+            {durak ? '↩ Slayta dön' : durum && durum.sira < durum.toplam ? 'Sonraki soru ▶' : 'Sonraki adım ▶'}
           </button>
         )}
       </footer>

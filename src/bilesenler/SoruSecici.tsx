@@ -5,7 +5,7 @@ import type { PaketGrubu } from '../lib/paket'
  * Soruları bankadan tek tek seçtirir. `secim` null ise elle seçim kapalıdır (soru sayısı kadar paketten otomatik çekilir);
  * küme verilirse yalnızca işaretlenen sorular kullanılır.
  */
-export default function SoruSecici({ gruplar, secim, degistir }: { gruplar: PaketGrubu[]; secim: Set<string> | null; degistir: (s: Set<string> | null) => void }) {
+export default function SoruSecici({ gruplar, secim, degistir, durakta }: { gruplar: PaketGrubu[]; secim: Set<string> | null; degistir: (s: Set<string> | null) => void; /** Durakta kullanılmış sorular: işaret konur, seçim değişmez */ durakta?: ReadonlySet<string> }) {
   const [acik, setAcik] = useState(false)
   const [arama, setArama] = useState('')
   const toplam = useMemo(() => gruplar.reduce((a, g) => a + g.sorular.length, 0), [gruplar])
@@ -77,6 +77,11 @@ export default function SoruSecici({ gruplar, secim, degistir }: { gruplar: Pake
                       <span className="text-slate-400 tabular-nums w-5 shrink-0">{i + 1}.</span>
                       <span className="flex-1">
                         {s.soru}
+                        {durakta?.has(s.id) && (
+                          <span className="ml-1.5 rounded-full bg-amber-400/15 px-2 py-0.5 text-amber-200" data-denetim="durak-isareti">
+                            bu soru durakta kullanıldı
+                          </span>
+                        )}
                         <span className="block text-emerald-300/80">✓ {s.dogru}</span>
                       </span>
                     </label>

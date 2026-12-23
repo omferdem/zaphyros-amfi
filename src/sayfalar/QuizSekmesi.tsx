@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Ders, Ogrenci, Soru } from '../lib/tipler'
 import { sorulariGetir } from '../lib/akis'
 import { karistir, paketleriGrupla } from '../lib/paket'
+import { useDurakSorulari } from '../lib/useDurakSorulari'
 import { elleSecilenler } from '../lib/soruSec'
 import SoruSecici from '../bilesenler/SoruSecici'
 import { tarihSaat } from '../lib/bicim'
@@ -266,6 +267,7 @@ function YeniQuiz({
   const [sonuc, setSonuc] = useState(false)
   const [mesgul, setMesgul] = useState(false)
   const [secim, setSecim] = useState<Set<string> | null>(null)
+  const durakta = useDurakSorulari(ders.subject_id, null)
 
   const havuz = paket === '__hepsi' ? sorular : (gruplar.find((g) => (g.ad || '__paketsiz') === paket)?.sorular ?? [])
   const istenen = Math.max(1, Math.min(100, Math.floor(Number(sayi) || 0)))
@@ -328,7 +330,7 @@ function YeniQuiz({
               </label>
             </div>
           </div>
-          <SoruSecici gruplar={secilecekGruplar} secim={secim} degistir={setSecim} />
+          <SoruSecici gruplar={secilecekGruplar} secim={secim} degistir={setSecim} durakta={durakta} />
           {elle && <p className="text-xs text-emerald-300">Elle {elle.length} soru seçtin; soru sayısı alanı ve rastgele seçim kullanılmaz, sorular bankadaki sırasıyla gelir.</p>}
           <div className="flex flex-col gap-2 text-sm text-slate-300">
             <label className="flex items-center gap-2 cursor-pointer">

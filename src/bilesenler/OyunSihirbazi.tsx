@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { sorulariGetir } from '../lib/akis'
 import { grupSayilari } from '../lib/oyunAc'
 import { paketleriSirala } from '../lib/gecis'
-import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
+import { OYUNLAR, OYUN_BASLIKLARI, type OyunAnahtari } from '../lib/oyun'
+import { onerileriGetir } from '../lib/oyunKullanimi'
+import type { OyunOnerisi } from '../lib/oyunOnerisi'
 import { paketleriGrupla } from '../lib/paket'
 import { dengeliSec, elleSecilenler, havuzSirasinaDiz, sonSorulanlar, turuKaydet } from '../lib/soruSec'
 import SoruSecici from './SoruSecici'
@@ -53,6 +55,7 @@ const OYUN_LISTESI: { anahtar: OyunAnahtari; etiket: Etiket }[] = [
   { anahtar: 'kale', etiket: 'takim' },
   { anahtar: 'takim', etiket: 'takim' },
 ]
+const ETIKETLER = Object.fromEntries(OYUN_LISTESI.map((o) => [o.anahtar, o.etiket])) as Record<OyunAnahtari, Etiket>
 const ETIKET_METNI: Record<Etiket, string> = {
   bireysel: 'bireysel',
   takim: 'takım',
@@ -65,6 +68,7 @@ const RENKLER = {
   indigo: 'border-indigo-300 bg-indigo-500/25 font-bold',
   emerald: 'border-emerald-300 bg-emerald-500/25 font-bold',
 }
+const kart = (acik: boolean) => `text-left rounded-2xl border p-3 ${acik ? 'border-indigo-300 bg-indigo-500/20' : 'border-white/10 bg-white/5 hover:bg-white/10'}`
 const dugme = (acik: boolean, renk: keyof typeof RENKLER = 'indigo') =>
   `rounded-full border px-3 py-1.5 text-sm ${acik ? RENKLER[renk] : 'border-white/10 bg-white/5 hover:bg-white/10'}`
 
@@ -98,6 +102,28 @@ export function OyunSihirbazi({
   const [takimli, setTakimli] = useState(false)
   const [grup, setGrup] = useState(3)
   const [oyun, setOyun] = useState<OyunAnahtari>(baslangicOyun ?? 'zombi')
+  // Üstteki üç öneri; hoca kendisi seçmediyse son oynattığı oyun seçili gelir
+  const [oneriler, setOneriler] = useState<OyunOnerisi[]>([])
+  const oyunSecildi = useRef(!!baslangicOyun)
+  useEffect(() => {
+    if (tur !== 'oyun') return
+    let iptal = false
+    void onerileriGetir().then((o) => {
+      if (iptal) return
+      setOneriler(o)
+      if (!oyunSecildi.current && o[0]) {
+        setOyun(o[0].oyun)
+        if (o[0].grup) setGrup(o[0].grup)
+      }
+    })
+    return () => {
+      iptal = true
+    }
+  }, [tur])
+  const oyunSec = (o: OyunAnahtari) => {
+    oyunSecildi.current = true
+    setOyun(o)
+  }
   const [oyunTakimi, setOyunTakimi] = useState(false)
   const [zorluk, setZorluk] = useState<Zorluk>('orta')
   const [hiz, setHiz] = useState<Hiz | null>(null)
@@ -211,20 +237,47 @@ export function OyunSihirbazi({
         ) : (
           <div className="space-y-1.5">
             <h3 className="text-xs font-bold text-slate-300">1. Oyun seç</h3>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {OYUN_LISTESI.map((o) => (
-                <button
-                  key={o.anahtar}
-                  onClick={() => setOyun(o.anahtar)}
-                  className={`text-left rounded-2xl border p-3 ${oyun === o.anahtar ? 'border-indigo-300 bg-indigo-500/20' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
-                >
-                  <OyunKapagi oyun={o.anahtar} boyut={56} className="float-left mr-3 mb-1" />
-                  <b className="text-sm">{OYUNLAR[o.anahtar].ad}</b>
-                  <span className="ml-2 text-[11px] rounded-full bg-white/10 px-2 py-0.5 text-slate-300">{ETIKET_METNI[o.etiket]}</span>
-                  <span className="block text-xs text-slate-400 mt-1">{OYUNLAR[o.anahtar].kural}</span>
-                </button>
-              ))}
-            </div>
+            {oneriler.length > 0 && (
+              <div className="grid gap-2 sm:grid-cols-3" data-denetim="oyun-onerileri">
+                {oneriler.map((o) => (
+                  <button key={o.oyun} onClick={() => {
+                      oyunSec(o.oyun)
+                      if (o.grup) setGrup(o.grup)
+                    }} aria-pressed={oyun === o.oyun} className={kart(oyun === o.oyun)}>
+                    <OyunKapagi oyun={o.oyun} boyut={48} className="float-left mr-3" />
+                    <b className="block text-sm">{OYUNLAR[o.oyun].ad}</b>
+                    <span className="block text-xs text-emerald-300">{o.neden}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {/* Seçilen oyun önerilerde yoksa listesi kapalıyken de hangi oyunun açılacağı görünsün */}
+            {!oneriler.some((o) => o.oyun === oyun) && (
+              <p className="text-sm">
+                Seçili oyun: <b>{OYUNLAR[oyun].ad}</b>
+              </p>
+            )}
+            <p className="text-xs text-slate-400">{OYUNLAR[oyun].kural}</p>
+            <details data-denetim="butun-oyunlar" className="rounded-2xl border border-white/10 p-2">
+              <summary className="cursor-pointer select-none px-1 py-1 text-sm font-bold">Bütün oyunlar ({OYUN_LISTESI.length})</summary>
+              <div className="space-y-3 pt-2">
+                {OYUN_BASLIKLARI.map((b) => (
+                  <div key={b.grup} className="space-y-1.5">
+                    <h4 className="text-xs font-bold text-indigo-200">{b.ad}</h4>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {b.oyunlar.map((a) => (
+                        <button key={a} onClick={() => oyunSec(a)} aria-pressed={oyun === a} className={kart(oyun === a)}>
+                          <OyunKapagi oyun={a} boyut={56} className="float-left mr-3 mb-1" />
+                          <b className="text-sm">{OYUNLAR[a].ad}</b>
+                          <span className="ml-2 text-[11px] rounded-full bg-white/10 px-2 py-0.5 text-slate-300">{ETIKET_METNI[ETIKETLER[a]]}</span>
+                          <span className="block text-xs text-slate-400 mt-1">{OYUNLAR[a].kural}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </details>
             <div className="flex flex-wrap items-start gap-2">
               <div className="flex-1 min-w-52">
                 <NasilAnlatilir key={oyun} oyun={oyun} />

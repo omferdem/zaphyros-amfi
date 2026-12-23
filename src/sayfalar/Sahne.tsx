@@ -10,10 +10,11 @@ import { geridekiVar } from '../lib/geride'
 import { supabase } from '../lib/supabase'
 import type { Adim, Ders, DersDurumu, Oturum, PuanSatiri, Sunum } from '../lib/tipler'
 import { bitirOnayi, oturumGetir, oturumYokla, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
-import { aracCubuguSigdir } from '../lib/aracCubugu'
+import { ilkUygulamaMi, tercihOku, tercihYaz, uygulanacakTercih } from '../lib/dersTercihi'
+import { useOneriYaniti } from '../lib/oyunKullanimi'
 import Konfeti from '../bilesenler/Konfeti'
 import Halka from '../bilesenler/Halka'
-import SureAyari from '../bilesenler/SureAyari'
+import SahneAracCubugu from '../bilesenler/SahneAracCubugu'
 import { SURE_OLAYI, sureEzmeAyarla } from '../lib/sureEzme'
 import { oyunDuraklat, useSayac } from '../lib/duraklatma'
 import { roketKuraliYaz } from '../lib/roket'
@@ -35,16 +36,14 @@ import { adimTusu, yazidaMi } from '../lib/tuslar'
 import { zorlukBekleyenAl, zorlukBekleyenAyarla, zorlukOku, zorlukYaz, hizBekleyenAl, hizBekleyenAyarla, onerilenHiz, type Hiz } from '../lib/zorluk'
 import { GIZLI_KOD_ONEKI, oturumEtkinlikMi } from '../lib/etkinlik'
 import GirisEkrani, { Katilanlar } from '../bilesenler/GirisEkrani'
-import { BuradayimDugmesi } from '../bilesenler/Buradayim'
 import YorumBandi, { yorumYayinla } from '../bilesenler/YorumBandi'
 import { sinifYorumlari } from '../lib/yorum'
 import OyunProvasi from '../bilesenler/OyunProvasi'
 import Rehber from '../bilesenler/Rehber'
 import BaglantiUyarisi from '../bilesenler/BaglantiUyarisi'
 import HocaToast from '../bilesenler/HocaToast'
-import { OK_TUTMA_ADI, type OkTutma, useOkTutma } from '../lib/okSonmesi'
 import { toastGoster } from '../lib/hocaToast'
-import { useMuzikAyari, useSesAyari, useSesDuzeyi, useSoruSesi } from '../lib/ses'
+import { useSoruSesi } from '../lib/ses'
 import { useVarlikSayisi } from '../lib/varlik'
 import { OYUNLAR, type OyunAnahtari, OYUN_OLAYI } from '../lib/oyun'
 import { dersEtiketi, kisaAd, oturumAdi } from '../lib/bicim'
@@ -57,23 +56,19 @@ import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
 import MerdivenPaneli from '../bilesenler/MerdivenPaneli'
 import ZombiPaneli from '../bilesenler/ZombiPaneli'
 import { ArenaPaneli, EjderhaPaneli, HedefPaneli, KalePaneli, KavgaPaneli, KulePaneli, NisanPaneli, OrmanPaneli, RoketPaneli } from '../bilesenler/GrafikOyunlari'
-import DersSayaci from '../bilesenler/DersSayaci'
 import OyunSahnesi from '../bilesenler/OyunSahnesi'
 import OyunOnizleme from '../bilesenler/OyunOnizleme'
 import { AltSerit, AracSeridi, ARAC_YUKSEKLIK, KodSerit } from '../bilesenler/PerdeKabugu'
 import { KATMAN, KATMAN_SINIFI, SERIT_SINIFI, useSahne, useUstKatman } from '../lib/katmanlar'
-import { MOD_METINLERI, kalanYazisi, useYoklamaOzeti } from '../lib/oturumBaglami'
-import YedekYoklama from '../bilesenler/YedekYoklama'
+import { MOD_METINLERI, useYoklamaOzeti } from '../lib/oturumBaglami'
 import { oku, sakla } from '../lib/cihaz'
 import EnerjiPaneli from '../bilesenler/EnerjiPaneli'
-import AkisSeridi from '../bilesenler/AkisSeridi'
 import { bildir, onayla } from '../lib/pencere'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { RozetSeridi } from '../bilesenler/Rozetler'
 import { kisaAdres, kokAdres } from '../lib/adres'
 import SiganMetin from '../bilesenler/SiganMetin'
 import SahneKadro from '../bilesenler/SahneKadro'
-import { useDisTikKapat } from '../lib/disTikKapat'
 import { seritGorunsunMu, seritTercihiOku, seritTercihiYaz, type SeritTercihi } from '../lib/kadroKurali'
 import { DURUM_OLAYI, PERDE_OLAYI, yanitGecerli } from '../lib/oturumYazimi'
 import { tazeleGonder, useTazele, useTazeleKanali } from '../lib/tazele'
@@ -203,10 +198,6 @@ export default function Sahne() {
   const [turBitis, setTurBitis] = useState<number | null>(null)
   const [provaAcik, setProvaAcik] = useState(false)
   const [rehberAcik, setRehberAcik] = useState(false)
-  const [sesAcik, sesAyarla] = useSesAyari()
-  const [muzikAcik, muzikAyarla] = useMuzikAyari()
-  const [okTutma, okTutmaAyarla] = useOkTutma()
-  const [sesDuzeyi, sesDuzeyiAyarla] = useSesDuzeyi()
   const cevrimici = useVarlikSayisi(oturumId, true)
   const [otoGec, setOtoGecDurum] = useState(() => {
     try {
@@ -239,6 +230,21 @@ export default function Sahne() {
       /* önemsiz */
     }
   }
+  // Bu bilgisayarda hatırlanan süre ve ekran görüntüsü ayarı, ders perdede ilk açıldığında bir kez uygulanır
+  const oturumHazir = !!oturum && oturum.id === oturumId && !oturum.bitti
+  useEffect(() => {
+    if (!oturumHazir || !oturum || provaMi || !ilkUygulamaMi(oturumId)) return
+    const u = uygulanacakTercih(tercihOku(), oturum)
+    if (u.ekranGoruntusu === false)
+      void supabase
+        .from('sessions')
+        .update({ ekran_goruntusu: false })
+        .eq('id', oturumId)
+        .then(({ error }) => !error && setOturum((o) => (o ? { ...o, ekran_goruntusu: false } : o)))
+    const sn = u.sure
+    if (sn) void sureEzmeAyarla(oturumId, sn, false).then((tamam) => tamam && setOturum((o) => (o ? { ...o, sure_ezme: sn } : o)))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [oturumHazir, oturumId])
   const [devam, setDevam] = useState<{ akis: string; baslangic: string | null; metin: string } | null>(null)
   // Akış seçilmemişse bu şubede en son kalınan akış önerilir
   const [sonAkis, setSonAkis] = useState<{ akisId: string; ad: string; sira: number; toplam: number } | null>(null)
@@ -283,10 +289,9 @@ export default function Sahne() {
     }
   })
   const oyunKilitli = !!kahootAkisi && zapootOyunu !== null
-  // Alt öğrenci şeridi tercihi (oto: sahnenin kendi öğrenci satırı varsa şerit çıkmaz) ve ⋯ menüsünün kapanma davranışı
+  // Alt öğrenci şeridi tercihi (oto: sahnenin kendi öğrenci satırı varsa şerit çıkmaz)
   const [seritTercihi, setSeritTercihi] = useState<SeritTercihi>(seritTercihiOku)
   const seritVar = !sade && seritGorunsunMu(zapootOyunu, seritTercihi)
-  const [menuOgesi, setMenuOgesi] = useState<HTMLDetailsElement | null>(null)
   // Final açılınca ve kapanınca telefonlara haber verilir (herkese açık Broadcast kanalı, HTTP ile; telefon kendi sonucunu RPC ile çeker)
   const ilkFinal = useRef(true)
   useEffect(() => {
@@ -584,7 +589,7 @@ export default function Sahne() {
 
   // Kumandadan "hemen bak" haberi gelince oturum satırı beklemeden sorulur
   useTazeleKanali(oturumId)
-  useNabiz(oturumId, 'perde', !!oturum && !oturum.bitti)
+  useNabiz(oturumId, 'perde', !!oturum && !oturum.bitti, oturum?.basladi ?? null)
   useTazele('perde', () => window.dispatchEvent(new Event(PERDE_OLAYI)), 0)
   // Soru ya da adım değişince oyun sahneleri kendi verisini hemen yeniler
   useEffect(() => {
@@ -592,7 +597,6 @@ export default function Sahne() {
   }, [oturum?.aktif_adim, oturum?.soru_durum])
 
   const aktifSira = useMemo(() => adimlar.findIndex((a) => a.id === oturum?.aktif_adim), [adimlar, oturum?.aktif_adim])
-  useDisTikKapat(menuOgesi, `${aktifSira}|${zapootOyunu ?? ''}|${lobi ? 1 : 0}|${finalAcik ? 1 : 0}`)
   const aktif = aktifSira >= 0 ? adimlar[aktifSira] : null
   const slaytGorunumu = aktif?.tur === 'slayt'
 
@@ -716,6 +720,9 @@ export default function Sahne() {
   }
   // Önerilen paket: şu an (ya da Zapoottan önce) hangi haftanın akışındaysak onun paketi
   const haftaNo = adaGoreHafta(akislar.find((a) => a.id === oturum?.lesson_id)?.ad ?? donusKaydi()?.ad) ?? oturum?.hafta_no ?? null
+
+  // Telefon kumandası oyun önerilerini perdeden ister (telefonun hoca girişi yoktur)
+  useOneriYaniti(oturumId, icerikId, haftaNo, !!oturum && !oturum.bitti && !provaMi)
 
   /** Seçilen soru paketini canlı Zapoot olarak açar: gizli bir akış (⚡ paket adı) paketin sorularıyla kurulur, dönüş noktası saklanır. */
   // Oyun erken bittiyse (ejderha öldü, herkes zirvede) 9 saniye sonra ortak final açılır
@@ -1145,275 +1152,88 @@ export default function Sahne() {
   const yoklamaSahnesiMi = !(aktif?.tur === 'soru' || aktif?.tur === 'fikir' || aktif?.tur === 'oylama' || aktif?.tur === 'video' || aktif?.tur === 'oyun' || (slaytGorunumu && aktif))
   const etkinlikMi = oturumEtkinlikMi(oturum)
 
+  const ekranGoruntusuAyarla = async (acik: boolean) => {
+    tercihYaz({ ekranGoruntusu: acik })
+    await supabase.from('sessions').update({ ekran_goruntusu: acik }).eq('id', oturumId)
+    setOturum((o) => (o ? { ...o, ekran_goruntusu: acik } : o))
+  }
+
+  /** Sihirbazdan ya da Etkinlik panelindeki öneriden gelen turu lobiyle açar */
+  const turuBaslat = async (i: TurIstegi) => {
+    // Seçilen soru süresi değiştiyse oyun açılmadan önce uygulanır (açık soru yoktur)
+    if ((i.soruSure ?? null) !== (oturum.sure_ezme ?? null) && (await sureEzmeAyarla(oturum.id, i.soruSure ?? null, false))) setOturum((o) => (o ? { ...o, sure_ezme: i.soruSure ?? null } : o))
+    roketKuraliYaz(oturum.id, i.roketKurali ?? 'ilk3')
+    await kahootaGit(i.ad, i.sorular, i.mod, i.grup, i)
+  }
+
   const araclar = (
-    <div ref={aracCubuguSigdir} className="flex w-full min-w-0 flex-nowrap items-center gap-1.5 [&_button]:whitespace-nowrap [&_button]:shrink-0 [&_button]:!py-1 [&_button]:!min-h-10 [&_button]:!min-w-10 [&_summary]:!py-1 [&_summary]:!min-h-10 [&_summary]:!min-w-10 [&_summary]:flex [&_summary]:items-center [&_summary]:justify-center">
-      <span
-        data-denetim="mod"
-        className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide whitespace-nowrap hidden @[900px]:inline ${etkinlikMi ? 'border-fuchsia-300/60 text-fuchsia-200' : 'border-emerald-300/60 text-emerald-200'}`}
-        title={MOD_METINLERI[etkinlikMi ? 'etkinlik' : 'ders'].rozet}
-      >
-        <span className="@[1500px]:hidden">{MOD_METINLERI[etkinlikMi ? 'etkinlik' : 'ders'].kisaRozet}</span>
-        <span className="hidden @[1500px]:inline">{MOD_METINLERI[etkinlikMi ? 'etkinlik' : 'ders'].rozet}</span>
-      </span>
-      {kahootAkisi && (
-        <span className="min-w-0 shrink truncate text-sm font-bold hidden @[640px]:block" data-denetim="oyun-basligi" title={`${oturum.baslik ?? ''} · ${zapootOyunu ? OYUNLAR[zapootOyunu].ad : 'Zapoot'}`}>
-          {zapootOyunu ? OYUNLAR[zapootOyunu].ad : 'Zapoot'}
-          {oturum.baslik ? ` · ${oturum.baslik}` : ''}
-        </span>
-      )}
-      <select
-        hidden={!!kahootAkisi}
-        className={`giris-kutusu !w-auto !py-1 text-sm max-w-52 min-w-0 shrink hidden ${kahootAkisi ? '' : '@[640px]:block'}`}
-        value={aktif ? (oturum.lesson_id ?? '') : ''}
-        onChange={(e) => akisSec(e.target.value)}
-        aria-label="Akış seç"
-        title="Yoklama ekranına dön ya da bir akışa geç"
-      >
-        <option value="">📋 {MOD_METINLERI[etkinlikMi ? 'etkinlik' : 'ders'].anaEkran}</option>
-        {akislar.map((a) => (
-          <option key={a.id} value={a.id}>
-            {a.ad.length > 50 ? `${a.ad.slice(0, 49)}…` : a.ad}
-          </option>
-        ))}
-        {kahootAkisi && <option value={kahootAkisi.id}>{kahootAkisi.ad}</option>}
-      </select>
-      {!oturum.lesson_id && sonAkis && akislar.some((a) => a.id === sonAkis.akisId) && (
-        <button className="parlak-buton rounded-xl px-3 py-1 text-sm font-bold hidden @[1500px]:block whitespace-nowrap" onClick={() => akisSec(sonAkis.akisId)} title="Bu şubede en son kaldığın akış">
-          ↺ Kaldığın yerden devam: {sonAkis.ad.length > 28 ? `${sonAkis.ad.slice(0, 27)}…` : sonAkis.ad} ({sonAkis.sira}/{sonAkis.toplam})
-        </button>
-      )}
-      {devam && devam.akis === oturum.lesson_id && (
-        <span className="rounded-full bg-emerald-500/15 text-emerald-200 text-xs px-3 py-1.5 hidden @[1500px]:flex items-center gap-2 whitespace-nowrap">
-          ↺ {devam.metin}
-          <button
-            className="underline"
-            onClick={() => {
-              if (devam.baslangic) git({ id: devam.baslangic } as Adim)
-              setDevam(null)
-            }}
-          >
-            Baştan başla
-          </button>
-        </span>
-      )}
-      {kahootAkisi || oturum.aktif_tur ? (
-        <>
-        <button className="ikincil-buton" onClick={() => setFinalAcik(true)} title="Oyunu bitir ve final podyumunu göster">
-          🏁 Bitir
-        </button>
-        <button
-          className={`parlak-buton rounded-xl px-4 py-1.5 text-sm font-bold ${aktifSira === adimlar.length - 1 ? 'nabiz' : ''}`}
-          onClick={() => void dersedon()}
-          title="Zapoottan çık, kaldığın slayta dön"
-        >
-          ↩ {etkinlikMi ? 'Oyundan çık' : 'Derse dön'}
-        </button>
-        </>
-      ) : (
-        <>
-          {yarim && (
-            <button className="ikincil-buton !border-amber-300/60 !text-amber-100" data-oyuna-don onClick={() => void oyunaDon()} title={`${yarim.ad}: ${yarim.soru}. soruda kaldı (${yarim.toplam} soru). Aynı puanlar ve takımlarla devam eder.`}>
-              ↪<span data-etiket="2" className="hidden @[1180px]:inline"> Oyuna dön</span>
-            </button>
-          )}
-          <button className="ikincil-buton" onClick={() => tekAc('kahoot')} title="Zapoot: bireysel ya da takım, hızlı bilgi yarışması">
-            🎮<span data-etiket="2" className="hidden @[1180px]:inline"> Zapoot</span>
-          </button>
-          <button className="ikincil-buton" onClick={() => tekAc('oyun')} title="Oyunlar: zombi, roket, halat, kale ve daha fazlası">
-            🕹️<span data-etiket="2" className="hidden @[1180px]:inline"> Oyunlar</span>
-          </button>
-          <button className="ikincil-buton" onClick={() => tekAc('quiz')} title="Ciddi quizi başlat; bitince sonuçlar açıklanır">
-            📝<span data-etiket="2" className="hidden @[1180px]:inline"> Quiz</span>
-          </button>
-        </>
-      )}
-      <button className="ikincil-buton" onClick={() => setNotAcik((a) => !a)} title="Not al: şubenin not defterine kaydedilir">
-        📓<span data-etiket="1" className="hidden @[1180px]:inline"> Not</span>
-      </button>
-      <button className="ikincil-buton" onClick={() => setCizimModu((m) => (m === 'tahta' ? 'kapali' : 'tahta'))} title="Boş tahta aç (beyaz ya da kara)">
-        🖍️<span data-etiket="1" className="hidden @[1180px]:inline"> Tahta</span>
-      </button>
-      <button className="ikincil-buton" onClick={() => setCizimModu((m) => (m === 'kalem' ? 'kapali' : 'kalem'))} title="Kalem: slaytın üstüne yaz ve çiz">
-        ✏️<span data-etiket="1" className="hidden @[1180px]:inline"> Kalem</span>
-      </button>
-      <button className="ikincil-buton" onClick={() => setCizimModu((m) => (m === 'lazer' ? 'kapali' : 'lazer'))} title="Lazer: yalnızca kırmızı nokta, çizmez; videoya ve düğmelere tıklanır (L tuşu)">
-        🔴<span data-etiket="1" className="hidden @[1180px]:inline"> Lazer</span>
-      </button>
-      {adimlar.length > 0 && (
-        <>
-          <button className="ikincil-buton" onClick={geri} disabled={aktifSira <= 0} aria-label="Önceki adım">
-            ◀
-          </button>
-          {/* Oyunda soru sayacı alt şerittedir; üstte ikinci bir sayaç gösterilmez */}
-          {!kahootAkisi && (
-            <span className="text-sm font-mono text-slate-300 tabular-nums whitespace-nowrap">
-              {aktifSira + 1} / {adimlar.length}
-            </span>
-          )}
-          <button className="ikincil-buton" onClick={ileri} disabled={aktifSira >= adimlar.length - 1} aria-label="Sonraki adım">
-            ▶
-          </button>
-        </>
-      )}
-      {/* Simge hep ⏸ kalır: ▶ olsaydı yanındaki "sonraki adım" ile karışırdı */}
-      {!!oturum.soru_durum && !oturum.bitti && (
-        <button className={`ikincil-buton ${durakladi ? '!border-amber-300 !bg-amber-500/30' : ''}`} onClick={duraklatDegistir} aria-pressed={durakladi} title="Süreyi duraklat ya da devam ettir (P tuşu)" aria-label={durakladi ? 'Devam et' : 'Duraklat'}>
-          ⏸<span data-etiket="1" className="hidden @[1180px]:inline"> {durakladi ? 'Devam' : 'Duraklat'}</span>
-        </button>
-      )}
-      {(adimlar.some((a) => a.tur === 'soru') || !!kahootAkisi) && (
-        <button className="ikincil-buton" onClick={() => tekAc('puan')} title="Puan tablosu" aria-label="Puan tablosu">
-          🏆
-        </button>
-      )}
-      <button className="ikincil-buton" onClick={() => tekAc('kumanda')} title="Kumanda: telefondan yönetmek için karekod" aria-label="Kumanda">
-        📱
-      </button>
-      <span data-etiket="3" className="hidden @[1100px]:block"><DersSayaci oturum={oturum.id} /></span>
-      {nabiz && oturum.soru_durum === 'acik' && (
-        <span data-denetim="sinif-nabzi" className="hidden @[900px]:flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-1 text-xs font-bold whitespace-nowrap" title={`Cevap veren ${nabiz.cevap}${nabiz.cevrimici > 0 ? ` / çevrimiçi ${nabiz.cevrimici}` : ''}`} aria-label={`Sınıf nabzı: ${nabiz.cevap} cevap${nabiz.cevrimici > 0 ? `, ${nabiz.cevrimici} çevrimiçi` : ''}`}>
-          <span aria-hidden>✍</span>
-          <span className="tabular-nums">{nabiz.cevap}{nabiz.cevrimici > 0 ? `/${nabiz.cevrimici}` : ''}</span>
-          {nabiz.cevrimici > 0 && (
-            <span aria-hidden className="h-1.5 w-12 overflow-hidden rounded-full bg-white/15">
-              <span className="block h-full rounded-full bg-emerald-400 transition-[width] duration-500" style={{ width: `${Math.min(100, Math.round((nabiz.cevap / nabiz.cevrimici) * 100))}%` }} />
-            </span>
-          )}
-        </span>
-      )}
-      {oturum.sure_ezme ? (
-        <span data-denetim="sure-rozeti-arac" className="rounded-full bg-fuchsia-600/80 px-2 py-1 text-xs font-bold whitespace-nowrap" title={`Süre: ${oturum.sure_ezme} sn (hoca ayarı); ⋯ menüsünden değiştirilir`}>
-          ⏱ {oturum.sure_ezme} sn
-        </span>
-      ) : null}
-      <details className="relative" ref={setMenuOgesi}>
-        <summary className="ikincil-buton cursor-pointer list-none select-none" title="Yoklama, kod, tam ekran ve diğer ayarlar">
-          ⋯
-        </summary>
-        <div className={`absolute right-0 top-full mt-1 ${SERIT_SINIFI.aracMenusu} w-64 max-h-[calc(100dvh-56px)] overflow-y-auto menu-paneli rounded-2xl p-2 grid gap-1 text-sm [&_button]:!whitespace-normal [&_button]:!leading-snug`}>
-          {!etkinlikMi && yoklamaOzeti && <YedekYoklama ozet={yoklamaOzeti} ayarla={kodYoklamaAyarla} />}
-          {!etkinlikMi && (
-            <button className="ikincil-buton text-left" onClick={() => yoklamaDurumu(!acik)}>
-              {acik ? '🔒 Yoklamayı kapat' : '🔓 Yoklamayı aç'}
-            </button>
-          )}
-          {acik && !yoklamaSahnesiMi && (
-            <button className="ikincil-buton text-left" onClick={() => setYoklamaKatmani((g) => !g)}>
-              {yoklamaKatmani ? '📱 Karekodu gizle' : '📱 Karekodu göster'}
-            </button>
-          )}
-          {!etkinlikMi && <BuradayimDugmesi oturum={oturumId} yoklamaSayisi={gelenler.length} />}
-          <button className="ikincil-buton text-left" onClick={() => setKodGoster((g) => !g)}>
-            {kodGoster ? '🙈 Kodu gizle' : '👁 Kodu göster'}
-          </button>
-          {(!aktif || aktif.tur === 'yoklama') && (
-            <button className="ikincil-buton text-left" onClick={() => setMevcutGoster(!mevcutGoster)}>
-              {mevcutGoster ? '🙈 Mevcudu gizle' : '👁 Mevcudu göster'}
-            </button>
-          )}
-          <button className="ikincil-buton text-left" aria-pressed={sesAcik} onClick={() => sesAyarla(!sesAcik)}>
-            {sesAcik ? '🔊 Ses efektleri: açık' : '🔇 Ses efektleri: kapalı'}
-          </button>
-          <button className="ikincil-buton text-left" onClick={() => otoIleriAyarla(!otoIleri)} title="Zapoot ve oyunlarda sonuç birkaç saniye göründükten sonra sonraki soruya kendiliğinden geçer">
-            {otoIleri ? '⏩ Sonraki soruya kendiliğinden geç: açık' : '⏩ Sonraki soruya kendiliğinden geç: kapalı'}
-          </button>
-          <button className="ikincil-buton text-left" onClick={() => otoGecAyarla(!otoGec)} title="Soruda çevrimiçi herkes cevap verince süre dolmasını bekleme">
-            {otoGec ? '⏭ Herkes cevaplayınca geç: açık' : '⏭ Herkes cevaplayınca geç: kapalı'}
-          </button>
-          <button
-            className="ikincil-buton text-left"
-            onClick={async () => {
-              const yeni = oturum.ekran_goruntusu === false
-              await supabase.from('sessions').update({ ekran_goruntusu: yeni }).eq('id', oturumId)
-              setOturum((o) => (o ? { ...o, ekran_goruntusu: yeni } : o))
-            }}
-            title="Öğrenci telefonlarındaki 'Ekran görüntüsü' düğmesini aç ya da kapat"
-          >
-            {oturum.ekran_goruntusu === false ? '📸 Ekran görüntüsü: kapalı' : '📸 Ekran görüntüsü: açık'}
-          </button>
-          <button className="ikincil-buton text-left" aria-pressed={tepkiAcik} onClick={() => tepkiAyarla(!tepkiAcik)} title="Öğrencilerin emoji tepkileri perdede uçar; quiz sırasında kendiliğinden kapalıdır">
-            {tepkiAcik ? '😀 Emoji tepkileri: açık' : '😶 Emoji tepkileri: kapalı'}
-          </button>
-          <label className="flex items-center gap-2 text-sm px-1" title="Efektlerin ve müziğin ses düzeyi (kumandadan da ayarlanır)">
-            <span aria-hidden>🔈</span>
-            <input type="range" min={0} max={100} step={5} value={sesDuzeyi} onChange={(e) => sesDuzeyiAyarla(Number(e.target.value))} className="flex-1 accent-fuchsia-500" aria-label="Ses düzeyi" />
-            <span className="w-9 text-right tabular-nums">{sesDuzeyi}</span>
-          </label>
-          <label className="flex items-center gap-2 text-sm px-1" title="Hedefi Vur tahtasında okların ve dartların ne kadar kaldığı (bu bilgisayarda saklanır)">
-            <span aria-hidden>🎯</span>
-            <span className="shrink-0">Oklar tahtada</span>
-            <select className="giris-kutusu !py-1 !px-2 text-sm flex-1 min-w-0" value={okTutma} onChange={(e) => okTutmaAyarla(e.target.value as OkTutma)} aria-label="Okları tahtada tut">
-              {(Object.keys(OK_TUTMA_ADI) as OkTutma[]).map((k) => (
-                <option key={k} value={k}>
-                  {OK_TUTMA_ADI[k]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <SureAyari oturumId={oturum.id} deger={oturum.sure_ezme ?? null} degisti={(v) => setOturum((o) => (o ? { ...o, sure_ezme: v } : o))} />
-          <button className="ikincil-buton text-left" aria-pressed={sade} data-denetim="sade-anahtari" onClick={() => setSade((s) => !s)} title="Kısayol: S. Enerji paneli, alt öğrenci şeridi ve kod şeridi kapanır; yalnız oyun alanı kalır">
-            {sade ? '🧼 Sade görünüm: açık (S)' : '🧼 Sade görünüm: kapalı (S)'}
-          </button>
-          <button
-            className="ikincil-buton text-left"
-            aria-pressed={seritVar}
-            data-denetim="alt-serit-anahtari"
-            onClick={() => {
-              const yeni: SeritTercihi = seritVar ? 'kapat' : 'ac'
-              setSeritTercihi(yeni)
-              seritTercihiYaz(yeni)
-            }}
-            title="Sahnenin altındaki öğrenci avatarları. Varsayılan: sahnenin kendi öğrenci satırı varsa kapalı"
-          >
-            {seritVar ? '🧑‍🎓 Alt öğrenci şeridi: açık' : '🧑‍🎓 Alt öğrenci şeridi: kapalı'}
-          </button>
-          <button className="ikincil-buton text-left" aria-pressed={muzikAcik} onClick={() => muzikAyarla(!muzikAcik)}>
-            {muzikAcik ? '🎵 Yarışma müziği: açık' : '🎵 Yarışma müziği: kapalı'}
-          </button>
-          <button className="ikincil-buton text-left" onClick={() => tekAc('prova')}>
-            🧪 Hızlı prova
-          </button>
-          <button className="ikincil-buton text-left" onClick={() => tekAc('rehber')}>
-            ❓ Ders günü rehberi
-          </button>
-          <button className="ikincil-buton text-left" onClick={tamEkran}>
-            ⛶ Tam ekran
-          </button>
-          {!etkinlikMi && (
-            <Link to={`/panel/oturum/${oturum.id}`} className="ikincil-buton text-left">
-              📋 Yoklama listesi
-            </Link>
-          )}
-          <Link to="/panel" className="ikincil-buton text-left" title="Ders açık kalır; sahneye Dersler sayfasından dönebilirsin">
-            🏠 Ana sayfa
-          </Link>
-        </div>
-      </details>
-      <span className="flex-1" />
-      {!kahootAkisi && <AkisSeridi adimlar={adimlar} sira={aktifSira} git={(a) => void git(a)} />}
-      <button
-        className="ikincil-buton hidden @[900px]:block"
-        onClick={() => {
-          const yeni = !(sesAcik || muzikAcik)
-          sesAyarla(yeni)
-          muzikAyarla(yeni)
-        }}
-        title={sesAcik || muzikAcik ? 'Sessiz: bütün oyun seslerini ve müziği kapat' : 'Sesleri ve müziği aç'}
-        aria-label={sesAcik || muzikAcik ? 'Bütün sesleri kapat' : 'Bütün sesleri aç'}
-      >
-        {sesAcik || muzikAcik ? '🔊' : '🔇'}
-      </button>
-      {yoklamaOzeti?.kod_acik && (
-        <button className="rounded-xl bg-amber-400 text-slate-950 font-bold text-sm px-3" onClick={() => void kodYoklamaAyarla(0)} title="Kodla yoklama açık. Kapatmak için dokun">
-          ⌨ {yoklamaOzeti.kod_kalan_sn === null ? '' : `${kalanYazisi(yoklamaOzeti.kod_kalan_sn)} · `}
-          {yoklamaOzeti.kod_sayi}
-          <span data-etiket="1" className="hidden @[1180px]:inline"> kodla · Kapat</span>
-        </button>
-      )}
-      <button className="tehlike-buton whitespace-nowrap" onClick={dersiBitir} title={etkinlikMi ? 'Etkinliği bitir' : 'Dersi bitir'}>
-        ⏹ Bitir
-      </button>
-    </div>
+    <SahneAracCubugu
+      oturum={oturum}
+      etkinlikMi={etkinlikMi}
+      akislar={akislar}
+      adimlar={adimlar}
+      aktif={aktif}
+      aktifSira={aktifSira}
+      sonAkis={sonAkis}
+      devam={
+        devam && devam.akis === oturum.lesson_id
+          ? {
+              metin: devam.metin,
+              bastan: () => {
+                if (devam.baslangic) void git({ id: devam.baslangic } as Adim)
+                setDevam(null)
+              },
+            }
+          : null
+      }
+      akisSec={(d) => void akisSec(d)}
+      git={(a) => void git(a)}
+      geri={() => void geri()}
+      ileri={() => void ileri()}
+      kahootAkisi={kahootAkisi}
+      oyun={zapootOyunu}
+      yarim={yarim}
+      oyunaDon={() => void oyunaDon()}
+      finalAc={() => setFinalAcik(true)}
+      dersedon={() => void dersedon()}
+      durakladi={durakladi}
+      duraklat={duraklatDegistir}
+      nabiz={nabiz}
+      hizliBasla={{ icerikId, hafta: haftaNo, basla: turuBaslat }}
+      pencere={tekAc}
+      puanAcik={puanAcik}
+      kumandaAcik={kumandaAcik}
+      cizim={cizimModu}
+      cizimSec={setCizimModu}
+      not={[notAcik, setNotAcik]}
+      yoklamaOzeti={yoklamaOzeti}
+      kodYoklamaAyarla={kodYoklamaAyarla}
+      yoklama={[acik, (a) => void yoklamaDurumu(a)]}
+      karekod={acik && !yoklamaSahnesiMi ? [yoklamaKatmani, setYoklamaKatmani] : null}
+      yoklamaSayisi={gelenler.length}
+      kodGoster={[kodGoster, setKodGoster]}
+      mevcutGoster={!aktif || aktif.tur === 'yoklama' ? [mevcutGoster, setMevcutGoster] : null}
+      sade={[sade, setSade]}
+      altSerit={[
+        seritVar,
+        (a) => {
+          const yeni: SeritTercihi = a ? 'ac' : 'kapat'
+          setSeritTercihi(yeni)
+          seritTercihiYaz(yeni)
+        },
+      ]}
+      tamEkran={tamEkran}
+      otoIleri={[otoIleri, otoIleriAyarla]}
+      otoGec={[otoGec, otoGecAyarla]}
+      tepki={[tepkiAcik, tepkiAyarla]}
+      ekranGoruntusu={[oturum.ekran_goruntusu !== false, (a) => void ekranGoruntusuAyarla(a)]}
+      sureDegisti={(v) => {
+        tercihYaz({ sure: v })
+        setOturum((o) => (o ? { ...o, sure_ezme: v } : o))
+      }}
+      dersiBitir={() => void dersiBitir()}
+      kapatSinyali={`${aktifSira}|${zapootOyunu ?? ''}|${lobi ? 1 : 0}|${finalAcik ? 1 : 0}`}
+    />
   )
 
   const kodSeridiGoster = !sade && kodGoster && !!kod && !yoklamaSahnesiMi
@@ -1502,12 +1322,7 @@ export default function Sahne() {
           icerikId={icerikId}
           hafta={haftaNo}
           mevcutSure={oturum.sure_ezme ?? null}
-          basla={async (i) => {
-            // Sihirbazdaki soru süresi seçimi: değiştiyse oyun açılmadan önce uygulanır (açık soru yoktur)
-            if ((i.soruSure ?? null) !== (oturum.sure_ezme ?? null) && (await sureEzmeAyarla(oturum.id, i.soruSure ?? null, false))) setOturum((o) => (o ? { ...o, sure_ezme: i.soruSure ?? null } : o))
-            roketKuraliYaz(oturum.id, i.roketKurali ?? 'ilk3')
-            await kahootaGit(i.ad, i.sorular, i.mod, i.grup, i)
-          }}
+          basla={turuBaslat}
           kapat={() => {
             setZapootSecimi(false)
             setOyunSecimi(false)

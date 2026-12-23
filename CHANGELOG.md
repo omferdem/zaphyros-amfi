@@ -1,5 +1,48 @@
 # Sürüm Geçmişi
 
+## v0.133.0 (23 Aralık 2026)
+Veritabanı değişikliği yok. Hiçbir işlev kaldırılmadı; klavye kısayolları aynı.
+
+### Sahnenin üst çubuğu sadeleşti
+- Çubukta akış adı, ◀ sayı ▶, **Etkinlik**, **Araçlar**, sayaç, ⋯ ve Bitir durur. Soru açıkken ⏸ ve sınıf nabzı eklenir; oyunda Bitir ve Derse dön kalır.
+- **Etkinlik**: yarım oyuna dön, üç oyun önerisi, Zapoot, Oyunlar, Quiz.
+- **Araçlar**: not, tahta, kalem, lazer, puan tablosu, kumanda karekodu. Açık olan araç çubukta renkli görünür, tek dokunuşla kapanır. Kalem açıkken paneller çizim katmanının altında kalmaz.
+
+### ⋯ menüsü üç küme
+- Yoklama ve Görünüm açık, Ses ve oyun ayarları kapalı gelir. 1366x768'de menü kaydırma çubuğu olmadan açılır.
+- Soru süresi ve telefonlardaki ekran görüntüsü ayarı da bu bilgisayarda hatırlanır, yeni ders ilk açıldığında bir kez uygulanır (ötekiler zaten hatırlanıyordu). Ses ve müzik varsayılan olarak kapalıdır.
+
+### Hangi düğme nereye gitti?
+| Düğme | Eski yeri | Yeni yeri |
+|---|---|---|
+| Zapoot, Oyunlar, Quiz | Üst çubukta ayrı düğmeler | Etkinlik |
+| Oyuna dön (yarım oyun) | Üst çubuk | Etkinlik, en üstte |
+| Not, Tahta, Kalem, Lazer | Üst çubukta ayrı düğmeler | Araçlar |
+| Puan tablosu, Kumanda karekodu | Üst çubuk (🏆, 📱) | Araçlar |
+| Kaldığın yerden devam | Geniş ekranda düğme | Akış listesinde ↺ işaretli satır |
+| Baştan başla | Geniş ekranda düğme | Akış listesinde "↺ Akışa baştan başla" |
+| DERS / ETKİNLİK rozeti | Üst çubuğun başı | ⋯ menüsünün ilk satırı |
+| Bütün sesleri aç / kapat | Üst çubukta hep görünürdü | Ses açıkken çubukta 🔊; açmak için ⋯ › Ses ve oyun ayarları |
+| Yoklama düğmeleri ve listesi | ⋯ menüsünde dağınık | ⋯ › Yoklama |
+| Kod, mevcut, sade görünüm, alt şerit, tam ekran | ⋯ menüsünde dağınık | ⋯ › Görünüm |
+| Ses, müzik, düzey, kendiliğinden geç, süre, oklar, emoji, ekran görüntüsü | ⋯ menüsünde dağınık | ⋯ › Ses ve oyun ayarları |
+| Hızlı prova, rehber, ana sayfa | ⋯ menüsünün altı | ⋯ menüsünün en alt satırı |
+
+Aynı tablo Ders günü rehberinde de var (? tuşu).
+
+### Oyun seçimi
+- Üç öneri: son oynattığın, en çok oynattığın ve henüz denemediğin oyun. Provalar sayılmaz. Etkinlik, sonra "Kale ile başla": iki tıklamada lobi (haftanın paketi, 20 soru, orta zorluk, o oyunda son kullandığın takım sayısı).
+- Sihirbazda ve kumandada 15 oyun "Bütün oyunlar" altında kapalı gelir: Bireysel, Takım, Bütün sınıf birlikte.
+- Kumandanın önerileri perdeden gelir; sahne ekranı kapalıysa yalnız oyun listesi görünür.
+
+### Öğrenci telefonu
+- "Sıkıldım" yoklama ekranında, dersin ilk 10 dakikasında ve soru ekranında görünmez. Mola ve çekiliş aynı.
+- Slaytta "Soru sor" ilk sırada ve bütün genişlikte.
+
+### Kod ve test
+- Araç çubuğu ve menü `bilesenler/SahneAracCubugu.tsx` dosyasına taşındı.
+- Senaryo 45 (Etkinlik, öneri, lobi) eklendi; 32 yeni menüye uyarlandı. Senaryo 9'daki eskimiş tam ekran adımı düzeltildi. `oyunOnerisi`, `dersTercihi`, `dersBasiKurali` birim testleri.
+
 ## v0.132.0 (23 Aralık 2026)
 Veritabanı: `0093_ders_saatleri.sql` (23 Aralık 2026'da canlıya uygulandı). Sütun yokken site çalışır, yalnız ders saati düğmesi çıkmaz.
 

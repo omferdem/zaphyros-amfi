@@ -23,7 +23,7 @@ const temizle = async () => {
   await sb.from('terms').delete().eq('ad', 'TEST-BURADA')
 }
 
-execSync('npm run build', { stdio: 'ignore' })
+if (!process.argv.includes('--hazir')) execSync('npm run build', { stdio: 'ignore' })
 const sunucu = spawn('npx', ['vite', 'preview', '--port', '4194', '--strictPort'], { shell: true, stdio: 'ignore' })
 for (let i = 0; i < 40; i++) {
   try {

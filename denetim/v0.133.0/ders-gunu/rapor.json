@@ -1,0 +1,425 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 32,
+      "ad": "1366: menü açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: yoklama kümesi açık, ses ve oyun ayarları kapalı gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366x768: menü ilk açıldığında kaydırma çubuğu yok",
+      "gecti": true,
+      "not": "633 / 633 / 680"
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: küme açılınca menü açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: bir seçenek tıklanınca menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: dışarı tıklanınca menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: Esc ile menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "1366: ses kaydırıcısı kullanılırken menü açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "alt öğrenci şeridi anahtarı değişir ve tercih saklanır",
+      "gecti": true,
+      "not": "🧑‍🎓 Alt öğrenci şeridi: açık → 🧑‍🎓 Alt öğrenci şeridi: kapalı"
+    },
+    {
+      "senaryo": 32,
+      "ad": "? tuşu rehberi açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "rehberde L ve ? kısayolları yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "Esc rehberi kapatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "S tuşu sade görünümü açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "S tuşu ikinci basışta sade görünümü kapatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "açık soruda sınıf nabzı üst çubukta görünür",
+      "gecti": true,
+      "not": "✍\n0"
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: menü açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: yoklama kümesi açık, ses ve oyun ayarları kapalı gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: küme açılınca menü açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: bir seçenek tıklanınca menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: dışarı tıklanınca menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: Esc ile menü kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 32,
+      "ad": "768: ses kaydırıcısı kullanılırken menü açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 37,
+      "ad": "takım lobisi açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 37,
+      "ad": "Başlat düğmesi ekranda görünür",
+      "gecti": true,
+      "not": "{\"x\":734.46875,\"y\":688,\"width\":147.59375,\"height\":52}"
+    },
+    {
+      "senaryo": 37,
+      "ad": "sağ liste düğmelerin üstüne taşmaz",
+      "gecti": true,
+      "not": "{\"sagAlt\":606,\"dugmeUst\":622,\"tasma\":0}"
+    },
+    {
+      "senaryo": 37,
+      "ad": "akış seçicide 10. hafta 2. haftadan sonra gelir",
+      "gecti": true,
+      "not": "Akış yok (sahneden seçerim) | Gün Akışı | 1. hafta: a | 2. hafta: b | 10. hafta: z"
+    },
+    {
+      "senaryo": 39,
+      "ad": "\"Yoklamayı aç\" basınca yazı hemen \"Yoklamayı kapat\" olur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 39,
+      "ad": "\"Yoklamayı kapat\" basınca yazı hemen geri döner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 39,
+      "ad": "emoji \"Kapalı\" perdede kapatır",
+      "gecti": true,
+      "not": "0"
+    },
+    {
+      "senaryo": 39,
+      "ad": "emoji \"Açık\" perdede geri açar",
+      "gecti": true,
+      "not": "1"
+    },
+    {
+      "senaryo": 39,
+      "ad": "\"Efektler açık\" perdede sesi açar",
+      "gecti": true,
+      "not": "[\"amfi_ses\"]"
+    },
+    {
+      "senaryo": 39,
+      "ad": "\"Efektler kapalı\" perdede sesi kapatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 39,
+      "ad": "\"Müzik açık\" perdede müziği açar",
+      "gecti": true,
+      "not": "[\"amfi_muzik\"]"
+    },
+    {
+      "senaryo": 39,
+      "ad": "çizim katmanı başta kapalı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 39,
+      "ad": "kumandadaki Kalem perdede çizim araç çubuğunu açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 39,
+      "ad": "\"Lazeri kapat\" perdedeki çizim katmanını kapatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 39,
+      "ad": "\"Karekodu gizle / göster\" perdede kod şeridini değiştirir",
+      "gecti": true,
+      "not": "1 -> 0"
+    },
+    {
+      "senaryo": 39,
+      "ad": "ikinci basış kod şeridini geri getirir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 40,
+      "ad": "tarayıcı uyku kilidini destekliyor (yoksa bu sınama anlamsız)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 40,
+      "ad": "sahne açılınca uyku kilidi istenir",
+      "gecti": true,
+      "not": "{\"istendi\":1,\"alindi\":1,\"birakildi\":0,\"hata\":\"\"}"
+    },
+    {
+      "senaryo": 40,
+      "ad": "oyunda büyüt düğmesi görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 40,
+      "ad": "başta tam ekran değil",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 40,
+      "ad": "büyüt düğmesi tarayıcıyı tam ekrana alır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 40,
+      "ad": "ders bitince alınan uyku kilidi bırakılır",
+      "gecti": true,
+      "not": "{\"istendi\":1,\"alindi\":1,\"birakildi\":1,\"hata\":\"\"}"
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: araç çubuğu ekrana sığar",
+      "gecti": true,
+      "not": "taşma 0px"
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: \"Kodu gizle\" ders kodunu kaldırır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: tam ekran düğmesi çalışır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: kumandadan ileri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: kumandadan geri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: araç çubuğu ekrana sığar",
+      "gecti": true,
+      "not": "taşma 0px"
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: \"Kodu gizle\" ders kodunu kaldırır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: tam ekran düğmesi çalışır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: kumandadan ileri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: kumandadan geri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 8,
+      "ad": "oyun bitirilip derse dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 8,
+      "ad": "ders bitince yoklama da kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 8,
+      "ad": "biten derse kodla girilemez",
+      "gecti": true,
+      "not": "{\"hata\":\"kod_yanlis\"}"
+    },
+    {
+      "senaryo": 8,
+      "ad": "ertesi gün yeniden açılır, yoklama kapalı kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 8,
+      "ad": "yoklama menüden yeniden açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "lobi (yoklama ekranı) yenilenince karekod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "soru ortasında yenileme: aynı soru, süre sürüyor",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "sonuç ekranında yenileme: sonuç açık kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun başında (oyuncu yok) yenileme: boş pist tam ekran açılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyuncu gelince büyük sahne açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun ortasında yenileme: sahne geri gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun modunda \"Küçült\" düğmesi görünmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun bitirilince podyum açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "1366x768: podyumda \"Tamam\" düğmesi ekranda",
+      "gecti": true,
+      "not": "alt kenar 752"
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun sonunda yenileme: podyum geri gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 2,
+      "ad": "oyun sonunda yenileme: oyun durumu korunur",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

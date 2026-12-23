@@ -17,7 +17,7 @@ export function usePerdeDegiskeni(ad: string, deger: string) {
   }, [ad, deger])
 }
 
-/** Üst araç şeridi: asla sarmaz; fare 3 sn hareketsizse yer değiştirmeden soluklaşır. */
+/** Üst araç şeridi: asla sarmaz; fare 3 sn hareketsizse yer değiştirmeden soluklaşır. Paneli açıkken yazı tahtasının (z-70) da üstündedir. */
 export function AracSeridi({ children }: { children: React.ReactNode }) {
   usePerdeDegiskeni('--perde-ust', `${ARAC_YUKSEKLIK}px`)
   const [soluk, setSoluk] = useState(false)
@@ -42,7 +42,7 @@ export function AracSeridi({ children }: { children: React.ReactNode }) {
   return (
     <div
       data-denetim="arac"
-      className={`@container fixed top-0 inset-x-0 z-[65] flex flex-nowrap items-center gap-2 px-2 bg-slate-950/85 backdrop-blur border-b border-white/10 transition-opacity duration-700 ${soluk ? 'opacity-30 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'}`}
+      className={`@container fixed top-0 inset-x-0 z-[65] has-[[data-panel][open]]:z-[75] has-[[data-panel][open]]:!opacity-100 flex flex-nowrap items-center gap-2 px-2 bg-slate-950/85 backdrop-blur border-b border-white/10 transition-opacity duration-700 ${soluk ? 'opacity-30 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'}`}
       style={{ height: ARAC_YUKSEKLIK }}
     >
       {children}

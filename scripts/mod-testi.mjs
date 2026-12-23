@@ -43,7 +43,7 @@ async function temizle() {
 async function main() {
   let sunucu
   if (!ADRES) {
-    execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
+    if (!process.argv.includes('--hazir')) execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
     sunucu = spawn('npx', ['vite', 'preview', '--port', '4191', '--strictPort'], { cwd: KOK, shell: true, stdio: 'ignore' })
     for (let i = 0; i < 40; i++) {
       try {
@@ -82,7 +82,7 @@ async function main() {
     await perde.waitForTimeout(4000)
     const kodMetni = await perde.locator('body').innerText()
     const kod = (kodMetni.match(/Ders kodu\s*(\d{3}\s?\d{3})/) ?? [])[1]?.replace(/\s/g, '') ?? (await hoca.rpc('ders_kodu', { p_session: o.id })).data?.kod
-    denetle('ders: mod rozeti "DERS"', /DERS/.test(await perde.locator('[data-denetim="mod"]').innerText()))
+    denetle('ders: mod rozeti "DERS"', /DERS/.test(await perde.locator('[data-denetim="mod"]').textContent()))
     await perde.screenshot({ path: join(CIKTI, '1-ders-perde.png') })
 
     // Yedek kapalıyken kod yoklama yazmaz

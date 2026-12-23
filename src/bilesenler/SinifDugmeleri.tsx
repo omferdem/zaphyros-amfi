@@ -26,7 +26,7 @@ const HATALAR: Record<string, string> = {
 }
 
 /** Derse katılmış öğrencinin düğmeleri: parmak kaldır, soru sor, sıkıldım. Mola ve çekiliş durumu da burada görünür. */
-export default function SinifDugmeleri({ oturum, numarali = false, oyunda = false, elDurumu }: { oturum: string; /** Ders oturumu: kimlik için öğrenci numarası istenir */ numarali?: boolean; /** Soru ekrandayken seçilmiş takım değiştirilemez */ oyunda?: boolean; /** Parmak kaldırma açılıp kapandıkça bildirilir (bekleme ekranındaki maskot) */ elDurumu?: (acik: boolean) => void }) {
+export default function SinifDugmeleri({ oturum, numarali = false, oyunda = false, slaytta = false, sikildimVar = true, elDurumu }: { oturum: string; /** Ders oturumu: kimlik için öğrenci numarası istenir */ numarali?: boolean; /** Soru ekrandayken seçilmiş takım değiştirilemez */ oyunda?: boolean; /** Slayt açıkken "Soru sor" öne çıkar */ slaytta?: boolean; /** Yoklamada, ders başında ve oyunda "Sıkıldım" görünmez */ sikildimVar?: boolean; /** Parmak kaldırma açılıp kapandıkça bildirilir (bekleme ekranındaki maskot) */ elDurumu?: (acik: boolean) => void }) {
   const [d, setD] = useState<Durumum | null>(null)
   const [takim, setTakim] = useState<{ sayi: number; takim: number | null }>({ sayi: 0, takim: null })
   const [soruAcik, setSoruAcik] = useState(false)
@@ -177,6 +177,49 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
     )
   }
 
+  const parmakDugmesi = (
+    <button
+      disabled={mesgul}
+      onClick={() => gonder(d?.el ? 'el_indir' : 'el')}
+      className={`rounded-2xl py-3 px-1 text-sm font-bold border transition active:scale-95 ${
+        d?.el ? 'bg-amber-400/25 border-amber-300/60 text-amber-100 nabiz' : 'bg-white/5 border-white/10 hover:bg-white/10'
+      }`}
+    >
+      <span className="flex justify-center h-10 items-center">
+        <UiGorsel ad="dugme-parmak" boyut={40} />
+      </span>
+      {d?.el ? 'Elini indir' : 'Parmak kaldır'}
+    </button>
+  )
+  const soruDugmesi = (
+    <button
+      disabled={mesgul}
+      onClick={() => setSoruAcik((a) => !a)}
+      className={`${slaytta ? 'col-span-full ' : ''}rounded-2xl py-3 px-1 text-sm font-bold border transition active:scale-95 ${
+        soruAcik ? 'bg-sky-400/25 border-sky-300/60' : 'bg-white/5 border-white/10 hover:bg-white/10'
+      }`}
+    >
+      <span className="flex justify-center h-10 items-center">
+        <UiGorsel ad="dugme-soru" boyut={40} />
+      </span>
+      Soru sor
+    </button>
+  )
+  const sikildimDugmesi = (
+    <button
+      disabled={mesgul}
+      onClick={() => gonder(d?.sikildim ? 'sikildim_geri' : 'sikildim')}
+      className={`rounded-2xl py-3 px-1 text-sm font-bold border transition active:scale-95 ${
+        d?.sikildim ? 'bg-fuchsia-400/25 border-fuchsia-300/60 text-fuchsia-100' : 'bg-white/5 border-white/10 hover:bg-white/10'
+      }`}
+    >
+      <span className="flex justify-center h-10 items-center">
+        <UiGorsel ad="dugme-sikildim" boyut={40} />
+      </span>
+      {d?.sikildim ? 'Vazgeçtim' : 'Sıkıldım'}
+    </button>
+  )
+
   return (
     <section className="space-y-3">
       {takim.sayi > 0 && (
@@ -216,43 +259,11 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
           {mesaj.metin}
         </p>
       )}
-      <div className="grid grid-cols-3 gap-2">
-        <button
-          disabled={mesgul}
-          onClick={() => gonder(d?.el ? 'el_indir' : 'el')}
-          className={`rounded-2xl py-3 px-1 text-sm font-bold border transition active:scale-95 ${
-            d?.el ? 'bg-amber-400/25 border-amber-300/60 text-amber-100 nabiz' : 'bg-white/5 border-white/10 hover:bg-white/10'
-          }`}
-        >
-          <span className="flex justify-center h-10 items-center">
-            <UiGorsel ad="dugme-parmak" boyut={40} />
-          </span>
-          {d?.el ? 'Elini indir' : 'Parmak kaldır'}
-        </button>
-        <button
-          disabled={mesgul}
-          onClick={() => setSoruAcik((a) => !a)}
-          className={`rounded-2xl py-3 px-1 text-sm font-bold border transition active:scale-95 ${
-            soruAcik ? 'bg-sky-400/25 border-sky-300/60' : 'bg-white/5 border-white/10 hover:bg-white/10'
-          }`}
-        >
-          <span className="flex justify-center h-10 items-center">
-            <UiGorsel ad="dugme-soru" boyut={40} />
-          </span>
-          Soru sor
-        </button>
-        <button
-          disabled={mesgul}
-          onClick={() => gonder(d?.sikildim ? 'sikildim_geri' : 'sikildim')}
-          className={`rounded-2xl py-3 px-1 text-sm font-bold border transition active:scale-95 ${
-            d?.sikildim ? 'bg-fuchsia-400/25 border-fuchsia-300/60 text-fuchsia-100' : 'bg-white/5 border-white/10 hover:bg-white/10'
-          }`}
-        >
-          <span className="flex justify-center h-10 items-center">
-            <UiGorsel ad="dugme-sikildim" boyut={40} />
-          </span>
-          {d?.sikildim ? 'Vazgeçtim' : 'Sıkıldım'}
-        </button>
+      {/* Slaytta "Soru sor" ilk sırada ve bütün genişliktedir; "Sıkıldım" yoklamada, ders başında ve oyunda çizilmez */}
+      <div className={`grid gap-2 ${sikildimVar && !slaytta ? 'grid-cols-3' : !sikildimVar && slaytta ? 'grid-cols-1' : 'grid-cols-2'}`} data-denetim="sinif-dugmeleri">
+        {slaytta ? soruDugmesi : parmakDugmesi}
+        {slaytta ? parmakDugmesi : soruDugmesi}
+        {sikildimVar && sikildimDugmesi}
       </div>
 
       {soruAcik && (

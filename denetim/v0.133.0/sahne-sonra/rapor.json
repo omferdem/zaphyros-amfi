@@ -1,0 +1,146 @@
+{
+  "asama": "sonra",
+  "sonuclar": [
+    {
+      "gecis": "yoklama",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne"
+      ],
+      "zamanlayici": 9,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "yoklama → soru",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne sorusu 1?"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "soru → Zapoot sihirbazı",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne sorusu 1?"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "soru → Zapoot lobisi",
+      "sahne": 1,
+      "sahneler": [
+        "Zapoot"
+      ],
+      "zamanlayici": 10,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "lobi → Zapoot sorusu",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne sorusu 1?"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "ders → oyun lobisi",
+      "sahne": 1,
+      "sahneler": [
+        "Orman'dan eve dönüş"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "lobi → oyun",
+      "sahne": 1,
+      "sahneler": [
+        "Orman'dan eve dönüş"
+      ],
+      "zamanlayici": 13,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "oyun → oyun sonucu",
+      "sahne": 1,
+      "sahneler": [
+        "Orman'dan eve dönüş"
+      ],
+      "zamanlayici": 13,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "oyun → final",
+      "sahne": 1,
+      "sahneler": [
+        "Final"
+      ],
+      "zamanlayici": 12,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "final → ders",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne sorusu 1?"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "lobi → halat",
+      "sahne": 1,
+      "sahneler": [
+        "sahne"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "halat sonucu",
+      "sahne": 1,
+      "sahneler": [
+        "sahne"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "halat → ders",
+      "sahne": 1,
+      "sahneler": [
+        "Sahne sorusu 1?"
+      ],
+      "zamanlayici": 11,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "ders → merdiven",
+      "sahne": 0,
+      "sahneler": [],
+      "zamanlayici": 14,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "ders → quiz",
+      "sahne": 1,
+      "sahneler": [
+        "📝 Sahne"
+      ],
+      "zamanlayici": 13,
+      "ses3sn": 0
+    },
+    {
+      "gecis": "ders → bitiş",
+      "sahne": 0,
+      "sahneler": [],
+      "zamanlayici": 4,
+      "ses3sn": 0
+    }
+  ],
+  "hatalar": []
+}

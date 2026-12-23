@@ -24,6 +24,8 @@ import SinifDugmeleri from '../bilesenler/SinifDugmeleri'
 import { BuradayimPenceresi } from '../bilesenler/Buradayim'
 import KimlikKarti, { takmaAnahtari } from '../bilesenler/KimlikKarti'
 import TelefonKimlik from '../bilesenler/TelefonKimlik'
+import { useDersBasi } from '../lib/dersBasi'
+import { sikildimGorunsunMu } from '../lib/dersBasiKurali'
 import { MOD_METINLERI, useOturumBilgisi } from '../lib/oturumBaglami'
 import AvatarSimgesi from '../bilesenler/Avatar'
 import UiGorsel from '../bilesenler/UiGorsel'
@@ -584,6 +586,9 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
     bilgiYenile()
   }
   const adim = durum?.adim
+  const dersBasi = useDersBasi(oturum, dersMi)
+  // Oturumun türü öğrenilene kadar da çizilmez: düğme bir an görünüp kaybolmasın
+  const sikildimVar = tur !== null && sikildimGorunsunMu({ yoklamada: dersMi && (!adim || adim.tur === 'yoklama'), oyunda: adim?.tur === 'soru' || adim?.tur === 'oyun', dersBasi })
   const atis = useOyunDurumu(oturum, adim?.id ?? '')
   // Hocanın açtığı ısınma turu: kart 15 saniye görünür, soru açılırsa kaybolur
   const [kapanan, setKapanan] = useState(0)
@@ -866,7 +871,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
           <div className="my-auto text-center space-y-4 pop">
             {durum && !durum.bitti && !kimliksiz && (
               <div className="text-left">
-                <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={false} elDurumu={setElAcik} />
+                <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={false} sikildimVar={sikildimVar} elDurumu={setElAcik} />
               </div>
             )}
             <div className="relative w-28 h-28 mx-auto flex items-center justify-center" data-maskot={elAcik ? 'el' : 'bekliyor'}>
@@ -883,7 +888,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
       </section>
 
       {durum && !durum.bitti && ad !== null && buradaIstek > 0 && <BuradayimPenceresi oturum={oturum} istek={buradaIstek} />}
-      {durum && !durum.bitti && !kimliksiz && !!adim && <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={adim?.tur === 'soru'} elDurumu={setElAcik} />}
+      {durum && !durum.bitti && !kimliksiz && !!adim && <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={adim?.tur === 'soru'} slaytta={adim?.tur === 'slayt'} sikildimVar={sikildimVar} elDurumu={setElAcik} />}
       <TelefonFinali oturum={oturum} />
       {durum && !durum.bitti && !(adim?.tur === 'soru' && adim.soru_durum === 'acik') && <TepkiSeridi oturum={oturum} />}
       {tur !== 'etkinlik' && oturumKodu && !durum?.bitti && !bilgi?.bitti && (

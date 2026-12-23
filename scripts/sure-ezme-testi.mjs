@@ -43,7 +43,7 @@ async function temizle() {
   }
 }
 
-execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
+if (!process.argv.includes('--hazir')) execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
 const sunucu = spawn('npx', ['vite', 'preview', '--port', '4207', '--strictPort'], { cwd: KOK, shell: true, stdio: 'ignore' })
 let tarayici
 try {
@@ -93,6 +93,7 @@ try {
     await perde.waitForTimeout(4000)
     if (mod === MODLAR[0]) {
       // Oyun sihirbazında "Soru süresi" satırı var ve seçilen süre kaydedilir
+      await perde.locator('summary[title^="Etkinlik"]').click()
       await perde.getByRole('button', { name: /Oyunlar/ }).first().click()
       const sat = perde.locator('[data-denetim="sihirbaz-sure"]')
       await sat.waitFor({ timeout: 8000 }).catch(() => {})
@@ -119,6 +120,7 @@ try {
     await bekle(Math.max(0, basladi + 6_000 - Date.now()))
     const once = await kalanOku(telefonlar[0])
     await perde.locator('summary[title^="Yoklama, kod"]').click()
+    await perde.locator('[data-kume="ayarlar"] > summary').click()
     const tik = Date.now()
     await perde.locator('[data-denetim="sure-ayari"] select').selectOption('45')
     await perde.locator('[data-denetim="hoca-toast"]').waitFor({ timeout: 3000 }).catch(() => {})
@@ -135,7 +137,6 @@ try {
     const bilgi = await telefonlar[0].locator('[data-denetim="sure-bilgisi"]').first().innerText().catch(() => '')
     denetle(`${mod}: telefonda "Hocan süreyi 45 sn yaptı" yazar`, /Hocan süreyi 45 sn yaptı/.test(bilgi), bilgi)
     await perde.keyboard.press('Escape')
-    await perde.locator('summary[title^="Yoklama, kod"]').click().catch(() => {})
     await perde.waitForTimeout(600)
     const rozet = await perde.locator('[data-denetim="sure-rozeti"]').first().innerText({ timeout: 1500 }).catch(() => '')
     const aracRozeti = await perde.locator('[data-denetim="sure-rozeti-arac"]').first().innerText({ timeout: 1500 }).catch(() => '')
@@ -149,6 +150,9 @@ try {
     denetle(`${mod}: soru 20 sn bitişinde kapanmadı, sure_ezme=45`, s2?.soru_durum === 'acik' && s2?.sure_ezme === 45, JSON.stringify(s2))
     // Sıfırla: ayar kalkar, telefonda bilgi satırı kaybolur
     await perde.locator('summary[title^="Yoklama, kod"]').click()
+    // Küme açık kaldıysa yeniden tıklamak kapatır
+    const kume = perde.locator('[data-kume="ayarlar"]')
+    if (!(await kume.evaluate((e) => e.open))) await kume.locator('> summary').click()
     await perde.getByRole('button', { name: 'Sıfırla' }).click()
     await perde.waitForTimeout(2500)
     const { data: s3 } = await hoca.from('sessions').select('sure_ezme').eq('id', SID).single()

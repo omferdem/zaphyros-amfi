@@ -16,10 +16,11 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
     baslik: '🎓 Derste',
     maddeler: [
       'Yoklamayı aç, perdedeki karekodu öğrencilere okut (karekod 6 saniyede bir değişir). Geç gelen ders koduyla derse girer ama yoklamaya yazılmaz; istersen yoklamayı yeniden aç.',
-      'Karekod gösteremiyorsan (projeksiyon yoksa) “⋯ Kodla yoklama (yedek)” ile süreli aç; bu kayıtlar listede “⌨ kodla” görünür.',
-      'Akışı yukarıdaki listeden seç. Önceki derste yarım kaldıysa “↺ Kaldığın yerden devam” çıkar.',
-      'Konu bitince “🎮 Zapoot’a git” (seri sorular, oyunlar) ya da “📝 Quize git” (ciddi quiz, sonuç perdede). Bitince “↩ Derse dön” kaldığın slayta götürür.',
-      'Telefondan yönetmek için “📱 Kumanda” karekodunu okut; projeksiyon yoksa yoklamayı “telefondan yönet” seçeneğiyle aç.',
+      'Karekod gösteremiyorsan (projeksiyon yoksa) ⋯ menüsünün Yoklama bölümündeki “Kodla yoklama (yedek)” ile süreli aç; bu kayıtlar listede “⌨ kodla” görünür.',
+      'Akışı yukarıdaki listeden seç. Önceki derste yarım kalan akışın başında ↺ durur; seçince kaldığın yerden açılır.',
+      'Konu bitince “🎮 Etkinlik”e bas. Üç oyun önerisi çıkar (“Kale ile başla” gibi); birine dokununca haftanın paketiyle lobi açılır. Ayar yapmak için aynı panelden Zapoot, Oyunlar ya da Quiz’i seç. Bitince “↩ Derse dön” kaldığın slayta götürür.',
+      '“🧰 Araçlar”da not, tahta, kalem, lazer, puan tablosu ve kumanda karekodu durur. Açık olan araç çubukta renkli görünür, dokununca kapanır.',
+      'Telefondan yönetmek için “🧰 Araçlar”daki kumanda karekodunu okut; projeksiyon yoksa yoklamayı “telefondan yönet” seçeneğiyle aç.',
     ],
   },
   {
@@ -29,7 +30,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
       'Sayfayı yanlışlıkla kapattın ya da internet gitti: ders açık kalır. Ana sayfada “▶ Devam” ile sahneye dönersin.',
       'Dersi yanlışlıkla bitirdin: oturum sayfasından “Dersi yeniden aç”.',
       'Yoklama yanlış alındı: Yoklama haftası kartındaki “İptal et” haftayı sıfırlar, yeniden başlatabilirsin.',
-      'Bütün sesleri tek dokunuşla kapatmak için araç şeridindeki 🔊 düğmesini kullan; ses düzeyi ⋯ menüsündedir.',
+      'Bütün sesleri kapatmak için araç şeridindeki 🔊 düğmesine dokun (yalnız ses açıkken görünür). Sesi açmak ve düzeyi ayarlamak için ⋯ menüsünde “Ses ve oyun ayarları”nı aç.',
       'Yanlış oyunu başlattıysan 5 saniye içinde çıkan “↶ Geri al” düğmesine bas.',
     ],
   },
@@ -49,6 +50,22 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
       'Yazı yazılan bir kutudayken bu tuşlar çalışmaz; oyun lobisinde ve podyumda adım tuşları kapalıdır.',
     ],
   },
+]
+
+/** v0.133: üst çubuk sadeleşince yeri değişen düğmeler */
+const YERLER: [dugme: string, eski: string, yeni: string][] = [
+  ['Zapoot, Oyunlar, Quiz', 'Üst çubukta ayrı düğmeler', '🎮 Etkinlik'],
+  ['Oyuna dön (yarım oyun)', 'Üst çubuk', '🎮 Etkinlik, en üstte'],
+  ['Not, Tahta, Kalem, Lazer', 'Üst çubukta ayrı düğmeler', '🧰 Araçlar'],
+  ['Puan tablosu, Kumanda karekodu', 'Üst çubuk (🏆, 📱)', '🧰 Araçlar'],
+  ['Kaldığın yerden devam', 'Geniş ekranda düğme', 'Akış listesinde ↺ işaretli satır'],
+  ['Baştan başla', 'Geniş ekranda düğme', 'Akış listesinde “↺ Akışa baştan başla”'],
+  ['DERS / ETKİNLİK rozeti', 'Üst çubuğun başı', '⋯ menüsünün ilk satırı'],
+  ['Bütün sesleri aç / kapat', 'Üst çubukta hep görünürdü', 'Ses açıkken üst çubukta 🔊; açmak için ⋯ › Ses ve oyun ayarları'],
+  ['Yoklamayı aç/kapat, karekod, hâlâ buradayım, kodla yoklama, yoklama listesi', '⋯ menüsünde dağınık', '⋯ › Yoklama'],
+  ['Kod, mevcut, sade görünüm, alt şerit, tam ekran', '⋯ menüsünde dağınık', '⋯ › Görünüm'],
+  ['Ses, müzik, düzey, kendiliğinden geç, süre, oklar, emoji, ekran görüntüsü', '⋯ menüsünde dağınık', '⋯ › Ses ve oyun ayarları'],
+  ['Hızlı prova, rehber, ana sayfa', '⋯ menüsünün altı', '⋯ menüsünün en alt satırı'],
 ]
 
 /** Ders günü için kısa rehber: ders öncesi, derste, sorun olursa ve kısayollar. */
@@ -78,6 +95,27 @@ export default function Rehber({ kapat }: { kapat: () => void }) {
             </ul>
           </div>
         ))}
+        <div className="space-y-1.5" data-denetim="yer-tablosu">
+          <h3 className="font-bold text-sm text-indigo-200">🧭 Hangi düğme nereye gitti? (Aralık 2026)</h3>
+          <table className="w-full text-left text-sm text-slate-200">
+            <thead className="text-xs text-slate-400">
+              <tr>
+                <th className="py-1 pr-3">Düğme</th>
+                <th className="py-1 pr-3">Eski yeri</th>
+                <th className="py-1">Yeni yeri</th>
+              </tr>
+            </thead>
+            <tbody>
+              {YERLER.map(([dugme, eski, yeni]) => (
+                <tr key={dugme} className="border-t border-white/10 align-top">
+                  <td className="py-1 pr-3 font-semibold">{dugme}</td>
+                  <td className="py-1 pr-3 text-slate-400">{eski}</td>
+                  <td className="py-1">{yeni}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   )

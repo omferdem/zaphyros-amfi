@@ -98,7 +98,7 @@ function sahneler() {
 }
 
 async function main() {
-  execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
+  if (!process.argv.includes('--hazir')) execSync('npm run build', { cwd: KOK, stdio: 'ignore' })
   const sunucu = spawn('npx', ['vite', 'preview', '--port', '4192', '--strictPort'], { cwd: KOK, shell: true, stdio: 'ignore' })
   for (let i = 0; i < 40; i++) {
     try {
@@ -167,6 +167,7 @@ async function main() {
     await olc('yoklama')
     await sb.from('sessions').update({ aktif_adim: adimlar[0].id, soru_durum: null }).eq('id', o.id)
     await olc('yoklama → soru', 2500)
+    await s.locator('summary[title^="Etkinlik"]').click()
     await tikla('button', /Zapoot$/)
     await olc('soru → Zapoot sihirbazı')
     await tikla('button', 'Kapat')

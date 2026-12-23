@@ -130,6 +130,36 @@ export const OYUNLAR: Record<OyunAnahtari, OyunBilgisi> = {
   },
 }
 
+export type OyunGrubu = 'bireysel' | 'takim' | 'birlikte'
+
+/** Oyunun asıl oynanışı (yukarıdaki açıklamalardan): herkes kendi adına, takımlar birbirine karşı ya da bütün sınıf tek hedefe karşı */
+export const OYUN_GRUBU: Record<OyunAnahtari, OyunGrubu> = {
+  roket: 'bireysel',
+  orman: 'bireysel',
+  arena: 'bireysel',
+  okculuk: 'bireysel',
+  dart: 'bireysel',
+  nisan: 'bireysel',
+  kale: 'takim',
+  kule: 'takim',
+  halat: 'takim',
+  kavga: 'takim',
+  takim: 'takim',
+  ejderha: 'birlikte',
+  zombi: 'birlikte',
+  merdiven: 'birlikte',
+  hoca: 'birlikte',
+}
+
+/** Oyun listelerindeki üç başlık ve altındaki oyunlar */
+export const OYUN_BASLIKLARI = (
+  [
+    ['bireysel', '🧑 Bireysel'],
+    ['takim', '👥 Takım'],
+    ['birlikte', '🤝 Bütün sınıf birlikte'],
+  ] as const
+).map(([grup, ad]) => ({ grup, ad, oyunlar: (Object.keys(OYUN_GRUBU) as OyunAnahtari[]).filter((o) => OYUN_GRUBU[o] === grup) }))
+
 const TAKIMLI_ANLATIM = 'Doğru cevap takımınızı ileri taşır.'
 const BIREYSEL_ANLATIM = 'Doğru cevap sizi ileri taşır.'
 

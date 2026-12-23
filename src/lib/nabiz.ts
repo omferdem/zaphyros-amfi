@@ -5,7 +5,8 @@ import { NABIZ_ARALIGI, nabizGonderilsinMi, type NabizRolu } from './kanalSaglig
 import { NABIZ_OLAYI, tazeleKonusu } from './tazele'
 import { yayinGonder } from './yayin'
 
-export function useNabiz(oturum: string, rol: NabizRolu, etkin: boolean): void {
+/** `basladi`: ders başlangıcı; nabza geçen süre (sn) olarak eklenir, telefon dersin kaçıncı dakikasında olduğunu buradan bilir */
+export function useNabiz(oturum: string, rol: NabizRolu, etkin: boolean, basladi: string | null = null): void {
   useEffect(() => {
     if (!etkin) return
     let sonPerde: number | null = null
@@ -18,7 +19,7 @@ export function useNabiz(oturum: string, rol: NabizRolu, etkin: boolean): void {
     let zamanlayici: ReturnType<typeof setInterval> | undefined
     const basla = () => {
       const yolla = () => {
-        if (nabizGonderilsinMi(rol, sonPerde, Date.now())) void yayinGonder(tazeleKonusu(oturum), 'nabiz', { rol })
+        if (nabizGonderilsinMi(rol, sonPerde, Date.now())) void yayinGonder(tazeleKonusu(oturum), 'nabiz', { rol, ...(basladi ? { gecen: Math.max(0, Math.round((Date.now() - Date.parse(basladi)) / 1000)) } : {}) })
       }
       yolla()
       zamanlayici = setInterval(yolla, NABIZ_ARALIGI)
@@ -36,5 +37,5 @@ export function useNabiz(oturum: string, rol: NabizRolu, etkin: boolean): void {
       birak()
       window.removeEventListener(NABIZ_OLAYI, duy)
     }
-  }, [oturum, rol, etkin])
+  }, [oturum, rol, etkin, basladi])
 }

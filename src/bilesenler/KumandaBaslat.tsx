@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
+import { OYUNLAR, OYUN_BASLIKLARI, type OyunAnahtari } from '../lib/oyun'
+import { useOneriIste } from '../lib/oyunKullanimi'
+import { oyunKisaAdi, type OyunOnerisi } from '../lib/oyunOnerisi'
+import { OyunKapagi } from './UiGorsel'
 import { GRUPLU_OYUNLAR, grupSayilari } from '../lib/oyunAc'
 import { ZORLUKLAR, ZORLUK_OYUNLARI, type Zorluk } from '../lib/zorluk'
 import { adaGoreHafta, paketTuru } from '../lib/gecis'
@@ -33,6 +36,8 @@ export default function KumandaBaslat({ oturum, anahtar }: { oturum: string; ana
   const [zorluk, setZorluk] = useState<Zorluk>('orta')
   const [bilgi, setBilgi] = useState<string | null>(null)
   const [mesgul, setMesgul] = useState(false)
+  // Öneriler perdeden gelir (telefonun hoca girişi yoktur); perde cevap vermezse yalnız bütün oyunlar listelenir
+  const oneri = useOneriIste(oturum, bolum === 'oyun')
 
   async function ac(b: Exclude<Bolum, null>) {
     setBilgi(null)
@@ -59,6 +64,20 @@ export default function KumandaBaslat({ oturum, anahtar }: { oturum: string; ana
     setBolum(null)
   }
 
+  /** Öneri: bu haftanın paketi, orta zorluk ve seçili soru sayısıyla tek dokunuşta lobi açılır */
+  const oneriyleBasla = (o: OyunOnerisi, paket: string) => istekGonder({ tur: 'kahoot', paket, mod: o.oyun, adet, zorluk: 'orta', sure: o.grup ?? 0 }, `${OYUNLAR[o.oyun].ad} "${paket}" ile açılıyor.`)
+
+  const modDugmesi = (m: { anahtar: string; ad: string }) => (
+    <button
+      key={m.anahtar || 'bireysel'}
+      onClick={() => setMod(m.anahtar)}
+      aria-pressed={mod === m.anahtar}
+      className={`rounded-full border px-2.5 py-1 text-xs ${mod === m.anahtar ? 'border-indigo-300 bg-indigo-500/25 font-bold' : 'border-white/10 bg-white/5'}`}
+    >
+      {m.ad}
+    </button>
+  )
+
   const kahootlar = (paketler ?? []).filter((p) => paketTuru(p.ad) === 'kahoot').sort((a, b) => (adaGoreHafta(a.ad) ?? 99) - (adaGoreHafta(b.ad) ?? 99))
   const quizler = (paketler ?? []).slice().sort((a, b) => (adaGoreHafta(a.ad) ?? 99) - (adaGoreHafta(b.ad) ?? 99))
 
@@ -83,19 +102,39 @@ export default function KumandaBaslat({ oturum, anahtar }: { oturum: string; ana
 
       {bolum === 'oyun' && (
         <div className="space-y-3">
+          {oneri && oneri.paket && (
+            <div className="space-y-1.5" data-denetim="kumanda-onerileri">
+              <p className="text-xs font-bold text-slate-300">Tek dokunuşla: {oneri.paket}</p>
+              {oneri.oneriler
+                .filter((o) => o.oyun in OYUNLAR)
+                .map((o) => (
+                  <button key={o.oyun} disabled={mesgul} data-oneri={o.oyun} onClick={() => void oneriyleBasla(o, oneri.paket!)} className="flex w-full items-center gap-3 rounded-xl border border-emerald-300/40 bg-emerald-500/10 p-2 text-left active:scale-[0.99]">
+                    <OyunKapagi oyun={o.oyun} boyut={40} className="shrink-0 rounded-lg" />
+                    <span>
+                      <b className="block text-sm">{oyunKisaAdi(o.oyun)} ile başla</b>
+                      <span className="text-xs text-slate-300">
+                        {o.neden}
+                        {o.grup ? ` · ${o.grup} takım` : ''}
+                      </span>
+                    </span>
+                  </button>
+                ))}
+            </div>
+          )}
           <div className="space-y-1.5">
             <p className="text-xs font-bold text-slate-300">Nasıl oynansın?</p>
-            <div className="flex flex-wrap gap-1.5">
-              {MODLAR.map((m) => (
-                <button
-                  key={m.anahtar || 'bireysel'}
-                  onClick={() => setMod(m.anahtar)}
-                  className={`rounded-full border px-2.5 py-1 text-xs ${mod === m.anahtar ? 'border-indigo-300 bg-indigo-500/25 font-bold' : 'border-white/10 bg-white/5'}`}
-                >
-                  {m.ad}
-                </button>
-              ))}
-            </div>
+            <div className="flex flex-wrap gap-1.5">{MODLAR.slice(0, 2).map(modDugmesi)}</div>
+            <details className="rounded-xl border border-white/10 px-2 py-1" data-denetim="kumanda-butun-oyunlar">
+              <summary className="cursor-pointer select-none py-1.5 text-sm font-bold">Bütün oyunlar{mod in OYUNLAR ? `: ${OYUNLAR[mod as OyunAnahtari].ad}` : ''}</summary>
+              <div className="space-y-2 pb-1.5">
+                {OYUN_BASLIKLARI.map((b) => (
+                  <div key={b.grup} className="space-y-1">
+                    <p className="text-[11px] font-bold text-indigo-200">{b.ad}</p>
+                    <div className="flex flex-wrap gap-1.5">{b.oyunlar.map((a) => modDugmesi({ anahtar: a, ad: `${OYUNLAR[a].emoji} ${OYUNLAR[a].ad}` }))}</div>
+                  </div>
+                ))}
+              </div>
+            </details>
             <p className="text-[11px] text-slate-400">{MODLAR.find((m) => m.anahtar === mod)?.nasil}</p>
             {GRUPLU_OYUNLAR.includes(mod as OyunAnahtari) && (
               <div className="space-y-1">

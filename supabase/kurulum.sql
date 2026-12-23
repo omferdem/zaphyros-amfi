@@ -1,6 +1,6 @@
 -- ZAPEDU kurulum SQL'i (bu dosya otomatik üretilir, elle düzenleme; kaynağı supabase/migrations)
 -- Yeni bir Supabase projesinde SQL Editor'e bu dosyanın tamamını yapıştırıp bir kez çalıştır.
--- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql, 0059_gec_gelen_ve_kayip.sql, 0060_keskin_nisanci.sql, 0061_mahalle_kapismasi.sql, 0062_bitis_nedeni.sql, 0063_rozetler.sql, 0064_beceri_gunlugu.sql, 0065_oyuncu_anahtari_prova.sql, 0066_oyun_kurali.sql, 0067_puan_anahtari_prova_adimi.sql, 0068_durum_onbellek.sql, 0069_sure_ayari.sql, 0070_sure_ezme.sql, 0071_nisan_zorluk.sql, 0072_kale_kusatma.sql, 0073_beceri_atislari.sql, 0074_beceri_sunucu_hesabi.sql, 0075_yayin_temizligi.sql, 0076_yabanci_anahtar_indeksleri.sql, 0077_zombi_becerisi.sql, 0078_ejderha_zorluk.sql, 0079_otomatik_atis_dagilimi.sql, 0080_ejderha_rotalari.sql, 0081_roket_zorlugu.sql, 0082_roket_sprint_hiz.sql, 0083_oyuna_donus.sql, 0084_duraklatma.sql, 0085_duraklatma_atis_penceresi.sql, 0086_dart_farki.sql, 0087_sube_sirasi.sql, 0088_gorselli_anket.sql, 0089_sahne_notu.sql, 0090_anket_on_secenek.sql, 0091_slayt_gorseli_varsayilan.sql, 0092_eski_oturum_ve_icerik_silme.sql, 0093_ders_saatleri.sql
+-- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql, 0059_gec_gelen_ve_kayip.sql, 0060_keskin_nisanci.sql, 0061_mahalle_kapismasi.sql, 0062_bitis_nedeni.sql, 0063_rozetler.sql, 0064_beceri_gunlugu.sql, 0065_oyuncu_anahtari_prova.sql, 0066_oyun_kurali.sql, 0067_puan_anahtari_prova_adimi.sql, 0068_durum_onbellek.sql, 0069_sure_ayari.sql, 0070_sure_ezme.sql, 0071_nisan_zorluk.sql, 0072_kale_kusatma.sql, 0073_beceri_atislari.sql, 0074_beceri_sunucu_hesabi.sql, 0075_yayin_temizligi.sql, 0076_yabanci_anahtar_indeksleri.sql, 0077_zombi_becerisi.sql, 0078_ejderha_zorluk.sql, 0079_otomatik_atis_dagilimi.sql, 0080_ejderha_rotalari.sql, 0081_roket_zorlugu.sql, 0082_roket_sprint_hiz.sql, 0083_oyuna_donus.sql, 0084_duraklatma.sql, 0085_duraklatma_atis_penceresi.sql, 0086_dart_farki.sql, 0087_sube_sirasi.sql, 0088_gorselli_anket.sql, 0089_sahne_notu.sql, 0090_anket_on_secenek.sql, 0091_slayt_gorseli_varsayilan.sql, 0092_eski_oturum_ve_icerik_silme.sql, 0093_ders_saatleri.sql, 0094_yoklama_var.sql
 
 -- ===========================================================================
 -- 0001_saglik.sql
@@ -12987,3 +12987,78 @@ end $$;
 -- Boş bırakılabilir; mevcut satırlar, yetkiler ve RLS politikaları değişmez.
 alter table public.courses add column ders_saatleri text
   check (ders_saatleri ~ '^[1-7] ([01][0-9]|2[0-3]):[0-5][0-9](,[1-7] ([01][0-9]|2[0-3]):[0-5][0-9]){0,6}$');
+
+-- ===========================================================================
+-- 0094_yoklama_var.sql
+-- ===========================================================================
+
+-- 0094: Dersten düşüp başka bir tarayıcıdan dönen öğrenci
+--
+-- numarayla_katil, yoklamanın yalnız bu cihazdan verilip verilmediğini söylüyordu ('yoklama'). Kamera uygulamasının içindeki
+-- tarayıcıdan yoklama verip sonra Chrome'dan dönen öğrenci bu yüzden "yoklamaya gir" uyarısı görüyordu. Yanıta 'yoklama_var'
+-- eklendi: öğrencinin bu oturumda, hangi cihazdan olursa olsun, yoklaması var mı. Yoklama yazma kuralı değişmez.
+
+create or replace function public.numarayla_katil(p_session uuid, p_cihaz text, p_numara text)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_no      text := btrim(coalesce(p_numara, ''));
+  v_ders    uuid;
+  v_ogr     public.students;
+  v_ilk     text;
+  v_soyad   text;
+  v_ad      text;
+  v_yazildi boolean := false;
+begin
+  if p_cihaz is null or p_cihaz !~ '^[0-9A-Za-z-]{8,64}$' then
+    return jsonb_build_object('hata', 'cihaz_gecersiz');
+  end if;
+  if v_no !~ '^[0-9A-Za-z]{1,20}$' then
+    return jsonb_build_object('hata', 'numara_gecersiz');
+  end if;
+  select s.course_id into v_ders from public.sessions s where s.id = p_session and s.bitti is null and s.tur = 'ders';
+  if v_ders is null then
+    return jsonb_build_object('hata', 'oturum_yok');
+  end if;
+  select * into v_ogr from public.students st where st.course_id = v_ders and lower(st.ogrenci_no) = lower(v_no);
+  if not found then
+    return jsonb_build_object('hata', 'numara_gecersiz');
+  end if;
+  -- Aynı numara bu oturumda başka cihazdan alınmış mı?
+  if exists (select 1 from public.session_players p where p.session_id = p_session and p.cihaz_id <> p_cihaz and p.ogrenci_id = v_ogr.id) then
+    return jsonb_build_object('hata', 'numara_kullanildi');
+  end if;
+  v_ilk := case when btrim(v_ogr.ad_soyad) ~ '\s' then regexp_replace(btrim(v_ogr.ad_soyad), '\s+\S+$', '') else btrim(v_ogr.ad_soyad) end;
+  v_soyad := case when btrim(v_ogr.ad_soyad) ~ '\s' then regexp_replace(btrim(v_ogr.ad_soyad), '^.*\s', '') else '' end;
+  -- Derste görünen ad "ad + soyadın baş harfi"dir
+  v_ad := left(btrim(v_ilk || coalesce(' ' || nullif(left(v_soyad, 1), '') || '.', '')), 24);
+  begin
+    insert into public.session_players (session_id, cihaz_id, takma_ad, ogrenci_id) values (p_session, p_cihaz, v_ad, v_ogr.id)
+    on conflict (session_id, cihaz_id) do update set takma_ad = excluded.takma_ad, ogrenci_id = excluded.ogrenci_id;
+  exception when unique_violation then
+    v_ad := left(v_ilk || ' ' || left(v_soyad, 2) || '.', 24);
+    begin
+      insert into public.session_players (session_id, cihaz_id, takma_ad, ogrenci_id) values (p_session, p_cihaz, v_ad, v_ogr.id)
+      on conflict (session_id, cihaz_id) do update set takma_ad = excluded.takma_ad, ogrenci_id = excluded.ogrenci_id;
+    exception when unique_violation then
+      return jsonb_build_object('hata', 'numara_kullanildi');
+    end;
+  end;
+  if ozel.kod_yoklama_acik(p_session)
+     and not exists (select 1 from public.attendance a where a.session_id = p_session and a.cihaz_id = p_cihaz and a.student_id <> v_ogr.id) then
+    insert into public.attendance (session_id, student_id, cihaz_id, yontem) values (p_session, v_ogr.id, p_cihaz, 'kod')
+    on conflict do nothing;
+  end if;
+  v_yazildi := exists (select 1 from public.attendance a where a.session_id = p_session and a.student_id = v_ogr.id and a.cihaz_id = p_cihaz);
+  return jsonb_build_object('durum', 'tamam', 'ad', v_ad, 'yoklama', v_yazildi,
+    -- Yoklama başka bir tarayıcıdan verilmiş olabilir; telefon yoklamayı yeniden istemez
+    'yoklama_var', exists (select 1 from public.attendance a where a.session_id = p_session and a.student_id = v_ogr.id));
+end;
+$$;
+
+revoke all on function public.numarayla_katil(uuid, text, text) from public;
+grant execute on function public.numarayla_katil(uuid, text, text) to anon, authenticated;

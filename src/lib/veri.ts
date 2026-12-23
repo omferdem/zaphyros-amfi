@@ -281,8 +281,8 @@ async function acikOturumlariKapat(dersId: string, haric: string | null = null):
 }
 
 /** Akış açılırken gelinecek adım: önceki ders yarım kaldıysa kaldığı adım, yoksa (ya da akış bitmişse) ilk adım. */
-async function baslangicAdimi(dersId: string, akisId: string): Promise<string | null> {
-  const kalinan = await kalinanAdim(dersId, akisId).catch(() => null)
+async function baslangicAdimi(dersId: string, akisId: string, bastan = false): Promise<string | null> {
+  const kalinan = bastan ? null : await kalinanAdim(dersId, akisId).catch(() => null)
   if (kalinan && kalinan.sira < kalinan.toplam) return kalinan.adimId
   const { data } = await supabase.from('lesson_steps').select('id').eq('lesson_id', akisId).order('sira').order('id').limit(1)
   return (data?.[0]?.id as string | undefined) ?? null
@@ -296,6 +296,8 @@ export interface BaslatmaIstegi {
   yoklamaAl: boolean
   telefonModu: boolean
   baslik?: string
+  /** Akış yarım kalmış olsa da ilk adımdan başlanır */
+  bastan?: boolean
 }
 
 /**
@@ -303,9 +305,9 @@ export interface BaslatmaIstegi {
  * kapatır. Haftanın oturumu varsa hiçbir şey değiştirmez, HaftaDoluHatasi fırlatır (eski oturumun akışı sessizce ezilmez).
  * Yoklama alınacaksa oturum yoklama ekranında açılır; hoca derse geçince hedef adım gelir.
  */
-export async function dersiBaslat({ dersId, akisId, haftaNo, yoklamaAl, telefonModu, baslik }: BaslatmaIstegi): Promise<string> {
+export async function dersiBaslat({ dersId, akisId, haftaNo, yoklamaAl, telefonModu, baslik, bastan = false }: BaslatmaIstegi): Promise<string> {
   if (haftaNo !== null) await haftaBosMu(dersId, haftaNo)
-  const adim = akisId ? await baslangicAdimi(dersId, akisId) : null
+  const adim = akisId ? await baslangicAdimi(dersId, akisId, bastan) : null
   await acikOturumlariKapat(dersId)
   const { data, error } = await supabase
     .from('sessions')
@@ -326,6 +328,7 @@ export async function dersiBaslat({ dersId, akisId, haftaNo, yoklamaAl, telefonM
     throw error
   }
   if (yoklamaAl && adim) sakla(hedefAdimAnahtari(data.id as string), adim)
+  if (yoklamaAl && bastan) sakla(bastanAnahtari(data.id as string), '1')
   return data.id as string
 }
 
@@ -352,6 +355,8 @@ export function oturumBaslat(dersId: string, baslik: string, akisId: string | nu
 
 /** Yoklama ekranından derse geçince açılacak adım (aynı cihazdaki kumanda için) */
 export const hedefAdimAnahtari = (oturum: string) => `amfi_hedef_${oturum}`
+/** Hoca "Baştan" seçerek başlattı: sahne derse geçerken eski derste kalınan adıma gitmez */
+export const bastanAnahtari = (oturum: string) => `amfi_bastan_${oturum}`
 
 /** Öğrencilerin misafir olarak başka şubelerde katıldığı oturumlar (asıl şubenin yoklamasına yazılmak üzere). */
 export async function misafirKatilimlari(ogrenciler: Ogrenci[]): Promise<MisafirKatilim[]> {

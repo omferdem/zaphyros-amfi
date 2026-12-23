@@ -32,6 +32,7 @@ import UiGorsel from '../bilesenler/UiGorsel'
 import { Rozetlerim } from '../bilesenler/Rozetler'
 import BeceriAnketi from '../bilesenler/BeceriAnketi'
 import { useTazele, useTazeleKanali } from '../lib/tazele'
+import { biletHatasindaDonus, yoklamaVarAnahtari } from '../lib/yenidenBaglan'
 
 interface Bilet {
   bilet: string
@@ -83,6 +84,8 @@ export default function Katil() {
   const [numara, setNumara] = useState(() => oku('amfi_ogrenci_no') ?? '')
   const [gonderiliyor, setGonderiliyor] = useState(false)
   const [formHata, setFormHata] = useState<string | null>(null)
+  /** Yazılan numaranın yoklaması bu derste zaten alınmış: öğrenciye derse dönme düğmesi çıkar */
+  const [zatenAlindi, setZatenAlindi] = useState(false)
   const basladi = useRef<string | null | undefined>(undefined)
   const [devam, setDevam] = useState<{ s: string; ders: string; etkinlik: boolean } | null>(null)
 
@@ -134,11 +137,27 @@ export default function Katil() {
       return
     }
 
+    const katildi = oku(katildiAnahtari(oturum))
+    const derste = !!oku(dersAnahtari(oturum)) || !!oku(takmaAnahtari(oturum))
+    /** Düşen öğrenci: bu telefonda ne kayıtlıysa onunla derse döner */
+    const derseDon = () => {
+      if (katildi) {
+        const k = JSON.parse(katildi) as { ad: string; ders: string }
+        setDurum({ tur: 'ders', ad: k.ad, ders: k.ders })
+        return
+      }
+      const d = oku(dersAnahtari(oturum))
+      const ders = d ? (JSON.parse(d) as { ders: string }).ders : ''
+      if (!d) sakla(dersAnahtari(oturum), JSON.stringify({ ders }))
+      setDurum({ tur: 'ders', ad: null, ders })
+    }
     supabase
       .rpc('katilim_bileti', { p_session: oturum, p_token: token, p_cihaz: cihazKimligi() })
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         // Kod adres çubuğundan silinir; link başkasına gönderilse de işe yaramaz.
         setParametreler({ s: oturum }, { replace: true })
+        const hataAdi = error || !data ? 'baglanti' : (data as { hata?: string }).hata
+        if (hataAdi && biletHatasindaDonus(hataAdi, { katildi: !!katildi, derste }) === 'derse') return derseDon()
         if (error || !data) {
           setDurum({ tur: 'hata', metin: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip QR kodu yeniden okut.' })
           return
@@ -149,6 +168,12 @@ export default function Katil() {
           return
         }
         const bilet = sonuc as Bilet
+        if (katildi) {
+          // Yoklaması alınmış telefon: numara yeniden sorulmaz; açık yoklama turuna sessizce yazılır, sonuç ne olursa olsun derse dönülür
+          const no = oku('amfi_ogrenci_no')
+          if (no) await supabase.rpc('check_in', { p_session: oturum, p_bilet: bilet.bilet, p_cihaz: cihazKimligi(), p_ogrenci_no: no })
+          return derseDon()
+        }
         sakla(biletAnahtari(oturum), JSON.stringify(bilet))
         setDurum({ tur: 'form', bilet })
       })
@@ -159,6 +184,7 @@ export default function Katil() {
     if (durum.tur !== 'form' || !oturum) return
     setGonderiliyor(true)
     setFormHata(null)
+    setZatenAlindi(false)
     const { data, error } = await supabase.rpc('check_in', {
       p_session: oturum,
       p_bilet: durum.bilet.bilet,
@@ -175,6 +201,15 @@ export default function Katil() {
     if (sonuc.hata === 'liste_disi') void supabase.rpc('giris_denemesi_yaz', { p_session: oturum, p_cihaz: cihazKimligi(), p_numara: numara }).then(() => {})
     if (sonuc.hata) {
       const metin = HATALAR[sonuc.hata] ?? 'Bir sorun oldu. Tekrar dene.'
+      if (sonuc.hata === 'yoklama_kapali') {
+        // Form açıkken yoklama kapandı: öğrenci derse yine girer, yoklaması yazılmaz
+        sil(biletAnahtari(oturum))
+        sakla('amfi_ogrenci_no', numara.trim())
+        sakla(dersAnahtari(oturum), JSON.stringify({ ders: durum.bilet.ders }))
+        setDurum({ tur: 'ders', ad: null, ders: durum.bilet.ders })
+        return
+      }
+      if (sonuc.hata === 'numara_kullanildi') return setZatenAlindi(true)
       if (KALICI.has(sonuc.hata)) {
         sil(biletAnahtari(oturum))
         setDurum({ tur: 'hata', metin })
@@ -188,6 +223,25 @@ export default function Katil() {
     sakla(katildiAnahtari(oturum), JSON.stringify({ ad, ders: durum.bilet.ders }))
     sil(biletAnahtari(oturum))
     setDurum({ tur: 'ders', ad, ders: durum.bilet.ders })
+  }
+
+  /** Yoklaması başka bir tarayıcıdan alınmış numara: yoklamaya yeniden yazılmaz, yalnız derse girilir */
+  async function derseBaglan() {
+    if (durum.tur !== 'form' || !oturum) return
+    setGonderiliyor(true)
+    const { data, error } = await supabase.rpc('numarayla_katil', { p_session: oturum, p_cihaz: cihazKimligi(), p_numara: numara.trim() })
+    setGonderiliyor(false)
+    const s = (data ?? {}) as { durum?: string; ad?: string; hata?: string }
+    if (error || !s.durum) {
+      setZatenAlindi(false)
+      return setFormHata(s.hata ? (HATALAR[s.hata] ?? 'Bir sorun oldu. Tekrar dene.') : 'Sunucuya ulaşılamadı. Tekrar dene.')
+    }
+    sakla('amfi_ogrenci_no', numara.trim())
+    sakla(takmaAnahtari(oturum), s.ad ?? numara.trim())
+    sakla(yoklamaVarAnahtari(oturum), '1')
+    sakla(dersAnahtari(oturum), JSON.stringify({ ders: durum.bilet.ders }))
+    sil(biletAnahtari(oturum))
+    setDurum({ tur: 'ders', ad: null, ders: durum.bilet.ders })
   }
 
   // Karekoddan gelen giriş (#/katil?kod=123456): kod otomatik denenir; yoklama bileti içermez
@@ -322,7 +376,10 @@ export default function Katil() {
                 maxLength={24}
                 placeholder="Örn: 20241048"
                 value={numara}
-                onChange={(e) => setNumara(e.target.value)}
+                onChange={(e) => {
+                  setNumara(e.target.value)
+                  setZatenAlindi(false)
+                }}
                 className="ze-input min-h-[54px] px-4 border-white/20 font-mono font-bold text-lg"
               />
             </div>
@@ -331,10 +388,22 @@ export default function Katil() {
                 {formHata}
               </div>
             )}
-            <button disabled={gonderiliyor || !numara.trim()} className="btn-primary w-full py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
-              <span>✓</span>
-              <span>{gonderiliyor ? 'Gönderiliyor…' : 'Yoklamamı ver'}</span>
-            </button>
+            {zatenAlindi ? (
+              <div role="status" className="space-y-3 animate-pop" data-denetim="yoklama-zaten">
+                <p className="p-3 rounded-xl bg-lime/15 border border-lime/35 text-sm text-slate-100">
+                  <b className="block text-lime">✓ Bu numaranın yoklaması alınmış</b>
+                  Yeniden vermen gerekmez, derse kaldığın yerden dönebilirsin. Sen vermediysen numaranı kontrol et ya da hocana söyle.
+                </p>
+                <button type="button" disabled={gonderiliyor} onClick={() => void derseBaglan()} className="btn-primary w-full py-3.5 rounded-2xl font-display font-bold text-base">
+                  {gonderiliyor ? 'Bağlanıyor…' : 'Derse dön'}
+                </button>
+              </div>
+            ) : (
+              <button disabled={gonderiliyor || !numara.trim()} className="btn-primary w-full py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
+                <span>✓</span>
+                <span>{gonderiliyor ? 'Gönderiliyor…' : 'Yoklamamı ver'}</span>
+              </button>
+            )}
           </div>
           <p className="text-[11px] text-slate-400 text-center">Yalnızca numaran kaydedilir. Konum, fotoğraf ya da cihaz bilgisi alınmaz.</p>
         </form>
@@ -481,6 +550,8 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
   const [yazilanAd, setYazilanAd] = useState<string | null>(null)
   const ad = ilkAd ?? yazilanAd
   const [takma, setTakma] = useState(() => oku(takmaAnahtari(oturum)))
+  // Yoklaması başka bir tarayıcıdan alınmış öğrenciye yoklama hatırlatması gösterilmez
+  const [yoklamaVar, setYoklamaVar] = useState(() => oku(yoklamaVarAnahtari(oturum)) === '1')
   const [bilgi, bilgiYenile] = useOturumBilgisi(oturum, ad === null && !takma)
   const [kanalNo, setKanalNo] = useState(0)
   useTazeleKanali(oturum, kanalNo)
@@ -579,6 +650,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
   const kimliksiz = tur !== null && ad === null && !takma && !durum?.bitti
   function kimlikTamam(yeni: string, yoklamaYazildi: boolean) {
     setTakma(yeni)
+    setYoklamaVar(oku(yoklamaVarAnahtari(oturum)) === '1')
     if (yoklamaYazildi) {
       sakla(katildiAnahtari(oturum), JSON.stringify({ ad: yeni, ders: durum?.ders ?? ders }))
       setYazilanAd(yeni)
@@ -675,13 +747,15 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
           <span className="flex items-center gap-1.5">
             <AvatarSimgesi ad={takma} />
             <span>
-              <b className="text-white">{takma}</b> olarak girdin
+              <b className="text-white">{takma}</b> olarak girdin{yoklamaVar && <span className="text-lime"> · ✓ yoklaman alınmış</span>}
             </span>
           </span>
           <button
             className="underline text-slate-400 py-2"
             onClick={() => {
               sakla(takmaAnahtari(oturum), '')
+              sil(yoklamaVarAnahtari(oturum))
+              setYoklamaVar(false)
               setTakma('')
             }}
           >
@@ -690,21 +764,21 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
         </p>
       )}
 
-      {dersMi && !kimliksiz && ad === null && !durum?.bitti && bilgi?.kod_yoklama && <KimlikKarti oturum={oturum} tur="ders" kodYoklama tamam={kimlikTamam} />}
+      {dersMi && !kimliksiz && ad === null && !yoklamaVar && !durum?.bitti && bilgi?.kod_yoklama && <KimlikKarti oturum={oturum} tur="ders" kodYoklama tamam={kimlikTamam} />}
 
       {/* Soru ekrandayken yoklama açıklamaları yer kaplamaz */}
-      {dersMi && !kimliksiz && ad === null && !durum?.bitti && adim?.tur !== 'soru' && !bilgi?.kod_yoklama && !bilgi?.yoklama_acik && (
-        <p className="rounded-2xl bg-white/5 border border-white/10 p-3 text-sm text-slate-300">Yoklama şu an kapalı. Derse katılabilirsin; yoklama için hocan karekodu ya da kodla yoklamayı açabilir.</p>
+      {dersMi && !kimliksiz && ad === null && !yoklamaVar && !durum?.bitti && adim?.tur !== 'soru' && !bilgi?.kod_yoklama && !bilgi?.yoklama_acik && (
+        <p className="rounded-2xl bg-white/5 border border-white/10 p-3 text-sm text-slate-300">Yoklama şu an kapalı, derse katılabilirsin. Dersin başında yoklamaya girdiysen kaydın duruyor; giremediysen hocana söyle.</p>
       )}
 
-      {dersMi && !kimliksiz && ad === null && adim?.tur !== 'soru' && durum?.yoklama_acik && !durum.bitti && !bilgi?.kod_yoklama && (
+      {dersMi && !kimliksiz && ad === null && !yoklamaVar && adim?.tur !== 'soru' && durum?.yoklama_acik && !durum.bitti && !bilgi?.kod_yoklama && (
         <div className="rounded-2xl bg-sari/10 border border-sari/35 p-3 flex gap-3 items-start">
           <span className="w-9 h-9 shrink-0 rounded-xl bg-sari/20 text-sari flex items-center justify-center text-lg" aria-hidden>
             📲
           </span>
           <p className="text-sm text-amber-100">
             <b className="block text-sari">Yoklama şu an açık</b>
-            Yoklaman henüz yazılmadı. Perdedeki <b>QR kodu</b> telefonunun kamerasıyla okut. (Ders kodu yoklama yazmaz; projeksiyonsuz derste hocan kodla yoklama alır.)
+            Bu derste yoklamaya girdiysen bir şey yapmana gerek yok. Girmediysen perdedeki <b>QR kodu</b> telefonunun kamerasıyla okut. (Ders kodu yoklama yazmaz; projeksiyonsuz derste hocan kodla yoklama alır.)
           </p>
         </div>
       )}

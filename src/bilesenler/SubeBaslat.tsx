@@ -43,7 +43,8 @@ function useGorselsiz(akisId: string | null, acik: boolean): string[] {
 
 /**
  * Şubenin tek düğmeyle ders başlatması. Açık ders varsa ona döner; yoksa sıradaki akışı bugünün yoklama haftasına yazarak
- * başlatır. Akış, hafta, "yoklama alma" ve "projeksiyon yok" seçimleri "değiştir" altında durur; ayrı onay penceresi yoktur.
+ * başlatır. İşlenecek hafta (akış) ve yoklama haftası başlatmadan önce kartta görünür ve değiştirilir; yarım kalan akışta "kaldığın
+ * yerden" ya da "baştan" seçilir. Başlık, "yoklama alma" ve "projeksiyon yok" "diğer ayarlar" altındadır.
  */
 export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis = null }: { sube: BaslatSubesi; ogrenciSayisi: number; bilgi: BaslatmaBilgisi; baslangicAkis?: string | null }) {
   const gezin = useNavigate()
@@ -56,7 +57,8 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
   const [yoklamaAl, setYoklamaAl] = useState(true)
   const [telefonModu, setTelefonModu] = useState(false)
   const [baslik, setBaslik] = useState('')
-  const [ayar, setAyar] = useState(!!baslangicAkis)
+  const [bastan, setBastan] = useState(false)
+  const [ayar, setAyar] = useState(false)
   const [cakisma, setCakisma] = useState<HaftaDoluHatasi | null>(null)
   const [mesgul, setMesgul] = useState(false)
   const [hata, setHata] = useState<string | null>(null)
@@ -65,6 +67,8 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
   const akis = akislar.find((a) => a.id === akisId) ?? null
   const hafta = !yoklamaAl ? null : secilenHafta === undefined ? oneri.yoklamaHaftasi : secilenHafta
   const bos = bosHaftalar(bilgi.oturumlar, sayi)
+  const ilerleme = akis ? bilgi.ilerleme.get(akis.id) : undefined
+  const yarim = ilerleme?.durum === 'yarim' ? ilerleme : null
   const gorselsiz = useGorselsiz(akis?.id ?? null, ayar)
   // Açık derste yalnız yeni ders açılırken gösterilir
   const nabiz = useAkisNabzi(!acik || ayar ? (akis?.id ?? null) : null)
@@ -85,12 +89,14 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
       setMesgul(false)
     }
   }
-  const istek = (haftaNo: number | null) => ({ dersId: sube.id, akisId: akis?.id ?? null, haftaNo, yoklamaAl, telefonModu, baslik: baslik.trim() || akis?.ad || (haftaNo ? `${haftaNo}. ${birim}` : '') })
+  const istek = (haftaNo: number | null) => ({ dersId: sube.id, akisId: akis?.id ?? null, haftaNo, yoklamaAl, telefonModu, baslik: baslik.trim() || akis?.ad || (haftaNo ? `${haftaNo}. ${birim}` : ''), bastan: !!yarim && bastan })
   const baslat = (haftaNo = hafta) => calistir(() => dersiBaslat(istek(haftaNo)))
 
   const dersAdi = akis ? akisDugmeAdi(akis.ad) : hafta ? `${hafta}. ${birim} yoklaması` : 'akış seçilmedi'
-  const oneriyle = akis && akis.id === oneri.akisId
-  const nedenMetni = !oneriyle ? null : oneri.neden === 'yarim' ? `kaldığın yerden (${oneri.sira}/${oneri.toplam})` : null
+  const akisEki = (id: string) => {
+    const i = bilgi.ilerleme.get(id)
+    return !i || i.durum === 'baslamadi' ? '' : i.durum === 'bitti' ? ' (işlendi)' : ` (yarım, ${i.sira}/${i.toplam})`
+  }
 
   const altSatir = (
     <p className="text-xs text-slate-300 flex flex-wrap items-center gap-x-1.5">
@@ -99,9 +105,8 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
         {telefonModu && ' · projeksiyonsuz'} ·
       </span>
       <button type="button" className="underline text-turkuaz hover:text-white" aria-expanded={ayar} onClick={() => setAyar(!ayar)}>
-        {ayar ? 'kapat' : 'değiştir'}
+        {ayar ? 'kapat' : 'diğer ayarlar'}
       </button>
-      {nedenMetni && <span className="text-slate-400">· {nedenMetni}</span>}
     </p>
   )
 
@@ -133,21 +138,30 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
     </div>
   )
 
-  const ayarlar = ayar && (
-    <div className="rounded-xl bg-slate-950/60 border border-white/10 p-3 space-y-2.5" data-denetim="baslat-ayar">
-      <label className="block text-xs text-slate-300 space-y-1">
-        <span className="block">Akış</span>
-        <select className="giris-kutusu !py-1.5 text-sm" value={akis?.id ?? ''} onChange={(e) => setSecilenAkis(e.target.value || null)}>
+  const secimler = (
+    <div className="space-y-2" data-denetim="baslat-secim">
+      <div className="flex flex-wrap gap-2">
+      <label className="block flex-[3_1_9rem] min-w-0 text-xs text-slate-300 space-y-1">
+        <span className="block">İşlenecek hafta</span>
+        <select
+          className="giris-kutusu !py-1.5 text-sm"
+          value={akis?.id ?? ''}
+          onChange={(e) => {
+            setSecilenAkis(e.target.value || null)
+            setBastan(false)
+          }}
+        >
           <option value="">Akış yok (sahneden seçerim)</option>
           {akislar.map((a) => (
             <option key={a.id} value={a.id}>
               {a.ad}
+              {akisEki(a.id)}
             </option>
           ))}
         </select>
       </label>
       {yoklamaAl && (
-        <label className="block text-xs text-slate-300 space-y-1">
+        <label className="block flex-[1_1_6.5rem] min-w-0 text-xs text-slate-300 space-y-1">
           <span className="block">Yoklama {birimAdi}</span>
           <select className="giris-kutusu !py-1.5 text-sm" value={hafta ?? ''} onChange={(e) => setSecilenHafta(e.target.value ? Number(e.target.value) : null)}>
             {Array.from({ length: sayi }, (_, i) => i + 1).map((n) => (
@@ -160,6 +174,27 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
           </select>
         </label>
       )}
+      </div>
+      {yarim && (
+        <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Nereden başlansın?">
+          {([false, true] as const).map((b) => (
+            <button
+              key={String(b)}
+              type="button"
+              aria-pressed={bastan === b}
+              onClick={() => setBastan(b)}
+              className={`rounded-lg border px-2 py-1.5 text-xs ${bastan === b ? 'border-turkuaz bg-turkuaz/15 font-bold text-white' : 'border-white/10 bg-white/5 text-slate-300'}`}
+            >
+              {b ? 'Baştan' : `Kaldığın yerden (${yarim.sira}/${yarim.toplam})`}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+
+  const ayarlar = ayar && (
+    <div className="rounded-xl bg-slate-950/60 border border-white/10 p-3 space-y-2.5" data-denetim="baslat-ayar">
       <label className="block text-xs text-slate-300 space-y-1">
         <span className="block">Başlık (isteğe bağlı)</span>
         <input maxLength={200} className="giris-kutusu !py-1.5 text-sm" placeholder={akis?.ad ?? (hafta ? `${hafta}. ${birim}` : 'Ek ders')} value={baslik} onChange={(e) => setBaslik(e.target.value)} />
@@ -187,6 +222,7 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
         <button type="button" className="text-xs underline text-slate-300 hover:text-white" aria-expanded={ayar} onClick={() => setAyar(!ayar)}>
           {ayar ? 'Vazgeç' : 'Bunu kapatıp yeni ders başlat'}
         </button>
+        {ayar && secimler}
         {ayarlar}
         {nabizSatiri}
         {ayar && (
@@ -202,6 +238,7 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
   return (
     <div className="space-y-2" data-denetim="sube-baslat">
       {unutulan && <p className="text-xs font-bold text-amber-200">{gundenBeri(unutulan.basladi)} açık kalmış ders var</p>}
+      {secimler}
       <button className={anaDugme} disabled={mesgul} onClick={() => baslat()} title={akis?.ad}>
         <span className="line-clamp-2">{mesgul ? 'Açılıyor…' : unutulan ? `▶ Kapat ve bugünün dersini başlat: ${dersAdi}` : `▶ Derse başla: ${dersAdi}`}</span>
       </button>

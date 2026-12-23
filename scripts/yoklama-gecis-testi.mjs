@@ -55,8 +55,9 @@ try {
     await s.goto(`${BASE}#/panel/ders/${ders.id}`)
     // İkinci çağrıda ilk ders hâlâ açık olabilir: o zaman "yeni ders başlat" açılır
     await s.locator('[data-denetim="sube-baslat"]').waitFor({ timeout: 15000 })
-    await s.getByRole('button', { name: /^(değiştir|Bunu kapatıp yeni ders başlat)$/ }).click()
-    await s.locator('[data-denetim="baslat-ayar"] select').first().selectOption(akis.id)
+    const yeniDers = s.getByRole('button', { name: 'Bunu kapatıp yeni ders başlat' })
+    if (await yeniDers.count()) await yeniDers.click()
+    await s.locator('[data-denetim="baslat-secim"] select').first().selectOption(akis.id)
     await s.getByRole('button', { name: /▶ (Derse başla|Yeni ders)/ }).click()
     await s.waitForURL(/sahne\//, { timeout: 15000 })
     return s.url().match(/sahne\/([0-9a-f-]{36})/)[1]

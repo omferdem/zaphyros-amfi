@@ -1,0 +1,251 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 42,
+      "ad": "12 saatten eski açık ders \"açık kalmış\" diye yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 42,
+      "ad": "\"Devam\" düğmesi çıkmaz, \"O derse dön\" vardır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 42,
+      "ad": "unutulan ders kapanır, yarım kalan akış yeni derste sürer",
+      "gecti": true,
+      "not": "{\"lesson_id\":\"50078d8f-88e1-4893-bc23-8d4595c78d94\",\"hafta_no\":1}"
+    },
+    {
+      "senaryo": 42,
+      "ad": "hedef adım saklanır (kaldığı adım)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 42,
+      "ad": "Araçlar kapalı gelir, afiş görseli yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 42,
+      "ad": "açık ders en üstte",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 42,
+      "ad": "uyuşmayan tarih yazarken uyarır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 42,
+      "ad": "yeni dönemde Bahar Şubat ortasını önerir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 42,
+      "ad": "yeni dönemde Güz Eylül sonunu önerir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 42,
+      "ad": "hiçbir şey kaydedilmedi",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 42,
+      "ad": "?akis= ile akış seçili gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 42,
+      "ad": "yoklama alınmayan ders haftaya yazılmaz, doğrudan akış açılır",
+      "gecti": true,
+      "not": "{\"hafta_no\":null,\"yoklama_acik\":false,\"aktif_adim\":\"f31bacb3-f3bd-4833-aa72-f785299950ad\"}"
+    },
+    {
+      "senaryo": 50,
+      "ad": "ders açılmadan eşleştirme karekodu çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "karekod kesilmeden görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "telefon girişsiz bağlanır ve dersi bekler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "eşleşme kodu telefonun adres çubuğunda kalmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "bilgisayarda \"Telefonun bağlı\" yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "yarım hafta kaldığın yerden seçili gelir, \"Baştan\" da sunulur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "yeni yoklama haftası önerilir",
+      "gecti": true,
+      "not": "2"
+    },
+    {
+      "senaryo": 50,
+      "ad": "ders başlayınca kumanda telefonda kendiliğinden açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "yoklama sürerken perdede kumanda karekodu kendiliğinden belirmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "istenirse karekod gösterilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "kaldığın yerden: kumandadan 2. adıma geçilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "ders bitince telefon sıradaki dersi beklediğini söyler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "telefon sıradaki derse kendiliğinden geçer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "baştan: ilk adım açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "başka hafta seçilince düğme onu söyler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "başka haftanın içeriğiyle başlar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "telefon üçüncü derse de geçer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "başka telefon için yeni karekod çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "eşleşme kimliği değişir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "ilk okutmada yoklama yazılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "yoklama açıkken yeniden okutan öğrenciye numara sorulmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "süresi geçmiş kodla dönen derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "başka tarayıcıdan dönene \"yoklaman alınmış\" denir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "derse girer, yoklama uyarısı görmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "ikinci yoklama kaydı yazılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "yoklama kapalıyken dönen derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "başka tarayıcı kapalı yoklamada da derste kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "yoklama kapandıktan sonra ilk kez gelen hata yerine numara kartını görür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "derse girer, yoklaması yazılmaz",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

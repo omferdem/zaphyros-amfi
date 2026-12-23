@@ -24,7 +24,7 @@ import { quizOlustur } from '../lib/quiz'
 import { DURAK_ISTEGI, DURAK_SURESI, durakAkisiMi, durakHazirla } from '../lib/hizliDurak'
 import { useDurakSorulari } from '../lib/useDurakSorulari'
 import { adaGoreHafta, kahootAkisAdi, kahootAkisiMi } from '../lib/gecis'
-import { kalinanAdim, sonAkisBilgisi } from '../lib/veri'
+import { bastanAnahtari, hedefAdimAnahtari, kalinanAdim, sonAkisBilgisi } from '../lib/veri'
 import { QuizPaneli } from '../bilesenler/PaketGecisi'
 import { OyunSihirbazi, type TurIstegi } from '../bilesenler/OyunSihirbazi'
 import { Final, Lobi, takimliMi } from '../bilesenler/LobiFinal'
@@ -75,6 +75,7 @@ import { seritGorunsunMu, seritTercihiOku, seritTercihiYaz, type SeritTercihi } 
 import { DURUM_OLAYI, PERDE_OLAYI, yanitGecerli } from '../lib/oturumYazimi'
 import { tazeleGonder, useTazele, useTazeleKanali } from '../lib/tazele'
 import { useNabiz } from '../lib/nabiz'
+import { useDersDuyurusu } from '../lib/kumandaEsi'
 import { useEkranUyanik } from '../lib/ekranUyanik'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
@@ -596,6 +597,8 @@ export default function Sahne() {
   // Kumandadan "hemen bak" haberi gelince oturum satırı beklemeden sorulur
   useTazeleKanali(oturumId)
   useNabiz(oturumId, 'perde', !!oturum && !oturum.bitti, oturum?.basladi ?? null)
+  // Panelden eşleşmiş telefon varsa kumanda onda kendiliğinden açılır
+  const esTelefon = useDersDuyurusu(oturumId, !!oturum && !oturum.bitti && !provaMi)
   useTazele('perde', () => window.dispatchEvent(new Event(PERDE_OLAYI)), 0)
   // Soru ya da adım değişince oyun sahneleri kendi verisini hemen yeniler
   useEffect(() => {
@@ -702,7 +705,7 @@ export default function Sahne() {
   }, [])
 
   /** Akış seçici: yoklama ekranı (akışsız) ya da bir akış; akış seçilince ilk adımı açılır. Yoklama akıştan bağımsız kalır. */
-  async function akisSec(deger: string) {
+  async function akisSec(deger: string, bastan = false) {
     if (!deger) {
       await supabase.from('sessions').update({ aktif_adim: null }).eq('id', oturumId)
       setOturum((o) => (o ? { ...o, aktif_adim: null } : o))
@@ -711,7 +714,7 @@ export default function Sahne() {
     const { data } = await supabase.from('lesson_steps').select('id').eq('lesson_id', deger).is('tur_id', null).order('sira').order('id').limit(1)
     const baslangic = (data?.[0]?.id as string | undefined) ?? null
     // Bu şubede bu akış daha önce yarım kaldıysa kaldığı adımdan devam edilir (hoca "başa dön" diyebilir)
-    const k = oturum ? await kalinanAdim(oturum.course_id, deger).catch(() => null) : null
+    const k = oturum && !bastan ? await kalinanAdim(oturum.course_id, deger).catch(() => null) : null
     // Sonuna kadar gidilmiş akış yeniden açılırsa baştan başlar
     const kalinan = k && k.sira < k.toplam ? k : null
     const ilk = kalinan?.adimId ?? baslangic
@@ -1234,7 +1237,8 @@ export default function Sahne() {
   const derseGec = async (yoklamayiBitir: boolean) => {
     if (!dersegecHedefi) return
     if (yoklamayiBitir) await yoklamaDurumu(false)
-    await akisSec(dersegecHedefi.id)
+    // Hoca başlatırken "Baştan" dediyse eski derste kalınan adıma gidilmez
+    await akisSec(dersegecHedefi.id, dersegecHedefi.id === oturum?.lesson_id && oku(bastanAnahtari(oturumId)) === '1')
   }
   yoklamadanGec.current = oturum?.tur === 'ders' && oturum.lesson_id && dersegecHedefi ? () => void derseGec(false) : null
 
@@ -1413,7 +1417,7 @@ export default function Sahne() {
         />
       )}
       </div>
-      {kumandaAcik && <KumandaQr oturumId={oturum.id} kapat={() => setKumandaAcik(false)} />}
+      {kumandaAcik && <KumandaQr oturumId={oturum.id} yoklamada={acik} telefon={esTelefon.telefon} sor={esTelefon.sor} kapat={() => setKumandaAcik(false)} />}
       <BaglantiUyarisi />
       <HocaToast />
       {provaAcik && <OyunProvasi kapat={() => setProvaAcik(false)} />}
@@ -1935,10 +1939,14 @@ function YoklamaSahnesi({
 }
 
 /** Hocanın telefonuyla okutacağı kumanda QR'ı. Öğrencilere gösterilmemeli. */
-function KumandaQr({ oturumId, kapat }: { oturumId: string; kapat: () => void }) {
+function KumandaQr({ oturumId, yoklamada, telefon, sor, kapat }: { oturumId: string; yoklamada: boolean; telefon: boolean; sor: () => void; kapat: () => void }) {
   const katman = useSahne('menu')
   const [qr, setQr] = useState<string | null>(null)
   const [hata, setHata] = useState(false)
+  // Öğrenciler yoklama karekodunu okuturken perdede ikinci bir karekod kendiliğinden belirmez
+  const [istendi, setIstendi] = useState(false)
+  const gizli = !istendi && (telefon || yoklamada)
+  useEffect(sor, [sor])
 
   useEffect(() => {
     supabase.rpc('kumanda_anahtari', { p_session: oturumId }).then(async ({ data, error }) => {
@@ -1946,7 +1954,8 @@ function KumandaQr({ oturumId, kapat }: { oturumId: string; kapat: () => void })
         setHata(true)
         return
       }
-      setQr(await QRCode.toDataURL(`${kokAdres()}#/kumanda?s=${oturumId}&k=${data as string}`, { margin: 1, width: 480 }))
+      const hedef = oku(hedefAdimAnahtari(oturumId))
+      setQr(await QRCode.toDataURL(`${kokAdres()}#/kumanda?s=${oturumId}&k=${data as string}${hedef ? `&h=${hedef}` : ''}`, { margin: 1, width: 480 }))
     })
   }, [oturumId])
 
@@ -1954,16 +1963,24 @@ function KumandaQr({ oturumId, kapat }: { oturumId: string; kapat: () => void })
     <div {...katman} className={`fixed inset-0 bg-black/80 flex items-center justify-center p-4 ${KATMAN_SINIFI.menu}`} onClick={kapat}>
       <div className="cam-panel rounded-3xl p-6 max-w-sm w-full text-center space-y-4" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-bold">Telefonunu kumanda yap</h2>
-        <p className="text-sm text-slate-300">
-          Bu kodu kendi telefonunla okut. Okutan kişi dersi yönetebilir, bu yüzden perdede uzun süre açık bırakma.
-        </p>
-        <div className="bg-white rounded-2xl p-3 aspect-square flex items-center justify-center">
-          {qr ? (
-            <img src={qr} alt="Kumanda QR kodu" className="w-full" />
-          ) : (
-            <span className="text-slate-400 text-sm">{hata ? 'Kod alınamadı.' : 'Hazırlanıyor…'}</span>
-          )}
-        </div>
+        {gizli ? (
+          <div className="space-y-3" data-denetim="kumanda-gizli">
+            <p className="text-sm text-slate-300">
+              {telefon ? '✓ Telefonun bağlı, kumanda onda açık.' : 'Yoklama açık: öğrenciler perdedeki kodları okutuyor. Kumanda kodunu okutan öğrenci dersi yönetebilir.'}
+            </p>
+            {!telefon && <p className="text-xs text-slate-400">Telefonunu dersten önce, Bugün sayfasındaki "Kumandayı bağla" ile bağlarsan burada kod göstermen gerekmez.</p>}
+            <button className="ikincil-buton w-full" onClick={() => setIstendi(true)}>
+              Karekodu yine de göster
+            </button>
+          </div>
+        ) : (
+          <>
+            <p className="text-sm text-slate-300">Bu kodu kendi telefonunla okut. Okutan kişi dersi yönetebilir, bu yüzden perdede uzun süre açık bırakma.</p>
+            <div className="bg-white rounded-2xl p-3 aspect-square flex items-center justify-center">
+              {qr ? <img src={qr} alt="Kumanda QR kodu" className="w-full" /> : <span className="text-slate-400 text-sm">{hata ? 'Kod alınamadı.' : 'Hazırlanıyor…'}</span>}
+            </div>
+          </>
+        )}
         <button className="parlak-buton rounded-xl px-5 py-2.5 font-bold w-full" onClick={kapat}>
           Kapat
         </button>

@@ -21,7 +21,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
       'Konu bitince “🎮 Etkinlik”e bas. Üç oyun önerisi çıkar (“Kale ile başla” gibi); birine dokununca haftanın paketiyle lobi açılır; soru sayısını lobide “Kaç soru?” satırından değiştirebilirsin. “🏁 Oyunu bitir” yalnız oyunu, “⏹ Dersi bitir” dersi kapatır. Ayar yapmak için aynı panelden Zapoot, Oyunlar ya da Quiz’i seç. Bitince “↩ Derse dön” kaldığın slayta götürür.',
       'Uzun anlatımın arasında D tuşuna ya da “🎮 Etkinlik › Hızlı durak”a bas: tek soru sorulur, sonuçtan sonra aynı slayta dönülür. Kumandada da var. Durakları önceden koymak için akışı düzenlerken “+ Durak ekle”yi kullan.',
       '“🧰 Araçlar”da not, tahta, kalem, lazer, puan tablosu ve kumanda karekodu durur. Açık olan araç çubukta renkli görünür, dokununca kapanır.',
-      'Telefondan yönetmek için “🧰 Araçlar”daki kumanda karekodunu okut; projeksiyon yoksa yoklamayı “telefondan yönet” seçeneğiyle aç.',
+      'Telefondan yönetmek için dersi başlatmadan önce Bugün sayfasındaki “📱 Kumandayı bağla” kodunu okut; ders başlayınca kumanda telefonda kendiliğinden açılır. Ders açıksa “🧰 Araçlar”daki karekod da olur; projeksiyon yoksa yoklamayı “telefondan yönet” seçeneğiyle aç.',
     ],
   },
   {

@@ -1432,10 +1432,10 @@ const SENARYOLAR = {
     // Hafta sırası: akış listesi sayısal
     const panel = await sayfaAc(1366, 900, { girisli: true })
     await panel.goto(`${BASE}#/panel/ders/${s.ders.id}`)
-    // Seçici v0.131'den beri "değiştir" altındadır ve ders açıkken çizilmez
+    // Seçici ders açıkken çizilmez
     await yaz(s.id, { bitti: new Date().toISOString() })
     await panel.reload()
-    await panel.getByRole('button', { name: 'değiştir' }).first().click({ timeout: 20000 })
+    await panel.locator('[data-denetim="baslat-secim"]').waitFor({ timeout: 20000 })
     const secici = panel.locator('select.giris-kutusu', { has: panel.locator('option', { hasText: '10. hafta: z' }) }).first()
     await secici.waitFor({ state: 'attached', timeout: 20000 }).catch(() => {})
     const secenekler = await secici.locator('option').allInnerTexts().catch(() => [])
@@ -1673,8 +1673,9 @@ const SENARYOLAR = {
     const a = dugmeler.first()
     denetle('düğme biten akıştan sonrakini önerir', (await a.innerText()).includes('2. hafta, Varlık meselesi'), await a.innerText())
     denetle('yoklama haftası takvimden gelir (9)', await gorunur(p.getByText('Yoklama haftası 9').first(), 2000))
-    await p.getByRole('button', { name: 'değiştir' }).first().click()
-    denetle('"değiştir" akış, hafta, yoklama alma ve projeksiyon yok seçeneklerini açar', (await p.locator('[data-denetim="baslat-ayar"] select').count()) === 2 && (await p.locator('[data-denetim="baslat-ayar"] input[type="checkbox"]').count()) === 2)
+    denetle('işlenecek hafta ve yoklama haftası başlatmadan önce görünür', (await p.locator('[data-denetim="baslat-secim"]').first().locator('select').count()) === 2)
+    await p.getByRole('button', { name: 'diğer ayarlar' }).first().click()
+    denetle('"diğer ayarlar" yoklama alma ve projeksiyon yok seçeneklerini açar', (await p.locator('[data-denetim="baslat-ayar"] input[type="checkbox"]').count()) === 2)
     await p.screenshot({ path: join(CIKTI, '41-degistir.png') })
     await a.click()
     await p.waitForURL(/sahne/, { timeout: 20000 })
@@ -1706,8 +1707,7 @@ const SENARYOLAR = {
 
     // Dolu hafta: eski oturumun akışı ezilmez, hocaya sorulur
     await p.getByRole('button', { name: /yeni ders başlat/ }).click()
-    const ayar = p.locator('[data-denetim="baslat-ayar"]')
-    await ayar.locator('select').nth(1).selectOption('8')
+    await p.locator('[data-denetim="baslat-secim"] select').nth(1).selectOption('8')
     await p.getByRole('button', { name: /▶ Yeni ders/ }).click()
     denetle('dolu haftada "devam et / ilk boş haftaya yaz" sorulur', await gorunur(p.locator('[data-denetim="hafta-dolu"]'), 10000))
     await p.screenshot({ path: join(CIKTI, '41-hafta-dolu.png') })
@@ -1763,9 +1763,11 @@ const SENARYOLAR = {
     // Hafta planından gelince seçilen akış hazır; "yoklama alma" haftaya yazmaz
     await hoca.from('sessions').update({ bitti: new Date().toISOString() }).eq('id', yeni)
     await p.goto(`${BASE}#/panel/ders/${s.ders.id}?akis=${s.akis.id}`)
+    const secim = p.locator('[data-denetim="ders-baslat"] [data-denetim="baslat-secim"]')
+    await secim.waitFor({ timeout: 20000 })
     const ayar = p.locator('[data-denetim="baslat-ayar"]')
-    await ayar.waitFor({ timeout: 20000 })
-    denetle('?akis= ile ayarlar açık ve akış seçili', (await ayar.locator('select').first().inputValue()) === s.akis.id)
+    denetle('?akis= ile akış seçili gelir', (await secim.locator('select').first().inputValue()) === s.akis.id)
+    await p.getByRole('button', { name: 'diğer ayarlar' }).click()
     await ayar.getByText('Yoklama alma').click()
     await p.getByRole('button', { name: /▶ Derse başla/ }).click()
     await p.waitForURL(/sahne/, { timeout: 20000 })
@@ -2600,6 +2602,155 @@ const SENARYOLAR = {
   },
 
   // 49 yalnız istenince koşar (--senaryo 49): sınıf filmi; hafta planı ve dönem özetinden açma, gizlilik, düzenleme, oynatma, tek dosya
+  // 50: hafta seçerek başlatma (kaldığın yerden / baştan / başka hafta) ve kumandanın ders açılmadan bağlanması
+  async 50() {
+    const s = await sahneKur('50', { bitti: new Date().toISOString() })
+    tamam(await hoca.from('lessons').update({ ad: '1. hafta: Yarım kalan' }).eq('id', s.akis.id).select('id'))
+    await yaz(s.id, { aktif_adim: s.adimlar[1].id, hafta_no: 1 })
+    tamam(await hoca.from('attendance').insert({ session_id: s.id, student_id: tamam(await hoca.from('students').select('id').eq('course_id', s.ders.id).limit(1).single()).id, yontem: 'elle' }).select('session_id'))
+    const iki = tamam(await hoca.from('lessons').insert({ subject_id: s.ders.subject_id, ad: '2. hafta: Yeni konu', sira: 1 }).select('id').single())
+    const ikiAdim = tamam(await hoca.from('lesson_steps').insert({ lesson_id: iki.id, sira: 0, tur: 'fikir', ayar: { soru: 'Yeni konu?', mod: 'acik' } }).select('id').single())
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    const adres = `${BASE}#/panel/ders/${s.ders.id}`
+    await p.goto(adres)
+
+    // Telefon dersten önce eşleşir
+    await p.getByRole('button', { name: /Kumandayı bağla/ }).click({ timeout: 20000 })
+    const esQr = p.getByAltText('Kumanda eşleştirme kodu')
+    denetle('ders açılmadan eşleştirme karekodu çıkar', await gorunur(esQr, 15000))
+    // Kart pencereyi kesmesin: karekodun ortası ve alt kenarı gerçekten en üstte görünür
+    denetle('karekod kesilmeden görünür', await esQr.evaluate((x) => { const r = x.getBoundingClientRect(); return [0.05, 0.5, 0.95].every((o) => document.elementFromPoint(r.left + r.width / 2, r.top + r.height * o) === x) }))
+    await p.screenshot({ path: join(CIKTI, '50-esle.png') })
+    const es = tamam(await hoca.auth.getUser()).user.user_metadata.kumanda_es
+    const t = await sayfaAc(390, 844)
+    await t.goto(`${BASE}#/kumanda?e=${es}`)
+    denetle('telefon girişsiz bağlanır ve dersi bekler', await gorunur(t.locator('[data-denetim="kumanda-bekliyor"]'), 15000))
+    denetle('eşleşme kodu telefonun adres çubuğunda kalmaz', !t.url().includes(es))
+    await t.screenshot({ path: join(CIKTI, '50-telefon-bekliyor.png') })
+    denetle('bilgisayarda "Telefonun bağlı" yazar', await gorunur(p.getByText('✓ Telefonun bağlı'), 15000))
+    await p.screenshot({ path: join(CIKTI, '50-esle-tamam.png') })
+    await p.getByRole('button', { name: 'Kapat', exact: true }).click()
+
+    const secim = p.locator('[data-denetim="ders-baslat"] [data-denetim="baslat-secim"]')
+    const baslaDugmesi = p.getByRole('button', { name: /▶ (Derse başla|Yeni ders)/ })
+    const kaldigi = secim.getByRole('button', { name: 'Kaldığın yerden (2/3)' })
+    denetle('yarım hafta kaldığın yerden seçili gelir, "Baştan" da sunulur', (await kaldigi.getAttribute('aria-pressed')) === 'true' && (await secim.getByRole('button', { name: 'Baştan' }).count()) === 1)
+    denetle('yeni yoklama haftası önerilir', (await secim.locator('select').nth(1).inputValue()) !== '1', await secim.locator('select').nth(1).inputValue())
+    await p.screenshot({ path: join(CIKTI, '50-secim.png') })
+    const baslat = async () => {
+      await baslaDugmesi.click()
+      await p.waitForURL(/sahne/, { timeout: 20000 })
+      return /sahne\/([0-9a-f-]+)/.exec(p.url())[1]
+    }
+    const derse = async (id) => {
+      await p.getByRole('button', { name: 'Yoklamayı bitir ve derse geç' }).first().click({ timeout: 15000 })
+      for (let i = 0; i < 20 && !(await oturumOku(id)).aktif_adim; i++) await bekle(500)
+      return oturumOku(id)
+    }
+
+    const bir = await baslat()
+    denetle('ders başlayınca kumanda telefonda kendiliğinden açılır', (await gorunur(t.locator('[data-denetim="kumanda-yoklama"]'), 15000)) && t.url().includes(bir))
+    await t.screenshot({ path: join(CIKTI, '50-telefon-kumanda.png') })
+    await p.getByText('🧰 Araçlar').click()
+    await p.getByRole('button', { name: 'Kumanda', exact: true }).click()
+    denetle('yoklama sürerken perdede kumanda karekodu kendiliğinden belirmez', (await gorunur(p.locator('[data-denetim="kumanda-gizli"]'))) && (await p.getByAltText('Kumanda QR kodu').count()) === 0)
+    await bekle(500)
+    await p.screenshot({ path: join(CIKTI, '50-sahne-kumanda.png') })
+    await p.getByRole('button', { name: 'Karekodu yine de göster' }).click()
+    denetle('istenirse karekod gösterilir', await gorunur(p.getByAltText('Kumanda QR kodu')))
+    await p.getByRole('button', { name: 'Kapat', exact: true }).last().click()
+    // Telefondaki düğme gerçekten perdeyi yönetir
+    await t.getByRole('button', { name: /Yoklamayı bitir ve derse geç/ }).click()
+    for (let i = 0; i < 20 && !(await oturumOku(bir)).aktif_adim; i++) await bekle(500)
+    denetle('kaldığın yerden: kumandadan 2. adıma geçilir', (await oturumOku(bir)).aktif_adim === s.adimlar[1].id)
+
+    // Baştan: hem sahne ilk adıma gider hem telefon yeni derse geçer
+    await yaz(bir, { bitti: new Date().toISOString(), yoklama_acik: false })
+    denetle('ders bitince telefon sıradaki dersi beklediğini söyler', await gorunur(t.getByText('Sıradaki dersi bilgisayardan başlatınca'), 15000))
+    await p.goto(adres)
+    await secim.getByRole('button', { name: 'Baştan' }).click({ timeout: 20000 })
+    const ikinci = await baslat()
+    denetle('telefon sıradaki derse kendiliğinden geçer', (await gorunur(t.locator('[data-denetim="kumanda-yoklama"]'), 20000)) && t.url().includes(ikinci))
+    denetle('baştan: ilk adım açılır', (await derse(ikinci)).aktif_adim === s.adimlar[0].id)
+
+    // Başka hafta: yarım hafta dururken yeni konu; telefonda süren ders varken sorulur
+    await p.goto(adres)
+    await p.getByRole('button', { name: /yeni ders başlat/ }).click({ timeout: 20000 })
+    await secim.locator('select').first().selectOption(iki.id)
+    denetle('başka hafta seçilince düğme onu söyler', (await baslaDugmesi.innerText()).includes('2. hafta, Yeni konu'))
+    await p.screenshot({ path: join(CIKTI, '50-baska-hafta.png') })
+    const ucuncu = await baslat()
+    const o = await derse(ucuncu)
+    denetle('başka haftanın içeriğiyle başlar', o.lesson_id === iki.id && o.aktif_adim === ikiAdim.id)
+    for (let i = 0; i < 20 && !t.url().includes(ucuncu); i++) {
+      const d = t.getByRole('button', { name: 'O derse geç' })
+      if (await d.count()) await d.click().catch(() => {})
+      await bekle(500)
+    }
+    denetle('telefon üçüncü derse de geçer', t.url().includes(ucuncu))
+
+    // Başka telefon bağlanınca eskisi yeni dersleri almaz
+    await p.goto(`${BASE}#/panel`)
+    await p.getByRole('button', { name: /Kumanda/ }).first().click({ timeout: 20000 })
+    await p.getByRole('button', { name: /Başka telefon bağla/ }).click()
+    denetle('başka telefon için yeni karekod çıkar', await gorunur(p.getByAltText('Kumanda eşleştirme kodu')))
+    await bekle(1000)
+    denetle('eşleşme kimliği değişir', tamam(await hoca.auth.getUser()).user.user_metadata.kumanda_es !== es)
+  },
+
+  // 51: dersten düşen öğrenci yoklama hatası görmeden derse döner
+  async 51() {
+    const s = await sahneKur('51', { yoklama_acik: true })
+    await yaz(s.id, { aktif_adim: null })
+    const jeton = async () => {
+      const { data } = await hoca.rpc('qr_token', { p_session: s.id })
+      return typeof data === 'string' ? data : (data?.token ?? data?.kod)
+    }
+    const ac = async (t, tk) => {
+      await t.goto('about:blank')
+      await t.goto(`${BASE}#/katil?s=${s.id}&t=${tk}`)
+    }
+    const hataYok = async (t) => (await t.getByText('Yoklamaya girilemedi').count()) === 0
+    const alindi = (t) => gorunur(t.getByText('yoklama alındı'), 12000)
+    const t = await sayfaAc(390, 844)
+    await ac(t, await jeton())
+    await t.locator('#ogrenci-no').fill('901')
+    await t.getByRole('button', { name: /Yoklamamı ver/ }).click()
+    denetle('ilk okutmada yoklama yazılır', (await alindi(t)) && (await yoklamaSayisi(s.id)) === 1)
+    await ac(t, await jeton())
+    denetle('yoklama açıkken yeniden okutan öğrenciye numara sorulmaz', (await alindi(t)) && (await t.locator('#ogrenci-no').count()) === 0)
+    await ac(t, 'eskikod')
+    denetle('süresi geçmiş kodla dönen derse girer', (await alindi(t)) && (await hataYok(t)))
+
+    // Başka tarayıcı: yoklama açıkken
+    const b = await sayfaAc(390, 844)
+    await ac(b, await jeton())
+    await b.locator('#ogrenci-no').fill('901')
+    await b.getByRole('button', { name: /Yoklamamı ver/ }).click()
+    denetle('başka tarayıcıdan dönene "yoklaman alınmış" denir', await gorunur(b.locator('[data-denetim="yoklama-zaten"]')))
+    await bekle(500)
+    await b.screenshot({ path: join(CIKTI, '51-zaten-alinmis.png') })
+    await b.getByRole('button', { name: 'Derse dön' }).click()
+    denetle('derse girer, yoklama uyarısı görmez', (await gorunur(b.getByText('yoklaman alınmış'))) && (await b.getByText('Yoklama şu an açık').count()) === 0)
+    await bekle(2500)
+    await b.screenshot({ path: join(CIKTI, '51-derse-dondu.png') })
+    denetle('ikinci yoklama kaydı yazılmaz', (await yoklamaSayisi(s.id)) === 1)
+
+    // Yoklama kapandıktan sonra
+    await yaz(s.id, { yoklama_acik: false, aktif_adim: s.adimlar[0].id })
+    await ac(t, 'eskikod')
+    denetle('yoklama kapalıyken dönen derse girer', (await alindi(t)) && (await hataYok(t)))
+    await t.screenshot({ path: join(CIKTI, '51-kapali-donus.png') })
+    await ac(b, 'eskikod')
+    denetle('başka tarayıcı kapalı yoklamada da derste kalır', (await gorunur(b.locator('main header'))) && (await hataYok(b)))
+    const g = await sayfaAc(390, 844)
+    await ac(g, 'eskikod')
+    denetle('yoklama kapandıktan sonra ilk kez gelen hata yerine numara kartını görür', (await gorunur(g.locator('[data-denetim="kimlik"]'))) && (await hataYok(g)))
+    await g.locator('#kimlik').fill('902')
+    await g.getByRole('button', { name: 'Katıl', exact: true }).click()
+    denetle('derse girer, yoklaması yazılmaz', (await gorunur(g.getByText('Gün sorusu').or(g.getByText('olarak girdin')))) && (await g.locator('[data-denetim="kimlik"]').count()) === 0 && (await yoklamaSayisi(s.id)) === 1)
+    await g.screenshot({ path: join(CIKTI, '51-gec-gelen.png') })
+  },
   async 49() {
     const s = await sahneKur('49')
     const { term_id } = tamam(await hoca.from('courses').select('term_id').eq('id', s.ders.id).single())

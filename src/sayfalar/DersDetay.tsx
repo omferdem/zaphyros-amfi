@@ -11,6 +11,7 @@ import { icerikSil } from '../lib/akis'
 import { baslatmaBilgileri, type BaslatmaBilgisi } from '../lib/dersBaslatma'
 import { bosHaftalar } from '../lib/dersOnerisi'
 import SubeBaslat from '../bilesenler/SubeBaslat'
+import KumandaEslestir from '../bilesenler/KumandaEslestir'
 import { dersiDuzenle, subeEtiketi, subeleriAc, subeleriGetir, type DersSatiri } from '../lib/plan'
 import { icerigiDisaAktar } from '../lib/icerikAktar'
 import { subeleriYedekle, yedegiIndir } from '../lib/subeYedegi'
@@ -320,6 +321,7 @@ function Oturumlar(props: {
     <div className="space-y-5">
       <section className="cam-panel rounded-2xl p-5 space-y-3" data-denetim="ders-baslat">
         {bilgi ? <SubeBaslat sube={ders} ogrenciSayisi={ogrenciler.length} bilgi={bilgi} baslangicAkis={baslangicAkis} /> : <p className="text-sm text-slate-400">Yükleniyor…</p>}
+        <KumandaEslestir />
       </section>
       {hata && <p className="text-sm text-rose-300">{hata}</p>}
 

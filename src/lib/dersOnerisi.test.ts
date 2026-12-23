@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { akisDugmeAdi, akisDurumu, bosHaftalar, dersOnerisi, gundenBeri, takvimHaftasi, type OneriOturumu } from './dersOnerisi'
+import { akisDugmeAdi, akisDurumu, akisIlerlemeleri, bosHaftalar, dersOnerisi, gundenBeri, takvimHaftasi, type OneriOturumu } from './dersOnerisi'
 
 const akislar = [
   { id: 'a', ad: '1. hafta: Giriş' },
@@ -8,6 +8,20 @@ const akislar = [
 ]
 const o = (e: Partial<OneriOturumu>): OneriOturumu => ({ basladi: '2026-12-15T09:00:00Z', lesson_id: null, hafta_no: null, sira: null, toplam: 0, ...e })
 const temel = { akislar, donemBaslangici: '2026-10-18', yoklamaSayisi: 15, bugun: new Date(2026, 11, 23) }
+
+describe('akış ilerlemesi', () => {
+  it('en yeni adımlı oturumu alır; adımı bilinmeyen oturum eskisini örtmez, açılmamış akış yoktur', () => {
+    const m = akisIlerlemeleri([
+      o({ basladi: '2026-12-01T09:00:00Z', lesson_id: 'a', sira: 9, toplam: 9 }),
+      o({ basladi: '2026-12-08T09:00:00Z', lesson_id: 'b', sira: 3, toplam: 9 }),
+      o({ basladi: '2026-12-15T09:00:00Z', lesson_id: 'b', sira: 6, toplam: 9 }),
+      o({ basladi: '2026-12-16T09:00:00Z', lesson_id: 'b' }),
+    ])
+    expect(m.get('a')).toEqual({ sira: 9, toplam: 9, durum: 'bitti' })
+    expect(m.get('b')).toEqual({ sira: 6, toplam: 9, durum: 'yarim' })
+    expect(m.has('c')).toBe(false)
+  })
+})
 
 describe('ders önerisi', () => {
   it('hiç ders yoksa ilk akış', () => {

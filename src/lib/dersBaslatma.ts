@@ -2,7 +2,7 @@
 import { supabase } from './supabase'
 import { akislariGetir } from './akis'
 import { parcaliCek } from './veri'
-import { dersOnerisi, type DersOnerisi } from './dersOnerisi'
+import { akisIlerlemeleri, dersOnerisi, type AkisIlerlemesi, type DersOnerisi } from './dersOnerisi'
 import { eskiAcikOturum } from './eskiOturum'
 
 export interface BaslatmaOturumu {
@@ -21,6 +21,8 @@ export interface BaslatmaBilgisi {
   oturumlar: BaslatmaOturumu[]
   akislar: { id: string; ad: string }[]
   oneri: DersOnerisi
+  /** Şubede daha önce açılmış akışların kaldığı yer */
+  ilerleme: Map<string, AkisIlerlemesi>
   /** Dönemin ilk günü (YYYY-AA-GG) */
   donemBaslangici: string | null
   /** 12 saatten yeni açık ders */
@@ -70,6 +72,11 @@ export async function baslatmaBilgileri(subeler: BaslatilacakSube[]): Promise<Ma
     const benim = oturumlar.filter((o) => o.course_id === s.id)
     const liste = akislar.get(s.subject_id) ?? []
     const acikOturum = benim.find((o) => !o.bitti) ?? null
+    const oneriOturumlari = benim.map((o) => {
+      const idler = (o.lesson_id && akisAdimlari.get(o.lesson_id)) || []
+      const i = o.aktif_adim ? idler.indexOf(o.aktif_adim) : -1
+      return { basladi: o.basladi, lesson_id: o.lesson_id, hafta_no: o.hafta_no, sira: i < 0 ? null : i + 1, toplam: idler.length, katilan: Math.max(o.attendance[0]?.count ?? 0, o.session_players[0]?.count ?? 0) }
+    })
     const eski = !!acikOturum && eskiAcikOturum(acikOturum)
     sonuc.set(s.id, {
       oturumlar: benim,
@@ -82,12 +89,9 @@ export async function baslatmaBilgileri(subeler: BaslatilacakSube[]): Promise<Ma
         donemBaslangici: baslangic.get(s.term_id) ?? null,
         yoklamaSayisi: s.yoklama_sayisi ?? 15,
         birim: s.yoklama_birimi ?? 'hafta',
-        oturumlar: benim.map((o) => {
-          const idler = (o.lesson_id && akisAdimlari.get(o.lesson_id)) || []
-          const i = o.aktif_adim ? idler.indexOf(o.aktif_adim) : -1
-          return { basladi: o.basladi, lesson_id: o.lesson_id, hafta_no: o.hafta_no, sira: i < 0 ? null : i + 1, toplam: idler.length, katilan: Math.max(o.attendance[0]?.count ?? 0, o.session_players[0]?.count ?? 0) }
-        }),
+        oturumlar: oneriOturumlari,
       }),
+      ilerleme: akisIlerlemeleri(oneriOturumlari),
     })
   }
   return sonuc

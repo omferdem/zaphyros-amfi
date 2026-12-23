@@ -1,7 +1,7 @@
 import LazerYuzeyi from '../bilesenler/LazerYuzeyi'
 import KumandaSes from '../bilesenler/KumandaSes'
 import KumandaNotu from '../bilesenler/KumandaNotu'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { bitirOnayi } from '../lib/veri'
 import UiGorsel from '../bilesenler/UiGorsel'
@@ -32,6 +32,7 @@ import { tazeleGonder, useTazeleKanali } from '../lib/tazele'
 import { DURUM_OLAYI } from '../lib/oturumYazimi'
 import { useNabiz } from '../lib/nabiz'
 import { hedefAdimAnahtari } from '../lib/veri'
+import { esGecerliMi, esKarari, useDersDuyurusu, useEsTelefon, type EsDersi } from '../lib/kumandaEsi'
 
 interface KumandaDurumu extends DersDurumu {
   /** Şubenin açık quizi (0084) */
@@ -49,15 +50,81 @@ function anahtarYeri(oturum: string) {
   return `amfi_kumanda_${oturum}`
 }
 
+/** Bu telefonun eşleştiği hoca ekranı */
+const ES_YERI = 'amfi_kumanda_es'
+
 function ilkSatir(metin: string | null | undefined): string {
   return slaytMetniniTemizle(metin).split('\n')[0] ?? ''
+}
+
+/**
+ * Kumandanın dış kabuğu: telefon Panel'deki karekodla dersten önce eşleşmişse (?e=) ders açılana kadar bekler, sahnenin
+ * duyurduğu derse kendiliğinden geçer. Süren bir ders varken başka ders açılırsa geçmeden önce sorar.
+ */
+export default function Kumanda() {
+  const [parametreler, setParametreler] = useSearchParams()
+  const oturum = parametreler.get('s') ?? ''
+  const gelenEs = parametreler.get('e')
+  const [es, setEs] = useState<string | null>(() => {
+    const v = gelenEs ?? oku(ES_YERI)
+    return esGecerliMi(v) ? v : null
+  })
+  const [suruyor, setSuruyor] = useState(!!oturum)
+  const [baska, setBaska] = useState<EsDersi | null>(null)
+  useEffect(() => {
+    if (!esGecerliMi(gelenEs)) return
+    sakla(ES_YERI, gelenEs)
+    setEs(gelenEs)
+    // Karekod okutuldu: önceki dersten kalan ekran değil bekleme ekranı açılır; kod adres çubuğunda kalmaz
+    setParametreler({}, { replace: true })
+  }, [gelenEs, setParametreler])
+  const gec = (d: EsDersi) => {
+    sakla(anahtarYeri(d.s), d.k)
+    if (d.h) sakla(hedefAdimAnahtari(d.s), d.h)
+    setBaska(null)
+    setSuruyor(true)
+    setParametreler({ s: d.s }, { replace: true })
+  }
+  useEsTelefon(es, !oturum || !suruyor, (d) => {
+    const k = esKarari(oturum, suruyor, d.s)
+    if (k === 'gec') gec(d)
+    else setBaska(k === 'sor' ? d : null)
+  })
+  return (
+    <>
+      {baska && (
+        <div role="status" className="sticky top-0 z-40 mx-auto flex max-w-md items-center gap-2 bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white">
+          <span className="flex-1">Bilgisayarda başka bir ders açıldı.</span>
+          <button className="rounded-lg bg-white px-3 py-1.5 text-indigo-700" onClick={() => gec(baska)}>
+            O derse geç
+          </button>
+        </div>
+      )}
+      {!oturum && es ? <Bekleme /> : <DersKumandasi key={oturum} esli={!!es} suruyorBildir={setSuruyor} />}
+    </>
+  )
+}
+
+function Bekleme() {
+  return (
+    <Kabuk>
+      <p className="text-4xl" aria-hidden>
+        📱
+      </p>
+      <h1 className="text-xl font-extrabold text-white" data-denetim="kumanda-bekliyor">
+        Telefonun bağlı
+      </h1>
+      <p className="text-sm">Dersi bilgisayardan başlat. Kumanda burada kendiliğinden açılır.</p>
+      <p className="text-xs text-slate-400">Bu sayfayı kapatma. Telefon kilitlenirse açman yeter.</p>
+    </Kabuk>
+  )
 }
 
 /**
  * Hocanın telefonundaki kumanda. Sahnedeki kumanda QR'ı okutularak açılır (giriş gerekmez);
  * telefonda hoca girişi yapılmışsa anahtar sunucudan da alınabilir.
  */
-export default function Kumanda() {
+function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: (s: boolean) => void }) {
   const [parametreler, setParametreler] = useSearchParams()
   const oturum = parametreler.get('s') ?? ''
   const [anahtar, setAnahtar] = useState<string | null | undefined>(undefined)
@@ -67,6 +134,15 @@ export default function Kumanda() {
   // Perde açık değilse (telefondan ders) nabzı kumanda yollar; perdeyi duyuyorsa susar
   useTazeleKanali(oturum)
   useNabiz(oturum, 'kumanda', !!durum && !durum.bitti)
+  const suruyor = !!durum && !durum.bitti
+  const bildirildi = useRef(false)
+  useEffect(() => {
+    // İlk cevap gelene kadar "sürmüyor" denmez: yeni geçilen ders açılırken ikinci bir duyuru onu değiştirmesin
+    if (durum || bildirildi.current) suruyorBildir(suruyor)
+    if (durum) bildirildi.current = true
+  }, [durum, suruyor, suruyorBildir])
+  // Projeksiyonsuz ders bilgisayardan başlatıldıysa eşleşmiş telefon buradan haber alır
+  useDersDuyurusu(oturum, suruyor && !esli)
   const [hata, setHata] = useState<string | null>(null)
   const [mesgul, setMesgul] = useState(false)
   const [gonderildi, setGonderildi] = useState('')
@@ -91,6 +167,8 @@ export default function Kumanda() {
     const adrestenGelen = parametreler.get('k')
     if (adrestenGelen) {
       sakla(anahtarYeri(oturum), adrestenGelen)
+      const h = parametreler.get('h')
+      if (h) sakla(hedefAdimAnahtari(oturum), h)
       setParametreler({ s: oturum }, { replace: true })
       setAnahtar(adrestenGelen)
       return
@@ -121,11 +199,12 @@ export default function Kumanda() {
     if (d.hata) {
       setHata('Bu kumanda kodu geçersiz. Sahnedeki Kumanda düğmesine basıp QR kodu yeniden okut.')
       setDurum(null)
+      suruyorBildir(false)
       return
     }
     setHata(null)
     setDurum(d)
-  }, [oturum, anahtar])
+  }, [oturum, anahtar, suruyorBildir])
 
   // Durum: adım değişince veritabanının yayınından, ayrıca 5 saniyede bir (katılım sayısı ve kod için).
   useEffect(() => {
@@ -181,7 +260,7 @@ export default function Kumanda() {
       <Kabuk>
         <h1 className="text-xl font-extrabold">Kumanda</h1>
         <p className="text-sm text-slate-300">
-          Sahne ekranındaki <b>Kumanda</b> düğmesine bas ve çıkan QR kodu bu telefonla okut.
+          Bilgisayarda <b>Bugün</b> sayfasındaki <b>Kumandayı bağla</b> düğmesine bas ve çıkan kodu bu telefonla okut. Ders açıksa sahnedeki <b>Kumanda</b> düğmesi de olur.
         </p>
       </Kabuk>
     )
@@ -193,6 +272,7 @@ export default function Kumanda() {
         <UiGorsel ad={etkinlik ? 'bitti-etkinlik' : 'bitti-ders'} boyut={160} />
         <h1 className="text-2xl font-extrabold renkli-yazi pb-1">{metin.bitti}</h1>
         <p className="text-sm text-slate-400">{durum.ders}</p>
+        {esli && <p className="text-sm text-slate-300">Sıradaki dersi bilgisayardan başlatınca kumanda burada kendiliğinden açılır.</p>}
         {hata && <p className="text-sm text-rose-200 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
         <div className="flex flex-col gap-2 pt-2">
           <Link to="/panel" className="parlak-buton rounded-full px-5 py-3">

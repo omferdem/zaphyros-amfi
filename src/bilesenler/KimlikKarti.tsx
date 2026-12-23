@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { OturumTuru } from '../lib/oturumBaglami'
+import { yoklamaVarAnahtari } from '../lib/yenidenBaglan'
 
 const HATALAR: Record<string, string> = {
   numara_gecersiz: 'Bu numara bu derste kayıtlı değil, hocana söyle.',
@@ -44,7 +45,7 @@ export default function KimlikKarti({
       ? await supabase.rpc('numarayla_katil', { p_session: oturum, p_cihaz: cihazKimligi(), p_numara: deger })
       : await supabase.rpc('takma_ad_al', { p_session: oturum, p_cihaz: cihazKimligi(), p_ad: deger })
     setMesgul(false)
-    const s = (data ?? {}) as { durum?: string; ad?: string; hata?: string; yoklama?: boolean }
+    const s = (data ?? {}) as { durum?: string; ad?: string; hata?: string; yoklama?: boolean; yoklama_var?: boolean }
     // Hoca "kim kayıp?" listesinde görsün: yanlış numara yazılmış olabilir
     // Supabase sorgusu ancak then() ile gönderilir
     if (ders && s.hata === 'numara_gecersiz') void supabase.rpc('giris_denemesi_yaz', { p_session: oturum, p_cihaz: cihazKimligi(), p_numara: deger }).then(() => {})
@@ -52,6 +53,8 @@ export default function KimlikKarti({
     const ad = s.ad ?? deger
     sakla(ders ? 'amfi_ogrenci_no' : 'amfi_son_nick', ders ? deger : ad)
     sakla(takmaAnahtari(oturum), ad)
+    // Yoklama dersin başında başka bir tarayıcıdan verilmiş olabilir: öğrenciye yeniden yoklama sorulmaz
+    if (s.yoklama_var) sakla(yoklamaVarAnahtari(oturum), '1')
     tamam(ad, !!s.yoklama)
   }
 

@@ -8,6 +8,7 @@ import type { Donem, Icerik } from '../lib/tipler'
 import { icerikSil } from '../lib/akis'
 import { oku, sakla } from '../lib/cihaz'
 import SubeBaslat from '../bilesenler/SubeBaslat'
+import KumandaEslestir from '../bilesenler/KumandaEslestir'
 import YedektenYukle from '../bilesenler/YedektenYukle'
 import HesapYedegi, { YedekHatirlatma } from '../bilesenler/HesapYedegi'
 import HaftaBaglama from '../bilesenler/HaftaBaglama'
@@ -191,6 +192,7 @@ export default function Panel() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-extrabold flex-1">Bugün</h1>
+        {donemler && donemler.length > 0 && <KumandaEslestir />}
         {donemler && donemler.length > 0 && (
           <select aria-label="Dönem" className="giris-kutusu !w-auto !py-1.5 text-sm font-semibold" value={secili ?? ''} onChange={(e) => setSecili(e.target.value)}>
             {donemler.map((d) => (
@@ -495,7 +497,7 @@ function DersKarti({
   return (
     <section className="cam-panel kart-hover rounded-3xl p-4 pt-5 space-y-3 relative overflow-hidden">
       <div className={`absolute inset-x-0 top-0 h-1.5 bg-linear-to-r ${vurgu(ilk.subject_id)}`} aria-hidden />
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <div className="min-w-0 grow basis-full sm:basis-0">
           {ilk.kod && <p className="text-xs font-mono text-indigo-300">{ilk.kod}</p>}
           <h2 className="text-xl font-extrabold">{ilk.ad}</h2>
@@ -504,15 +506,15 @@ function DersKarti({
             {toplam} öğrenci
           </p>
         </div>
-        <Link to={`/panel/plan/${donem.id}/${ilk.subject_id}`} className="ikincil-buton">
+        <Link to={`/panel/plan/${donem.id}/${ilk.subject_id}`} className="ikincil-buton max-sm:!px-3">
           Hafta planı
         </Link>
         {saatler && (
-          <button className="ikincil-buton" aria-expanded={saatAcik} onClick={() => setSaatAcik(!saatAcik)}>
+          <button className="ikincil-buton max-sm:!px-3" aria-expanded={saatAcik} onClick={() => setSaatAcik(!saatAcik)}>
             Ders saatleri
           </button>
         )}
-        <button className="ikincil-buton" onClick={() => setEkle(!ekle)}>
+        <button className="ikincil-buton max-sm:!px-3" onClick={() => setEkle(!ekle)}>
           + Şube
         </button>
       </div>

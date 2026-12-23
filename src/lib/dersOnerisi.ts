@@ -46,6 +46,20 @@ export function akisDurumu(o: { sira: number | null; toplam: number }): 'baslama
   return o.sira > 1 ? 'yarim' : 'baslamadi'
 }
 
+export interface AkisIlerlemesi {
+  sira: number
+  toplam: number
+  durum: 'baslamadi' | 'yarim' | 'bitti'
+}
+
+/** Şubede her akışın kaldığı yer: kalinanAdim gibi, adımı bilinen en yeni oturuma bakar. Hiç açılmamış akış haritada yoktur. */
+export function akisIlerlemeleri(oturumlar: Pick<OneriOturumu, 'basladi' | 'lesson_id' | 'sira' | 'toplam'>[]): Map<string, AkisIlerlemesi> {
+  const m = new Map<string, AkisIlerlemesi>()
+  for (const o of [...oturumlar].sort((a, b) => b.basladi.localeCompare(a.basladi)))
+    if (o.lesson_id && o.sira !== null && !m.has(o.lesson_id)) m.set(o.lesson_id, { sira: o.sira, toplam: o.toplam, durum: akisDurumu(o) })
+  return m
+}
+
 /** Dönem başlangıcından bugüne takvim haftası (ilk 7 gün 1. hafta); başlangıçtan önce 0 ya da eksi. */
 export function takvimHaftasi(donemBaslangici: string, bugun: Date): number {
   const [y, a, g] = donemBaslangici.slice(0, 10).split('-').map(Number)

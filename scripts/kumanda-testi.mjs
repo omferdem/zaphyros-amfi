@@ -95,6 +95,7 @@ try {
   if (await goster.count()) await goster.first().click()
   await perde.waitForTimeout(2000)
   const onceQr = await yoklamaQr.count()
+  await perde.getByText('🧰 Araçlar').click()
   await perde.getByRole('button', { name: 'Kumanda', exact: true }).click()
   await perde.waitForTimeout(2000)
   kontrol(onceQr >= 1 && (await yoklamaQr.count()) === 0, '#11 kumanda penceresi açıkken ikinci karekod gizli', `önce ${onceQr}`)

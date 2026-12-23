@@ -1,5 +1,23 @@
 # Sürüm Geçmişi
 
+## v0.137.0 (23 Aralık 2026)
+Yeni migration: `0094_yoklama_var.sql` (canlıya henüz uygulanmadı; site onsuz da çalışır).
+
+### İşlenecek haftayı başlatmadan seçme
+- Başlatma kartında **İşlenecek hafta** ve **Yoklama haftası** artık açıkta durur. Listede hangi haftanın işlendiği, hangisinin yarım kaldığı yazar.
+- Yarım kalan haftada **Kaldığın yerden** (seçili gelir) ya da **Baştan** seçilir. İki durumda da yoklama yeni haftaya yazılır.
+- Başlık, "Yoklama alma" ve "Projeksiyon yok" "diğer ayarlar" altında.
+
+### Kumandayı dersten önce bağlama
+- Bugün sayfasında ve şube sayfasında **📱 Kumandayı bağla**: karekod ders açılmadan okutulur, telefon bekler, ders başlayınca kumanda kendiliğinden açılır. Bir kez bağlamak yeter; sonraki derslere de geçer. Telefonda süren ders varken başka ders açılırsa önce sorar.
+- "Başka telefon bağla" eski telefonu yeni derslerden ayırır.
+- Yoklama açıkken ya da telefon bağlıyken sahnedeki kumanda karekodu kendiliğinden belirmez; "Karekodu yine de göster" ile açılır.
+
+### Dersten düşen öğrenci
+- Yoklaması alınmış telefon perdedeki kodu yeniden okutunca (yoklama kapalı ya da kod eski olsa da) hata görmeden derse döner; numara yeniden sorulmaz.
+- Başka tarayıcıdan dönen öğrenciye "Bu numaranın yoklaması alınmış" denir ve **Derse dön** düğmesi çıkar. İkinci yoklama yazılmaz.
+- Yoklama kapandıktan sonra gelen öğrenci hata yerine numara kartını görür, derse girer; yoklaması yazılmaz.
+
 ## v0.136.0 (23 Aralık 2026)
 Veritabanı değişikliği yok.
 

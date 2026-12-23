@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { adimlariGetir, akisGetir, sorulariGetir, sunumlariGetir } from '../lib/akis'
 import type { Adim, Akis, Soru, Sunum } from '../lib/tipler'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
@@ -50,7 +50,9 @@ export default function AkisOnizleme() {
   const gezin = useNavigate()
   // Ana sayfadaki "Demo / prova"dan gelindiyse geri dönüş ana sayfayadır
   const anaSayfadan = useSearchParams()[0].get('ana') === '1'
-  const donus = anaSayfadan ? '/panel' : `/panel/akis/${akisId}`
+  // Başlatma kartından gelindiyse o karta dönülür
+  const karttan = (useLocation().state as { donus?: string } | null)?.donus
+  const donus = karttan ?? (anaSayfadan ? '/panel' : `/panel/akis/${akisId}`)
   const [akis, setAkis] = useState<Akis | null | undefined>(undefined)
   const [adimlar, setAdimlar] = useState<Adim[]>([])
   const [sunumlar, setSunumlar] = useState<Sunum[]>([])
@@ -127,7 +129,7 @@ export default function AkisOnizleme() {
     <main className="min-h-screen p-3 sm:p-5 max-w-7xl mx-auto space-y-3">
       <header className="flex flex-wrap items-center gap-3">
         <Link to={donus} className="ikincil-buton !py-1.5 text-sm">
-          {anaSayfadan ? '← Ana sayfa' : '← Düzenlemeye dön'}
+          {karttan ? '← Derse dön' : anaSayfadan ? '← Ana sayfa' : '← Düzenlemeye dön'}
         </Link>
         <h1 className="font-display font-extrabold text-lg flex-1 min-w-0 truncate">👁 Önizleme: {akis.ad}</h1>
         <button className="ikincil-buton !py-1.5 text-sm" onClick={() => setProva(true)} title={adimOyunu ? 'Bu adımdaki oyunu örnek öğrencilerle baştan sona izle (sunucuya bağlanmaz)' : 'Oyunları örnek öğrencilerle izle; bu akışın adımlarından bağımsızdır'}>

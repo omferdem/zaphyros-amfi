@@ -60,6 +60,14 @@ describe('ders önerisi', () => {
   it('dolu hafta: ilk boş hafta', () => {
     expect(dersOnerisi({ ...temel, oturumlar: [o({ hafta_no: 10 }), o({ hafta_no: 1 })] }).yoklamaHaftasi).toBe(2)
   })
+  it('kimsenin katılmadığı bitmiş deneme haftayı doldurmaz; açık ders ve katılımlı ders doldurur', () => {
+    const bitti = '2026-12-23T18:31:27Z'
+    expect(bosHaftalar([{ hafta_no: 1, bitti, attendance: [{ count: 0 }], session_players: [{ count: 0 }] }], 2)).toEqual([1, 2])
+    expect(bosHaftalar([{ hafta_no: 1, bitti: null, attendance: [{ count: 0 }], session_players: [] }], 2)).toEqual([2])
+    expect(bosHaftalar([{ hafta_no: 1, bitti, attendance: [{ count: 0 }], session_players: [{ count: 3 }] }], 2)).toEqual([2])
+    expect(bosHaftalar([{ hafta_no: 1, bitti, katilan: 37 }], 2)).toEqual([2])
+    expect(dersOnerisi({ ...temel, oturumlar: [o({ hafta_no: 10, bitti, katilan: 0 })] }).yoklamaHaftasi).toBe(10)
+  })
   it('dönem dışı: başlamamış ya da bitmiş dönemde ilk boş hafta; hepsi doluysa null', () => {
     expect(dersOnerisi({ ...temel, donemBaslangici: '2027-10-18', oturumlar: [] }).yoklamaHaftasi).toBe(1)
     expect(dersOnerisi({ ...temel, donemBaslangici: '2025-10-18', oturumlar: [o({ hafta_no: 1 })] }).yoklamaHaftasi).toBe(2)

@@ -1,7 +1,7 @@
 # Sürüm Geçmişi
 
 ## v0.131.0 (23 Aralık 2026)
-Veritabanı: `0092_eski_oturum_ve_icerik_silme.sql` (canlıya uygulanması onay bekliyor).
+Veritabanı: `0092_eski_oturum_ve_icerik_silme.sql` (23 Aralık 2026'da canlıya uygulandı).
 
 ### Ana sayfa: bugünkü ders tek düğmeyle
 - En üstte **Bugün**: açık ders varsa o, altında şubeler ve her birinde "▶ Derse başla: 7. hafta, Varlık meselesi" düğmesi. Düğme şubenin son dersine bakar: akış yarım kaldıysa kaldığı yerden, bittiyse sıradaki akışla başlar.

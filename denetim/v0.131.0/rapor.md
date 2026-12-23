@@ -2,6 +2,8 @@
 
 Yerel üretim derlemesi, canlı veritabanı, uydurma test verisi. Senaryolar 0092 canlıya uygulanmadan koşuldu; site iki durumda da çalışır.
 
+Ek (23 Aralık, sabah): 0092 onayla canlıya uygulandı. Geri alınan denemede 1 oturum kapandı, oturum ve yoklama sayıları değişmedi, akışı kaldırılan oturumun adımı boşaldı.
+
 | Denetim | Sonuç |
 |---|---|
 | Birim testleri | 404 geçti (17'si yeni: ders önerisi 13, dönem tarihi 4) |
@@ -26,7 +28,6 @@ Ana sayfa (iki boy), "değiştir" alanı, unutulan ders, Araçlar, perdede yokla
 - Akış silmede (yalnız içerik silmede değil) aynı hata vardı, o da düzeltildi.
 
 ## Yapılmadı
-- 0092 canlıya uygulanmadı; onay bekliyor. Saatlik kapatma işi o zamana kadar çalışmaz.
 - Depodaki sahipsiz dosyalar silinmedi. 120 küçük PDF (145 KB, hepsi `sunumlar` kovasında, 1240 baytlık test dosyaları). Betik service_role anahtarı istediği için canlıda koşulmadı; sayı salt okunur SQL ile alındı. 6 eski ders kopyası da duruyor.
 - Senaryo 9 (tam ekran düğmesi) kalıyor; v0.130.0'da da aynı yerde kalıyor. Bu sürümde düzeltilmedi.
 - Gerçek sınıfta ve gerçek telefonda denenmedi.

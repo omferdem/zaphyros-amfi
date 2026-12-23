@@ -1,7 +1,7 @@
 # Sürüm Geçmişi
 
 ## v0.138.1 (24 Aralık 2026)
-Migration yok.
+Canlıya uygulanan migration: `0096_metin_karti.sql` (24 Aralık 2026). Akışa metin kartı eklenebilir.
 
 - **Kumandada lazer başta kapalı.** Dokunmatik yüzey yalnız "Lazer" ya da "Kalem" açılınca çıkar; aynı düğmeye yeniden basmak kapatır. Sayfayı kaydırırken lazer kendiliğinden açılmaz. Başka sekmeye geçince perdedeki lazer de kapanır.
 - **Dersi önizle.** Başlatma kartında seçili haftanın önizlemesi düzenleme sayfasına girmeden açılır, "Derse dön" aynı seçimle karta döndürür.

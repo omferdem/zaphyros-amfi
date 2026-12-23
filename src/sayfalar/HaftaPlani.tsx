@@ -6,6 +6,7 @@ import { akisOlustur, akislariGetir } from '../lib/akis'
 import TopluAkis from '../bilesenler/TopluAkis'
 import { akislariSirala, haftaPlaniGetir, subeEtiketi, subeleriGetir, type DersSatiri } from '../lib/plan'
 import { tarih } from '../lib/bicim'
+import { adaGoreHafta } from '../lib/gecis'
 
 /**
  * Bir dersin bir dönemdeki hafta planı: satırlar haftalar (akışlar), sütunlar şubeler.
@@ -134,9 +135,16 @@ export default function HaftaPlani() {
                 <td className="p-3 font-mono text-slate-400">{i + 1}</td>
                 <td className="p-3">
                   <div className="flex items-start gap-2">
-                    <Link to={`/panel/akis/${a.id}`} className="font-semibold hover:underline flex-1">
-                      {a.ad}
-                    </Link>
+                    <div className="flex-1">
+                      <Link to={`/panel/akis/${a.id}`} className="font-semibold hover:underline">
+                        {a.ad}
+                      </Link>
+                      {subeler.some((s) => oturumlar.has(`${s.id}:${a.id}`)) && (
+                        <Link to={`/film/${icerikId}?${adaGoreHafta(a.ad) ? `hafta=${adaGoreHafta(a.ad)}` : `akis=${a.id}`}&donem=${donemId}`} className="block w-fit py-1 text-xs text-slate-400 hover:text-white">
+                          🎬 Filmini oynat
+                        </Link>
+                      )}
+                    </div>
                     <span className="flex gap-1 shrink-0">
                       <button className="ikincil-buton !px-2 !py-0.5 text-xs" disabled={i === 0} onClick={() => tasi(i, -1)} aria-label="Yukarı taşı">
                         ↑

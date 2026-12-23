@@ -61,6 +61,8 @@ async function sayfaAc(w, h, { girisli = false, indirme = false } = {}) {
     const anahtar = `sb-${new URL(AYAR.supabaseUrl).hostname.split('.')[0]}-auth-token`
     await b.addInitScript(
       ([k, v]) => {
+        // Film yalıtılmış çerçevede oynar; orada depoya erişilemez
+        if (window !== window.top) return
         localStorage.setItem(k, v)
         localStorage.setItem('amfi_oto_ileri', '0')
         localStorage.setItem('amfi_oto_gec', '0')
@@ -2597,6 +2599,94 @@ const SENARYOLAR = {
     }
   },
 
+  // 49 yalnız istenince koşar (--senaryo 49): sınıf filmi; hafta planı ve dönem özetinden açma, gizlilik, düzenleme, oynatma, tek dosya
+  async 49() {
+    const s = await sahneKur('49')
+    const { term_id } = tamam(await hoca.from('courses').select('term_id').eq('id', s.ders.id).single())
+    tamam(await hoca.from('courses').update({ sube: 'A' }).eq('id', s.ders.id).select('id'))
+    tamam(await hoca.from('lessons').update({ ad: '6. hafta: Film' }).eq('id', s.akis.id).select('id'))
+    const kalanSorular = tamam(await hoca.from('questions').select('id').eq('subject_id', s.ders.subject_id).order('soru')).slice(3)
+    s.adimlar.push(...tamam(await hoca.from('lesson_steps').insert(kalanSorular.map((q, i) => ({ lesson_id: s.akis.id, sira: 3 + i, tur: 'soru', question_id: q.id }))).select('id, sira')))
+    const ogrenciler = []
+    const derse = async (dersId, oturum, sube, n, soruSayisi) => {
+      const l = Array.from({ length: n }, (_, i) => ({ course_id: dersId, ogrenci_no: `77${sube.charCodeAt(0)}00${String(i).padStart(2, '0')}`, ad_soyad: `Filmdeki${sube}${i} Gizlisoyad${sube}${i}` }))
+      tamam(await hoca.from('students').insert(l).select('id'))
+      ogrenciler.push(...l)
+      const cihaz = l.map(() => randomUUID())
+      const katil = await Promise.all(l.map((o, i) => anon.rpc('numarayla_katil', { p_session: oturum, p_cihaz: cihaz[i], p_numara: o.ogrenci_no })))
+      if (katil.some((k) => k.error || k.data?.hata)) throw new Error('katılma: ' + JSON.stringify(katil.find((k) => k.error || k.data?.hata)))
+      for (const [k, a] of s.adimlar.slice(0, soruSayisi).entries()) {
+        await yaz(oturum, { aktif_adim: a.id, soru_durum: 'acik' })
+        const dogru = (await anon.rpc('test_dogru_index', { p_session: oturum })).data.dogru_index
+        // Açılır açılmaz gelen cevap ölçüm kayması sayılır (0,3 sn altı); biri insan hızında cevaplasın
+        if (k === 0) await bekle(4000)
+        // 0. öğrenci hepsini bilir; ilk soruyu başka bilen yoktur, sonuncuyu herkes bilir
+        const y = await Promise.all(cihaz.map((c, i) => anon.rpc('cevap_ver', { p_session: oturum, p_cihaz: c, p_secim: i === 0 || i < k * 2 || k === 5 ? dogru : (dogru + 1) % 4 })))
+        if (y.some((x) => x.error || x.data?.hata)) throw new Error('cevap: ' + JSON.stringify(y.find((x) => x.error || x.data?.hata)))
+      }
+      return cihaz
+    }
+    const ek = async (sube) => {
+      const d = tamam(await hoca.from('courses').insert({ ad: 'TEST-BOT Gun 49', term_id, sube, subject_id: s.ders.subject_id }).select('id').single()).id
+      return [d, tamam(await hoca.from('sessions').insert({ course_id: d, lesson_id: s.akis.id, yoklama_acik: false }).select('id').single()).id]
+    }
+    const [[dB, oB], [dC, oC]] = await Promise.all([ek('B'), ek('Cemo')])
+    const [cA] = await Promise.all([derse(s.ders.id, s.id, 'A', 12, 6), derse(dB, oB, 'B', 10, 5), derse(dC, oC, 'Cemo', 3, 5)])
+    await Promise.all(cA.slice(0, 4).map((c) => anon.rpc('sinif_gonder', { p_session: s.id, p_cihaz: c, p_tur: 'sikildim' })))
+
+    const p = await sayfaAc(1366, 768, { girisli: true, indirme: true })
+    await p.goto(`${BASE}#/panel/ders/${s.ders.id}`)
+    await p.getByRole('button', { name: /Dönem özeti/ }).click()
+    denetle('Dönem özeti yoklamasız derste boş uyarısını korur', await gorunur(p.getByText('Henüz yoklaması alınmış bir ders yok')))
+    await p.goto(`${BASE}#/panel/plan/${term_id}/${s.ders.subject_id}`)
+    await p.getByRole('link', { name: 'Filmini oynat' }).click()
+    denetle('Hafta planından film sayfası açılır', await gorunur(p.getByRole('heading', { name: '6. hafta filmi' }), 20000), p.url().split('#')[1])
+    const sahneler = await p.locator('[data-sahne]').evaluateAll((l) => l.map((x) => x.dataset.sahne))
+    denetle('verisi yeten sahneler listelenir', sahneler.join() === 'acilis,sayilar,sikildim,hizli,yaris,rovans,eniyi,jenerik', sahneler.join())
+    denetle('az katılımlı şube hocaya söylenir', await gorunur(p.getByText('1 şube 8 kişiden az katıldığı için')))
+    await p.screenshot({ path: join(CIKTI, '49-hazirlik.png'), fullPage: true })
+    const hizli = p.getByLabel('En hızlı parmak cümlesi')
+    await hizli.fill(`Aferin ${ogrenciler[2].ad_soyad}`)
+    denetle('yoruma öğrenci adı yazılınca film oynamaz', (await gorunur(p.getByRole('alert'))) && (await p.getByRole('button', { name: '▶ Oynat' }).isDisabled()))
+    await hizli.fill('Parmak var, parmak var.')
+    await p.reload()
+    denetle('düzenlenen cümle saklanır', (await gorunur(hizli, 20000)) && (await hizli.inputValue()) === 'Parmak var, parmak var.')
+    const [inen] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Tek dosya indir' }).click()])
+    const html = readFileSync(await inen.path(), 'utf8')
+    const sizan = ogrenciler.flatMap((o) => [o.ad_soyad, o.ogrenci_no, ...o.ad_soyad.split(' ')]).filter((x) => html.includes(x))
+    denetle('inen dosyada hiçbir öğrenci adı, soyadı ve numarası yok', ogrenciler.length === 25 && sizan.length === 0, `${inen.suggestedFilename()} ${html.length} bayt, ${sizan.length} sızıntı`)
+    denetle('inen dosyada az katılımlı şube ve test dersi adı yok', !html.includes('Cemo'))
+    denetle('sayılar doğru: 137 cevap, 25 kişi, tam puan', /data-say="137"/.test(html) && /data-say="25"/.test(html) && /Tam puan yapan \d+ kişi/.test(html), html.match(/data-say="\d+"/g)?.join(' '))
+    denetle('soru sayısı farkı not olarak yazar', html.includes('Şubelere sorulan soru sayısı farklı'))
+    denetle('düzenlenen cümle filmde', html.includes('Parmak var, parmak var.'))
+    await p.getByRole('button', { name: '▶ Oynat' }).click()
+    const f = p.frameLocator('iframe[title="Sınıf filmi"]')
+    denetle('film açılır', await gorunur(f.getByText('Başrolde bu sınıf var.')))
+    await bekle(3800)
+    await p.screenshot({ path: join(CIKTI, '49-film.png') })
+    await p.keyboard.press('PageDown')
+    denetle('sunum kumandası tuşu sahne değiştirir', await gorunur(f.getByText('Rakamlarla biz')))
+    denetle('Kapat düğmesi sahne sayacının üstüne binmez', await f.locator('.yer').evaluate((y) => { const b = document.querySelector('[data-is=kapat]').getBoundingClientRect(); return b.width > 0 && b.right <= y.getBoundingClientRect().left }))
+    await p.keyboard.press('Escape')
+    denetle('Esc hazırlık sayfasına döner', await p.locator('iframe').waitFor({ state: 'detached', timeout: 5000 }).then(() => gorunur(hizli), () => false))
+    for (const [w, h] of [[390, 844], [1920, 1080]]) {
+      await p.setViewportSize({ width: w, height: h })
+      await bekle(300)
+      denetle(`hazırlık sayfası ${w}x${h} yana taşmıyor`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await p.screenshot({ path: join(CIKTI, `49-hazirlik-${w}.png`), fullPage: true })
+    }
+    // Dönem özeti en az bir yoklama ister
+    const ogr = tamam(await hoca.from('students').select('id').eq('course_id', s.ders.id).limit(1).single())
+    tamam(await hoca.from('attendance').insert({ session_id: s.id, student_id: ogr.id, yontem: 'elle' }).select('session_id'))
+    await p.setViewportSize({ width: 1366, height: 768 })
+    await p.goto(`${BASE}#/panel/ders/${s.ders.id}`)
+    await p.getByRole('button', { name: /Dönem özeti/ }).click()
+    await p.getByRole('link', { name: 'Filmini oynat' }).click()
+    denetle('Dönem özetinden dönem filmi açılır, yalnız o şube seçili gelir', (await gorunur(p.getByRole('heading', { name: 'TEST-GUN filmi' }), 20000)) && (await p.locator('summary input:checked').count()) === 1)
+    const yabanci = await sayfaAc(1366, 768)
+    await yabanci.goto(`${BASE}#/film/${s.ders.subject_id}?hafta=6`)
+    denetle('girişsiz kişi filmi göremez', (await gorunur(yabanci.locator('input[type=password]'))) && (await yabanci.locator('[data-denetim="film"]').count()) === 0)
+  },
   async 10() {
     const s = await sahneKur('10')
     await yaz(s.id, { aktif_adim: s.adimlar[0].id })

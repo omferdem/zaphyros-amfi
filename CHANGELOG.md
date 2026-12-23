@@ -1,5 +1,19 @@
 # Sürüm Geçmişi
 
+## v0.136.0 (23 Aralık 2026)
+Veritabanı değişikliği yok.
+
+### Sınıf filmi
+- Hafta planında ve Dönem özetinde **🎬 Filmini oynat**: bir haftanın ya da dönemin cevaplarından perdede oynatılan kısa film. Sahneler: açılış perdesi, sayılar, sıkıldım grafiği, en hızlı parmak, şube yarışı, rövanş, en iyi bilinen soru, jenerik. Verisi yetmeyen sahne çıkmaz.
+- Hoca oynatmadan önce dersleri seçer, sahneleri kapatır, cümleleri değiştirir. Değişiklikler o bilgisayarda saklanır.
+- Rövanşta en zor 4 soru (en az 20 cevap, %50 altı) yeniden sorulur; hoca "Bu kez bildik" ya da "Yine kaçtı" der, sonuç jenerikte yazar.
+- Tuşlar: oklar ve PageUp/PageDown sahne değiştirir, boşluk duraklatır, F tam ekran, Esc kapatır.
+- **Tek dosya indir**: aynı film internetsiz açılan bir HTML dosyası olarak iner.
+- Gizlilik: filmde ad, numara, takma ad bulunmaz; 8 kişiden az katılan şube yarışta görünmez. Yoruma öğrencinin tam adı ya da numarası yazılırsa film oynamaz ve inmez.
+
+### Kod ve test
+- `lib/sinifFilmi.ts` ve `lib/filmHtml.ts` birim testleri; `scripts/film-testi.mjs` (taşma, tuşlar, hareketsiz kip; veritabanı kullanmaz); senaryo 49.
+
 ## v0.135.0 (23 Aralık 2026)
 Veritabanı değişikliği yok.
 

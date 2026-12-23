@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { Ders, Ogrenci, Oturum, Yoklama } from '../lib/tipler'
 import { quizCevaplari, quizDenemeleri, quizleriGetir, quizSoruBaglari, type Quiz, type QuizCevap, type QuizDeneme, type QuizSoruBagi } from '../lib/quiz'
 import { ozetHesapla, sampiyonlariHesapla, RISK_ESIGI } from '../lib/ozet'
@@ -81,8 +82,11 @@ export default function DonemOzeti({ ders, ogrenciler, oturumlar, yoklamalar }: 
       </div>
 
       <section className="cam-panel rounded-2xl p-4 space-y-2">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <h2 className="font-bold flex-1">Hafta hafta katılım</h2>
+          <Link to={`/film/${ders.subject_id}?donem=${ders.term_id}&sube=${ders.id}`} className="ikincil-buton !py-1.5 text-sm">
+            🎬 Filmini oynat
+          </Link>
           <button className="ikincil-buton !py-1.5 text-sm" onClick={() => ozetiExceleAktar(ders, ozet)}>
             📥 Excel'e aktar
           </button>

@@ -1,0 +1,108 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Din Felsefesi I, 6. hafta filmi</title><style>
+*{box-sizing:border-box;margin:0}
+:root{--perde:#a3161f;--perde-koyu:#5c0a10;--ekran:#f8efd9;--murekkep:#2b1210;--soluk:#6d4a42;--sari:#f4b61c;--k:clamp(14px,min(2.1vw,3.5vh),46px)}
+html,body{height:100%;overflow:hidden;background:#1c0406}
+body{font:600 calc(var(--k)*1)/1.35 Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",Arial,sans-serif;color:var(--murekkep)}
+.salon{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:0 clamp(16px,5vw,110px)}
+.kumas{background:repeating-linear-gradient(90deg,var(--perde-koyu) 0,var(--perde) calc(var(--k)*.7),#c0252f calc(var(--k)*1),var(--perde) calc(var(--k)*1.3),var(--perde-koyu) calc(var(--k)*2))}
+.sacak{margin:0 calc(-1*clamp(16px,5vw,110px));height:calc(var(--k)*2);border-bottom:calc(var(--k)*.22) solid var(--sari);position:relative;z-index:3}
+.yan{position:fixed;top:0;bottom:0;width:clamp(12px,4.2vw,92px);z-index:2}
+.yan.sol{left:0}.yan.sag{right:0}
+.kapanan{position:fixed;top:0;bottom:0;width:50.5vw;z-index:5;visibility:hidden}
+.kapanan.sol{left:0}.kapanan.sag{right:0}
+.ekran{background:var(--ekran);min-height:0;position:relative;overflow:hidden}
+.sahne{position:absolute;inset:0;padding:calc(var(--k)*1.1) calc(var(--k)*1.5);display:none;flex-direction:column;justify-content:safe center;gap:calc(var(--k)*.8);font-size:calc(var(--k)*var(--o,1))}
+.sahne.acik{display:flex}
+h1,h2{font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:3.4em}h2{font-size:2.1em}
+.yorum{font-size:1.25em;max-width:46ch;text-wrap:pretty}
+.not{font-size:.85em;color:var(--soluk)}
+.isaret{background:var(--sari);padding:0 .22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sayilar{display:flex;flex-wrap:wrap;gap:.7em 2.4em}
+.sayilar div{min-width:5em}
+.sayilar b{display:block;font-size:4em;line-height:1;font-variant-numeric:tabular-nums}
+.grafik{display:flex;align-items:flex-end;gap:clamp(1px,.35vw,8px);height:38vh;border-bottom:3px solid var(--murekkep)}
+.grafik i{flex:1;background:var(--perde);min-width:0;position:relative;transform-origin:bottom}
+.grafik i.tepe{background:var(--sari);outline:2px solid var(--murekkep)}
+.grafik i.tepe::before{content:attr(data-n);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:1.3em}
+.eksen{position:relative;height:1.5em;font-size:.85em;color:var(--soluk);font-variant-numeric:tabular-nums}
+.eksen span{position:absolute;transform:translateX(-50%)}
+.dev{font-size:6.5em;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.dev small{font-size:.32em}
+.yaris{display:grid;grid-template-columns:auto 1fr auto;gap:.55em .9em;align-items:center}
+.yaris .ad{max-width:12em;overflow-wrap:anywhere;font-size:1.15em}
+.yol{height:1.7em;background:#e6d8b8}
+.yol i{display:block;height:100%;background:var(--perde);transform-origin:left}
+.yaris .bir+.yol i{background:var(--sari);outline:2px solid var(--murekkep);outline-offset:-2px}
+.yaris b{font-size:1.5em;font-variant-numeric:tabular-nums;text-align:right}
+.soru{font-size:1.7em;line-height:1.2;text-wrap:balance}
+.siklar{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.siklar li{border:2px solid var(--murekkep);padding:.45em .7em;display:flex;gap:.6em;font-size:1.1em;line-height:1.25}
+.siklar li span{color:var(--perde)}
+.cevapli .siklar li:not(.d){opacity:.35}
+.cevapli .siklar li.d{background:var(--sari)}
+.karar{display:flex;flex-wrap:wrap;gap:.6em;align-items:center;min-height:2.9em}
+.karar .sor{display:none;gap:.6em;flex-wrap:wrap}
+.cevapli .karar .sor{display:flex}.cevapli .karar .ac{display:none}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--murekkep);background:transparent;padding:.4em .9em;min-height:44px}
+button:hover{background:#ecdfbf}button:focus-visible{outline:3px solid var(--perde);outline-offset:2px}
+button.secili{background:var(--murekkep);color:var(--ekran)}
+.jenerik{padding:0;justify-content:flex-start;text-align:center}
+.rulo{padding:calc(var(--k)*1.2) calc(var(--k)*1.5);display:grid;gap:.75em;justify-items:center}
+.rulo p{max-width:40ch}.rulo small{display:block;color:var(--soluk);font-size:.8em}
+.serit{margin:0 calc(-1*clamp(16px,5vw,110px));background:#1c0406;color:#f3dfbd;z-index:3;position:relative;display:flex;align-items:center;gap:.5em;padding:.35em clamp(16px,5vw,110px);font-size:clamp(12px,calc(var(--k)*.62),22px)}
+.serit button{border-color:transparent;padding:.2em .6em;min-width:44px}
+.serit button:hover{background:#48131a}
+.serit .yer{margin-left:auto;font-variant-numeric:tabular-nums}
+.sure{position:absolute;left:0;bottom:100%;height:4px;width:100%;background:var(--sari);transform:scaleX(0);transform-origin:left}
+@media (max-width:640px){.siklar{grid-template-columns:1fr}h1{font-size:2.6em}.dev{font-size:4.6em}.sayilar b{font-size:3em}.sahne{padding:calc(var(--k)*1.1)}.tus{display:none}}
+@media (prefers-reduced-motion:no-preference){
+.kapanan{visibility:visible}
+.acildi .kapanan.sol{transform:translateX(-100%);transition:transform 2.6s cubic-bezier(.6,0,.2,1) .5s,visibility 0s 3.2s;visibility:hidden}
+.acildi .kapanan.sag{transform:translateX(100%);transition:transform 2.6s cubic-bezier(.6,0,.2,1) .5s,visibility 0s 3.2s;visibility:hidden}
+.acik .grafik i{animation:buyu .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--s)*60ms + .3s)}
+.acik .yol i{animation:kos 2.4s cubic-bezier(.3,.1,.2,1) both .4s}
+.acik.jenerik .rulo{animation:ak var(--ak,26s) linear both}
+@keyframes buyu{from{transform:scaleY(0)}}
+@keyframes kos{from{transform:scaleX(0)}}
+@keyframes ak{from{transform:translateY(var(--ekran-boy,70vh))}to{transform:translateY(var(--son,0px))}}
+}
+@media (prefers-reduced-motion:reduce){.sure{display:none}}
+</style></head><body><div class="yan sol kumas"></div><div class="yan sag kumas"></div><main class="salon"><div class="sacak kumas"></div><div class="ekran"><section class="sahne" data-tur="acilis" data-sure="8"><p class="yorum">Din Felsefesi I</p><h1><span class="isaret">6. hafta</span> filmi</h1><p class="yorum">Başrolde bu sınıf var.</p></section><section class="sahne" data-tur="sayilar" data-sure="16"><h2>Rakamlarla biz</h2><div class="sayilar"><div><b data-say="2900">2.900</b>cevap</div><div><b data-say="175">175</b>kişi</div><div><b data-say="20">20</b>soru</div><div><b data-say="7">7</b>şube</div></div><p class="yorum"><span class="isaret">Tam puan yapan 1 kişi</span></p><p class="yorum">7 derste 20 ayrı soru soruldu.</p></section><section class="sahne" data-tur="sikildim" data-sure="18"><h2>Sıkıldım düğmesi</h2><div><div class="grafik" role="img" aria-label="Sıkıldım basışlarının 5 dakikalık dağılımı"><i data-n="0" style="height:0%;--s:0"></i><i data-n="0" style="height:0%;--s:1"></i><i data-n="3" style="height:44%;--s:2"></i><i data-n="4" style="height:59%;--s:3"></i><i data-n="4" style="height:59%;--s:4"></i><i data-n="4" style="height:59%;--s:5"></i><i data-n="5" style="height:73%;--s:6"></i><i class="tepe" data-n="6" style="height:88%;--s:7"></i><i class="tepe" data-n="6" style="height:88%;--s:8"></i><i data-n="5" style="height:73%;--s:9"></i><i data-n="4" style="height:59%;--s:10"></i><i data-n="3" style="height:44%;--s:11"></i><i data-n="4" style="height:59%;--s:12"></i><i data-n="3" style="height:44%;--s:13"></i><i data-n="2" style="height:29%;--s:14"></i><i data-n="2" style="height:29%;--s:15"></i><i data-n="2" style="height:29%;--s:16"></i><i data-n="3" style="height:44%;--s:17"></i><i data-n="3" style="height:44%;--s:18"></i></div><div class="eksen"><span style="left:0.0%">0</span><span style="left:15.8%">15</span><span style="left:31.6%">30</span><span style="left:47.4%">45</span><span style="left:63.2%">60</span><span style="left:78.9%">75</span><span style="left:94.7%">90</span></div><p class="not">Ders açıldıktan sonra geçen dakika</p></div><p class="yorum">Düğmeye 63 kez basıldı. Öne çıkan tek bir aralık yok.</p></section><section class="sahne" data-tur="hizli" data-sure="14"><h2>En hızlı parmak</h2><p class="dev">1,2 <small>saniye</small></p><p class="yorum">Hem hızlı hem doğru.</p><p class="not">Soru: Ontolojik delili ilk kez sistemli biçimde ortaya koyan düşünür kimdir (1)?</p></section><section class="sahne" data-tur="yaris" data-sure="20"><h2>Şube yarışı</h2><div class="yaris"><span class="ad bir">G</span><span class="yol"><i style="width:69%"></i></span><b>%69</b><span class="ad">1. Öğretim D</span><span class="yol"><i style="width:65%"></i></span><b>%65</b><span class="ad">A</span><span class="yol"><i style="width:63%"></i></span><b>%63</b><span class="ad">İkinci Öğretim E</span><span class="yol"><i style="width:59%"></i></span><b>%59</b><span class="ad">B</span><span class="yol"><i style="width:53%"></i></span><b>%53</b><span class="ad">F</span><span class="yol"><i style="width:50%"></i></span><b>%50</b><span class="ad">C</span><span class="yol"><i style="width:45%"></i></span><b>%45</b></div><p class="yorum">İlk sırada G var.</p><p class="not">Şubelere sorulan soru sayısı farklı: G 20, 1. Öğretim D 20, A 20, İkinci Öğretim E 16, B 16, F 12, C 12.</p><p class="not">Çubuklar doğru cevap oranını gösterir.</p></section><section class="sahne" data-tur="rovans" data-sure="7"><h1>Rövanş</h1><p class="yorum">Bu sorularda doğru cevap yarının altında kalmıştı. Bir daha deneyelim.</p></section><section class="sahne" data-tur="rovans-soru" data-sure="0" data-rovans="1"><p class="not">Rövanş 1 / 4 · geçen sefer doğru oranı %21, 175 cevap</p><p class="soru">Ontolojik delili ilk kez sistemli biçimde ortaya koyan düşünür kimdir (1)?</p><ul class="siklar"><li class="d"><span>A</span>Anselmus</li><li><span>B</span>Aquinas</li><li><span>C</span>Hume</li><li><span>D</span>Kant</li></ul><div class="karar"><button class="ac" data-is="cevap">Cevabı göster</button><div class="sor"><button data-karar="bildik" aria-pressed="false">Bu kez bildik</button><button data-karar="kacti" aria-pressed="false">Yine kaçtı</button></div></div></section><section class="sahne" data-tur="rovans-soru" data-sure="0" data-rovans="2"><p class="not">Rövanş 2 / 4 · geçen sefer doğru oranı %24, 175 cevap</p><p class="soru">Aşağıdakilerden hangisi, kötülük probleminin mantıksal biçimine karşı Alvin Plantinga tarafından geliştirilen özgür irade savunmasının temel iddiasını, ahlaki kötülük ile doğal kötülük ayrımını da dikkate alarak en doğru biçimde ifade eder?</p><ul class="siklar"><li><span>A</span>Her şeye gücü yeten bir varlığın bile, özgür varlıkları yalnız iyiyi seçecek şekilde belirlemesi mantıksal olarak mümkün olmayabilir (II)</li><li><span>B</span>Her şeye gücü yeten bir varlığın bile, özgür varlıkları yalnız iyiyi seçecek şekilde belirlemesi mantıksal olarak mümkün olmayabilir (III)</li><li><span>C</span>Her şeye gücü yeten bir varlığın bile, özgür varlıkları yalnız iyiyi seçecek şekilde belirlemesi mantıksal olarak mümkün olmayabilir (I)</li><li class="d"><span>D</span>Her şeye gücü yeten bir varlığın bile, özgür varlıkları yalnız iyiyi seçecek şekilde belirlemesi mantıksal olarak mümkün olmayabilir</li></ul><div class="karar"><button class="ac" data-is="cevap">Cevabı göster</button><div class="sor"><button data-karar="bildik" aria-pressed="false">Bu kez bildik</button><button data-karar="kacti" aria-pressed="false">Yine kaçtı</button></div></div></section><section class="sahne" data-tur="rovans-soru" data-sure="0" data-rovans="3"><p class="not">Rövanş 3 / 4 · geçen sefer doğru oranı %28, 175 cevap</p><p class="soru">Ontolojik delili ilk kez sistemli biçimde ortaya koyan düşünür kimdir (3)?</p><ul class="siklar"><li class="d"><span>A</span>Anselmus</li><li><span>B</span>Kant</li><li><span>C</span>Hume</li><li><span>D</span>Aquinas</li></ul><div class="karar"><button class="ac" data-is="cevap">Cevabı göster</button><div class="sor"><button data-karar="bildik" aria-pressed="false">Bu kez bildik</button><button data-karar="kacti" aria-pressed="false">Yine kaçtı</button></div></div></section><section class="sahne" data-tur="rovans-soru" data-sure="0" data-rovans="4"><p class="not">Rövanş 4 / 4 · geçen sefer doğru oranı %33, 175 cevap</p><p class="soru">Ontolojik delili ilk kez sistemli biçimde ortaya koyan düşünür kimdir (4)?</p><ul class="siklar"><li><span>A</span>Hume</li><li><span>B</span>Kant</li><li><span>C</span>Aquinas</li><li class="d"><span>D</span>Anselmus</li></ul><div class="karar"><button class="ac" data-is="cevap">Cevabı göster</button><div class="sor"><button data-karar="bildik" aria-pressed="false">Bu kez bildik</button><button data-karar="kacti" aria-pressed="false">Yine kaçtı</button></div></div></section><section class="sahne" data-tur="eniyi" data-sure="14"><h2>En iyi bildiğimiz soru</h2><p class="soru">Ontolojik delili ilk kez sistemli biçimde ortaya koyan düşünür kimdir (18)?</p><p class="yorum"><span class="isaret">Anselmus</span></p><p class="yorum">75 cevap geldi, doğru oranı %100.</p></section><section class="sahne jenerik" data-tur="jenerik" data-sure="0"><div class="rulo"><h2>Din Felsefesi I</h2><p><small>Bölüm</small>6. hafta</p><p><small>Oyuncular</small>175 kişi</p><p><small>Yarışan şubeler</small>G, 1. Öğretim D, A, İkinci Öğretim E, B, F, C</p><p><small>Senaryo</small>20 soru, 2.900 cevap</p><p id="rovans-sonuc" hidden><small>Rövanş</small><span></span></p><p><small>Çekim tarihi</small>15 Aralık 2026 - 16 Aralık 2026</p><p class="yorum">Bir sonraki derste görüşmek üzere.</p><h1><span class="isaret">SON</span></h1><p class="not">ZAPEDU</p></div></section></div><nav class="serit"><div class="sure"></div><button data-is="geri" aria-label="Önceki sahne">◀</button><button data-is="dur">Duraklat</button><button data-is="ileri" aria-label="Sonraki sahne">▶</button><button data-is="tam">Tam ekran<span class="tus"> (F)</span></button><button data-is="kapat" hidden>Kapat<span class="tus"> (Esc)</span></button><span class="yer"></span></nav></main><div class="kapanan sol kumas"></div><div class="kapanan sag kumas"></div><script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('.sahne')),sakin=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var i=-1,gecen=0,son=0,durdu=false,karar={},cubuk=document.querySelector('.sure'),yer=document.querySelector('.yer'),dur=document.querySelector('[data-is=dur]');
+function tasti(s){var c=getComputedStyle(s),e=s.getBoundingClientRect(),l=s.lastElementChild.getBoundingClientRect();
+ return s.scrollHeight>s.clientHeight+1||s.scrollWidth>s.clientWidth+1||l.bottom>e.bottom-parseFloat(c.paddingBottom)+1}
+// Az metinli sahne arka sıradan okunsun diye büyür, uzun metinli sahne sığana kadar küçülür
+function sigdir(s){var o=innerWidth>640?1.3:1;s.style.setProperty('--o',o);
+ while(o>.45&&tasti(s)){o-=.05;s.style.setProperty('--o',o.toFixed(2))}}
+function say(s){if(sakin)return;[].forEach.call(s.querySelectorAll('[data-say]'),function(b){var n=+b.dataset.say,t0=performance.now();
+ (function adim(t){var p=Math.min(1,Math.max(0,(t-t0)/1400));p=1-Math.pow(1-p,3);b.textContent=Math.round(n*p).toLocaleString('tr-TR');if(p<1&&s.classList.contains('acik'))requestAnimationFrame(adim);else b.textContent=n.toLocaleString('tr-TR')})(t0)})}
+function jenerik(s){var r=s.querySelector('.rulo');var e=document.getElementById('rovans-sonuc'),k=Object.keys(karar),b=k.filter(function(x){return karar[x]==='bildik'}).length;
+ if(e){e.hidden=!k.length;e.querySelector('span').textContent=k.length+' sorunun '+b+' tanesini bu kez bildik'}
+ if(sakin){sigdir(s);return}
+ var boy=s.clientHeight;s.style.setProperty('--ekran-boy',boy+'px');s.style.setProperty('--son',Math.min((boy-r.offsetHeight)/2,boy-r.offsetHeight)+'px');s.style.setProperty('--ak',Math.max(14,Math.round((boy+r.offsetHeight)/55))+'s')}
+function goster(n){if(n<0||n>=S.length||n===i)return;if(i>=0)S[i].classList.remove('acik');i=n;gecen=0;var s=S[i];s.classList.add('acik');
+ if(s.classList.contains('jenerik'))jenerik(s);else sigdir(s);say(s);yer.textContent=(i+1)+' / '+S.length;cubuk.style.transform='scaleX(0)'}
+function ileri(){var s=S[i];if(s.dataset.rovans&&!s.classList.contains('cevapli')){cevap();return}goster(i+1)}
+function geri(){var s=S[i];if(s.dataset.rovans&&s.classList.contains('cevapli')){s.classList.remove('cevapli');return}goster(i-1)}
+function cevap(){S[i].classList.add('cevapli');sigdir(S[i])}
+function kararVer(k){var s=S[i];if(!s.dataset.rovans||!s.classList.contains('cevapli'))return;karar[s.dataset.rovans]=k;
+ [].forEach.call(s.querySelectorAll('[data-karar]'),function(b){b.classList.toggle('secili',b.dataset.karar===k);b.setAttribute('aria-pressed',b.dataset.karar===k)})}
+function duraklat(){durdu=!durdu;dur.textContent=durdu?'Sürdür':'Duraklat'}
+function tam(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){})}
+function tus(k){if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown')ileri();else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp')geri();else if(k===' ')duraklat();
+ else if(k==='f'||k==='F')tam();else if(k==='b'||k==='B')kararVer('bildik');else if(k==='y'||k==='Y')kararVer('kacti');
+ else if(k==='Escape'&&parent!==window&&!document.fullscreenElement)parent.postMessage({film:'kapat'},'*');else return false;return true}
+addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;if(tus(e.key))e.preventDefault()});
+addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.film==='tus')tus(e.data.tus)});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;b.blur();var d=b.dataset;
+ if(d.karar)kararVer(d.karar);else if(d.is==='ileri')ileri();else if(d.is==='geri')geri();else if(d.is==='dur')duraklat();else if(d.is==='tam')tam();else if(d.is==='kapat')parent.postMessage({film:'kapat'},'*');else if(d.is==='cevap')cevap()});
+addEventListener('resize',function(){if(i<0)return;if(S[i].classList.contains('jenerik'))jenerik(S[i]);else sigdir(S[i])});
+(function dongu(t){var fark=Math.min(200,t-son);son=t;var sure=+S[i<0?0:i].dataset.sure*1000;if(i>=0&&!durdu&&sure){gecen+=fark;cubuk.style.transform='scaleX('+Math.min(1,gecen/sure)+')';if(gecen>=sure)goster(i+1)}requestAnimationFrame(dongu)})(0);
+// Kapat düğmesi yalnız sitede oynarken vardır; inen dosyada kapatılacak bir sayfa yok
+if(parent!==window)document.querySelector('[data-is=kapat]').hidden=false;
+goster(0);setTimeout(function(){document.body.classList.add('acildi')},60);
+})();
+</script></body></html>

@@ -23,6 +23,7 @@ const Sahne = lazy(() => import('./sayfalar/Sahne'))
 const Prova = lazy(() => import('./sayfalar/Prova'))
 const Kumanda = lazy(() => import('./sayfalar/Kumanda'))
 const Quiz = lazy(() => import('./sayfalar/Quiz'))
+const Film = lazy(() => import('./sayfalar/Film'))
 const SesLab = lazy(() => import('./sayfalar/SesLab'))
 
 const bekle = <main className="min-h-screen flex items-center justify-center text-sm text-slate-400">Yükleniyor…</main>
@@ -68,6 +69,7 @@ export default function App() {
         <Route element={<HocaAlani cercevesiz />}>
           <Route path="/sahne/:oturumId" element={<Sahne />} />
           <Route path="/prova" element={<Prova />} />
+          <Route path="/film/:icerikId" element={<Film />} />
         </Route>
         <Route path="/katil" element={<Katil />} />
         <Route path="/kumanda" element={<Kumanda />} />

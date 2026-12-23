@@ -1530,7 +1530,7 @@ export default function Sahne() {
       }} />}
       {quizAcik && icerikId && <QuizPaneli etkinlik={etkinlikMi} dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
-      <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="perde" />
+      <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} girisYanitla={sinif.girisYanitla} mod="perde" />
       <TakimPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} oyun={zapootOyunu} kaydir={!!oyunAkisi && zapootOyunu === null} />
       <HocaYarisiPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />
       <MerdivenPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />

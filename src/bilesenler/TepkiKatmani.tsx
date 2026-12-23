@@ -147,9 +147,10 @@ export default function TepkiKatmani({ oturum, etkin, beklet = false, ayar }: { 
           </span>
         ))}
       </div>
-      {/* Sakinken oyun panellerinin arkasında bekler; tepki verirken öne çıkar ki görünsün */}
+      {/* Telefon ekranında şıkların üstüne binerdi; dar ve kısa ekranda çizilmez.
+          Sakinken oyun panellerinin arkasında bekler; tepki verirken öne çıkar ki görünsün */}
       {!cicek && (
-          <div aria-hidden className={`fixed bottom-28 w-24 h-24 text-5xl select-none pointer-events-none ${hocaDurumu === 'sakin' ? 'z-30' : 'z-[46]'} hoca hoca-${hocaDurumu}`} style={{ right: 'calc(var(--perde-sag, 0px) - 10px)' }} title="Hoca" data-hoca={hocaDurumu}>
+          <div aria-hidden className={`fixed max-sm:hidden kisa-ekranda-gizle bottom-28 w-24 h-24 text-5xl select-none pointer-events-none ${hocaDurumu === 'sakin' ? 'z-30' : 'z-[46]'} hoca hoca-${hocaDurumu}`} style={{ right: 'calc(var(--perde-sag, 0px) - 10px)' }} title="Hoca" data-hoca={hocaDurumu}>
             <span className="hoca-golge" />
             {/* Üç poz üst üste yüklü durur: zıplarken yerde "mutlu", havada "zıplar" gecikmesiz değişir */}
             <div className="hoca-govde">

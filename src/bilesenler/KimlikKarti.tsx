@@ -6,7 +6,7 @@ import { yoklamaVarAnahtari } from '../lib/yenidenBaglan'
 
 const HATALAR: Record<string, string> = {
   numara_gecersiz: 'Bu numara bu derste kayıtlı değil, hocana söyle.',
-  numara_kullanildi: 'Bu numarayla başka bir telefondan girilmiş. Hatalıysa hocana söyle.',
+  numara_kullanildi: 'Bu numarayla başka bir telefondan girilmiş. Bu sensen hocana söyle; izin verince yeniden Katıl’a bas.',
   ad_kisa: 'En az 2 harf yaz.',
   ad_uzun: 'Takma ad en fazla 16 harf olabilir.',
   ad_uygunsuz: 'Bu takma ad uygun değil, başka bir ad yaz.',

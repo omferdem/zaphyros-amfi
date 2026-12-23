@@ -39,6 +39,9 @@ function kartTuru(a: Adim): { ad: string; renk: string } {
 }
 
 /** Bir ders akışını düzenler: sunum yükleme, adım ekleme, sıralama ve silme. */
+const VARSAYILAN_SIRALAMA = 'Numaralı resimleri sırala'
+const VARSAYILAN_ANKET = 'Hangisini seçersin?'
+
 export default function AkisDuzenle() {
   const { akisId = '' } = useParams()
   const navigate = useNavigate()
@@ -68,6 +71,10 @@ export default function AkisDuzenle() {
   const [videoBaslik, setVideoBaslik] = useState('')
   const [fotoDosya, setFotoDosya] = useState<File | null>(null)
   const [kartMetni, setKartMetni] = useState('')
+  // Etkinlik formunun kendi mesajı: düğmenin hemen altında çıkar (sayfanın başındaki uyarı formdan görünmez)
+  const [ekHata, setEkHata] = useState<string | null>(null)
+  const [ekBilgi, setEkBilgi] = useState<string | null>(null)
+  const [ekleniyor, setEkleniyor] = useState(false)
   const [duzenlenen, setDuzenlenen] = useState<string | null>(null)
   const [secim, setSecim] = useState<Set<string>>(new Set())
   // Esc: kart seçimini kaldırır
@@ -243,22 +250,23 @@ export default function AkisDuzenle() {
 
   async function etkinlikEkle(e: React.FormEvent) {
     e.preventDefault()
-    if (!akis) return
-    setHata(null)
+    if (!akis || ekleniyor) return
+    setEkHata(null)
+    setEkBilgi(null)
     let ayar: AdimAyari
     if (etkinlikTuru === 'oyun') {
       ayar = { oyun: oyunSecimi }
     } else if (etkinlikTuru === 'metin') {
       const metin = kartMetni.trim().slice(0, 1500)
       if (!metin) {
-        setHata('Kartın metnini yaz.')
+        setEkHata('Kartın metnini yaz.')
         return
       }
       // Metin kartı: adres olmayan bir "video" adımıdır; metin başlık alanında taşınır ve perdede büyük, telefonda okunur gösterilir
       ayar = { baslik: metin, kart: true }
     } else if (etkinlikTuru === 'foto') {
       if (!fotoDosya) {
-        setHata('Bir fotoğraf seç.')
+        setEkHata('Bir fotoğraf seç.')
         return
       }
       try {
@@ -267,21 +275,22 @@ export default function AkisDuzenle() {
         ayar = { url: adres, ...(videoBaslik.trim() ? { baslik: videoBaslik.trim().slice(0, 120) } : {}) }
       } catch {
         setYukleme(null)
-        setHata('Fotoğraf yüklenemedi. Dosya bir görsel olmalı; bağlantını da kontrol et.')
+        setEkHata('Fotoğraf yüklenemedi. Dosya bir görsel olmalı; bağlantını da kontrol et.')
         return
       }
       setYukleme(null)
     } else if (etkinlikTuru === 'video') {
       const url = videoAdresi(videoUrl)
       if (!url) {
-        setHata('Video adresi https:// ile başlamalı (örneğin YouTube bağlantısı).')
+        setEkHata('Video adresi https:// ile başlamalı (örneğin YouTube bağlantısı).')
         return
       }
       ayar = { url, ...(videoBaslik.trim() ? { baslik: videoBaslik.trim().slice(0, 120) } : {}) }
     } else {
-      const soru = etkinlikSorusu.trim().slice(0, 300)
+      // Anket ve sıralamada soru boş bırakılabilir
+      const soru = etkinlikSorusu.trim().slice(0, 300) || (etkinlikTuru === 'gsiralama' ? VARSAYILAN_SIRALAMA : etkinlikTuru === 'gsecim' ? VARSAYILAN_ANKET : '')
       if (!soru) {
-        setHata(etkinlikTuru === 'oylama' ? 'Oylanacak önermeyi yaz.' : 'Soruyu yaz.')
+        setEkHata(etkinlikTuru === 'oylama' ? 'Oylanacak önermeyi yaz.' : 'Soruyu yaz.')
         return
       }
       ayar = { soru }
@@ -289,7 +298,7 @@ export default function AkisDuzenle() {
         // Ad yazılmadıysa seçenekler otomatik adlanır (A, B, C... ya da 1, 2, 3...); resimler slaytta durur
         const oku = secenekMetni.trim() ? secenekleriOku(secenekMetni) : { secenekler: otomatikSecenekler(etkinlikTuru === 'gsecim' ? 'secim' : 'siralama', secenekSayisi), hata: null }
         if (oku.hata) {
-          setHata(oku.hata)
+          setEkHata(oku.hata)
           return
         }
         ayar.mod = etkinlikTuru === 'gsecim' ? 'gorsel_secim' : 'gorsel_siralama'
@@ -302,6 +311,7 @@ export default function AkisDuzenle() {
         ayar.etiketler = [etiketSol.trim().slice(0, 40) || 'Katılıyorum', etiketSag.trim().slice(0, 40) || 'Katılmıyorum']
       }
     }
+    setEkleniyor(true)
     try {
       const yeniIdler = await adimlarEkle(akis.id, adimlar.length, [{ tur: etkinlikTuru === 'bulut' || etkinlikTuru === 'firtina' || etkinlikTuru === 'acik' ? 'fikir' : etkinlikTuru === 'foto' || etkinlikTuru === 'metin' ? 'video' : etkinlikTuru === 'gsecim' || etkinlikTuru === 'gsiralama' ? 'oylama' : etkinlikTuru, ayar }])
       // Ekleme konumu seçilmişse ("+ Ekle" ya da konum kutusu) etkinlik oraya yerleşir
@@ -312,10 +322,12 @@ export default function AkisDuzenle() {
       setVideoBaslik('')
       setFotoDosya(null)
       setKartMetni('')
+      setEkBilgi(konum === 'son' ? `✓ Akışa ${adimlar.length + 1}. adım olarak eklendi.` : '✓ Akışta seçtiğin yere eklendi.')
     } catch {
-      setHata('Etkinlik eklenemedi.')
+      setEkHata('Etkinlik eklenemedi. Yazdıkların duruyor; bağlantını kontrol edip tekrar dene.')
     }
-    yukle()
+    await yukle()
+    setEkleniyor(false)
   }
 
   async function sirala(yeni: Adim[]) {
@@ -582,6 +594,8 @@ export default function AkisDuzenle() {
                   aria-checked={etkinlikTuru === k}
                   onClick={() => {
                     setEtkinlikTuru(k)
+                    setEkHata(null)
+                    setEkBilgi(null)
                     setEtkinlikSuresi(k === 'acik' ? 90 : 0)
                   }}
                   title={aciklama}
@@ -658,6 +672,10 @@ export default function AkisDuzenle() {
                 placeholder={
                   etkinlikTuru === 'oylama'
                     ? 'Önerme: Tanrı kötülüğü engellemeye mecburdur.'
+                    : etkinlikTuru === 'gsiralama'
+                      ? `Soru (boş bırakırsan: ${VARSAYILAN_SIRALAMA})`
+                      : etkinlikTuru === 'gsecim'
+                        ? `Soru (boş bırakırsan: ${VARSAYILAN_ANKET})`
                     : etkinlikTuru === 'acik'
                       ? 'Soru: Sence Tanrı kötülüğe neden izin veriyor? Gerekçeni yaz.'
                       : 'Soru: Kötülük problemi deyince aklına ne geliyor?'
@@ -689,7 +707,7 @@ export default function AkisDuzenle() {
                   <textarea
                     className="giris-kutusu text-sm"
                     rows={3}
-                    placeholder={'İstersen seçeneklere kendi adını ver (her satır bir seçenek, 2-10). Boş bırakırsan yukarıdaki sayı kadar otomatik adlanır.'}
+                    placeholder={'İstersen seçeneklere kendi adını ver (her satıra bir seçenek ya da virgülle ayır, 2-10). Boş bırakırsan yukarıdaki sayı kadar otomatik adlanır.'}
                     value={secenekMetni}
                     onChange={(e) => setSecenekMetni(e.target.value)}
                     data-denetim="anket-secenekleri-metin"
@@ -704,9 +722,21 @@ export default function AkisDuzenle() {
               )}
             </div>
           )}
-          <button className="ikincil-buton" disabled={!!yukleme}>
-            Akışa ekle
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button className="ikincil-buton" disabled={!!yukleme || ekleniyor}>
+              {ekleniyor ? 'Ekleniyor…' : 'Akışa ekle'}
+            </button>
+            {ekHata && (
+              <p role="alert" className="text-sm font-bold text-rose-300" data-denetim="etkinlik-hata">
+                {ekHata}
+              </p>
+            )}
+            {ekBilgi && (
+              <p role="status" className="text-sm font-bold text-emerald-300" data-denetim="etkinlik-eklendi">
+                {ekBilgi}
+              </p>
+            )}
+          </div>
         </form>
         {yukleme && <p className="text-sm text-indigo-300">{yukleme}</p>}
         <p className="text-xs text-slate-400">

@@ -10,7 +10,7 @@ import { oturumAdi, tarihSaat } from '../lib/bicim'
 import { icerikSil } from '../lib/akis'
 import { baslatmaBilgileri, type BaslatmaBilgisi } from '../lib/dersBaslatma'
 import { bosHaftalar } from '../lib/dersOnerisi'
-import SubeBaslat from '../bilesenler/SubeBaslat'
+import SubeBaslat, { type SecilenAkis } from '../bilesenler/SubeBaslat'
 import KumandaEslestir from '../bilesenler/KumandaEslestir'
 import { dersiDuzenle, subeEtiketi, subeleriAc, subeleriGetir, type DersSatiri } from '../lib/plan'
 import { icerigiDisaAktar } from '../lib/icerikAktar'
@@ -286,6 +286,8 @@ function Oturumlar(props: {
     }
   }, [ders, oturumlar])
 
+  // Başlatma kartında seçilen akış; hafta kutuları da aynısını bağlar
+  const [secilenAkis, setSecilenAkis] = useState<SecilenAkis | null>(null)
   // Yoklaması olup haftaya bağlanmamış dersler: hoca seçerek bağlar, kendiliğinden tahminle yazılmaz
   const birim = ders.yoklama_birimi ?? 'hafta'
   const kendiYoklamasi = useMemo(() => new Set(yoklamalar.filter((y) => !y.baska_sube).map((y) => y.session_id)), [yoklamalar])
@@ -320,7 +322,7 @@ function Oturumlar(props: {
   return (
     <div className="space-y-5">
       <section className="cam-panel rounded-2xl p-5 space-y-3" data-denetim="ders-baslat">
-        {bilgi ? <SubeBaslat sube={ders} ogrenciSayisi={ogrenciler.length} bilgi={bilgi} baslangicAkis={baslangicAkis} /> : <p className="text-sm text-slate-400">Yükleniyor…</p>}
+        {bilgi ? <SubeBaslat sube={ders} ogrenciSayisi={ogrenciler.length} bilgi={bilgi} baslangicAkis={baslangicAkis} secimDegisti={setSecilenAkis} /> : <p className="text-sm text-slate-400">Yükleniyor…</p>}
         <KumandaEslestir />
       </section>
       {hata && <p className="text-sm text-rose-300">{hata}</p>}
@@ -333,7 +335,8 @@ function Oturumlar(props: {
         yenile={yenile}
         siradaki={bilgi?.oneri.yoklamaHaftasi ?? null}
         bilgi={bilgi}
-        akis={bilgi?.oneri.akisId ? { id: bilgi.oneri.akisId, ad: bilgi.oneri.akisAd! } : null}
+        akis={secilenAkis?.akis ?? null}
+        bastan={secilenAkis?.bastan ?? false}
       />
 
       {oturumlar.length === 0 ? (

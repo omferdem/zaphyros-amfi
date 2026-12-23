@@ -19,6 +19,9 @@ export default function KayipDenemeleri({ oturum, ogrenciler, varOlanlar, degist
     const { data } = await supabase.from('giris_denemeleri').select('cihaz_id, numara, zaman').eq('session_id', oturum).order('zaman', { ascending: false })
     if (data) setListe(data as Deneme[])
   }, [oturum])
+  // Listedeki numarayla başka telefondan gelenler burada değil, derste "Serbest bırak" olarak görünür
+  const kayitli = new Set(ogrenciler.map((o) => o.ogrenci_no.toUpperCase()))
+  const yabanci = liste.filter((d) => !kayitli.has(d.numara.toUpperCase()))
   useEffect(() => {
     void yukle()
     const t = setInterval(() => void yukle(), 6000)
@@ -37,12 +40,12 @@ export default function KayipDenemeleri({ oturum, ogrenciler, varOlanlar, degist
     degisti()
   }
 
-  if (liste.length === 0) return null
+  if (yabanci.length === 0) return null
   const yoklar = ogrenciler.filter((o) => !varOlanlar.has(o.id))
   return (
     <section className="rounded-2xl border border-amber-300/30 bg-amber-500/10 p-4 space-y-2" data-denetim="kayip">
-      <h2 className="font-bold text-amber-100">Kim kayıp? Listede olmayan numarayla deneyenler ({liste.length})</h2>
-      {liste.map((d) => (
+      <h2 className="font-bold text-amber-100">Kim kayıp? Listede olmayan numarayla deneyenler ({yabanci.length})</h2>
+      {yabanci.map((d) => (
         <div key={d.cihaz_id} className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-mono font-bold">{d.numara}</span>
           <span className="text-xs text-slate-400">{new Date(d.zaman).toLocaleTimeString('tr-TR')}</span>

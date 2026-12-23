@@ -55,7 +55,7 @@ const HATALAR: Record<string, string> = {
   cihaz_gecersiz: 'Tarayıcın tanınamadı. Sayfayı yenileyip tekrar dene.',
   numara_gecersiz: 'Numarayı yalnızca rakam (ve gerekiyorsa harf) olarak yaz.',
   liste_disi: 'Bu numara bu derste kayıtlı değil, hocana söyle. Başka bir şubedeysen kendi şubenin kodunu kullan.',
-  numara_kullanildi: 'Bu numarayla bu derste başka bir telefondan yoklama verilmiş. Hatalıysa hocana söyle.',
+  numara_kullanildi: 'Bu numarayla başka bir telefondan girilmiş. Bu sensen hocana söyle; izin verince yeniden dene.',
   cihaz_kullanildi: 'Bu telefondan bu derste başka bir numarayla yoklama verildi. Her öğrenci kendi telefonunu kullanmalı.',
   tekrar_dene: 'Bir çakışma oldu. Lütfen tekrar dene.',
   kod_yanlis: 'Bu kod tutmadı. Perdedeki (ya da hocanın söylediği) güncel kodu yaz.',

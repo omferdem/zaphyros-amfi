@@ -11,6 +11,8 @@ export interface SinifOlayi {
 
 export interface SinifDurumu {
   olaylar: SinifOlayi[]
+  /** Numarası başka telefonda kayıtlı olduğu için giremeyenler; id = deneyen telefon (0095'ten önce yok) */
+  engelli?: { id: string; ad: string }[]
   mola: boolean
   cekilis: number
   katilan: number

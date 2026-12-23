@@ -1,7 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.138.0 (23 Aralık 2026)
+Canlıya uygulanan migration'lar: `0094_yoklama_var.sql`, `0095_girisi_serbest_birak.sql`. Hazır, onay bekleyen: `0096_metin_karti.sql`.
+
+- **Sıralama matrisi akışa eklenir.** Soru satırı boşken ekleme duruyor, uyarısı sayfanın en üstünde kaldığı için görünmüyordu. Sıralama ve ankette soru artık boş bırakılabilir (hazır soru yazılır), seçenekler tek satırda virgülle de yazılabilir, uyarı ve "eklendi" yazısı "Akışa ekle" düğmesinin yanında çıkar.
+- **Serbest bırak.** Numarası başka telefonda kayıtlı öğrenci girmek isteyince sahnede ve kumandada "Ayşe Y. başka telefondan girmek istiyor" çıkar. Serbest bırakınca kaydı, puanı, takımı ve yoklaması yalnız o telefona geçer.
+- Adı ve soyadının ilk iki harfi aynı olan üçüncü öğrenci artık yanlışlıkla "başka telefondan girilmiş" uyarısı almaz; adının sonuna numarasının son üç hanesi eklenir.
+- **Hafta kutuları** ("Yoklamayı aç") yukarıdaki kartta seçilen haftayı ve "Baştan" seçimini kullanır.
+- Hoca karakteri telefon ekranında çizilmez; şıkların üstüne biniyordu.
+- Metin kartı düğmesinin hiç çalışmadığı görüldü: veritabanı her video adımından adres istiyordu. 0096 uygulanınca düzelir.
+
 ## v0.137.0 (23 Aralık 2026)
-Yeni migration: `0094_yoklama_var.sql` (canlıya henüz uygulanmadı; site onsuz da çalışır).
+Yeni migration: `0094_yoklama_var.sql` (v0.138.0 ile canlıya uygulandı).
 
 ### İşlenecek haftayı başlatmadan seçme
 - Başlatma kartında **İşlenecek hafta** ve **Yoklama haftası** artık açıkta durur. Listede hangi haftanın işlendiği, hangisinin yarım kaldığı yazar.

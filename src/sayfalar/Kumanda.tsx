@@ -399,7 +399,7 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
       {sekme === 'ders' && anahtar && <KumandaDurak oturum={oturum} anahtar={anahtar} adimTuru={durum.adim?.tur} />}
       {sekme === 'ders' && <LazerYuzeyi oturum={oturum} />}
       {sekme === 'ders' && anahtar && <KumandaNotu oturum={oturum} anahtar={anahtar} />}
-      {sekme === 'ders' && <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} mod="kumanda" />}
+      {sekme === 'ders' && <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} girisYanitla={sinif.girisYanitla} mod="kumanda" />}
       {sekme === 'oyun' && (
         <>
           {anahtar && <TakimPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}

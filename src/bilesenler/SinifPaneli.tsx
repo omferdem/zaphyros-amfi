@@ -44,7 +44,19 @@ export function useSinifDurumu(oturum: string, anahtar: string | null, etkin: bo
     [oturum, anahtar, yenile],
   )
 
-  return { d, komut, hata }
+  /** Başka telefondan gelen öğrenciye izin verir (kaydı o telefona taşınır) ya da denemeyi listeden kaldırır. */
+  const girisYanitla = useCallback(
+    async (cihaz: string, izin: boolean) => {
+      setHata(null)
+      const { data, error } = await supabase.rpc('girisi_yanitla', { p_session: oturum, p_cihaz: cihaz, p_izin: izin, p_anahtar: anahtar })
+      const h = (data as { hata?: string } | null)?.hata
+      if (error || (h && h !== 'deneme_yok')) setHata('Öğrenci serbest bırakılamadı.')
+      await yenile()
+    },
+    [oturum, anahtar, yenile],
+  )
+
+  return { d, komut, hata, girisYanitla }
 }
 
 /** Seçilen kişi: çekilişte "cekildi" durumundaki sıkıldım kaydı */
@@ -60,11 +72,13 @@ export default function SinifPaneli({
   d,
   komut,
   hata,
+  girisYanitla,
   mod,
 }: {
   d: SinifDurumu | null
   komut: (k: SinifKomutu, id?: string) => Promise<unknown>
   hata: string | null
+  girisYanitla: (cihaz: string, izin: boolean) => Promise<void>
   mod: 'perde' | 'kumanda'
 }) {
   const [acikSoru, setAcikSoru] = useState<string | null>(null)
@@ -82,6 +96,7 @@ export default function SinifPaneli({
   if (!d) return null
   const eller = d.olaylar.filter((o) => o.tur === 'el')
   const sorular = d.olaylar.filter((o) => o.tur === 'soru')
+  const engelli = d.engelli ?? []
   const sikilan = sikildiSayisi(d)
   const secilen = secilenKisi(d)
   const soru = sorular.find((s) => s.id === acikSoru)
@@ -192,6 +207,27 @@ export default function SinifPaneli({
     </div>
   )
 
+  const engelliPaneli = engelli.length > 0 && (
+    <div className={perde ? 'flex flex-col gap-2 items-end' : 'space-y-2'} data-denetim="engelli-giris">
+      {engelli.slice(0, perde ? 3 : engelli.length).map((o) => (
+        <div key={o.id} className="pop rounded-2xl bg-emerald-400/15 border border-emerald-300/50 px-4 py-2 space-y-1.5">
+          <p className="text-sm">
+            📱 <b>{o.ad}</b> başka telefondan girmek istiyor
+          </p>
+          <div className="flex gap-2">
+            <button className="parlak-buton rounded-lg px-3 py-1.5 text-xs font-bold" onClick={() => void girisYanitla(o.id, true)} title="Kaydı ve puanı yeni telefona geçer, eski telefon dersten çıkar">
+              Serbest bırak
+            </button>
+            <button className="ikincil-buton !py-1.5 text-xs" onClick={() => void girisYanitla(o.id, false)}>
+              Yoksay
+            </button>
+          </div>
+        </div>
+      ))}
+      {perde && engelli.length > 3 && <span className="text-xs font-bold text-emerald-200">+{engelli.length - 3} kişi daha</span>}
+    </div>
+  )
+
   const soruAyrinti = soru && (
     <div {...soruKatmani} className={perde ? 'fixed inset-0 z-50 bg-slate-950/85 backdrop-blur flex items-center justify-center p-6' : 'cam-panel rounded-2xl p-4'}>
       <div className="cam-panel rounded-3xl p-6 sm:p-10 max-w-3xl w-full space-y-5 pop">
@@ -229,11 +265,12 @@ export default function SinifPaneli({
   )
 
   if (!perde) {
-    const bos = !eller.length && !sorular.length && !sikilan && !d.mola
+    const bos = !eller.length && !sorular.length && !sikilan && !d.mola && !engelli.length
     if (bos) return null
     return (
       <section className="cam-panel rounded-2xl p-4 space-y-3">
         <h2 className="font-bold text-sm">🙋 Sınıf</h2>
+        {engelliPaneli}
         {ellerPaneli}
         {sorularPaneli}
         {gosterge}
@@ -260,8 +297,9 @@ export default function SinifPaneli({
     <>
       {/* Perde yerleşim haritası: sağ sütun (üstten) el kaldırma, altında soru zarfları; sol altta sıkıldım göstergesi.
           Alt orta (oyun kontrol çubuğu) ve sağ alt (ders kodu) başka bileşenlere ayrılmıştır; hiçbiri üst üste binmez. */}
-      {(eller.length > 0 || sorular.length > 0) && (
+      {(eller.length > 0 || sorular.length > 0 || engelli.length > 0) && (
         <div className="fixed top-20 z-30 flex flex-col gap-3 items-end max-w-[30vw] max-h-[60vh] overflow-hidden" style={{ right: 'calc(var(--perde-sag, 0px) + 16px)' }}>
+          {engelliPaneli}
           {ellerPaneli}
           {sorularPaneli}
         </div>

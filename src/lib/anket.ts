@@ -11,7 +11,9 @@ export interface AnketSecenegi {
 
 /** "Ad | https://gorsel" satırlarından seçenekleri okur (2-10 seçenek; görsel isteğe bağlı, yalnız https). */
 export function secenekleriOku(metin: string): { secenekler: AnketSecenegi[]; hata: string | null } {
-  const satirlar = metin.split('\n').map((s) => s.trim()).filter(Boolean)
+  let satirlar = metin.split('\n').map((s) => s.trim()).filter(Boolean)
+  // Tek satıra virgül ya da noktalı virgülle yazılmış liste
+  if (satirlar.length === 1 && !satirlar[0].includes('|')) satirlar = satirlar[0].split(/[,;]/).map((s) => s.trim()).filter(Boolean)
   const secenekler: AnketSecenegi[] = []
   for (const satir of satirlar) {
     const [ad, ...kalan] = satir.split('|')

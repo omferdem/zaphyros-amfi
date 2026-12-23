@@ -8,6 +8,8 @@ describe('görselli anket', () => {
     expect(r.secenekler).toEqual([{ ad: 'Kedi', gorsel: 'https://x.org/k.jpg' }, { ad: 'Köpek' }])
     expect(secenekleriOku('A\nB | http://x').hata).toContain('https')
     expect(secenekleriOku('A').hata).toContain('En az 2')
+    expect(secenekleriOku('Kant, Hume; Gazali').secenekler.map((x) => x.ad)).toEqual(['Kant', 'Hume', 'Gazali'])
+    expect(secenekleriOku('Kant, filozof\nHume').secenekler.map((x) => x.ad)).toEqual(['Kant, filozof', 'Hume'])
     expect(secenekleriOku('1\n2\n3\n4\n5\n6\n7').hata).toBeNull()
     expect(secenekleriOku('1\n2\n3\n4\n5\n6\n7\n8\n9\n10').secenekler).toHaveLength(10)
     expect(secenekleriOku('1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11').hata).toContain('En çok 10')

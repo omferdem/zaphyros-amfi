@@ -382,8 +382,8 @@ export async function misafirKatilimlari(ogrenciler: Ogrenci[]): Promise<Misafir
  * Şubenin bir yoklama haftasını açar ve oturumun kimliğini döndürür. O haftanın oturumu varsa (aynı gün yeniden açma dahil)
  * o kullanılır: yoklama yeniden açılır ve yeni gelenler aynı yoklamaya yazılır. Yoksa verilen akışla yeni oturum açılır.
  */
-export async function haftaYoklamasiAc(dersId: string, haftaNo: number, birim: 'hafta' | 'ders' = 'hafta', telefonModu = false, akis: { id: string; ad: string } | null = null): Promise<string> {
-  const istek: BaslatmaIstegi = { dersId, akisId: akis?.id ?? null, haftaNo, yoklamaAl: true, telefonModu, baslik: akis?.ad ?? `${haftaNo}. ${birim}` }
+export async function haftaYoklamasiAc(dersId: string, haftaNo: number, birim: 'hafta' | 'ders' = 'hafta', telefonModu = false, akis: { id: string; ad: string } | null = null, bastan = false): Promise<string> {
+  const istek: BaslatmaIstegi = { bastan, dersId, akisId: akis?.id ?? null, haftaNo, yoklamaAl: true, telefonModu, baslik: akis?.ad ?? `${haftaNo}. ${birim}` }
   try {
     return await dersiBaslat(istek)
   } catch (e) {

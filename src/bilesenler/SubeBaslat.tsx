@@ -13,6 +13,11 @@ export interface BaslatSubesi {
   yoklama_birimi?: 'hafta' | 'ders'
 }
 
+export interface SecilenAkis {
+  akis: { id: string; ad: string } | null
+  bastan: boolean
+}
+
 /** Soru ekranın altında kalmasın */
 const gorunureKaydir = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' })
 
@@ -46,7 +51,7 @@ function useGorselsiz(akisId: string | null, acik: boolean): string[] {
  * başlatır. İşlenecek hafta (akış) ve yoklama haftası başlatmadan önce kartta görünür ve değiştirilir; yarım kalan akışta "kaldığın
  * yerden" ya da "baştan" seçilir. Başlık, "yoklama alma" ve "projeksiyon yok" "diğer ayarlar" altındadır.
  */
-export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis = null }: { sube: BaslatSubesi; ogrenciSayisi: number; bilgi: BaslatmaBilgisi; baslangicAkis?: string | null }) {
+export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis = null, secimDegisti }: { sube: BaslatSubesi; ogrenciSayisi: number; bilgi: BaslatmaBilgisi; baslangicAkis?: string | null; /** Seçili akış ve "Baştan" değişince haber verir (hafta kutuları da aynı seçimi kullanır) */ secimDegisti?: (s: SecilenAkis) => void }) {
   const gezin = useNavigate()
   const { oneri, akislar, acik, unutulan } = bilgi
   const sayi = sube.yoklama_sayisi ?? 15
@@ -69,6 +74,12 @@ export default function SubeBaslat({ sube, ogrenciSayisi, bilgi, baslangicAkis =
   const bos = bosHaftalar(bilgi.oturumlar, sayi)
   const ilerleme = akis ? bilgi.ilerleme.get(akis.id) : undefined
   const yarim = ilerleme?.durum === 'yarim' ? ilerleme : null
+  const akisAdi = akis?.ad ?? ''
+  const bastanMi = !!yarim && bastan
+  useEffect(() => {
+    secimDegisti?.({ akis: akis ? { id: akis.id, ad: akisAdi } : null, bastan: bastanMi })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [akis?.id, akisAdi, bastanMi, secimDegisti])
   const gorselsiz = useGorselsiz(akis?.id ?? null, ayar)
   // Açık derste yalnız yeni ders açılırken gösterilir
   const nabiz = useAkisNabzi(!acik || ayar ? (akis?.id ?? null) : null)

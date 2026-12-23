@@ -19,6 +19,7 @@ export default function YoklamaHaftalari({
   yoklamalar,
   yenile,
   akis = null,
+  bastan = false,
   siradaki = null,
   bilgi = null,
 }: {
@@ -27,8 +28,9 @@ export default function YoklamaHaftalari({
   oturumlar: Oturum[]
   yoklamalar: Yoklama[]
   yenile: () => Promise<void>
-  /** Yeni açılan haftaya bağlanacak akış (şubenin sıradaki dersi) */
+  /** Yeni açılan haftaya bağlanacak akış (yukarıdaki kartta seçili olan) */
   akis?: { id: string; ad: string } | null
+  bastan?: boolean
   /** "Derse başla" düğmesinin yazacağı hafta */
   siradaki?: number | null
   bilgi?: BaslatmaBilgisi | null
@@ -56,7 +58,7 @@ export default function YoklamaHaftalari({
     setMesgul(n)
     setHata(null)
     try {
-      const id = await haftaYoklamasiAc(ders.id, n, birim, telefonModu, akis)
+      const id = await haftaYoklamasiAc(ders.id, n, birim, telefonModu, akis, bastan)
       navigate(telefonModu ? `/kumanda?s=${id}` : `/sahne/${id}`)
     } catch {
       setHata('Yoklama açılamadı. Bağlantını kontrol edip tekrar dene.')
@@ -104,8 +106,8 @@ export default function YoklamaHaftalari({
         </button>
       </div>
       <p className="text-sm text-slate-400">
-        Derse girdiğin {birim === 'ders' ? 'dersin' : 'haftanın'} yoklamasını aç; öğrenciler karekodu okutup katılır, sonra derse geçersin. Sıradaki akış
-        kendiliğinden bağlanır, sahneden değiştirebilirsin. Yoklama akıştan bağımsızdır: bir akış iki hafta sürebilir. Aynı yoklamayı sonradan yeniden açarsan yeni gelenler de var yazılır.
+        Derse girdiğin {birim === 'ders' ? 'dersin' : 'haftanın'} yoklamasını aç; öğrenciler karekodu okutup katılır, sonra derse geçersin.{' '}
+        <span data-denetim="kutu-akisi">{akis ? <>Yeni açılan yoklamaya yukarıda seçili <b className="text-slate-200">{akis.ad}</b> bağlanır.</> : 'Yukarıda hafta seçilmediği için yoklama akışsız açılır.'}</span> Yoklama akıştan bağımsızdır: bir akış iki hafta sürebilir. Aynı yoklamayı sonradan yeniden açarsan yeni gelenler de var yazılır.
       </p>
       {baglama && <HaftaBaglama {...baglama} degisti={yenile} />}
       {ayarAcik && (

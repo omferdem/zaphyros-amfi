@@ -2698,6 +2698,77 @@ const SENARYOLAR = {
     denetle('eşleşme kimliği değişir', tamam(await hoca.auth.getUser()).user.user_metadata.kumanda_es !== es)
   },
 
+  // 52: sıralama matrisi akışa eklenir, başka telefondan gelen öğrenci serbest bırakılır, hafta kutusu seçilen akışı bağlar
+  async 52() {
+    const s = await sahneKur('52', { bitti: new Date().toISOString() })
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.goto(`${BASE}#/panel/akis/${s.akis.id}`)
+    await p.getByText('+ Adım ekle (slayt, etkinlik, soru paketi)').click({ timeout: 20000 })
+    const adimlar = async () => tamam(await hoca.from('lesson_steps').select('tur, ayar').eq('lesson_id', s.akis.id).order('sira'))
+    const secenek = p.locator('[data-denetim="anket-secenekleri-metin"]')
+    const ekle = p.getByRole('button', { name: 'Akışa ekle', exact: true })
+    const gorusteMi = (l) => l.evaluate((x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight })
+    await p.getByRole('radio', { name: /Sıralama \(matrisli\)/ }).click()
+    await secenek.fill('Tek seçenek')
+    await ekle.click()
+    const hata = p.locator('[data-denetim="etkinlik-hata"]')
+    denetle('eksik bilgi uyarısı düğmenin yanında ve ekranda', (await gorunur(hata)) && (await gorusteMi(hata)), await hata.innerText())
+    await p.screenshot({ path: join(CIKTI, '52-ekle-hata.png') })
+    await secenek.fill('Kant\nHume\nGazali')
+    await ekle.click()
+    denetle('eklendi yazısı düğmenin yanında çıkar', await gorunur(p.locator('[data-denetim="etkinlik-eklendi"]'), 10000))
+    await p.screenshot({ path: join(CIKTI, '52-ekle-tamam.png') })
+    const son = (await adimlar()).at(-1)
+    denetle('soru yazmadan sıralama matrisi akışa eklenir', son.ayar.mod === 'gorsel_siralama' && son.ayar.secenekler.length === 3 && !!son.ayar.soru, JSON.stringify(son.ayar))
+
+    // Hafta kutusu: kartta seçilen akış bağlanır
+    const iki = tamam(await hoca.from('lessons').insert({ subject_id: s.ders.subject_id, ad: '2. hafta: Kutudan', sira: 1 }).select('id').single())
+    await p.goto(`${BASE}#/panel/ders/${s.ders.id}`)
+    await p.locator('[data-denetim="ders-baslat"] [data-denetim="baslat-secim"] select').first().selectOption(iki.id, { timeout: 20000 })
+    denetle('kutuların açıklaması seçilen haftayı yazar', (await p.locator('[data-denetim="kutu-akisi"]').innerText()).includes('2. hafta: Kutudan'))
+    await p.getByRole('button', { name: 'Yoklamayı aç', exact: true }).nth(3).click()
+    await p.waitForURL(/sahne/, { timeout: 20000 })
+    const id = /sahne\/([0-9a-f-]+)/.exec(p.url())[1]
+    denetle('hafta kutusu seçilen haftayı bağlar', (await oturumOku(id)).lesson_id === iki.id)
+
+    // Serbest bırakma
+    await yaz(id, { yoklama_acik: false })
+    const gir = async (t) => {
+      await t.locator('#kimlik').fill('901', { timeout: 20000 })
+      await t.getByRole('button', { name: 'Katıl', exact: true }).click()
+    }
+    const kod = await kodAl(id)
+    const [t1, t2] = [await sayfaAc(390, 844), await sayfaAc(390, 844)]
+    await t1.goto(`${BASE}#/katil?kod=${kod}`)
+    await gir(t1)
+    denetle('ilk telefon derse girer', await gorunur(t1.getByText('olarak girdin'), 15000))
+    await t2.goto(`${BASE}#/katil?kod=${kod}`)
+    await gir(t2)
+    denetle('ikinci telefon reddedilir ve ne yapacağı yazar', await gorunur(t2.getByText('izin verince yeniden Katıl')))
+    await t2.screenshot({ path: join(CIKTI, '52-telefon-engelli.png') })
+    const kutu = p.locator('[data-denetim="engelli-giris"]')
+    denetle('sahnede "başka telefondan girmek istiyor" çıkar', await gorunur(kutu, 15000))
+    await bekle(500)
+    await p.screenshot({ path: join(CIKTI, '52-sahne-engelli.png') })
+    const anahtar = tamam(await hoca.from('session_players').select('cihaz_id').eq('session_id', id))
+    await kutu.getByRole('button', { name: 'Serbest bırak' }).click()
+    for (let i = 0; i < 20 && (await kutu.count()); i++) await bekle(500)
+    denetle('serbest bırakınca bildirim kalkar', (await kutu.count()) === 0)
+    await t2.getByRole('button', { name: 'Katıl', exact: true }).click()
+    denetle('ikinci telefon derse girer', await gorunur(t2.getByText('olarak girdin'), 15000))
+    const sonra = tamam(await hoca.from('session_players').select('cihaz_id').eq('session_id', id))
+    denetle('kayıt ikiye çıkmaz, yeni telefona taşınır', sonra.length === 1 && sonra[0].cihaz_id !== anahtar[0].cihaz_id)
+    await bekle(6000)
+    await t1.screenshot({ path: join(CIKTI, '52-eski-telefon.png') })
+
+    // Hoca karakteri telefonda çizilmez
+    denetle('hoca karakteri bilgisayarda görünür', await gorunur(p.locator('[data-hoca]')))
+    await p.setViewportSize({ width: 390, height: 844 })
+    denetle('hoca karakteri dar ekranda gizli', !(await p.locator('[data-hoca]').isVisible()))
+    await p.setViewportSize({ width: 844, height: 390 })
+    denetle('hoca karakteri yatay telefonda gizli', !(await p.locator('[data-hoca]').isVisible()))
+  },
+
   // 51: dersten düşen öğrenci yoklama hatası görmeden derse döner
   async 51() {
     const s = await sahneKur('51', { yoklama_acik: true })

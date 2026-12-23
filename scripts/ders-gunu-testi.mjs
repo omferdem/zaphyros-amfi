@@ -1728,6 +1728,121 @@ const SENARYOLAR = {
     denetle('yoklama alınmayan ders haftaya yazılmaz, doğrudan akış açılır', yoklamasiz.hafta_no === null && !yoklamasiz.yoklama_acik && yoklamasiz.aktif_adim !== null, JSON.stringify(yoklamasiz))
   },
 
+  // 44: ders günü ve saati (bugünkü ders üstte), haftasız dersleri toplu bağlama, yedek hatırlatması
+  async 44() {
+    const s = await sahneKur('44')
+    const gunEkle = (n) => new Date(Date.now() - n * 86400_000)
+    const { term_id } = tamam(await hoca.from('courses').select('term_id').eq('id', s.ders.id).single())
+    const donemAd = tamam(await hoca.from('terms').select('baslangic').eq('id', term_id).single()).baslangic
+    const bas = gunEkle(60)
+    tamam(await hoca.from('terms').update({ baslangic: `${bas.getFullYear()}-${String(bas.getMonth() + 1).padStart(2, '0')}-${String(bas.getDate()).padStart(2, '0')}` }).eq('id', term_id).select('id'))
+    tamam(await hoca.from('courses').update({ sube: 'A' }).eq('id', s.ders.id).select('id'))
+    const idler = { A: s.ders.id }
+    for (const sube of ['B', 'C', 'D']) {
+      idler[sube] = tamam(await hoca.from('courses').insert({ ad: 'TEST-BOT Gun 44', term_id, sube, subject_id: s.ders.subject_id }).select('id').single()).id
+      tamam(await hoca.from('students').insert({ course_id: idler[sube], ogrenci_no: '901', ad_soyad: 'Deneme Öğrenci' }).select('id'))
+    }
+    // A ve B'nin geçen haftaki dersi haftasız ve yoklamalı (A: 7 gün, B: 14 gün önce)
+    await yaz(s.id, { basladi: gunEkle(7).toISOString() })
+    await yaz(s.id, { bitti: gunEkle(6.9).toISOString() })
+    const b = tamam(await hoca.from('sessions').insert({ course_id: idler.B, lesson_id: s.akis.id, baslik: 'B dersi', yoklama_acik: false, basladi: gunEkle(14).toISOString(), bitti: gunEkle(13.9).toISOString() }).select('id').single())
+    for (const [ders, oturum] of [[idler.A, s.id], [idler.B, b.id]]) {
+      const o = tamam(await hoca.from('students').select('id').eq('course_id', ders).limit(1))
+      tamam(await hoca.from('attendance').insert({ session_id: oturum, student_id: o[0].id, yontem: 'elle' }).select('session_id'))
+    }
+    await hoca.auth.updateUser({ data: { son_yedek: gunEkle(35).toISOString() } })
+
+    // 0093 canlıda yoksa sütunun okunup yazılması taklit edilir
+    const sutunVar = !(await hoca.from('courses').select('ders_saatleri').limit(1)).error
+    const sahte = {}
+    const hazirla = async (sayfa) => {
+      await sayfa.addInitScript((id) => localStorage.setItem('amfi_secili_donem', id), term_id)
+      if (sutunVar) return
+      await sayfa.route(/rest\/v1\/courses/, async (r) => {
+        const ist = r.request()
+        if (ist.method() === 'GET' && ist.url().includes('ders_saatleri')) return r.fulfill({ json: Object.values(idler).map((id) => ({ id, ders_saatleri: sahte[id] ?? null })), headers: { 'access-control-allow-origin': '*' } })
+        if (ist.method() === 'PATCH' && (ist.postData() ?? '').includes('ders_saatleri')) {
+          sahte[/id=eq\.([0-9a-f-]+)/.exec(ist.url())[1]] = JSON.parse(ist.postData()).ders_saatleri
+          return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } })
+        }
+        return r.continue()
+      })
+    }
+    const saatOku = async (id) => (sutunVar ? tamam(await hoca.from('courses').select('ders_saatleri').eq('id', id).single()).ders_saatleri : (sahte[id] ?? null))
+    console.log(sutunVar ? 'ders_saatleri: gerçek sütun' : 'ders_saatleri: taklit (0093 canlıda yok)')
+
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await hazirla(p)
+    await p.goto(`${BASE}#/panel`)
+    const uyari = p.locator('[data-denetim="bagsiz-ders"]')
+    denetle('ana sayfada haftasız ders uyarısı', await gorunur(uyari.getByText('2 dersin yoklaması haftaya bağlı değil'), 20000))
+    const yedek = p.locator('[data-denetim="yedek-hatirlatma"]')
+    denetle('35 günlük yedek hatırlatılır (tarih hesaptan gelir)', await gorunur(yedek.getByText('Son yedek 35 gün önce alındı.'), 10000))
+
+    // Ders saatleri: öneri geçen dersten gelir, kaydedilince bugünkü şube üste çıkar
+    await p.getByRole('button', { name: 'Ders saatleri' }).first().click()
+    const form = p.locator('[data-denetim="ders-saatleri"]')
+    const gun = new Date().getDay() || 7
+    denetle('son dersin günü önerilir', (await form.getByLabel('A: ders günü').inputValue()) === String(gun) && /^\d{2}:(00|30)$/.test(await form.getByLabel('A: ders saati').inputValue()))
+    await form.getByLabel('A: ders saati').fill('00:10')
+    await form.getByLabel('B: ders günü').selectOption(String((gun % 7) + 1))
+    const satirC = form.locator('li', { hasText: '+ gün ekle' }).nth(2)
+    await satirC.getByRole('button', { name: '+ gün ekle' }).click()
+    await form.getByLabel('C: ders günü').selectOption(String(gun))
+    await form.getByLabel('C: ders saati').fill('23:50')
+    await p.screenshot({ path: join(CIKTI, '44-ders-saatleri.png') })
+    await form.getByRole('button', { name: 'Ders saatlerini kaydet' }).click()
+    const gunun = p.locator('[data-denetim="gunun-dersleri"]')
+    denetle('bugün dersi olan şubeler en üstte', await gorunur(gunun, 15000))
+    denetle('saatler kaydedildi, saatsiz şube boş kaldı', (await saatOku(idler.A)) === `${gun} 00:10` && (await saatOku(idler.C)) === `${gun} 23:50` && (await saatOku(idler.D)) === null)
+    const basliklar = await gunun.locator('h2').allInnerTexts()
+    denetle('yalnız bugünküler, sıradaki ders önce', basliklar.length === 2 && basliklar.some((x) => x.includes('· C')) && basliklar.some((x) => x.includes('· A')) && (new Date().getHours() >= 2 ? basliklar[0].includes('· C') : true), JSON.stringify(basliklar))
+    denetle('karttaki eş düğme kalkar, her şubenin tek düğmesi olur', (await p.getByRole('button', { name: /▶ Derse başla/ }).count()) === 4 && (await p.getByText(/● Bugün \d\d:\d\d, düğmesi yukarıda/).count()) === 2)
+    await p.screenshot({ path: join(CIKTI, '44-panel-1366.png') })
+    const tel = await sayfaAc(390, 844, { girisli: true })
+    await hazirla(tel)
+    await tel.goto(`${BASE}#/panel`)
+    await tel.locator('[data-denetim="gunun-dersleri"]').waitFor({ timeout: 20000 })
+    await bekle(800)
+    let n = 0
+    for (const d of await tel.getByRole('button', { name: /▶ Derse başla/ }).all()) {
+      const k = await d.boundingBox()
+      if (k && k.y >= 0 && k.y + k.height <= 844) n++
+    }
+    denetle('390x844: en az iki "Derse başla" kaydırmadan görünür, taşma yok', n >= 2 && (await tel.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, String(n))
+    await tel.screenshot({ path: join(CIKTI, '44-panel-390.png') })
+    await tel.locator('[data-denetim="bagsiz-ders"]').getByRole('button', { name: 'Haftalarını bağla' }).click()
+    await tel.getByRole('button', { name: 'Ders saatleri' }).first().click()
+    await bekle(500)
+    denetle('390: formlar açıkken taşma yok', (await tel.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0)
+    await tel.screenshot({ path: join(CIKTI, '44-formlar-390.png'), fullPage: true })
+
+    // Toplu bağlama: öneri görünür, onaydan önce hiçbir şey yazılmaz
+    const haftalar = async () => Object.fromEntries(tamam(await hoca.from('sessions').select('id, hafta_no').in('id', [s.id, b.id])).map((x) => [x.id, x.hafta_no]))
+    await uyari.getByRole('button', { name: 'Haftalarını bağla' }).click()
+    const secili = await uyari.locator('select').evaluateAll((l) => l.map((x) => x.value))
+    denetle('haftalar tarihten önerilir, onaysız yazılmaz', secili.join() === '8,7' && Object.values(await haftalar()).every((x) => x === null), secili.join())
+    await p.screenshot({ path: join(CIKTI, '44-hafta-baglama.png') })
+    await uyari.getByRole('button', { name: '2 dersi haftasına bağla' }).click()
+    await uyari.waitFor({ state: 'detached', timeout: 15000 }).catch(() => {})
+    const h = await haftalar()
+    denetle('tek düğmeyle ikisi de haftasına bağlanır, uyarı kalkar', h[s.id] === 8 && h[b.id] === 7 && (await uyari.count()) === 0, JSON.stringify(h))
+
+    // Yedek hatırlatması: "Sonra" susturur; erteleme silinince yine çıkar ve indirince tarih hesaba yazılır
+    await yedek.getByRole('button', { name: 'Sonra' }).click({ timeout: 10000 })
+    denetle('"Sonra" hatırlatmayı kapatır', (await yedek.count()) === 0)
+    await p.evaluate(() => localStorage.removeItem('zapedu_yedek_sonra'))
+    await p.reload()
+    const indirme = p.waitForEvent('download', { timeout: 40000 })
+    await yedek.getByRole('button', { name: 'Yedeği indir' }).click({ timeout: 20000 })
+    const dosya = await indirme
+    await bekle(2500)
+    const kayit = (await hoca.auth.getUser()).data.user.user_metadata.son_yedek
+    denetle('yedek iner, tarihi hesaba yazılır', dosya.suggestedFilename().includes('tum-subeler') && Date.now() - Date.parse(kayit) < 60000, `${dosya.suggestedFilename()} ${kayit}`)
+    await hoca.auth.updateUser({ data: { son_yedek: null } })
+    await hoca.from('terms').update({ baslangic: donemAd }).eq('id', term_id)
+  },
+
   // 43: derste kullanılmış (kaldığı adım dolu) akış silinebilir; oturum ve yoklama kalır
   async 43() {
     const s = await sahneKur('43')

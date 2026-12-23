@@ -1,5 +1,26 @@
 # Sürüm Geçmişi
 
+## v0.132.0 (23 Aralık 2026)
+Veritabanı: `0093_ders_saatleri.sql` (canlıya uygulanması onay bekliyor). Sütun yokken site çalışır, yalnız ders saati düğmesi çıkmaz.
+
+### Bugünkü ders en üstte
+- Ders kartında **Ders saatleri**: her şubenin haftalık günü ve saati tek formda girilir. Boş şubeye son yoklamalı dersin günü ve saati (yarım saate yuvarlanmış) önerilir, kaydedilmeden yazılmaz. Haftada birden çok ders eklenebilir.
+- Bugün dersi olan şube, saatiyle ve "Derse başla" düğmesiyle ana sayfanın en üstüne çıkar; sıradaki ders önce gelir, saati geçip yapılmayan sona iner. Yoklaması alınınca şube kartında "Bugünkü ders yapıldı" yazar.
+- Yalnız başlamış ve 20 haftayı geçmemiş dönemde çalışır.
+
+### Haftasız dersleri toplu bağlama
+- Ana sayfada ve ders sayfasında "4 dersin yoklaması haftaya bağlı değil · Haftalarını bağla". Her derse tarihinden hafta önerilir, yanlış olan değiştirilir, tek düğmeyle hepsi bağlanır. Haftası dolu ya da dönem dışında kalan derse öneri yazılmaz.
+
+### Yedek hatırlatması
+- Yoklama kaydı varken yedek hiç alınmadıysa ya da 30 günü geçtiyse derslerin altında tek satır çıkar; "Sonra" bir hafta susturur.
+- Son yedeğin tarihi hocanın hesabına da yazılır; başka bilgisayarda alınan yedek için boşuna hatırlatılmaz.
+
+### Düzeltme
+- Telefonda ders kartının başlığı düğmelerin arasında sıkışmıyor.
+
+### Test
+- `dersSaati.test.ts`, `haftaBaglama.test.ts`, `yedekYasi.test.ts`, `0093` sql testi. Senaryo 44: ders saatleri, bugünkü dersler, toplu bağlama, yedek.
+
 ## v0.131.0 (23 Aralık 2026)
 Veritabanı: `0092_eski_oturum_ve_icerik_silme.sql` (23 Aralık 2026'da canlıya uygulandı).
 

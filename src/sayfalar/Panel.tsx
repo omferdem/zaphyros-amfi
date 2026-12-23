@@ -9,12 +9,16 @@ import { icerikSil } from '../lib/akis'
 import { oku, sakla } from '../lib/cihaz'
 import SubeBaslat from '../bilesenler/SubeBaslat'
 import YedektenYukle from '../bilesenler/YedektenYukle'
-import HesapYedegi from '../bilesenler/HesapYedegi'
+import HesapYedegi, { YedekHatirlatma } from '../bilesenler/HesapYedegi'
+import HaftaBaglama from '../bilesenler/HaftaBaglama'
+import DersSaatleri from '../bilesenler/DersSaatleri'
 import NotDefteri from '../bilesenler/NotDefteri'
 import {
   bosDonemiSil,
   donemiDuzenle,
   donemDersleri,
+  dersSaatleriniGetir,
+  subeAdi,
   donemiPlanla,
   donemleriGetir,
   subeEtiketi,
@@ -26,6 +30,8 @@ import UiGorsel from '../bilesenler/UiGorsel'
 import { onayla } from '../lib/pencere'
 import { baslatmaBilgileri, type BaslatmaBilgisi } from '../lib/dersBaslatma'
 import { donemTarihUyarisi, onerilenBaslangic } from '../lib/donemTarihi'
+import { takvimHaftasi } from '../lib/dersOnerisi'
+import { GUNLER, gununDersleri, haftaninGunu, saatleriCoz, saatMetni } from '../lib/dersSaati'
 import { tarih } from '../lib/bicim'
 import HocaGorunumu from '../bilesenler/HocaGorunumu'
 
@@ -66,6 +72,8 @@ export default function Panel() {
   const [icerikler, setIcerikler] = useState<Icerik[]>([])
   const [hata, setHata] = useState<string | null>(null)
   const [bilgiler, setBilgiler] = useState<Map<string, BaslatmaBilgisi> | null>(null)
+  // Şubelerin ders günü ve saati; null ise sütun yok ya da okunmadı (ders saati arayüzü çıkmaz)
+  const [saatler, setSaatler] = useState<Map<string, string | null> | null>(null)
   const [araclarAcik, setAraclarAcik] = useState(false)
 
   const donemleriYukle = useCallback(async (secilecek?: string) => {
@@ -113,8 +121,12 @@ export default function Panel() {
     setBilgiler(null)
     if (!dersler) return
     let iptal = false
-    baslatmaBilgileri(dersler)
-      .then((m) => !iptal && setBilgiler(m))
+    Promise.all([baslatmaBilgileri(dersler), dersSaatleriniGetir(dersler.map((d) => d.id))])
+      .then(([m, s]) => {
+        if (iptal) return
+        setSaatler(s)
+        setBilgiler(m)
+      })
       .catch(() => !iptal && setHata('Ders bilgileri yüklenemedi. Sayfayı yenile.'))
     return () => {
       iptal = true
@@ -137,6 +149,20 @@ export default function Panel() {
     return { asil: [...asilG.filter((g) => ogrenci(g) > 0), ...asilG.filter((g) => ogrenci(g) === 0)], hazirlik: gruplar.filter(bos) }
   }, [gruplar, bilgiler])
   const acikDersler = (dersler ?? []).filter((d) => bilgiler?.get(d.id)?.acik)
+  // Bugün dersi olan şubeler en üste çıkar; yalnız süren dönemde (başlamış ve 20 haftayı geçmemiş)
+  const { gunun, yapilan } = useMemo(() => {
+    const simdi = new Date()
+    const hafta = donem ? takvimHaftasi(donem.baslangic, simdi) : 0
+    if (!dersler || !bilgiler || !saatler || hafta < 1 || hafta > 20) return { gunun: [], yapilan: new Set<string>() }
+    const r = gununDersleri(
+      dersler.map((d) => ({ id: d.id, saatler: saatleriCoz(saatler.get(d.id)), oturumlar: (bilgiler.get(d.id)?.oturumlar ?? []).map((o) => ({ basladi: o.basladi, katilan: o.attendance[0]?.count ?? 0 })) })),
+      simdi,
+    )
+    return { gunun: r.dersler.filter((g) => !bilgiler.get(g.id)?.acik).map((g) => ({ ...g, ders: dersler.find((d) => d.id === g.id)! })), yapilan: r.yapilan }
+  }, [dersler, bilgiler, saatler, donem])
+  const gununSaati = useMemo(() => new Map(gunun.map((g) => [g.id, g.saat])), [gunun])
+  const baglanacak = useMemo(() => (dersler ?? []).map((d) => ({ ...d, etiket: subeAdi(d) })), [dersler])
+  const yoklamaVar = useMemo(() => [...(bilgiler?.values() ?? [])].some((b) => b.oturumlar.some((o) => (o.attendance[0]?.count ?? 0) > 0)), [bilgiler])
 
   // Hiçbir dönemde dersi olmayan içerikler (dönemleri silinmiş ya da kullanılmamış)
   const [kullanilanIcerikler, setKullanilanIcerikler] = useState<Set<string>>(new Set())
@@ -159,7 +185,7 @@ export default function Panel() {
     donemleriYukle(secili ?? undefined)
   }
 
-  const kart = (g: DersSatiri[]) => <DersKarti key={g[0].subject_id} subeler={g} donem={donem!} bilgiler={bilgiler} degisti={() => secili && dersleriYukle(secili)} hataVer={setHata} />
+  const kart = (g: DersSatiri[]) => <DersKarti key={g[0].subject_id} subeler={g} donem={donem!} bilgiler={bilgiler} saatler={saatler} gunun={gununSaati} yapilan={yapilan} degisti={() => secili && dersleriYukle(secili)} hataVer={setHata} />
 
   return (
     <div className="space-y-5">
@@ -204,6 +230,22 @@ export default function Panel() {
               ))}
             </section>
           )}
+          {gunun.length > 0 && (
+            <section className="cam-panel rounded-2xl p-4 space-y-4 border border-turkuaz/40" data-denetim="gunun-dersleri">
+              {gunun.map((g) => (
+                <div key={g.id} className="space-y-2">
+                  <h2 className="font-bold">
+                    <span className="text-turkuaz">
+                      {GUNLER[haftaninGunu(new Date()) - 1]} {g.saat}
+                    </span>{' '}
+                    · {subeAdi(g.ders)}
+                  </h2>
+                  <SubeBaslat sube={g.ders} ogrenciSayisi={g.ders.students[0]?.count ?? 0} bilgi={bilgiler!.get(g.id)!} />
+                </div>
+              ))}
+            </section>
+          )}
+          {bilgiler && <HaftaBaglama key={secili} subeler={baglanacak} bilgiler={bilgiler} degisti={() => dersleriYukle(secili!)} />}
           {gruplar.length === 0 && <p className="text-sm text-slate-400">Bu dönemde henüz ders yok. Aşağıdan ekle ya da Araçlar bölümünden bir önceki dönemin yapısını kopyala.</p>}
           {asil.map(kart)}
           {hazirlik.length > 0 && (
@@ -216,6 +258,8 @@ export default function Panel() {
           )}
         </div>
       )}
+
+      {bilgiler && <YedekHatirlatma kayitVar={yoklamaVar} />}
 
       {donem && dersler && (
         // Dersi olan dönemde ekleme formu kapalı durur: ders günü ekranı sade kalsın
@@ -412,17 +456,26 @@ function DersKarti({
   subeler,
   donem,
   bilgiler,
+  saatler,
+  gunun,
+  yapilan,
   degisti,
   hataVer,
 }: {
   subeler: DersSatiri[]
   donem: Donem
   bilgiler: Map<string, BaslatmaBilgisi> | null
+  saatler: Map<string, string | null> | null
+  /** Bugün dersi olup düğmesi yukarıda duran şubeler ve saatleri */
+  gunun: Map<string, string>
+  /** Bugünkü dersi yapılmış şubeler */
+  yapilan: Set<string>
   degisti: () => void
   hataVer: (m: string | null) => void
 }) {
   const ilk = subeler[0]
   const [ekle, setEkle] = useState(false)
+  const [saatAcik, setSaatAcik] = useState(false)
   const [yeni, setYeni] = useState('')
   const toplam = subeler.reduce((t, s) => t + (s.students[0]?.count ?? 0), 0)
 
@@ -443,7 +496,7 @@ function DersKarti({
     <section className="cam-panel kart-hover rounded-3xl p-4 pt-5 space-y-3 relative overflow-hidden">
       <div className={`absolute inset-x-0 top-0 h-1.5 bg-linear-to-r ${vurgu(ilk.subject_id)}`} aria-hidden />
       <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 grow basis-full sm:basis-0">
           {ilk.kod && <p className="text-xs font-mono text-indigo-300">{ilk.kod}</p>}
           <h2 className="text-xl font-extrabold">{ilk.ad}</h2>
           <p className="text-xs text-slate-400">
@@ -454,10 +507,27 @@ function DersKarti({
         <Link to={`/panel/plan/${donem.id}/${ilk.subject_id}`} className="ikincil-buton">
           Hafta planı
         </Link>
+        {saatler && (
+          <button className="ikincil-buton" aria-expanded={saatAcik} onClick={() => setSaatAcik(!saatAcik)}>
+            Ders saatleri
+          </button>
+        )}
         <button className="ikincil-buton" onClick={() => setEkle(!ekle)}>
           + Şube
         </button>
       </div>
+      {saatAcik && saatler && (
+        <DersSaatleri
+          subeler={subeler.map((s) => ({ id: s.id, etiket: subeEtiketi(s.sube, subeler.length) }))}
+          saatler={saatler}
+          bilgiler={bilgiler}
+          kapat={() => setSaatAcik(false)}
+          kaydedildi={() => {
+            setSaatAcik(false)
+            degisti()
+          }}
+        />
+      )}
 
       <ul className="grid gap-2.5 sm:grid-cols-2">
         {subeler.map((s, si) => (
@@ -465,7 +535,10 @@ function DersKarti({
             <div className="flex items-center gap-2">
               <Link to={`/panel/ders/${s.id}`} className="flex-1 flex justify-between items-baseline text-sm hover:text-turkuaz transition-colors">
                 <strong>{subeEtiketi(s.sube, subeler.length)}</strong>
-                <span className="font-mono text-xs text-slate-400">{s.students[0]?.count ?? 0} öğrenci</span>
+                <span className="font-mono text-xs text-slate-400 text-right">
+                  {saatler?.get(s.id) && `${saatMetni(saatleriCoz(saatler.get(s.id)))} · `}
+                  {s.students[0]?.count ?? 0} öğrenci
+                </span>
               </Link>
               {subeler.length > 1 && (
                 <span className="flex gap-1">
@@ -475,7 +548,9 @@ function DersKarti({
               )}
             </div>
             {bilgiler?.get(s.id)?.acik && <p className="text-xs font-bold text-emerald-300">● Ders açık, düğmesi yukarıda</p>}
-            {bilgiler?.get(s.id) && !bilgiler.get(s.id)!.acik && <SubeBaslat sube={s} ogrenciSayisi={s.students[0]?.count ?? 0} bilgi={bilgiler.get(s.id)!} />}
+            {gunun.has(s.id) && <p className="text-xs font-bold text-turkuaz">● Bugün {gunun.get(s.id)}, düğmesi yukarıda</p>}
+            {yapilan.has(s.id) && <p className="text-xs text-emerald-300">✓ Bugünkü ders yapıldı</p>}
+            {bilgiler?.get(s.id) && !bilgiler.get(s.id)!.acik && !gunun.has(s.id) && <SubeBaslat sube={s} ogrenciSayisi={s.students[0]?.count ?? 0} bilgi={bilgiler.get(s.id)!} />}
           </li>
         ))}
       </ul>

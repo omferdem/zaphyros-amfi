@@ -21,6 +21,8 @@ export interface BaslatmaBilgisi {
   oturumlar: BaslatmaOturumu[]
   akislar: { id: string; ad: string }[]
   oneri: DersOnerisi
+  /** Dönemin ilk günü (YYYY-AA-GG) */
+  donemBaslangici: string | null
   /** 12 saatten yeni açık ders */
   acik: BaslatmaOturumu | null
   /** Unutulmuş (12 saatten eski) açık ders */
@@ -74,6 +76,7 @@ export async function baslatmaBilgileri(subeler: BaslatilacakSube[]): Promise<Ma
       akislar: liste,
       acik: eski ? null : acikOturum,
       unutulan: eski ? acikOturum : null,
+      donemBaslangici: baslangic.get(s.term_id) ?? null,
       oneri: dersOnerisi({
         akislar: liste,
         donemBaslangici: baslangic.get(s.term_id) ?? null,

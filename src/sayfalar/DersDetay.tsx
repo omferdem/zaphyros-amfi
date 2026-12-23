@@ -330,6 +330,7 @@ function Oturumlar(props: {
         yoklamalar={yoklamalar}
         yenile={yenile}
         siradaki={bilgi?.oneri.yoklamaHaftasi ?? null}
+        bilgi={bilgi}
         akis={bilgi?.oneri.akisId ? { id: bilgi.oneri.akisId, ad: bilgi.oneri.akisAd! } : null}
       />
 

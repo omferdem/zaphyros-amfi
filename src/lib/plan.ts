@@ -110,6 +110,22 @@ export async function haftaPlaniGetir(donemId: string, icerikId: string): Promis
   }))
 }
 
+/**
+ * Şubelerin ders günü ve saatleri. Sütun yoksa (0093 uygulanmamış kurulum) null döner ve ders saati arayüzü hiç çıkmaz;
+ * bu yüzden öbür ders alanlarıyla birlikte okunmaz.
+ */
+export async function dersSaatleriniGetir(dersIdleri: string[]): Promise<Map<string, string | null> | null> {
+  if (dersIdleri.length === 0) return new Map()
+  const { data, error } = await supabase.from('courses').select('id, ders_saatleri').in('id', dersIdleri)
+  if (error) return null
+  return new Map((data as { id: string; ders_saatleri: string | null }[]).map((r) => [r.id, r.ders_saatleri]))
+}
+
+export async function dersSaatleriniKaydet(dersId: string, saatler: string | null): Promise<void> {
+  const { error } = await supabase.from('courses').update({ ders_saatleri: saatler }).eq('id', dersId)
+  if (error) throw error
+}
+
 export async function akislariSirala(icerikId: string, idler: string[]): Promise<void> {
   const { error } = await supabase.rpc('akislari_sirala', { p_subject: icerikId, p_akislar: idler })
   if (error) throw error

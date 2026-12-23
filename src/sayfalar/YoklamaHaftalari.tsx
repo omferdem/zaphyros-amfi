@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase'
 import type { Ders, Ogrenci, Oturum, Yoklama } from '../lib/tipler'
 import { haftaYoklamasiAc } from '../lib/veri'
 import { onayla } from '../lib/pencere'
+import HaftaBaglama from '../bilesenler/HaftaBaglama'
+import type { BaslatmaBilgisi } from '../lib/dersBaslatma'
 
 /**
  * Şubenin yoklama haftaları: hoca kaç yoklama (hafta ya da ders) alacağını belirler; derse girdiği haftanın yoklamasını açar,
@@ -18,6 +20,7 @@ export default function YoklamaHaftalari({
   yenile,
   akis = null,
   siradaki = null,
+  bilgi = null,
 }: {
   ders: Ders
   ogrenciler: Ogrenci[]
@@ -28,6 +31,7 @@ export default function YoklamaHaftalari({
   akis?: { id: string; ad: string } | null
   /** "Derse başla" düğmesinin yazacağı hafta */
   siradaki?: number | null
+  bilgi?: BaslatmaBilgisi | null
 }) {
   const navigate = useNavigate()
   const sayi = ders.yoklama_sayisi ?? 15
@@ -45,7 +49,7 @@ export default function YoklamaHaftalari({
     for (const y of yoklamalar) if (!y.baska_sube) m.set(y.session_id, (m.get(y.session_id) ?? 0) + 1)
     return m
   }, [yoklamalar])
-  const bagsiz = oturumlar.filter((o) => o.hafta_no == null && (katilan.get(o.id) ?? 0) > 0).length
+  const baglama = useMemo(() => (bilgi ? { subeler: [{ ...ders, etiket: ders.sube?.trim() || ders.ad }], bilgiler: new Map([[ders.id, bilgi]]) } : null), [ders, bilgi])
 
   async function ac(n: number) {
     if (ogrenciler.length === 0 && !(await onayla({ baslik: 'Sınıf listesi boş. Yine de açılsın mı?', metin: 'Listede olmayan numaralar yoklamaya giremez.', onayEtiketi: 'Yine de aç' }))) return
@@ -103,11 +107,7 @@ export default function YoklamaHaftalari({
         Derse girdiğin {birim === 'ders' ? 'dersin' : 'haftanın'} yoklamasını aç; öğrenciler karekodu okutup katılır, sonra derse geçersin. Sıradaki akış
         kendiliğinden bağlanır, sahneden değiştirebilirsin. Yoklama akıştan bağımsızdır: bir akış iki hafta sürebilir. Aynı yoklamayı sonradan yeniden açarsan yeni gelenler de var yazılır.
       </p>
-      {bagsiz > 0 && (
-        <p className="text-sm text-amber-200 bg-amber-500/10 rounded-xl p-3" data-denetim="bagsiz-ders">
-          {bagsiz} dersin yoklaması haftaya bağlı değil. Aşağıdaki oturum listesinden "Haftaya bağla" ile haftasını seç.
-        </p>
-      )}
+      {baglama && <HaftaBaglama {...baglama} degisti={yenile} />}
       {ayarAcik && (
         <form onSubmit={ayarKaydet} className="rounded-xl bg-slate-950/60 border border-white/5 p-3 flex flex-wrap items-end gap-3">
           <label className="text-xs text-slate-300 space-y-1">

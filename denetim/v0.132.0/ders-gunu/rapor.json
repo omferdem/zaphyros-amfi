@@ -1,190 +1,82 @@
 {
   "sonuclar": [
     {
-      "senaryo": 41,
-      "ad": "1366x768: en az iki \"Derse başla\" kaydırmadan görünür",
-      "gecti": true,
-      "not": "4"
-    },
-    {
-      "senaryo": 41,
-      "ad": "öğrencisiz ders Hazırlık başlığında ve kapalı",
+      "senaryo": 44,
+      "ad": "ana sayfada haftasız ders uyarısı",
       "gecti": true,
       "not": ""
     },
     {
-      "senaryo": 41,
-      "ad": "390x844: en az iki \"Derse başla\" kaydırmadan görünür",
+      "senaryo": 44,
+      "ad": "35 günlük yedek hatırlatılır (tarih hesaptan gelir)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "son dersin günü önerilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "bugün dersi olan şubeler en üstte",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "saatler kaydedildi, saatsiz şube boş kaldı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "yalnız bugünküler, sıradaki ders önce",
+      "gecti": true,
+      "not": "[\"Çarşamba 23:50 · TEST-BOT Gun 44 · C\",\"Çarşamba 00:10 · TEST-BOT Gun 44 · A\"]"
+    },
+    {
+      "senaryo": 44,
+      "ad": "karttaki eş düğme kalkar, her şubenin tek düğmesi olur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "390x844: en az iki \"Derse başla\" kaydırmadan görünür, taşma yok",
       "gecti": true,
       "not": "2"
     },
     {
-      "senaryo": 41,
-      "ad": "telefonda yatay taşma yok",
+      "senaryo": 44,
+      "ad": "390: formlar açıkken taşma yok",
       "gecti": true,
       "not": ""
     },
     {
-      "senaryo": 41,
-      "ad": "düğme biten akıştan sonrakini önerir",
+      "senaryo": 44,
+      "ad": "haftalar tarihten önerilir, onaysız yazılmaz",
       "gecti": true,
-      "not": "▶ Derse başla: 2. hafta, Varlık meselesi"
+      "not": "8,7"
     },
     {
-      "senaryo": 41,
-      "ad": "yoklama haftası takvimden gelir (9)",
+      "senaryo": 44,
+      "ad": "tek düğmeyle ikisi de haftasına bağlanır, uyarı kalkar",
+      "gecti": true,
+      "not": "{\"0508c5cf-80ef-48eb-8177-2bd1e993c232\":8,\"ee37a51d-1da6-4f49-a1f0-f5e3f0e789d2\":7}"
+    },
+    {
+      "senaryo": 44,
+      "ad": "\"Sonra\" hatırlatmayı kapatır",
       "gecti": true,
       "not": ""
     },
     {
-      "senaryo": 41,
-      "ad": "\"değiştir\" akış, hafta, yoklama alma ve projeksiyon yok seçeneklerini açar",
+      "senaryo": 44,
+      "ad": "yedek iner, tarihi hesaba yazılır",
       "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 41,
-      "ad": "onay penceresi çıkmadan sahne açılır, karekod görünür",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 41,
-      "ad": "oturuma hem akış hem hafta yazılır",
-      "gecti": true,
-      "not": "{\"lesson_id\":\"591980c7-d7b9-488e-8b7b-72b090dec5af\",\"hafta_no\":9,\"aktif_adim\":null,\"yoklama_acik\":true}"
-    },
-    {
-      "senaryo": 41,
-      "ad": "derse geçince doğru akışın ilk adımı açılır",
-      "gecti": true,
-      "not": "{\"bitti\":null,\"yoklama_acik\":false,\"lesson_id\":\"591980c7-d7b9-488e-8b7b-72b090dec5af\",\"aktif_adim\":\"5d9e7144-13b6-494a-99f3-3b8935e29f9c\",\"soru_durum\":\"acik\",\"aktif_tur\":null}"
-    },
-    {
-      "senaryo": 41,
-      "ad": "ders sayfasında 9. hafta alınmış görünür",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 41,
-      "ad": "haftasız ders uyarısı",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 41,
-      "ad": "\"Ek ders başlat\" formu kalktı",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 41,
-      "ad": "seçicide yalnız boş haftalar var",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 41,
-      "ad": "haftaya bağla 8. haftaya yazar, uyarı kalkar",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 41,
-      "ad": "dolu haftada \"devam et / ilk boş haftaya yaz\" sorulur",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 41,
-      "ad": "sorulurken hiçbir oturum değişmez",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 41,
-      "ad": "ilk boş haftaya yazılır, önceki açık ders kapanır",
-      "gecti": true,
-      "not": "{\"hafta_no\":1,\"bitti\":null}"
-    },
-    {
-      "senaryo": 42,
-      "ad": "12 saatten eski açık ders \"açık kalmış\" diye yazar",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 42,
-      "ad": "\"Devam\" düğmesi çıkmaz, \"O derse dön\" vardır",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 42,
-      "ad": "unutulan ders kapanır, yarım kalan akış yeni derste sürer",
-      "gecti": true,
-      "not": "{\"lesson_id\":\"438605ec-e4f8-48cc-91fe-7c8b41628f6c\",\"hafta_no\":9}"
-    },
-    {
-      "senaryo": 42,
-      "ad": "hedef adım saklanır (kaldığı adım)",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 42,
-      "ad": "Araçlar kapalı gelir, afiş görseli yok",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 42,
-      "ad": "açık ders en üstte",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 42,
-      "ad": "uyuşmayan tarih yazarken uyarır",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 42,
-      "ad": "yeni dönemde Bahar Şubat ortasını önerir",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 42,
-      "ad": "yeni dönemde Güz Eylül sonunu önerir",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 42,
-      "ad": "hiçbir şey kaydedilmedi",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 42,
-      "ad": "?akis= ile ayarlar açık ve akış seçili",
-      "gecti": true,
-      "not": ""
-    },
-    {
-      "senaryo": 42,
-      "ad": "yoklama alınmayan ders haftaya yazılmaz, doğrudan akış açılır",
-      "gecti": true,
-      "not": "{\"hafta_no\":null,\"yoklama_acik\":false,\"aktif_adim\":\"75596519-622a-4c1e-8d30-536b27dd7e66\"}"
-    },
-    {
-      "senaryo": 43,
-      "ad": "kullanılmış akış silinir, oturum kalır",
-      "gecti": true,
-      "not": "{\"kalan\":0,\"o\":[{\"lesson_id\":null,\"aktif_adim\":null}]}"
+      "not": "tum-subeler-yedek-2026-12-23.amfi-yedek 2026-12-23T08:11:52.610Z"
     }
   ],
   "sayfaHatalari": []

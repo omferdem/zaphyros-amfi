@@ -1,7 +1,7 @@
 # Sürüm Geçmişi
 
 ## v0.132.0 (23 Aralık 2026)
-Veritabanı: `0093_ders_saatleri.sql` (canlıya uygulanması onay bekliyor). Sütun yokken site çalışır, yalnız ders saati düğmesi çıkmaz.
+Veritabanı: `0093_ders_saatleri.sql` (23 Aralık 2026'da canlıya uygulandı). Sütun yokken site çalışır, yalnız ders saati düğmesi çıkmaz.
 
 ### Bugünkü ders en üstte
 - Ders kartında **Ders saatleri**: her şubenin haftalık günü ve saati tek formda girilir. Boş şubeye son yoklamalı dersin günü ve saati (yarım saate yuvarlanmış) önerilir, kaydedilmeden yazılmaz. Haftada birden çok ders eklenebilir.

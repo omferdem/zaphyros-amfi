@@ -11,7 +11,7 @@ Yerel üretim derlemesi, canlı veritabanı, uydurma test verisi. Süren ders yo
 | Taşma denetimi | 0 bulgu |
 | Görsel denetim (Zapoot, projeksiyon) | İhlal yok |
 
-Senaryo 44'te ders saati sütununun okunup yazılması taklit edildi, çünkü 0093 o sırada canlıda yoktu.
+Senaryo 44 önce taklit sütunla, 0093 canlıya uygulandıktan sonra gerçek sütunla koşuldu; ikisinde de 13 denetim geçti.
 
 ## Bulunup düzeltilenler
 - Yedek hatırlatması tarihi tarayıcıda saklı eski oturum bilgisinden okuyordu; başka bilgisayarda alınan yedeği görmüyordu. Artık hatırlatmadan önce hesaba soruluyor.

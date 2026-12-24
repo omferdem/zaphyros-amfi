@@ -2789,6 +2789,83 @@ const SENARYOLAR = {
     denetle('hoca karakteri yatay telefonda gizli', !(await p.locator('[data-hoca]').isVisible()))
   },
 
+  // 55: kimsenin katılmadığı bitmiş deneme akışın kaldığı yerini belirlemez; dar ekranda marka yazısı içeriğin üstüne gelmez
+  async 55() {
+    const s = await sahneKur('55')
+    tamam(await hoca.from('lessons').update({ ad: '1. hafta: Deneme konusu' }).eq('id', s.akis.id).select('id'))
+    tamam(await hoca.from('lesson_steps').insert(Array.from({ length: 53 - s.adimlar.length }, (_, i) => ({ lesson_id: s.akis.id, sira: 50 + i, tur: 'fikir', ayar: { soru: `Ek soru ${i + 1}`, mod: 'acik' } }))).select('id'))
+    const adimlar = tamam(await hoca.from('lesson_steps').select('id').eq('lesson_id', s.akis.id).order('sira').order('id')).map((a) => a.id)
+    const gun = (n) => new Date(Date.now() - n * 86400_000).toISOString()
+    // Yalnız deneme: 51. adımda bitmiş, katılan yok
+    await yaz(s.id, { aktif_adim: adimlar[50], basladi: gun(3) })
+    await yaz(s.id, { bitti: gun(2.9), yoklama_acik: false })
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    const secim = p.locator('[data-denetim="ders-baslat"] [data-denetim="baslat-secim"]')
+    const ac = async () => {
+      await p.goto(`${BASE}#/panel/ders/${s.ders.id}`)
+      await p.reload()
+      await gorunur(secim, 20000)
+      await bekle(800)
+    }
+    const kaldigi = secim.getByRole('button', { name: /Kaldığın yerden/ })
+    const baslat = async () => {
+      await p.getByRole('button', { name: /▶ (Derse başla|Yeni ders)/ }).first().click()
+      await p.waitForURL(/sahne/, { timeout: 20000 })
+      const id = /sahne\/([0-9a-f-]+)/.exec(p.url())[1]
+      const k = tamam(await hoca.rpc('kumanda_anahtari', { p_session: id }))
+      const hedef = (await anon.rpc('kumanda_durumu', { p_session: id, p_anahtar: k })).data?.hedef_adim
+      await p.getByRole('button', { name: 'Yoklamayı bitir ve derse geç' }).first().click({ timeout: 15000 })
+      for (let i = 0; i < 20 && !(await oturumOku(id)).aktif_adim; i++) await bekle(500)
+      const adim = (await oturumOku(id)).aktif_adim
+      await hoca.from('sessions').delete().eq('id', id)
+      return { adim: adimlar.indexOf(adim) + 1, kumanda: adimlar.indexOf(hedef) + 1 }
+    }
+    await ac()
+    denetle('yalnız deneme varsa "Kaldığın yerden" çıkmaz', (await kaldigi.count()) === 0)
+    await p.screenshot({ path: join(CIKTI, '55-yalniz-deneme.png') })
+    let r = await baslat()
+    denetle('yalnız deneme varsa ders 1. adımdan başlar, kumanda da', r.adim === 1 && r.kumanda === 1, JSON.stringify(r))
+
+    // Denemeden önce 15. adımda kalmış katılımlı ders
+    const ders = tamam(await hoca.from('sessions').insert({ course_id: s.ders.id, lesson_id: s.akis.id, aktif_adim: adimlar[14], yoklama_acik: false, basladi: gun(9), bitti: gun(8.9), baslik: 'Katılımlı' }).select('id').single()).id
+    const ogr = tamam(await hoca.from('students').select('id').eq('course_id', s.ders.id).limit(1).single()).id
+    tamam(await hoca.from('attendance').insert({ session_id: ders, student_id: ogr, yontem: 'elle' }).select('session_id'))
+    await ac()
+    denetle('katılımlı dersin adımı önerilir', await gorunur(secim.getByRole('button', { name: 'Kaldığın yerden (15/53)' }), 5000))
+    await p.screenshot({ path: join(CIKTI, '55-katilimli.png') })
+    r = await baslat()
+    denetle('yeni ders 15. adımdan sürer, kumanda da', r.adim === 15 && r.kumanda === 15, JSON.stringify(r))
+    denetle('deneme kaydı değişmez', (await oturumOku(s.id)).aktif_adim === adimlar[50])
+
+    // Marka yazısı: telefonda hiçbir kaydırma konumunda düğmenin ya da bağlantının üstüne gelmez
+    const tel = await sayfaAc(390, 844, { girisli: true })
+    const { term_id } = tamam(await hoca.from('courses').select('term_id').eq('id', s.ders.id).single())
+    await tel.addInitScript((id) => localStorage.setItem('amfi_secili_donem', id), term_id)
+    const acik = tamam(await hoca.from('sessions').insert({ course_id: s.ders.id, lesson_id: s.akis.id, aktif_adim: adimlar[0], yoklama_acik: false, baslik: 'Açık' }).select('id').single()).id
+    for (const [ad, yol] of [['Bugün', '#/panel'], ['ders sayfası', `#/panel/ders/${s.ders.id}`], ['katılım', '#/katil'], ['akış düzenleme', `#/panel/akis/${s.akis.id}`], ['kumanda', `#/kumanda?s=${acik}&k=${tamam(await hoca.rpc('kumanda_anahtari', { p_session: acik }))}`]]) {
+      await tel.goto(BASE + yol)
+      await bekle(4000)
+      const binen = await tel.evaluate(async () => {
+        const m = document.querySelector('[data-denetim="marka"] span')
+        const cikti = new Set()
+        for (let y = 0; ; y += 200) {
+          scrollTo(0, y)
+          await new Promise((c) => setTimeout(c, 60))
+          const a = m.getBoundingClientRect()
+          for (const e of document.querySelectorAll('button, a, input, select, p, h1, h2, h3, li')) {
+            const b = e.getBoundingClientRect()
+            if (b.width > 2 && b.height > 2 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.contains(m) && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom && a.top < innerHeight) cikti.add((e.textContent || e.tagName).trim().slice(0, 30))
+          }
+          if (y + innerHeight >= document.documentElement.scrollHeight) break
+        }
+        return [...cikti]
+      })
+      denetle(`390 px ${ad}: marka yazısı içeriğin üstünde değil`, binen.length === 0, binen.join(' | '))
+      await tel.screenshot({ path: join(CIKTI, `55-marka-${yol.split('?')[0].split('/').slice(1, 3).join('-')}.png`) })
+    }
+    denetle('geniş ekranda marka yazısı yerinde', await p.goto(`${BASE}#/panel`).then(() => p.locator('[data-denetim="marka"]').evaluate((m) => getComputedStyle(m).position === 'fixed')))
+  },
+
   // 54: ders sonu ve ders başı köprüsü: çıkış sorusu, ders sonu kartı, sonraki derste "Geçen ders"
   async 54() {
     const s = await sahneKur('54')

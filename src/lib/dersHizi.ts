@@ -1,4 +1,5 @@
 // Ders hızı: şube bir derste kaç adım ilerliyor, akışın kalanı kaç ders sürer (saf fonksiyonlar).
+import { bosDeneme } from './dersOnerisi'
 import type { AdimAyari, AdimTuru } from './tipler'
 
 export interface HizOturumu {
@@ -18,13 +19,13 @@ const EN_AZ_DERS = 2
 
 /**
  * Tek şubenin derslerinde ilerlenen adım sayıları. Akış önceki oturumda yarım kaldıysa ders oradan başlamıştır; akış baştan
- * alındıysa (kaldığı yer başlangıcın gerisindeyse) 1. adımdan. Hiç ilerlenmemiş ders sayılmaz.
+ * alındıysa (kaldığı yer başlangıcın gerisindeyse) 1. adımdan. Hiç ilerlenmemiş ders sayılmaz; boş deneme kaldığı yeri değiştirmez.
  */
 export function dersAdimlari(oturumlar: HizOturumu[]): number[] {
   const kalinan = new Map<string, number>()
   const sonuc: number[] = []
   for (const o of [...oturumlar].sort((a, b) => a.basladi.localeCompare(b.basladi))) {
-    if (!o.lesson_id || o.sira === null) continue
+    if (!o.lesson_id || o.sira === null || bosDeneme(o)) continue
     const onceki = kalinan.get(o.lesson_id) ?? 1
     kalinan.set(o.lesson_id, o.sira >= o.toplam ? 1 : o.sira)
     if (!o.katilan || !o.bitti || Date.parse(o.bitti) - Date.parse(o.basladi) < EN_AZ_SURE) continue

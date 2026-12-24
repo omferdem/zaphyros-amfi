@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.140.1 (24 Aralık 2026)
+
+- **Denemeler kaldığı yeri belirlemez.** Kimsenin katılmadığı bitmiş oturum hocanın denemesidir; sıradaki ders artık onun bıraktığı adımdan açılmaz. Kural Bugün sayfasındaki öneride, "Kaldığın yerden" seçeneğinde, sahnedeki "derse geç"te, ders hızında ve kumandada (`0099`, v0.140.0 ile canlıya uygulandı) aynıdır. Şubede yalnız deneme varsa ders 1. adımdan başlar, ders önerisi de ilk haftadır. Açık oturum deneme sayılmaz, kayıtlar değişmez.
+- **Telefonda marka yazısı.** Dar ekranda sabit durmaz, sayfanın en altındaki boşluğa yazılır; "Derse başla" düğmesinin üstüne binmez. Sahnenin telefon görünümünde yazılmaz.
+- Ders günü testi her senaryodan sonra kurduğunu siler; önceki senaryonun dersleri sonrakini bozmaz.
+
 ## v0.140.0 (24 Aralık 2026)
 Canlıya uygulanan migration'lar (24 Aralık 2026): `0098_ara_ekranda_biten_ders.sql` (`sessions` üzerine bir tetikleyici) ve `0099_deneme_kaldigi_yeri_belirlemez.sql` (v0.140.1'in kumanda tarafı). Yeni tablo yoktur.
 

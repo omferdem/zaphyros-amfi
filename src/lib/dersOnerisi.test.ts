@@ -23,6 +23,22 @@ describe('akış ilerlemesi', () => {
   })
 })
 
+describe('deneme kaldığı yeri belirlemez', () => {
+  const ders = o({ basladi: '2026-12-09T09:00:00Z', bitti: '2026-12-09T10:30:00Z', lesson_id: 'b', sira: 15, toplam: 53, katilan: 40 })
+  const deneme = o({ basladi: '2026-12-16T19:00:00Z', bitti: '2026-12-16T19:20:00Z', lesson_id: 'b', sira: 51, toplam: 53, katilan: 0 })
+  it('katılımlı dersin adımı geçerlidir', () => {
+    expect(akisIlerlemeleri([ders, deneme]).get('b')).toMatchObject({ sira: 15, durum: 'yarim' })
+    expect(dersOnerisi({ ...temel, oturumlar: [ders, deneme] })).toMatchObject({ akisId: 'b', neden: 'yarim', sira: 15 })
+  })
+  it('yalnız deneme varsa akış hiç açılmamış gibidir', () => {
+    expect(akisIlerlemeleri([deneme]).has('b')).toBe(false)
+  })
+  it('açık oturum deneme sayılmaz, katılımı bilinmeyen de', () => {
+    expect(akisIlerlemeleri([ders, { ...deneme, bitti: null }]).get('b')?.sira).toBe(51)
+    expect(akisIlerlemeleri([ders, { ...deneme, katilan: undefined }]).get('b')?.sira).toBe(51)
+  })
+})
+
 describe('ders önerisi', () => {
   it('hiç ders yoksa ilk akış', () => {
     expect(dersOnerisi({ ...temel, oturumlar: [] })).toEqual({ akisId: 'a', akisAd: '1. hafta: Giriş', yoklamaHaftasi: 10, neden: 'ilk' })
@@ -51,11 +67,12 @@ describe('ders önerisi', () => {
     })
     expect(r.akisId).toBe('b')
   })
-  it('katılımlı ders varken kimsenin katılmadığı oturum deneme sayılır; hepsi katılımsızsa sonuncusu alınır', () => {
+  it('kimsenin katılmadığı bitmiş oturum denemedir; açık oturum deneme sayılmaz', () => {
     const ders = o({ lesson_id: 'b', sira: 21, toplam: 41, katilan: 45 })
-    const deneme = o({ basladi: '2026-12-16T19:00:00Z', lesson_id: 'c', sira: 51, toplam: 53, katilan: 0 })
+    const deneme = o({ basladi: '2026-12-16T19:00:00Z', lesson_id: 'c', sira: 51, toplam: 53, katilan: 0, bitti: '2026-12-16T20:00:00Z' })
     expect(dersOnerisi({ ...temel, oturumlar: [deneme, ders] }).akisId).toBe('b')
-    expect(dersOnerisi({ ...temel, oturumlar: [deneme] }).akisId).toBe('c')
+    expect(dersOnerisi({ ...temel, oturumlar: [deneme] })).toMatchObject({ akisId: 'a', neden: 'ilk' })
+    expect(dersOnerisi({ ...temel, oturumlar: [{ ...deneme, bitti: null }, ders] }).akisId).toBe('c')
   })
   it('dolu hafta: ilk boş hafta', () => {
     expect(dersOnerisi({ ...temel, oturumlar: [o({ hafta_no: 10 }), o({ hafta_no: 1 })] }).yoklamaHaftasi).toBe(2)

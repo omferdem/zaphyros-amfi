@@ -219,20 +219,23 @@ export const CIKIS_PENCERESI = {
 export const bitirOnayi = (etkinlik: boolean) =>
   etkinlik ? { baslik: ETKINLIGI_BITIR_SORUSU, onayEtiketi: 'Etkinliği bitir', tehlike: true } : { baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }
 
+type KatilimSatiri = Parameters<typeof bosDeneme>[0] & { lesson_id: string; aktif_adim: string }
+
 /**
  * Bu şubede aynı akışla yapılmış son oturumun kaldığı adım (varsa). Böylece hoca bir sonraki hafta
- * "nerede kalmıştık" diye aramadan, akışı kaldığı yerden sürdürür. Zapoot geçişlerinin gizli (⚡) akışları sayılmaz.
+ * "nerede kalmıştık" diye aramadan, akışı kaldığı yerden sürdürür. Zapoot geçişlerinin gizli (⚡) akışları ve kimsenin
+ * katılmadığı bitmiş denemeler sayılmaz (kumandadaki karşılığı: kumanda_durumu, hedef_adim).
  */
 export async function kalinanAdim(dersId: string, akisId: string): Promise<{ adimId: string; sira: number; toplam: number } | null> {
   const { data } = await supabase
     .from('sessions')
-    .select('aktif_adim')
+    .select('aktif_adim, bitti, attendance(count), session_players(count)')
     .eq('course_id', dersId)
     .eq('lesson_id', akisId)
     .not('aktif_adim', 'is', null)
     .order('basladi', { ascending: false })
-    .limit(1)
-  const adimId = data?.[0]?.aktif_adim as string | undefined
+    .limit(20)
+  const adimId = (data as unknown as KatilimSatiri[] | null)?.find((o) => !bosDeneme(o))?.aktif_adim
   if (!adimId) return null
   const { data: adimlar } = await supabase.from('lesson_steps').select('id').eq('lesson_id', akisId).order('sira').order('id')
   const idler = (adimlar ?? []).map((a) => a.id as string)
@@ -245,13 +248,13 @@ export async function kalinanAdim(dersId: string, akisId: string): Promise<{ adi
 export async function sonAkisBilgisi(dersId: string): Promise<{ akisId: string; ad: string; sira: number; toplam: number } | null> {
   const { data } = await supabase
     .from('sessions')
-    .select('lesson_id')
+    .select('lesson_id, bitti, attendance(count), session_players(count)')
     .eq('course_id', dersId)
     .not('lesson_id', 'is', null)
     .not('aktif_adim', 'is', null)
     .order('basladi', { ascending: false })
-    .limit(15)
-  const idler = [...new Set((data ?? []).map((x) => x.lesson_id as string))]
+    .limit(30)
+  const idler = [...new Set(((data ?? []) as unknown as KatilimSatiri[]).filter((o) => !bosDeneme(o)).map((x) => x.lesson_id))]
   if (idler.length === 0) return null
   const { data: akislar } = await supabase.from('lessons').select('id, ad').in('id', idler)
   const ad = new Map((akislar ?? []).map((a) => [a.id as string, a.ad as string]))

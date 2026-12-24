@@ -20,9 +20,11 @@ describe('ders hızı', () => {
   it('baştan alınan akış 1. adımdan sayılır', () => {
     expect(dersAdimlari([ders(1, 30), ders(8, 15)])).toEqual([29, 14])
   })
-  it('kısa, katılımsız, süren ve ilerlenmeyen ders sayılmaz ama kaldığı yer bilinir', () => {
+  it('kısa, süren ve ilerlenmeyen ders sayılmaz ama kaldığı yer bilinir', () => {
     expect(dersAdimlari([ders(1, 10, { dk: 29 }), ders(8, 20)])).toEqual([10])
-    expect(dersAdimlari([ders(1, 10, { katilan: 0 }), ders(8, 20)])).toEqual([10])
+    // Kimsenin katılmadığı deneme kaldığı yeri belirlemez: sonraki ders 1. adımdan sayılır
+    expect(dersAdimlari([ders(1, 10, { katilan: 0 }), ders(8, 20)])).toEqual([19])
+    expect(dersAdimlari([ders(1, 15), ders(3, 38, { katilan: 0 }), ders(8, 20)])).toEqual([14, 5])
     expect(dersAdimlari([ders(1, 16), ders(8, 16), ders(9, 20, { bitti: null }), ders(10, null)])).toEqual([15])
   })
   it('ortanca; iki dersten azsa yok', () => {

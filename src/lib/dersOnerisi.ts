@@ -53,11 +53,11 @@ export interface AkisIlerlemesi {
   durum: 'baslamadi' | 'yarim' | 'bitti'
 }
 
-/** Şubede her akışın kaldığı yer: kalinanAdim gibi, adımı bilinen en yeni oturuma bakar. Hiç açılmamış akış haritada yoktur. */
-export function akisIlerlemeleri(oturumlar: Pick<OneriOturumu, 'basladi' | 'lesson_id' | 'sira' | 'toplam'>[]): Map<string, AkisIlerlemesi> {
+/** Şubede her akışın kaldığı yer: kalinanAdim gibi, adımı bilinen en yeni oturuma bakar; boş deneme sayılmaz. Hiç açılmamış akış haritada yoktur. */
+export function akisIlerlemeleri(oturumlar: Pick<OneriOturumu, 'basladi' | 'lesson_id' | 'sira' | 'toplam' | 'bitti' | 'katilan'>[]): Map<string, AkisIlerlemesi> {
   const m = new Map<string, AkisIlerlemesi>()
   for (const o of [...oturumlar].sort((a, b) => b.basladi.localeCompare(a.basladi)))
-    if (o.lesson_id && o.sira !== null && !m.has(o.lesson_id)) m.set(o.lesson_id, { sira: o.sira, toplam: o.toplam, durum: akisDurumu(o) })
+    if (o.lesson_id && o.sira !== null && !bosDeneme(o) && !m.has(o.lesson_id)) m.set(o.lesson_id, { sira: o.sira, toplam: o.toplam, durum: akisDurumu(o) })
   return m
 }
 
@@ -68,7 +68,7 @@ export function takvimHaftasi(donemBaslangici: string, bugun: Date): number {
   return Math.floor(gun / 7) + 1
 }
 
-/** Bitmiş ve kimsenin katılmadığı oturum denemedir, yoklama haftasını doldurmaz. Katılım bilinmiyorsa deneme sayılmaz. */
+/** Bitmiş ve kimsenin katılmadığı oturum hocanın denemesidir: yoklama haftasını doldurmaz, akışın kaldığı yeri belirlemez. Katılım bilinmiyorsa deneme sayılmaz. */
 export function bosDeneme(o: { bitti?: string | null; katilan?: number; attendance?: { count: number }[]; session_players?: { count: number }[] }): boolean {
   if (!o.bitti) return false
   if (o.attendance && o.session_players) return (o.attendance[0]?.count ?? 0) + (o.session_players[0]?.count ?? 0) === 0
@@ -90,9 +90,7 @@ export function dersOnerisi(g: OneriGirdisi): DersOnerisi {
   // Arşivdeki akış yalnız yarım kaldıysa sürdürülür, yeni ders olarak önerilmez
   const canli = g.akislar.filter((a) => !arsivMi(a.ad))
   if (canli.length === 0) return { akisId: null, akisAd: null, yoklamaHaftasi, neden: 'akis-yok' }
-  // Şubenin katılımlı dersi varsa kimsenin katılmadığı oturum deneme sayılır (hoca evde akışı denemiş olabilir)
-  const akisli = g.oturumlar.filter((o) => g.akislar.some((a) => a.id === o.lesson_id)).sort((a, b) => b.basladi.localeCompare(a.basladi))
-  const son = akisli.find((o) => o.katilan === undefined || o.katilan > 0) ?? akisli[0]
+  const son = g.oturumlar.filter((o) => !bosDeneme(o) && g.akislar.some((a) => a.id === o.lesson_id)).sort((a, b) => b.basladi.localeCompare(a.basladi))[0]
   const sec = (a: { id: string; ad: string }, neden: OneriNedeni, ek: Partial<DersOnerisi> = {}): DersOnerisi => ({ akisId: a.id, akisAd: a.ad, yoklamaHaftasi, neden, ...ek })
   if (!son) return sec(canli[0], 'ilk')
 

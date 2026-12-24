@@ -47,7 +47,6 @@ export default function App() {
   const konum = useLocation()
   return (
     <>
-    <Marka />
     <PencereKatmani />
     <HataSiniri sifirla={konum.pathname}>
     <Suspense fallback={bekle}>
@@ -80,6 +79,7 @@ export default function App() {
       </Routes>
     </Suspense>
     </HataSiniri>
+    <Marka />
     </>
   )
 }

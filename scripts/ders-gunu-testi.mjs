@@ -2837,6 +2837,17 @@ const SENARYOLAR = {
     denetle('yeni ders 15. adımdan sürer, kumanda da', r.adim === 15 && r.kumanda === 15, JSON.stringify(r))
     denetle('deneme kaydı değişmez', (await oturumOku(s.id)).aktif_adim === adimlar[50])
 
+    // Oyun sürerken kumandadan bitirilmiş ders: oturum gizli akışta, dersin yeri sahne notunda
+    const gizli = tamam(await hoca.from('lessons').insert({ subject_id: s.ders.subject_id, ad: '⚡ Deneme oyunu', sira: 999 }).select('id').single()).id
+    const oyunAdimi = tamam(await hoca.from('lesson_steps').insert({ lesson_id: gizli, sira: 0, tur: 'fikir', ayar: { soru: 'Oyun', mod: 'acik' } }).select('id').single()).id
+    const oyunlu = tamam(await hoca.from('sessions').insert({ course_id: s.ders.id, lesson_id: gizli, aktif_adim: oyunAdimi, yoklama_acik: false, basladi: gun(2), bitti: gun(1.9), sahne_notu: { donus: { lesson_id: s.akis.id, aktif_adim: adimlar[21], ad: null } } }).select('id').single()).id
+    tamam(await hoca.from('attendance').insert({ session_id: oyunlu, student_id: ogr, yontem: 'elle' }).select('session_id'))
+    await ac()
+    denetle('oyun sürerken biten dersin adımı önerilir', await gorunur(secim.getByRole('button', { name: 'Kaldığın yerden (22/53)' }), 5000))
+    r = await baslat()
+    denetle('oyun sürerken biten dersten sonra ders 22. adımdan sürer, kumanda da', r.adim === 22 && r.kumanda === 22, JSON.stringify(r))
+    denetle('oyunlu oturumun kaydı değişmez', (await oturumOku(oyunlu)).aktif_adim === oyunAdimi)
+
     // Marka yazısı: telefonda hiçbir kaydırma konumunda düğmenin ya da bağlantının üstüne gelmez
     const tel = await sayfaAc(390, 844, { girisli: true })
     const { term_id } = tamam(await hoca.from('courses').select('term_id').eq('id', s.ders.id).single())

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { akisDugmeAdi, akisDurumu, akisIlerlemeleri, bosHaftalar, dersOnerisi, gundenBeri, takvimHaftasi, type OneriOturumu } from './dersOnerisi'
+import { akisDugmeAdi, akisDurumu, akisIlerlemeleri, dersYeri, bosHaftalar, dersOnerisi, gundenBeri, takvimHaftasi, type OneriOturumu } from './dersOnerisi'
 
 const akislar = [
   { id: 'a', ad: '1. hafta: Giriş' },
@@ -130,4 +130,17 @@ describe('arşivlenmiş akış', () => {
   it('bittiyse yerine gelen haftanın sonrakisi önerilir', () => expect(oner('e6', 9).akisId).toBe('a8'))
   it('ilerlenmemişse yerine gelen akış önerilir', () => expect(oner('e6', 1).akisId).toBe('y6'))
   it('son canlı akıştan sonra arşive geçilmez', () => expect(oner('a8', 9).neden).toBe('bitti'))
+})
+
+describe('dersYeri', () => {
+  const donus = { lesson_id: 'ders', aktif_adim: 'a22', ad: null }
+  it('oyun sürerken biten derste oyundan önceki adımı verir', () => {
+    expect(dersYeri({ lesson_id: 'oyun', aktif_adim: 's1', donus, lessons: { ad: '⚡ Paket' } })).toEqual({ lesson_id: 'ders', aktif_adim: 'a22' })
+  })
+  it('derse dönülmüşse eski dönüş notuna bakmaz', () => {
+    expect(dersYeri({ lesson_id: 'ders', aktif_adim: 'a30', donus, lessons: { ad: '8. hafta' } })).toEqual({ lesson_id: 'ders', aktif_adim: 'a30' })
+  })
+  it('notu olmayan prova oturumu olduğu gibi kalır', () => {
+    expect(dersYeri({ lesson_id: 'oyun', aktif_adim: 's1', donus: null, lessons: { ad: '⚡ Prova' } })).toEqual({ lesson_id: 'oyun', aktif_adim: 's1' })
+  })
 })

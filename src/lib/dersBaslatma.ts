@@ -2,10 +2,11 @@
 import { supabase } from './supabase'
 import { akislariGetir } from './akis'
 import { parcaliCek } from './veri'
-import { akisIlerlemeleri, dersOnerisi, type AkisIlerlemesi, type DersOnerisi } from './dersOnerisi'
+import { akisIlerlemeleri, dersOnerisi, dersYeri, type AkisIlerlemesi, type DersOnerisi } from './dersOnerisi'
 import { eskiAcikOturum } from './eskiOturum'
 import { dersAdimlari, dersHizi } from './dersHizi'
 import { KAHOOT_ISARETI } from './gecis'
+import type { DonusNotu } from './sahneNotuMantik'
 
 export interface BaslatmaOturumu {
   id: string
@@ -15,6 +16,8 @@ export interface BaslatmaOturumu {
   lesson_id: string | null
   aktif_adim: string | null
   hafta_no: number | null
+  donus: DonusNotu | null
+  lessons: { ad: string } | null
   attendance: { count: number }[]
   session_players: { count: number }[]
 }
@@ -54,23 +57,24 @@ async function adimSiralari(akisIdler: string[]): Promise<Map<string, string[]>>
 }
 
 function oturumIlerlemesi(o: BaslatmaOturumu, akisAdimlari: Map<string, string[]>) {
-  const idler = (o.lesson_id && akisAdimlari.get(o.lesson_id)) || []
-  const i = o.aktif_adim ? idler.indexOf(o.aktif_adim) : -1
-  return { basladi: o.basladi, bitti: o.bitti, lesson_id: o.lesson_id, hafta_no: o.hafta_no, sira: i < 0 ? null : i + 1, toplam: idler.length, katilan: Math.max(o.attendance[0]?.count ?? 0, o.session_players[0]?.count ?? 0) }
+  const yer = dersYeri(o)
+  const idler = (yer.lesson_id && akisAdimlari.get(yer.lesson_id)) || []
+  const i = yer.aktif_adim ? idler.indexOf(yer.aktif_adim) : -1
+  return { basladi: o.basladi, bitti: o.bitti, lesson_id: yer.lesson_id, hafta_no: o.hafta_no, sira: i < 0 ? null : i + 1, toplam: idler.length, katilan: Math.max(o.attendance[0]?.count ?? 0, o.session_players[0]?.count ?? 0) }
 }
 
 /** İçeriğin bütün şubelerindeki derslerin ortanca hızı: akış şubelerin ortak malıdır, düzenlerken tek şube seçili değildir. */
 export async function icerikHizi(icerikId: string): Promise<number | null> {
   const { data, error } = await supabase
     .from('sessions')
-    .select('id, course_id, basladi, bitti, lesson_id, aktif_adim, hafta_no, attendance(count), session_players(count), courses!inner(subject_id), lessons!inner(ad)')
+    .select('id, course_id, basladi, bitti, lesson_id, aktif_adim, hafta_no, donus:sahne_notu->donus, attendance(count), session_players(count), courses!inner(subject_id), lessons!inner(ad)')
     .eq('courses.subject_id', icerikId)
     .not('aktif_adim', 'is', null)
     .order('basladi', { ascending: false })
     .limit(300)
   if (error) throw error
-  const oturumlar = (data as unknown as (BaslatmaOturumu & { lessons: { ad: string } })[]).filter((o) => !o.lessons.ad.startsWith(KAHOOT_ISARETI))
-  const adimlar = await adimSiralari([...new Set(oturumlar.map((o) => o.lesson_id!))])
+  const oturumlar = (data as unknown as BaslatmaOturumu[]).filter((o) => o.donus?.lesson_id || !o.lessons?.ad.startsWith(KAHOOT_ISARETI))
+  const adimlar = await adimSiralari([...new Set(oturumlar.map((o) => dersYeri(o).lesson_id!))])
   const subeler = new Set(oturumlar.map((o) => o.course_id))
   return dersHizi([...subeler].flatMap((s) => dersAdimlari(oturumlar.filter((o) => o.course_id === s).map((o) => oturumIlerlemesi(o, adimlar)))))
 }
@@ -83,7 +87,7 @@ export async function baslatmaBilgileri(subeler: BaslatilacakSube[]): Promise<Ma
     parcaliCek<BaslatmaOturumu>(subeler.map((s) => s.id), (parca, bas) =>
       supabase
         .from('sessions')
-        .select('id, course_id, basladi, bitti, lesson_id, aktif_adim, hafta_no, attendance(count), session_players(count)')
+        .select('id, course_id, basladi, bitti, lesson_id, aktif_adim, hafta_no, donus:sahne_notu->donus, lessons(ad), attendance(count), session_players(count)')
         .in('course_id', parca)
         .order('basladi', { ascending: false })
         .order('id')
@@ -97,7 +101,7 @@ export async function baslatmaBilgileri(subeler: BaslatilacakSube[]): Promise<Ma
   const baslangic = new Map((donemler.data as { id: string; baslangic: string }[]).map((d) => [d.id, d.baslangic]))
 
   // Kaldığı adımın sırası için yalnız kullanılmış akışların adımları okunur
-  const kullanilan = [...new Set(oturumlar.filter((o) => o.aktif_adim).map((o) => o.lesson_id).filter((x): x is string => !!x))]
+  const kullanilan = [...new Set(oturumlar.map(dersYeri).filter((o) => o.aktif_adim).map((o) => o.lesson_id).filter((x): x is string => !!x))]
   const akisAdimlari = await adimSiralari(kullanilan)
 
   for (const s of subeler) {

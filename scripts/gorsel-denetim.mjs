@@ -47,6 +47,16 @@ const EKRANLAR = {
 const OYUN_EKRANLARI = ['projeksiyon', 'projeksiyon-tam', 'dar-laptop-1024', 'telefon-390']
 const OYUNLAR = ['zombi', 'roket', 'ejderha', 'arena', 'kule', 'kale', 'orman', 'halat', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan', 'kavga']
 
+const OYUN_BASLIGI = { zombi: 'Zombi kaçışı', roket: 'Roket yarışı', ejderha: 'Ejderha savaşı', arena: 'Son kalan arenası', kule: 'Kule yarışı', kale: 'Kale kuşatması', orman: "Orman'dan eve dönüş", halat: 'Kırmızı', merdiven: 'Bilgi merdiveni', hoca: 'Hocayla yarış', okculuk: 'Hedefi Vur: Okçuluk', dart: 'Hedefi Vur: Dart', nisan: 'Keskin Nişancı', kavga: 'Mahalle Kapışması' }
+/** Durumun ekranda bulunması gereken yazıları */
+function beklenen(durum) {
+  if (durum === 'yoklama') return ['Yoklamayı bitir', 'Ders kodu']
+  if (durum.startsWith('slayt')) return ['1 / 4']
+  if (durum.startsWith('zapoot')) return ['Skinner', durum.endsWith('sonuc') ? 'Sonraki soru' : 'Cevabı göster']
+  const [, mod, an] = durum.split('-')
+  return [OYUN_BASLIGI[mod], 'Derse dön', an === 'sonuc' ? 'Sonraki soru' : 'Cevabı göster']
+}
+
 const durumFiltresi = (arg('durum', '') || '').split(',').filter(Boolean)
 const ekranFiltresi = (arg('ekran', '') || '').split(',').filter(Boolean)
 const istenen = (d) => durumFiltresi.length === 0 || durumFiltresi.some((f) => d.startsWith(f))
@@ -172,7 +182,14 @@ async function main() {
       const sayfa = await sayfaAc(ekran)
       try {
         await sayfa.goto(`${BASE}#/sahne/${SID}`)
-        await sayfa.waitForTimeout(3000)
+        const bekleniyor = beklenen(durum)
+        const geldi = () => sayfa.waitForFunction((m) => m.every((x) => document.body.textContent.includes(x)), bekleniyor, { timeout: 12000 }).then(() => true, () => false)
+        // Yükleme anı ya da başka ekran ihlalsiz sayılmasın: beklenen ekran bir yenilemeyle de gelmezse kalır
+        if (!(await geldi())) {
+          await sayfa.reload()
+          if (!(await geldi())) throw new Error(`beklenen ekran gelmedi: ${bekleniyor.join(', ')}`)
+        }
+        await sayfa.waitForTimeout(2500)
         await olc(sayfa, durum, ekran)
       } catch (e) {
         log('hata', durum, ekran, e.message)
@@ -315,6 +332,12 @@ function ornekPdf(sayfalar) {
 async function temizle(sb) {
   const { data } = await sb.from('courses').select('id, subject_id').like('ad', 'TEST-BOT Denetim%')
   for (const d of data ?? []) {
+    // Dosyalar içerikten önce silinir: içerik silinince depoya erişim yetkisi kalmaz
+    const { data: pdfler } = await sb.storage.from('sunumlar').list(d.subject_id, { limit: 100 })
+    if (pdfler?.length) {
+      const { error } = await sb.storage.from('sunumlar').remove(pdfler.map((f) => `${d.subject_id}/${f.name}`))
+      if (error) log('dosya silinemedi', error.message)
+    }
     await sb.from('courses').delete().eq('id', d.id)
     await sb.from('subjects').delete().eq('id', d.subject_id)
   }

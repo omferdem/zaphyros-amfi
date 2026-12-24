@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.140.2 (24 Aralık 2026)
+Canlıya uygulanan migration: `0100_oyunda_biten_ders.sql` (24 Aralık 2026). Yalnız `kumanda_durumu` içindeki hedef adımı değiştirir, yeni tablo yoktur.
+
+- **Oyun sürerken biten ders kaldığı adımı korur.** Ders oyun açıkken (örneğin sahne kapalıyken kumandadan) bitirilirse sıradaki ders oyundan önceki adımdan sürer; Bugün sayfasındaki öneri, "Kaldığın yerden", ders hızı ve kumanda aynı kuralı kullanır. Oturum kaydı değişmez: ders yeniden açılırsa yarım oyun da sürer.
+- Görsel denetim yüklediği deneme sunumunu bitince siler; depodaki sahipsiz küçük PDF'leri bu test bırakıyordu.
+- Görsel denetim her karede beklenen ekranın geldiğini arar. Yükleme anı ya da başka ekran yakalanırsa sayfa bir kez yenilenir, yine gelmezse test kalır.
+
 ## v0.140.1 (24 Aralık 2026)
 
 - **Denemeler kaldığı yeri belirlemez.** Kimsenin katılmadığı bitmiş oturum hocanın denemesidir; sıradaki ders artık onun bıraktığı adımdan açılmaz. Kural Bugün sayfasındaki öneride, "Kaldığın yerden" seçeneğinde, sahnedeki "derse geç"te, ders hızında ve kumandada (`0099`, v0.140.0 ile canlıya uygulandı) aynıdır. Şubede yalnız deneme varsa ders 1. adımdan başlar, ders önerisi de ilk haftadır. Açık oturum deneme sayılmaz, kayıtlar değişmez.

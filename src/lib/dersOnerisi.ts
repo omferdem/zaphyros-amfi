@@ -1,7 +1,8 @@
 // Şubenin bugünkü dersi için öneri: hangi akış, hangi yoklama haftası (saf fonksiyonlar).
 // Akış numarası ile yoklama haftası ayrı kavramdır: bir akış iki hafta sürebilir, birbirine eşitlenmez.
 
-import { adaGoreHafta, arsivMi } from './gecis'
+import { adaGoreHafta, arsivMi, KAHOOT_ISARETI } from './gecis'
+import type { DonusNotu } from './sahneNotuMantik'
 
 export interface OneriOturumu {
   basladi: string
@@ -66,6 +67,12 @@ export function takvimHaftasi(donemBaslangici: string, bugun: Date): number {
   const [y, a, g] = donemBaslangici.slice(0, 10).split('-').map(Number)
   const gun = (Date.UTC(bugun.getFullYear(), bugun.getMonth(), bugun.getDate()) - Date.UTC(y, a - 1, g)) / 86_400_000
   return Math.floor(gun / 7) + 1
+}
+
+/** Oyun ya da ara ekran sürerken kalan oturumun lesson_id'si gizli ⚡ akıştır; dersin yeri sahne notundaki dönüş noktasıdır. Öteki oturumlarda not eskimiş olabilir, bakılmaz. */
+export function dersYeri(o: { lesson_id: string | null; aktif_adim: string | null; donus?: DonusNotu | null; lessons?: { ad: string } | null }): { lesson_id: string | null; aktif_adim: string | null } {
+  if (!o.donus || !o.lessons?.ad.startsWith(KAHOOT_ISARETI)) return { lesson_id: o.lesson_id, aktif_adim: o.aktif_adim }
+  return { lesson_id: o.donus.lesson_id, aktif_adim: o.donus.aktif_adim }
 }
 
 /** Bitmiş ve kimsenin katılmadığı oturum hocanın denemesidir: yoklama haftasını doldurmaz, akışın kaldığı yeri belirlemez. Katılım bilinmiyorsa deneme sayılmaz. */

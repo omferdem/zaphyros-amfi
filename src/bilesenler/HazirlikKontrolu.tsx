@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { muzikAcikMi, sesAcikMi } from '../lib/ses'
 import { genelRenk, hazirlikSatirlari, type HazirlikSatiri, type Renk, type SubeBilgisi } from '../lib/hazirlik'
@@ -61,22 +61,23 @@ export default function HazirlikKontrolu({ dersler }: { dersler: { id: string; a
     setMesgul(false)
   }
 
+  // Ana sayfadaki karta basılınca açılır ve hemen denetler
+  useEffect(() => {
+    void kontrol()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   return (
     <div className="space-y-2" data-denetim="hazirlik">
       <div className="flex flex-wrap items-center gap-3">
         <button className="ikincil-buton" onClick={kontrol} disabled={mesgul}>
-          {mesgul ? 'Kontrol ediliyor…' : '🩺 Hazırlık kontrolü'}
+          {mesgul ? 'Kontrol ediliyor…' : 'Yeniden kontrol et'}
         </button>
         {satirlar && !mesgul && (
-          <>
-            <span className="flex items-center gap-2 text-sm font-bold" role="status" data-genel={genelRenk(satirlar)}>
+          <span className="flex items-center gap-2 text-sm font-bold" role="status" data-genel={genelRenk(satirlar)}>
               <span className={`w-3 h-3 rounded-full ${NOKTA[genelRenk(satirlar)]}`} aria-hidden />
               {OZET[genelRenk(satirlar)]}
             </span>
-            <button className="text-xs text-slate-400 underline" onClick={() => setSatirlar(null)}>
-              Kapat
-            </button>
-          </>
         )}
       </div>
       {satirlar && (

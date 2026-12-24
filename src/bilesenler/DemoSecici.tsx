@@ -32,12 +32,10 @@ export default function DemoSecici({ icerikler }: { icerikler: Icerik[] }) {
   const gruplar = icerikler.map((i) => ({ icerik: i, akislar: (akislar ?? []).filter((a) => a.subject_id === i.id) })).filter((g) => g.akislar.length > 0)
 
   return (
-    <div className={acik ? 'w-full space-y-2' : 'ml-auto'}>
-      <div className={acik ? 'flex justify-end' : ''}>
-        <button type="button" className="ikincil-buton" aria-expanded={acik} onClick={() => void degistir()} title="Ders başlatmadan bir akışı perde ve öğrenci telefonuyla dene">
+    <div className={acik ? 'space-y-3 sm:col-span-2' : ''}>
+        <button type="button" className="arac-satiri" aria-expanded={acik} onClick={() => void degistir()} title="Ders başlatmadan bir akışı perde ve öğrenci telefonuyla dene">
           🧪 Demo / prova
         </button>
-      </div>
       {acik && (
         <section className="cam-panel rounded-2xl p-4 space-y-3 max-h-96 overflow-y-auto" data-denetim="demo-secici">
           <p className="text-sm text-slate-300">Denemek istediğin akışı seç. Gerçek derslere, yoklamaya ve öğrenci listesine dokunmaz.</p>

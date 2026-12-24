@@ -1,5 +1,13 @@
 # Sürüm Geçmişi
 
+## v0.140.4 (25 Aralık 2026)
+
+- **Ana sayfanın alt kısmı yeniden düzenlendi.** "Serbest etkinlik" altında Zapoot, Oyunlar, Quiz ve TEK Ders görselli, büyük kartlar oldu (telefonda ikişerli). "Yönetim" altında Yeni ders ekle, Soru arşivi, Hazırlık kontrolü ve Araçlar tek sırada durur; açılan içerik kartların altında tam genişlikte görünür, aynı anda yalnız biri açıktır.
+- Soru arşivine Araçlar açılmadan, ana sayfadan tek dokunuşla girilir. Hazırlık kontrolü karta basınca kendiliğinden başlar.
+- Araçlar içindeki satırlar aynı boyda ve iki sütunda. Yedek hatırlatması Yönetim başlığının altına alındı.
+- **Soru arşivinde yalnız sorusu olan içerikler listelenir.** Son paketi silinen ders içeriği de listeden çıkar; yeni paket dersin akış sayfasından yüklenir.
+- Telefonda "Perdedeki hocam" satırındaki "Değiştir" düğmesi kırpılmaz.
+
 ## v0.140.3 (24 Aralık 2026)
 
 - **Silinen soru paketi listeden de gider.** Etkinlik bölümünün soru bankasında paket silinince o paketi kullanan etkinlik satırları da kalkar; onay penceresi kaç satır olduğunu yazar. Paketin adı değişince satır yeni adı izler.

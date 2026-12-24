@@ -1,6 +1,6 @@
 import HazirlikKontrolu from '../bilesenler/HazirlikKontrolu'
 import DemoSecici from '../bilesenler/DemoSecici'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BOLUMLER, GIZLI_KOD_ONEKI, type EtkinlikBolumu } from '../lib/etkinlik'
 import { supabase } from '../lib/supabase'
@@ -28,6 +28,7 @@ import {
   type DersSatiri,
 } from '../lib/plan'
 import UiGorsel from '../bilesenler/UiGorsel'
+import type { UiAdi } from '../lib/uiGorsel'
 import { onayla } from '../lib/pencere'
 import { baslatmaBilgileri, type BaslatmaBilgisi } from '../lib/dersBaslatma'
 import { donemTarihUyarisi, onerilenBaslangic } from '../lib/donemTarihi'
@@ -65,6 +66,59 @@ function virguleBol(metin: string): string[] {
   return [...new Set(metin.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean))]
 }
 
+type YonetimBolumu = 'yeni' | 'kontrol' | 'araclar'
+
+/** Ana sayfadaki serbest etkinlik kartları */
+const ETKINLIK_KARTI: Record<EtkinlikBolumu, { gorsel: UiAdi; renk: string; not: string }> = {
+  zapoot: { gorsel: 'zapoot', renk: 'from-amber-400 to-pink-500', not: 'Hızlı soru yarışması' },
+  oyun: { gorsel: 'oyunlar', renk: 'from-violet-500 to-fuchsia-500', not: 'Ejderha, halat, merdiven ve diğerleri' },
+  quiz: { gorsel: 'quiz', renk: 'from-cyan-400 to-blue-500', not: 'Süreli sınav, sonuç sende kalır' },
+  ders: { gorsel: 'bos-akis', renk: 'from-emerald-400 to-cyan-400', not: 'Sınıf listesi olmadan slaytlı ders' },
+}
+
+const YONETIM_KARTI = 'cam-panel kart-hover rounded-2xl p-3.5 flex items-center gap-3 text-left w-full'
+
+function BolumBasligi({ ad, not }: { ad: string; not: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3">
+      <h2 className="text-xl font-extrabold">{ad}</h2>
+      <p className="text-sm text-slate-400">{not}</p>
+    </div>
+  )
+}
+
+function KartYazisi({ ad, not }: { ad: string; not: string }) {
+  return (
+    <span className="min-w-0 flex-1">
+      <span className="block font-bold leading-tight">{ad}</span>
+      <span className="block text-xs leading-snug text-slate-400 mt-0.5">{not}</span>
+    </span>
+  )
+}
+
+/** İçeriği kartların altında açılan yönetim kartı */
+function YonetimKarti({ ad, not, gorsel, acik, tikla, denetim }: { ad: string; not: string; gorsel: React.ReactNode; acik: boolean; tikla: () => void; denetim?: string }) {
+  return (
+    <button type="button" aria-expanded={acik} className={`${YONETIM_KARTI} ${acik ? '!border-turkuaz/70' : ''}`} onClick={tikla} data-denetim={denetim}>
+      {gorsel}
+      <KartYazisi ad={ad} not={not} />
+      <span aria-hidden className={`text-slate-400 transition-transform ${acik ? 'rotate-180' : ''}`}>▾</span>
+    </button>
+  )
+}
+
+/** Öteki görsellerle aynı çizgide alet çantası */
+function AracCantasi() {
+  return (
+    <svg viewBox="0 0 48 48" width={44} height={44} className="shrink-0" aria-hidden fill="none" stroke="#141a4a" strokeWidth={2.5} strokeLinejoin="round">
+      <path d="M17 14v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3" stroke="#22b8ff" strokeWidth={4} />
+      <rect x="4" y="14" width="40" height="27" rx="5" fill="#ff4d9d" />
+      <path d="M4 26V19a5 5 0 0 1 5-5h30a5 5 0 0 1 5 5v7z" fill="#7c5cff" />
+      <rect x="19" y="21" width="10" height="10" rx="2.5" fill="#ffd23f" />
+    </svg>
+  )
+}
+
 /** Hocanın ana sayfası: önce bugünkü ders (açık ders ya da şubelerin "Derse başla" düğmeleri), sonra etkinlikler ve araçlar. */
 export default function Panel() {
   const [donemler, setDonemler] = useState<Donem[] | null>(null)
@@ -75,7 +129,8 @@ export default function Panel() {
   const [bilgiler, setBilgiler] = useState<Map<string, BaslatmaBilgisi> | null>(null)
   // Şubelerin ders günü ve saati; null ise sütun yok ya da okunmadı (ders saati arayüzü çıkmaz)
   const [saatler, setSaatler] = useState<Map<string, string | null> | null>(null)
-  const [araclarAcik, setAraclarAcik] = useState(false)
+  // Yönetim kartlarından açık olan; undefined ise varsayılan (dersi olmayan dönemde ders ekleme formu açık gelir)
+  const [bolum, setBolum] = useState<YonetimBolumu | null | undefined>(undefined)
 
   const donemleriYukle = useCallback(async (secilecek?: string) => {
     try {
@@ -114,6 +169,7 @@ export default function Panel() {
     }
     sakla(SECILI_DONEM, secili)
     setDersler(null)
+    setBolum((b) => (b === 'araclar' ? b : undefined))
     dersleriYukle(secili)
   }, [secili, donemler, dersleriYukle])
 
@@ -149,6 +205,13 @@ export default function Panel() {
     const asilG = gruplar.filter((g) => !bos(g))
     return { asil: [...asilG.filter((g) => ogrenci(g) > 0), ...asilG.filter((g) => ogrenci(g) === 0)], hazirlik: gruplar.filter(bos) }
   }, [gruplar, bilgiler])
+  const acikBolum = bolum === undefined ? (gruplar.length === 0 ? 'yeni' : null) : bolum
+  const bolumAc = (b: YonetimBolumu) => setBolum(acikBolum === b ? null : b)
+  // Kartlar sayfanın sonunda: açılan içerik ekranın altında kalmasın
+  const yonetim = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (bolum) yonetim.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [bolum])
   const acikDersler = (dersler ?? []).filter((d) => bilgiler?.get(d.id)?.acik)
   // Bugün dersi olan şubeler en üste çıkar; yalnız süren dönemde (başlamış ve 20 haftayı geçmemiş)
   const { gunun, yapilan } = useMemo(() => {
@@ -253,71 +316,81 @@ export default function Panel() {
           {hazirlik.length > 0 && (
             // Dönemde yalnız hazırlık varsa (yeni açılmış dönem) liste açık gelir
             <details key={`${secili}-${asil.length === 0}`} open={asil.length === 0} data-denetim="hazirlik-dersleri">
-              <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">Hazırlık ({hazirlik.length})</summary>
-              <p className="mt-2 text-xs text-slate-400">Öğrencisi ve oturumu olmayan dersler. Sınıf listesi yüklenince yukarıya çıkar.</p>
+              <summary className="arac-satiri">
+                <span>Hazırlık ({hazirlik.length})</span>
+                <span className="min-w-0 flex-1 text-xs font-normal text-slate-400">Öğrencisi ve oturumu olmayan dersler. Sınıf listesi yüklenince yukarıya çıkar.</span>
+              </summary>
               <div className="mt-3 space-y-3">{hazirlik.map(kart)}</div>
             </details>
           )}
         </div>
       )}
 
-      {bilgiler && <YedekHatirlatma kayitVar={yoklamaVar} />}
-
-      {donem && dersler && (
-        // Dersi olan dönemde ekleme formu kapalı durur: ders günü ekranı sade kalsın
-        <details key={`yeni-${donem.id}-${gruplar.length === 0}`} className="group" open={gruplar.length === 0}>
-          <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">+ Yeni ders ekle</summary>
-          <div className="mt-3">
-            <YeniDers
-              donem={donem}
-              icerikler={icerikler}
-              tamam={() => {
-                dersleriYukle(donem.id)
-                donemleriYukle(donem.id)
-              }}
-              hataVer={setHata}
-            />
-          </div>
-        </details>
-      )}
-      {gruplar.length > 0 && <HazirlikKontrolu dersler={(dersler ?? []).map((d) => ({ id: d.id, ad: [d.ad, d.sube].filter(Boolean).join(' · ') }))} />}
-
-      <section aria-label="Yoklamasız etkinlik" className="space-y-2">
-        <h2 className="text-sm font-bold text-slate-300">Yoklamasız etkinlik</h2>
-        <div className="flex flex-wrap gap-2">
+      <section aria-label="Serbest etkinlik" className="space-y-3 pt-3" data-denetim="serbest-etkinlik">
+        <BolumBasligi ad="Serbest etkinlik" not="Yoklama alınmaz, öğrenciler kodla girer." />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {(Object.keys(BOLUMLER) as EtkinlikBolumu[]).map((k) => (
-            <Link key={k} to={`/panel/etkinlik/${k}`} className="ikincil-buton !py-1.5 !px-3 inline-flex items-center gap-1.5" title={`${BOLUMLER[k].aciklama} Yoklamasız, kodla giriş.`}>
-              {k === 'ders' ? <span aria-hidden>📚</span> : <UiGorsel ad={k === 'oyun' ? 'oyunlar' : k} boyut={22} />}
-              {BOLUMLER[k].ad}
+            <Link key={k} to={`/panel/etkinlik/${k}`} className="cam-panel kart-hover relative overflow-hidden rounded-3xl p-4 pt-5 flex flex-col items-center text-center gap-2">
+              <span className={`absolute inset-x-0 top-0 h-1.5 bg-linear-to-r ${ETKINLIK_KARTI[k].renk}`} aria-hidden />
+              <UiGorsel ad={ETKINLIK_KARTI[k].gorsel} boyut={96} />
+              <span className="text-xl font-extrabold">{BOLUMLER[k].ad}</span>
+              <span className="text-xs leading-snug text-slate-300">{ETKINLIK_KARTI[k].not}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      {donemler && donemler.length > 0 && (
-        <details open={araclarAcik} onToggle={(e) => e.target === e.currentTarget && setAraclarAcik(e.currentTarget.open)} data-denetim="araclar">
-          <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">🧰 Araçlar</summary>
-          {araclarAcik && (
-            <div className="mt-3 space-y-4">
-              <HocaGorunumu />
-              <div className="flex flex-wrap items-center gap-3">
-                <Link to="/panel/soru-arsivi" className="ikincil-buton" data-denetim="soru-arsivi" title="Quiz ve Zapoot paketlerinin hepsi: paket adı ve soruları değiştir">
-                  🗂️ Soru arşivi
-                </Link>
-                {icerikler.length > 0 && <DemoSecici icerikler={icerikler} />}
+      {donem && dersler && (
+        <section ref={yonetim} aria-label="Yönetim" className="space-y-3 pt-3 scroll-mt-28 sm:scroll-mt-16" data-denetim="yonetim">
+          <BolumBasligi ad="Yönetim" not="Ders açma, soru paketleri ve ayarlar." />
+          {bilgiler && <YedekHatirlatma kayitVar={yoklamaVar} />}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <YonetimKarti ad="Yeni ders ekle" not="Bu döneme ders ve şube aç" gorsel={<UiGorsel ad="rozet-yoklama" boyut={44} />} acik={acikBolum === 'yeni'} tikla={() => bolumAc('yeni')} />
+            <Link to="/panel/soru-arsivi" className={YONETIM_KARTI} data-denetim="soru-arsivi">
+              <UiGorsel ad="bos-liste" boyut={44} />
+              <KartYazisi ad="Soru arşivi" not="Quiz ve Zapoot paketleri" />
+              <span aria-hidden className="text-slate-400">→</span>
+            </Link>
+            {gruplar.length > 0 && <YonetimKarti ad="Hazırlık kontrolü" not="Ders öncesi bağlantı ve ses" gorsel={<UiGorsel ad="maskot-goz" boyut={44} />} acik={acikBolum === 'kontrol'} tikla={() => bolumAc('kontrol')} />}
+            <YonetimKarti ad="Araçlar" not="Prova, dönem, notlar, yedek" gorsel={<AracCantasi />} acik={acikBolum === 'araclar'} tikla={() => bolumAc('araclar')} denetim="araclar-dugmesi" />
+          </div>
+          {acikBolum === 'yeni' && (
+            <YeniDers
+              donem={donem}
+              icerikler={icerikler}
+              tamam={() => {
+                setBolum(undefined)
+                dersleriYukle(donem.id)
+                donemleriYukle(donem.id)
+              }}
+              hataVer={setHata}
+            />
+          )}
+          {acikBolum === 'kontrol' && <HazirlikKontrolu dersler={dersler.map((d) => ({ id: d.id, ad: [d.ad, d.sube].filter(Boolean).join(' · ') }))} />}
+          {acikBolum === 'araclar' && (
+            // Açılan araç tam satıra yayılır, kapalı olanlar ikişerli durur
+            <div className="grid sm:grid-cols-2 gap-3 items-start" data-denetim="araclar">
+              <div className="sm:col-span-2">
+                <HocaGorunumu />
               </div>
-              {donem && <DonemAraclari donem={donem} bosMu={dersler?.length === 0} degisti={(yeniId) => donemleriYukle(yeniId ?? donem.id)} hataVer={setHata} />}
-              <YeniDonem donemler={donemler} secili={secili} tamam={(id) => donemleriYukle(id)} hataVer={setHata} />
-              <details className="group">
-                <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">📓 Genel notlarım</summary>
+              {icerikler.length > 0 && <DemoSecici icerikler={icerikler} />}
+              <YeniDonem donemler={donemler!} secili={secili} tamam={(id) => donemleriYukle(id)} hataVer={setHata} />
+              <details className="open:sm:col-span-2">
+                <summary className="arac-satiri">📓 Genel notlarım</summary>
                 <div className="mt-3">
                   <NotDefteri baslik="Genel notlar" />
                 </div>
               </details>
-              <YedektenYukle donemler={donemler} secili={secili} icerikler={icerikler} tamam={() => secili && dersleriYukle(secili)} />
-              <HesapYedegi />
+              <YedektenYukle donemler={donemler!} secili={secili} icerikler={icerikler} tamam={() => secili && dersleriYukle(secili)} />
+              <div className="cam-panel rounded-2xl p-5 space-y-2 sm:col-span-2">
+                <h2 className="font-bold">Dönem: {donem.ad}</h2>
+                <DonemAraclari donem={donem} bosMu={dersler.length === 0} degisti={(yeniId) => donemleriYukle(yeniId ?? donem.id)} hataVer={setHata} />
+              </div>
+              <div className="sm:col-span-2">
+                <HesapYedegi />
+              </div>
               {kullanilmayan.length > 0 && (
-                <section className="cam-panel rounded-2xl p-5 space-y-2">
+                <section className="cam-panel rounded-2xl p-5 space-y-2 sm:col-span-2">
                   <h2 className="font-bold">Hiçbir dönemde dersi olmayan içerikler</h2>
                   <p className="text-sm text-slate-400">
                     Bu içeriklerin akışları ve sunumları duruyor. Yeni bir ders açarken "Ders içeriği" listesinden seçerek yeniden kullanabilir ya da silebilirsin.
@@ -336,7 +409,7 @@ export default function Panel() {
               )}
             </div>
           )}
-        </details>
+        </section>
       )}
     </div>
   )
@@ -709,13 +782,13 @@ function YeniDonem({
 
   if (!acik)
     return (
-      <button className="ikincil-buton" onClick={() => setAcik(true)}>
+      <button className="arac-satiri" onClick={() => setAcik(true)}>
         + Yeni dönem planla
       </button>
     )
 
   return (
-    <form onSubmit={planla} className="cam-panel rounded-2xl p-5 space-y-3">
+    <form onSubmit={planla} className="cam-panel rounded-2xl p-5 space-y-3 sm:col-span-2">
       <h2 className="font-bold">Yeni dönem planla</h2>
       <p className="text-sm text-slate-400">
         Gelecek dönemleri önceden açabilirsin. İçerik (akışlar, sunumlar, sorular) zaten ortaktır; dönemi bir öncekinin ders ve şube

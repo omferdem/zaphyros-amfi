@@ -507,7 +507,7 @@ const SENARYOLAR = {
 
     await panel.goto(`${BASE}#/panel`)
     await panel.reload()
-    const araclar = panel.getByText('🧰 Araçlar')
+    const araclar = panel.locator('[data-denetim="araclar-dugmesi"]')
     await araclar.click({ timeout: 15000 })
     await panel.getByRole('button', { name: /Demo \/ prova/ }).click({ timeout: 15000 })
     const secici = panel.locator('[data-denetim="demo-secici"]')
@@ -755,6 +755,54 @@ const SENARYOLAR = {
     void s
   },
 
+  // 57: ana sayfanın alt kısmı: dört büyük etkinlik kartı, tek sıra yönetim kartları; sorusu biten ders içeriği arşivden çıkar
+  async 57() {
+    const s = await sahneKur('57')
+    const donem = tamam(await hoca.from('courses').select('term_id').eq('id', s.ders.id).single()).term_id
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.addInitScript((d) => localStorage.setItem('amfi_secili_donem', d), donem)
+    await p.goto(`${BASE}#/panel`)
+    const kartlar = p.locator('[data-denetim="serbest-etkinlik"] a')
+    const yonetim = p.locator('[data-denetim="yonetim"]')
+    await yonetim.waitFor({ timeout: 20000 })
+    for (const [w, h, sutun] of [[1366, 768, 4], [1920, 1080, 4], [820, 1180, 2], [390, 844, 2]]) {
+      await p.setViewportSize({ width: w, height: h })
+      await bekle(400)
+      const k = await kartlar.evaluateAll((l) => l.map((e) => { const b = e.getBoundingClientRect(); return { x: Math.round(b.x), w: Math.round(b.width), h: Math.round(b.height) } }))
+      denetle(`${w}: dört etkinlik kartı büyük, eşit ve ${sutun} sütun`, k.length === 4 && k.every((x) => x.h >= 140 && x.w >= 150) && Math.max(...k.map((x) => x.w)) - Math.min(...k.map((x) => x.w)) <= 1 && new Set(k.map((x) => x.x)).size === sutun, JSON.stringify(k))
+      denetle(`${w}: yana taşma yok`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await p.screenshot({ path: join(CIKTI, `57-panel-${w}.png`), fullPage: true })
+    }
+    await p.setViewportSize({ width: 1366, height: 768 })
+    const yeni = yonetim.getByRole('button', { name: /Yeni ders ekle/ })
+    await yeni.click()
+    denetle('Yeni ders ekle formu açılır', await gorunur(yonetim.getByRole('button', { name: 'Dersi ekle' })))
+    await yonetim.locator('[data-denetim="araclar-dugmesi"]').click()
+    await bekle(900)
+    denetle('açılan araçlar ekranda görünür', await yonetim.locator('[data-denetim="araclar"]').evaluate((e) => e.getBoundingClientRect().top < innerHeight - 200).catch(() => false))
+    await p.screenshot({ path: join(CIKTI, '57-araclar-ekran.png') })
+    denetle('Araçlar açılınca ders formu kapanır', (await gorunur(yonetim.locator('[data-denetim="araclar"]'))) && (await yonetim.getByRole('button', { name: 'Dersi ekle' }).count()) === 0)
+    await bekle(800)
+    await p.screenshot({ path: join(CIKTI, '57-araclar.png'), fullPage: true })
+    await p.setViewportSize({ width: 390, height: 844 })
+    await bekle(300)
+    await p.screenshot({ path: join(CIKTI, '57-araclar-390.png'), fullPage: true })
+    await p.setViewportSize({ width: 1366, height: 768 })
+    await yonetim.locator('[data-denetim="araclar-dugmesi"]').click()
+    denetle('ikinci basış kapatır', (await yonetim.locator('[data-denetim="araclar"]').count()) === 0)
+
+    const secenek = p.locator(`[data-denetim="arsiv-icerik"] option[value="${s.ders.subject_id}"]`)
+    await yonetim.locator('[data-denetim="soru-arsivi"]').click()
+    await secenek.waitFor({ state: 'attached', timeout: 20000 })
+    await p.locator('[data-denetim="arsiv-icerik"]').selectOption(s.ders.subject_id)
+    const sil = p.getByRole('button', { name: 'Paketi sil' }).first()
+    await sil.waitFor({ timeout: 20000 })
+    await sil.click()
+    await p.locator('[role="dialog"], [role="alertdialog"]').getByRole('button', { name: /sil/i }).click()
+    denetle('son paketi silinen ders içeriği arşiv listesinden çıkar', await secenek.waitFor({ state: 'detached', timeout: 15000 }).then(() => true, () => false))
+    await p.screenshot({ path: join(CIKTI, '57-arsiv.png') })
+  },
+
   // 56: soru paketi silinince arşivdeki sayı ve etkinlik satırı da gider
   async 56() {
     const kod = '__etkinlik_oyun'
@@ -922,7 +970,7 @@ const SENARYOLAR = {
     const s = await sahneKur('25')
     const p = await sayfaAc(1366, 768, { girisli: true })
     await p.goto(`${BASE}#/panel`)
-    await p.getByText('🧰 Araçlar').click({ timeout: 20000 })
+    await p.locator('[data-denetim="araclar-dugmesi"]').click({ timeout: 20000 })
     await p.locator('[data-denetim="soru-arsivi"]').click({ timeout: 20000 })
     await p.waitForURL(/soru-arsivi/, { timeout: 10000 })
     await p.locator('[data-denetim="arsiv-icerik"]').waitFor({ timeout: 20000 })
@@ -997,7 +1045,7 @@ const SENARYOLAR = {
     const s = await sahneKur('20')
     const p = await sayfaAc(1366, 768, { girisli: true })
     await p.goto(`${BASE}#/panel`)
-    await p.getByText('🧰 Araçlar').click({ timeout: 20000 })
+    await p.locator('[data-denetim="araclar-dugmesi"]').click({ timeout: 20000 })
     await p.locator('[data-denetim="hoca-gorunumu"] summary').click({ timeout: 20000 })
     const kartlar = p.locator('[data-denetim="hoca-gorunumu"] button')
     await kartlar.first().waitFor({ timeout: 10000 })
@@ -1015,7 +1063,7 @@ const SENARYOLAR = {
     const adres = await p.locator('[data-hoca] img').first().getAttribute('src').catch(() => null)
     denetle('perdedeki hoca seçilen görünümü kullanır', !!adres && adres.includes('hoca-kadin-kapali'), String(adres))
     await p.goto(`${BASE}#/panel`)
-    await p.getByText('🧰 Araçlar').click({ timeout: 20000 })
+    await p.locator('[data-denetim="araclar-dugmesi"]').click({ timeout: 20000 })
     await p.locator('[data-denetim="hoca-gorunumu"] summary').click({ timeout: 20000 })
     await bekle(1500)
     await kartlar.first().click({ timeout: 10000 })
@@ -1027,7 +1075,7 @@ const SENARYOLAR = {
     const s = await sahneKur('21')
     const panel = await sayfaAc(1366, 768, { girisli: true })
     await panel.goto(`${BASE}#/panel`)
-    await panel.getByText('🧰 Araçlar').click({ timeout: 20000 })
+    await panel.locator('[data-denetim="araclar-dugmesi"]').click({ timeout: 20000 })
     await panel.getByRole('button', { name: /Demo \/ prova/ }).click({ timeout: 15000 })
     await panel.locator('[data-denetim="demo-secici"]').locator(`a[href*="${s.akis.id}"]`).click({ timeout: 15000 })
     await panel.getByRole('button', { name: /Oyunları izle/ }).click({ timeout: 15000 })
@@ -1090,7 +1138,7 @@ const SENARYOLAR = {
     for (const [w, h] of EKRANLAR) {
       const p = await sayfaAc(w, h, { girisli: true })
       await p.goto(`${BASE}#/panel`)
-      await p.getByText('🧰 Araçlar').click({ timeout: 20000 })
+      await p.locator('[data-denetim="araclar-dugmesi"]').click({ timeout: 20000 })
       await p.getByRole('button', { name: /Demo \/ prova/ }).click({ timeout: 15000 })
       await p.locator('[data-denetim="demo-secici"]').locator(`a[href*="${s.akis.id}"]`).click({ timeout: 15000 })
       await p.getByRole('button', { name: /Oyunları izle/ }).click({ timeout: 15000 })
@@ -1815,10 +1863,10 @@ const SENARYOLAR = {
 
     // Araçlar kapalı gelir; dönem tarihi düzenlenir, ad ile tutmayan tarih sorulur
     await p.goto(`${BASE}#/panel`)
-    await p.getByText('🧰 Araçlar').waitFor({ timeout: 20000 })
+    await p.locator('[data-denetim="araclar-dugmesi"]').waitFor({ timeout: 20000 })
     denetle('Araçlar kapalı gelir, afiş görseli yok', (await p.locator('[data-denetim="hoca-gorunumu"]').count()) === 0 && !(await p.content()).includes('ui-arka-panel'))
     denetle('açık ders en üstte', await gorunur(p.locator('[data-denetim="acik-ders"]').getByRole('button', { name: /▶ Devam/ }), 15000))
-    await p.getByText('🧰 Araçlar').click()
+    await p.locator('[data-denetim="araclar-dugmesi"]').click()
     await p.getByRole('button', { name: 'Dönemin adını ve tarihini değiştir' }).click()
     await p.getByLabel('Dönem adı').fill('TEST-GUN 2026-2027 Bahar')
     await p.getByLabel('Dönemin başlangıç tarihi').fill('2027-10-18')
@@ -2336,7 +2384,7 @@ const SENARYOLAR = {
     const yukle = async (yol) => {
       await s.goto(`${BASE}#/panel`)
       await s.reload()
-      await s.getByText('🧰 Araçlar').click({ timeout: 15000 })
+      await s.locator('[data-denetim="araclar-dugmesi"]').click({ timeout: 15000 })
       await s.getByText('📥 Şube yedeğini geri yükle').click({ timeout: 15000 })
       await s.getByLabel('Yedek dosyası').setInputFiles(yol)
       await s.getByLabel('Hangi döneme?').selectOption({ label: 'TEST-GUN' })
@@ -3211,7 +3259,7 @@ const SENARYOLAR = {
       if (r.request().method() === 'DELETE' && r.url().includes('/storage/v1/object/')) silinen.push(...(await r.json().catch(() => [])).map((x) => x.name))
     })
     await p.goto(`${BASE}#/panel`)
-    await p.getByText('🧰 Araçlar').click({ timeout: 20000 })
+    await p.locator('[data-denetim="araclar-dugmesi"]').click({ timeout: 20000 })
     await p.locator('li', { hasText: 'TEST-BOT Gun 53' }).getByRole('button', { name: 'Sil' }).click()
     await p.getByRole('button', { name: 'İçeriği sil' }).click()
     for (let i = 0; i < 30 && tamam(await hoca.from('subjects').select('id').eq('id', icerik)).length; i++) await bekle(500)

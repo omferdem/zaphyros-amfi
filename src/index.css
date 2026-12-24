@@ -255,6 +255,29 @@ h1, h2, h3, .baslik {
   box-shadow: 0 0 0 4px rgba(34, 227, 210, 0.2);
 }
 
+/* Tam genişlikte açılır satır: ana sayfadaki araçlar ve hazırlık dersleri */
+.arac-satiri {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 1rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background 0.15s, border-color 0.15s;
+}
+.arac-satiri::-webkit-details-marker { display: none; }
+.arac-satiri::after { content: '▾'; margin-left: auto; color: #94a3b8; transition: transform 0.15s; }
+.arac-satiri:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.26); }
+details[open] > .arac-satiri::after, .arac-satiri[aria-expanded='true']::after { transform: rotate(180deg); }
+
 .ikincil-buton {
   border-radius: 999px;
   padding: 0.5rem 1.05rem;

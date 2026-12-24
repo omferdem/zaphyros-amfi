@@ -50,8 +50,8 @@ export default function YedektenYukle({ donemler, secili, icerikler, tamam }: { 
   if (donemler.length === 0) return null
   const o = yedek ? yedekOzeti(yedek) : null
   return (
-    <details className="group">
-      <summary className="ikincil-buton cursor-pointer list-none inline-block select-none">📥 Şube yedeğini geri yükle</summary>
+    <details className="open:sm:col-span-2">
+      <summary className="arac-satiri">📥 Şube yedeğini geri yükle</summary>
       <section className="cam-panel rounded-2xl p-5 space-y-3 mt-3">
         <p className="text-sm text-slate-300">
           Daha önce aldığın ya da ders silerken kendiliğinden inen <b>.amfi-yedek</b> dosyasını seç. Sınıf listesi, oturumlar ve yoklamalar yeni şube olarak geri gelir.

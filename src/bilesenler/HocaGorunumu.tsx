@@ -13,15 +13,15 @@ export default function HocaGorunumu() {
         <img
           src={gorselAdresi(`${HOCA_TIPLERI.find((t) => t.anahtar === (hazir[secili] === false ? 'klasik' : secili))!.onek}-normal.webp`)}
           alt=""
-          className="h-28 object-contain"
+          className="h-28 w-16 sm:w-28 shrink-0 object-contain"
           data-denetim="hoca-secili"
         />
-        <span className="flex-1">
+        <span className="flex-1 min-w-0">
           <span className="block text-xl font-extrabold">Perdedeki hocam</span>
           <span className="block text-sm text-slate-300">{HOCA_TIPLERI.find((t) => t.anahtar === secili)!.ad}</span>
         </span>
-        <span className="ikincil-buton group-open:hidden">Değiştir</span>
-        <span className="ikincil-buton hidden group-open:inline-block">Kapat</span>
+        <span className="ikincil-buton shrink-0 group-open:hidden">Değiştir</span>
+        <span className="ikincil-buton shrink-0 hidden group-open:inline-block">Kapat</span>
       </summary>
       <div className="mt-3 space-y-2">
         <p className="text-sm text-slate-300">Derste perdenin köşesinde ve hocayla yarışta görünen karakter. Seçimin hesabına kaydolur.</p>

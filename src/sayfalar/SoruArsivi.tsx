@@ -5,8 +5,8 @@ import type { Icerik } from '../lib/tipler'
 import SoruBankasi from './SoruBankasi'
 
 type ArsivIcerigi = Icerik & { sayi: number }
-/** Etkinlik bölümlerinin gizli içeriği yalnız sorusu varken listelenir; ders içeriği boş da olsa paket yüklenebilsin diye kalır. */
-const listede = (i: ArsivIcerigi) => i.sayi > 0 || !i.ad.startsWith('Etkinlik: ')
+/** Yalnız sorusu olan içerik listelenir; boş derse paket kendi ders sayfasından yüklenir. */
+const listede = (i: ArsivIcerigi) => i.sayi > 0
 
 /** Ana sayfadan açılan soru arşivi: ders içeriklerinin Quiz ve Zapoot paketleri tek yerden açılır; paket adı ve sorular değiştirilir. */
 export default function SoruArsivi() {
@@ -24,7 +24,7 @@ export default function SoruArsivi() {
         if (error) return setHata('Soru arşivi yüklenemedi.')
         const l = ((data ?? []) as unknown as { id: string; ad: string; questions: { count: number }[] }[]).map((s) => ({ id: s.id, ad: s.ad, sayi: s.questions[0]?.count ?? 0 }))
         setIcerikler(l)
-        setSecili((onceki) => onceki ?? l.find((x) => x.sayi > 0)?.id ?? l.find(listede)?.id ?? null)
+        setSecili((onceki) => onceki ?? l.find(listede)?.id ?? null)
       })
   }, [])
 
@@ -33,12 +33,12 @@ export default function SoruArsivi() {
     (sayi: number) => setIcerikler((l) => (l?.some((x) => x.id === secili && x.sayi !== sayi) ? l.map((x) => (x.id === secili ? { ...x, sayi } : x)) : l)),
     [secili],
   )
-  // Son paketi silinen etkinlik bölümü listeden çıkar, sorusu olan ilk içerik açılır
+  // Son paketi silinen içerik listeden çıkar, sorusu olan ilk içerik açılır
   const acik = icerikler?.find((x) => x.id === secili)
   useEffect(() => {
     if (!icerikler || !acik || listede(acik)) return
     setBosalan(acik.ad)
-    setSecili(icerikler.find((x) => x.sayi > 0)?.id ?? icerikler.find(listede)?.id ?? null)
+    setSecili(icerikler.find(listede)?.id ?? null)
   }, [icerikler, acik])
   const gorunen = icerikler?.filter(listede)
 
@@ -54,7 +54,7 @@ export default function SoruArsivi() {
             }} data-denetim="arsiv-icerik">
             {gorunen.map((i) => (
               <option key={i.id} value={i.id}>
-                {i.ad} ({i.sayi > 0 ? `${i.sayi} soru` : 'boş'})
+                {i.ad} ({i.sayi} soru)
               </option>
             ))}
           </select>
@@ -63,7 +63,7 @@ export default function SoruArsivi() {
       <p className="text-sm text-slate-400">Quiz ve Zapoot paketlerinin hepsi burada. Bir ders içeriği seç, paketin adını değiştir, soruları düzenle, sil ya da başka dersten paket çek.</p>
       {hata && <p className="text-sm text-rose-300">{hata}</p>}
       {bosalan && <p className="text-sm text-emerald-300">"{bosalan}" bölümünde soru kalmadı, listeden çıkarıldı.</p>}
-      {gorunen?.length === 0 && <p className="text-sm text-slate-400">Henüz ders içeriği yok.</p>}
+      {gorunen?.length === 0 && <p className="text-sm text-slate-400">Arşivde soru yok. Paketleri dersin akış sayfasından ya da etkinlik bölümlerinden yükleyebilirsin.</p>}
       {secili && <SoruBankasi key={secili} icerikId={secili} sayiDegisti={sayiDegisti} />}
     </div>
   )

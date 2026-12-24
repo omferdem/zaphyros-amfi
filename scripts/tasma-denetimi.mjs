@@ -122,6 +122,7 @@ async function main() {
       try {
         await s.goto(BASE + yol)
         await s.waitForTimeout(3500)
+        await s.locator('[data-denetim="araclar-dugmesi"]').click({ timeout: 1000 }).catch(() => {})
         // Tüm <details> açılır; gizli kalan taşmalar da ölçülür
         await s.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
         await s.waitForTimeout(500)

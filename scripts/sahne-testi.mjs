@@ -204,7 +204,7 @@ async function main() {
     await tikla('button', /Gizle|Kapat/)
     // Dersi bitir düğmesi (oyunu ya da quizi bitiren düğmelerle karışmasın)
     await s.locator('button[title="Dersi bitir"]').click({ timeout: 4000 })
-    // Bitirme onayı uygulama içi kutudan: Vazgeç odakta, Esc kapatır, kırmızı düğme onaylar
+    // Bitirme uygulama içi kutudan: Sor odakta, Esc kapatır, kırmızı düğme bitirir
     const kutu = s.locator('[data-denetim="pencere"]')
     await kutu.waitFor({ timeout: 3000 })
     const odak = await s.evaluate(() => document.activeElement?.textContent?.trim())
@@ -212,10 +212,10 @@ async function main() {
     const escKapatti = (await kutu.count()) === 0
     // Dersi bitir düğmesi (oyunu ya da quizi bitiren düğmelerle karışmasın)
     await s.locator('button[title="Dersi bitir"]').click({ timeout: 4000 })
-    await kutu.locator('button[type="submit"]').click()
+    await kutu.getByRole('button', { name: 'Bitir', exact: true }).click()
     const yerel = await s.evaluate(() => window.__yerel)
     console.log(`onay kutusu: odak "${odak}", Esc ${escKapatti ? 'kapattı' : 'KAPATMADI'}, tarayıcı penceresi çağrısı ${yerel}`)
-    if (odak !== 'Vazgeç' || !escKapatti || yerel !== 0) hatalar.push(`onay kutusu: odak ${odak}, esc ${escKapatti}, yerel ${yerel}`)
+    if (odak !== 'Sor' || !escKapatti || yerel !== 0) hatalar.push(`onay kutusu: odak ${odak}, esc ${escKapatti}, yerel ${yerel}`)
     await olc('ders → bitiş', 4000)
     writeFileSync(join(CIKTI, 'rapor.json'), JSON.stringify({ asama: ASAMA, sonuclar, hatalar }, null, 2))
     const kirmizi = sonuclar.filter((r) => r.sahne > 1).length

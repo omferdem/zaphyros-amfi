@@ -1,6 +1,10 @@
 import { BitisKapisi } from '../lib/bitisKapisi'
 import { useHafifGorunum } from '../lib/hafifGorunum'
 import { sahneNotuOku, sahneNotuYaz, type DonusNotu } from '../lib/sahneNotu'
+import { CIKIS_ISTEGI, cikisAkisiMi, type GecenDers } from '../lib/cikisSorusu'
+import { cikisHazirla, gecenAkisiMi, gecenDersGetir, gecenHazirla, gecenSil } from '../lib/dersSonu'
+import { secenekSor } from '../lib/pencere'
+import { CikisSahnesi, GecenDersSahnesi } from '../bilesenler/CikisSahnesi'
 import { beceriOyunuMu, hedefBicimiMi } from '../lib/hedef'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -9,7 +13,7 @@ import GerideUyarisi from '../bilesenler/GerideUyarisi'
 import { geridekiVar } from '../lib/geride'
 import { supabase } from '../lib/supabase'
 import type { Adim, Ders, DersDurumu, Oturum, PuanSatiri, Sunum } from '../lib/tipler'
-import { bitirOnayi, oturumGetir, oturumYokla, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
+import { CIKIS_PENCERESI, bitirOnayi, oturumGetir, oturumYokla, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
 import { ilkUygulamaMi, tercihOku, tercihYaz, uygulanacakTercih } from '../lib/dersTercihi'
 import { useOneriYaniti } from '../lib/oyunKullanimi'
 import Konfeti from '../bilesenler/Konfeti'
@@ -293,7 +297,10 @@ export default function Sahne() {
     }
   })
   // Hızlı durak da gizli bir akışta açılır ama oyun değildir: oyun panelleri, podyum ve yarım oyun kaydı onu ilgilendirmez
-  const durakta = durakAkisiMi(kahootAkisi?.ad)
+  // Çıkış sorusu ve "Geçen ders" aynı yöntemi kullanır: gizli tek adım, sonra kalınan yere dönüş
+  const cikista = cikisAkisiMi(kahootAkisi?.ad)
+  const gecende = gecenAkisiMi(kahootAkisi?.ad)
+  const durakta = cikista || gecende || durakAkisiMi(kahootAkisi?.ad)
   const oyunAkisi = durakta ? null : kahootAkisi
   const oyunKilitli = !!oyunAkisi && zapootOyunu !== null
   // Alt öğrenci şeridi tercihi (oto: sahnenin kendi öğrenci satırı varsa şerit çıkmaz)
@@ -649,7 +656,7 @@ export default function Sahne() {
   // Hızlı durakta "ileri" ve "geri" slayta döndürür; önceki durağın sorusuna gidilmez
   const durakDonRef = useRef<() => Promise<void>>(async () => {})
   const durakDonus = useCallback(() => void durakDonRef.current(), [])
-  const ileri = useCallback(() => (durakta ? durakDonus() : aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira, durakta, durakDonus])
+  const ileri = useCallback(() => (cikista ? undefined : durakta ? durakDonus() : aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira, cikista, durakta, durakDonus])
   const geri = useCallback(() => (durakta ? durakDonus() : git(adimlar[aktifSira - 1])), [git, adimlar, aktifSira, durakta, durakDonus])
 
   // Klavye ve sunum kumandası (clicker): sağ ok, PageDown, boşluk ileri; sol ok, PageUp geri.
@@ -1038,6 +1045,80 @@ export default function Sahne() {
     }
   }
 
+  /** Oturumu gizli tek adımlık akışa geçirir; `yer` dönülecek yerdir. */
+  async function araAdimaGec(d: { akis: { id: string; ad: string }; adim: Adim }, yer: Omit<DonusNotu, 'ad'>, sureEzme: number | null, ekNot: { gecen?: true } = {}) {
+    const donus: DonusNotu = { ...yer, ad: akislar.find((a) => a.id === yer.lesson_id)?.ad ?? null }
+    notDonus.current = donus
+    try {
+      localStorage.setItem(donusAnahtari, JSON.stringify(donus))
+    } catch {
+      /* önemsiz: nota da yazılır */
+    }
+    void sahneNotuYaz(oturumId, { donus, ...ekNot })
+    const degisiklik = { lesson_id: d.akis.id, aktif_adim: d.adim.id, sure_ezme: sureEzme }
+    const { error } = await supabase.from('sessions').update(degisiklik).eq('id', oturumId)
+    if (error) throw error
+    tekAc(null)
+    durakOncesi.current = yer.lesson_id === oturum?.lesson_id ? adimlar : null
+    setZapootAkisi(d.akis)
+    setAdimlar([d.adim])
+    setOturum((o) => (o ? { ...o, ...degisiklik, soru_durum: d.adim.tur === 'video' ? null : 'acik' } : o))
+  }
+
+  /** "Son 2 dakika": çıkış sorusu telefonlara gider. Oyun ya da durak açıksa önce derse dönülür. */
+  const cikisSoruldu = useRef(false)
+  async function cikisSorusuAc() {
+    if (!oturum || !icerikId || cikista) return
+    try {
+      if (durakta) await durakDonRef.current()
+      else if (oyunAkisi || oturum.aktif_tur) await dersedon({ sakla: false })
+      const { data, error } = await supabase.from('sessions').select('lesson_id, aktif_adim, sure_ezme').eq('id', oturumId).single()
+      if (error) throw error
+      await araAdimaGec(await cikisHazirla(icerikId, oturumId), data as Omit<DonusNotu, 'ad'>, null)
+      cikisSoruldu.current = true
+    } catch {
+      toastGoster('Çıkış sorusu açılamadı. Bağlantını kontrol edip tekrar dene', 'hata')
+    }
+  }
+
+  // "Geçen ders": yoklama ekranındayken hazırlanır, ders akışının ilk adımı açılınca araya girer
+  const [gecenVeri, setGecenVeri] = useState<GecenDers | null>(null)
+  const yoklamadaMi = !!oturum && oturum.tur === 'ders' && !oturum.bitti && !provaMi && !oturum.aktif_adim
+  const adimsizRef = useRef(false)
+  adimsizRef.current = yoklamadaMi
+  const subeKimligi = oturum?.course_id
+  const dersBasladi = oturum?.basladi
+  useEffect(() => {
+    if (!yoklamadaMi || !subeKimligi || !dersBasladi) return
+    let iptal = false
+    Promise.all([gecenDersGetir({ id: oturumId, course_id: subeKimligi, basladi: dersBasladi }), sahneNotuOku(oturumId)])
+      .then(([g, not]) => !iptal && adimsizRef.current && setGecenVeri(not.gecen ? null : g))
+      .catch(() => {})
+    return () => {
+      iptal = true
+    }
+  }, [yoklamadaMi, subeKimligi, dersBasladi, oturumId])
+  const gecenAcRef = useRef<() => void>(() => {})
+  gecenAcRef.current = () => {
+    if (!gecenVeri || !oturum || !icerikId) return
+    const yer = { lesson_id: oturum.lesson_id ?? null, aktif_adim: oturum.aktif_adim ?? null, sure_ezme: oturum.sure_ezme ?? null }
+    setGecenVeri(null)
+    // Açılamazsa ders olduğu gibi sürer
+    void gecenHazirla(icerikId, oturumId, gecenVeri)
+      .then((d) => araAdimaGec(d, yer, oturum.sure_ezme ?? null, { gecen: true }))
+      .catch(() => {})
+  }
+  const dersAdiminda = !!oturum?.aktif_adim && !oturum.bitti && !oturum.aktif_tur && akislar.some((a) => a.id === oturum.lesson_id)
+  useEffect(() => {
+    if (gecenVeri && dersAdiminda) gecenAcRef.current()
+  }, [gecenVeri, dersAdiminda])
+
+  // Çıkış sorusu ya da durak açıkken kumandadan ders bitirilirse oturum kalınan adıma geri alınır (sonraki ders oradan sürer)
+  const araKaldi = durakta && !!oturum?.bitti
+  useEffect(() => {
+    if (araKaldi) void durakDonRef.current()
+  }, [araKaldi])
+
   // Hızlı durak: haftanın paketinden slayta en yakın tek soru, ${DURAK_SURESI} saniye; sonuçtan sonra aynı slayta dönülür
   const durakMesgul = useRef(false)
   const durakOncesi = useRef<Adim[] | null>(null)
@@ -1049,22 +1130,7 @@ export default function Sahne() {
       const slayt = sunumlar.get(aktif.presentation_id ?? '')?.metinler[(aktif.sayfa_no ?? 1) - 1] ?? ''
       const d = await durakHazirla({ oturumId, icerikId, hafta: haftaNo, slayt, akistakiler: adimlar.flatMap((a) => (a.question_id ? [a.question_id] : [])) })
       if (!d) return toastGoster(haftaNo ? `${haftaNo}. haftanın paketinde sorulmamış soru yok` : 'Bu akışın haftası belli değil, soru seçilemedi', 'hata')
-      const donus: DonusNotu = { lesson_id: oturum.lesson_id ?? null, aktif_adim: aktif.id, ad: akislar.find((a) => a.id === oturum.lesson_id)?.ad ?? null, sure_ezme: oturum.sure_ezme ?? null }
-      notDonus.current = donus
-      try {
-        localStorage.setItem(donusAnahtari, JSON.stringify(donus))
-      } catch {
-        /* önemsiz: nota da yazılır */
-      }
-      void sahneNotuYaz(oturumId, { donus })
-      const degisiklik = { lesson_id: d.akis.id, aktif_adim: d.adim.id, sure_ezme: d.sureSn === DURAK_SURESI ? null : DURAK_SURESI }
-      const { error } = await supabase.from('sessions').update(degisiklik).eq('id', oturumId)
-      if (error) throw error
-      tekAc(null)
-      durakOncesi.current = adimlar
-      setZapootAkisi(d.akis)
-      setAdimlar([d.adim])
-      setOturum((o) => (o ? { ...o, ...degisiklik, soru_durum: 'acik' } : o))
+      await araAdimaGec(d, { lesson_id: oturum.lesson_id ?? null, aktif_adim: aktif.id, sure_ezme: oturum.sure_ezme ?? null }, d.sureSn === DURAK_SURESI ? null : DURAK_SURESI)
     } catch {
       toastGoster('Durak açılamadı. Bağlantını kontrol edip tekrar dene', 'hata')
     } finally {
@@ -1085,6 +1151,9 @@ export default function Sahne() {
         await supabase.from('sessions').update({ sure_ezme: degisiklik.sure_ezme }).eq('id', oturumId)
         return await dersedon({ sakla: false })
       }
+      // Bitmiş ders bir soruda kalmışsa geri alınca telefonlarda soru yeniden açılmasın
+      if (oturum.bitti) await supabase.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', oturumId).eq('soru_durum', 'acik')
+      if (gecende && kahootAkisi) void gecenSil(kahootAkisi.id).catch(() => {})
       setZapootAkisi(null)
       if (durakOncesi.current) setAdimlar(durakOncesi.current)
       setOturum((o) => (o ? { ...o, ...degisiklik, soru_durum: null } : o))
@@ -1107,6 +1176,7 @@ export default function Sahne() {
         return
       }
       if (i.tur === 'kahoot' && i.paket === DURAK_ISTEGI) return void (await hizliDurak())
+      if (i.tur === 'kahoot' && i.paket === CIKIS_ISTEGI) return void (await cikisSorusuAc())
       // Durak sürerken kumandadan oyun açılırsa 20 saniyelik süre oyuna taşınmaz; dönüş noktası slayt olarak kalır
       if (durakta) {
         const sure = donusKaydi()?.sure_ezme ?? null
@@ -1193,7 +1263,7 @@ export default function Sahne() {
     if (oyunYarim) {
       const tamam = await onayla({
         baslik: 'Oyun daha bitmedi. Son skora göre sonuçlar ve podyum gösterilsin mi?',
-        metin: `Oyun o ana kadarki puanlarla sonuçlanır. Podyumu kapattığında ${etkinlikMi ? 'etkinlik' : 'ders'} biter.`,
+        metin: `Oyun o ana kadarki puanlarla sonuçlanır. ${etkinlikMi ? 'Podyumu kapattığında etkinlik biter.' : 'Podyumu kapatınca dersi bitirme penceresi açılır.'}`,
         onayEtiketi: 'Podyumu göster',
       })
       if (!tamam) return
@@ -1206,12 +1276,23 @@ export default function Sahne() {
       void bildir('Quiz sonuçları gösteriliyor. Sonuçları kapattıktan sonra tekrar bitir.')
       return
     }
-    if (!(await onayla(bitirOnayi(etkinlikMi)))) return
+    await sorupKapat()
+  }
+
+  /** Bitirmeden önce tek ekran: derste "çıkış sorusu sorulsun mu?", etkinlikte ve soru zaten sorulduysa bitirme onayı */
+  async function sorupKapat() {
+    if (!etkinlikMi && !provaMi && !cikisSoruldu.current && !cikista) {
+      const s = await secenekSor(CIKIS_PENCERESI)
+      if (s === 'sor') return await cikisSorusuAc()
+      if (s === null) return
+    } else if (!(await onayla(bitirOnayi(etkinlikMi)))) return
     await oturumuKapat()
   }
 
   async function oturumuKapat() {
     try {
+      // Çıkış sorusunda ya da durakta bitirilen ders, sonraki derste kaldığı adımdan sürsün
+      if (durakta) await durakDonRef.current()
       const o = await oturumuBitir(oturumId)
       setOturum((e) => (e ? { ...e, ...o } : e))
     } catch {
@@ -1302,6 +1383,7 @@ export default function Sahne() {
       ileri={() => void ileri()}
       kahootAkisi={kahootAkisi}
       durakta={durakta}
+      araAdi={cikista ? { ad: 'Çıkış sorusu', don: '↩ Derse dön' } : gecende ? { ad: 'Geçen ders', don: 'Derse geç ▶' } : { ad: 'Hızlı durak', don: '↩ Slayta dön' }}
       hizliDurak={slaytGorunumu ? durakRef.current : null}
       oyun={zapootOyunu}
       yarim={yarim}
@@ -1379,6 +1461,10 @@ export default function Sahne() {
           otoIleri={otoIleri && !!oyunAkisi && !lobi && !finalAcik && ustKatman < KATMAN.menu && (cevrimici > 0 || gelenler.length > 0) && aktifSira < adimlar.length - 1 ? ileri : undefined}
           oyunKilitli={oyunKilitli && zapootOyunu ? { ad: OYUNLAR[zapootOyunu].ad, emoji: OYUNLAR[zapootOyunu].emoji, oyun: zapootOyunu, adlar: gelenler.map((g) => g.ad).filter(Boolean), zombiBeceri: !zombiBeceriKapali, ileri: aktifSira < adimlar.length - 1 ? ileri : undefined, geri: aktifSira > 0 ? geri : undefined, final: otoFinal } : undefined}
         />
+      ) : aktif && cikista ? (
+        <CikisSahnesi oturumId={oturum.id} adimId={aktif.id} durakladi={durakladi} bitir={() => void dersiBitir()} />
+      ) : aktif && gecende && (aktif.ayar as { gecen?: GecenDers }).gecen ? (
+        <GecenDersSahnesi g={(aktif.ayar as { gecen: GecenDers }).gecen} ileri={durakDonus} />
       ) : aktif && (aktif.tur === 'fikir' || aktif.tur === 'oylama' || aktif.tur === 'video') ? (
         <EtkinlikSahnesi
           key={aktif.id}
@@ -1530,7 +1616,7 @@ export default function Sahne() {
         setFinalAcik(false)
         if (bitirSonra.current) {
           bitirSonra.current = false
-          void oturumuKapat()
+          void sorupKapat()
         }
       }} />}
       {quizAcik && icerikId && <QuizPaneli etkinlik={etkinlikMi} dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
@@ -1617,7 +1703,7 @@ function DersBitti({ oturum, katilan, yenidenAc }: { oturum: Oturum & { courses:
           </Link>
           {!etkinlik && (
             <Link to={`/panel/oturum/${oturum.id}`} className="ikincil-buton !py-3">
-              Yoklama listesi
+              Ders sonu kartı ve yoklama
             </Link>
           )}
           <button className="ikincil-buton !py-3" onClick={yenidenAc}>

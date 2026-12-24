@@ -10,6 +10,10 @@ export interface DonusNotu {
 export interface SahneNotu {
   final?: string | null
   donus?: DonusNotu | null
+  /** Ders sonu kartında hocanın işaretlediği "anlamadım" cevapları: sonraki derste perdede yalnız bunlar görünür */
+  anlamadim?: string[] | null
+  /** "Geçen ders" ekranı bu oturumda bir kez çıkar */
+  gecen?: boolean | null
 }
 
 export function notuBirlestir(mevcut: SahneNotu, parca: SahneNotu): SahneNotu {
@@ -17,5 +21,7 @@ export function notuBirlestir(mevcut: SahneNotu, parca: SahneNotu): SahneNotu {
   // Boş değerler anahtarı da kaldırır (not küçük kalır)
   if (!yeni.final) delete yeni.final
   if (!yeni.donus) delete yeni.donus
+  if (!yeni.anlamadim?.length) delete yeni.anlamadim
+  if (!yeni.gecen) delete yeni.gecen
   return yeni
 }

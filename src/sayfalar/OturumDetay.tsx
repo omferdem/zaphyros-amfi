@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import type { Ders, Ogrenci, Oturum, PuanSatiri, Yoklama } from '../lib/tipler'
 import { eskiAcikOturum } from '../lib/eskiOturum'
 import DersRaporu from '../bilesenler/DersRaporu'
+import DersSonuKarti from '../bilesenler/DersSonuKarti'
 import EtkinlikSonuclari from '../bilesenler/EtkinlikSonuclari'
 import KayipDenemeleri from '../bilesenler/KayipDenemeleri'
 import { bitirOnayi, ogrencileriGetir, ortakTelefonlar, oturumGetir, oturumlariGetir, oturumYoklamalari, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
@@ -176,6 +177,8 @@ export default function OturumDetay() {
           Excel'e aktar
         </button>
       </section>
+
+      {oturum.tur !== 'etkinlik' && oturum.bitti && <DersSonuKarti oturumId={oturumId} lessonId={oturum.lesson_id ?? null} adimId={oturum.aktif_adim ?? null} yoklama={yoklamalar.length} mevcut={ogrenciler.length} />}
 
       {oturum.tur !== 'etkinlik' && (
         <DersRaporu

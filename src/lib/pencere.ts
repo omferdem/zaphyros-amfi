@@ -10,7 +10,14 @@ export interface OnaySecenegi {
   tehlike?: boolean
 }
 
+export interface SecimDugmesi {
+  deger: string
+  etiket: string
+  tehlike?: boolean
+}
+
 export type PencereIstegi = { no: number } & (
+  | { tur: 'secim'; baslik: string; metin?: string; dugmeler: SecimDugmesi[]; coz: (v: string | null) => void }
   | ({ tur: 'onay'; coz: (v: boolean) => void } & OnaySecenegi)
   | { tur: 'bilgi'; baslik: string; coz: () => void }
   | { tur: 'girdi'; baslik: string; metin?: string; deger: string; onayEtiketi?: string; tehlike?: boolean; gerekliMetin?: string; coz: (v: string | null) => void }
@@ -46,6 +53,11 @@ export function onayla(secenek: OnaySecenegi): Promise<boolean> {
 
 export function bildir(mesaj: string): Promise<void> {
   return new Promise((coz) => ekle({ tur: 'bilgi', baslik: mesaj, no: ++sayac, coz: () => coz() }))
+}
+
+/** Birden çok yolu olan soru; ilk düğme öne çıkar. Esc ya da kutunun dışı null döner (hiçbiri seçilmedi). */
+export function secenekSor(secenek: { baslik: string; metin?: string; dugmeler: SecimDugmesi[] }): Promise<string | null> {
+  return new Promise((coz) => ekle({ ...secenek, tur: 'secim', no: ++sayac, coz }))
 }
 
 /** Tek satırlık metin sorar; vazgeçilirse null döner. */

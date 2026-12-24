@@ -5,10 +5,11 @@ import { pencereAbone, pencereKapat, siradakiPencere, type PencereIstegi } from 
 function Kutu({ p }: { p: PencereIstegi }) {
   const [deger, setDeger] = useState(p.tur === 'girdi' ? p.deger : '')
   const kutu = useRef<HTMLFormElement>(null)
-  const tehlike = p.tur !== 'bilgi' && !!p.tehlike
-  const bitir = (onay: boolean) => {
+  const tehlike = p.tur !== 'bilgi' && p.tur !== 'secim' && !!p.tehlike
+  const bitir = (onay: boolean, secim: string | null = null) => {
     pencereKapat(p.no)
-    if (p.tur === 'onay') p.coz(onay)
+    if (p.tur === 'secim') p.coz(onay ? (secim ?? p.dugmeler[0].deger) : null)
+    else if (p.tur === 'onay') p.coz(onay)
     else if (p.tur === 'bilgi') p.coz()
     else p.coz(onay ? deger : null)
   }
@@ -63,6 +64,18 @@ function Kutu({ p }: { p: PencereIstegi }) {
           {p.tur !== 'bilgi' && p.metin && <p className="text-sm text-slate-300 whitespace-pre-line">{p.metin}</p>}
         </div>
         {p.tur === 'girdi' && <input autoFocus className="giris-kutusu w-full min-h-11" aria-labelledby={`pencere-${p.no}`} value={deger} onChange={(e) => setDeger(e.target.value)} />}
+        {p.tur === 'secim' ? (
+          <div className="flex flex-col sm:flex-row gap-2">
+            {p.dugmeler.map((d, i) => (
+              <button key={d.deger} type={i === 0 ? 'submit' : 'button'} autoFocus={i === 0} className={`flex-1 min-h-12 rounded-xl px-5 py-2 font-bold ${d.tehlike ? 'bg-rose-600 hover:bg-rose-500 text-white' : i === 0 ? 'parlak-buton' : 'ikincil-buton'}`} onClick={i === 0 ? undefined : () => bitir(true, d.deger)}>
+                {d.etiket}
+              </button>
+            ))}
+            <button type="button" className="min-h-11 px-3 text-sm text-slate-300 underline" onClick={() => bitir(false)}>
+              Vazgeç
+            </button>
+          </div>
+        ) : (
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
           {p.tur !== 'bilgi' && (
             <button type="button" autoFocus={tehlike && p.tur !== 'girdi'} className="ikincil-buton min-h-11" onClick={() => bitir(false)}>
@@ -73,6 +86,7 @@ function Kutu({ p }: { p: PencereIstegi }) {
             {p.tur === 'bilgi' ? 'Tamam' : (p.onayEtiketi ?? 'Tamam')}
           </button>
         </div>
+        )}
       </form>
     </div>
   )

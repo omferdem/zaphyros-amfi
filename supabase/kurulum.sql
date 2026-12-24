@@ -1,6 +1,6 @@
 -- ZAPEDU kurulum SQL'i (bu dosya otomatik üretilir, elle düzenleme; kaynağı supabase/migrations)
 -- Yeni bir Supabase projesinde SQL Editor'e bu dosyanın tamamını yapıştırıp bir kez çalıştır.
--- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql, 0059_gec_gelen_ve_kayip.sql, 0060_keskin_nisanci.sql, 0061_mahalle_kapismasi.sql, 0062_bitis_nedeni.sql, 0063_rozetler.sql, 0064_beceri_gunlugu.sql, 0065_oyuncu_anahtari_prova.sql, 0066_oyun_kurali.sql, 0067_puan_anahtari_prova_adimi.sql, 0068_durum_onbellek.sql, 0069_sure_ayari.sql, 0070_sure_ezme.sql, 0071_nisan_zorluk.sql, 0072_kale_kusatma.sql, 0073_beceri_atislari.sql, 0074_beceri_sunucu_hesabi.sql, 0075_yayin_temizligi.sql, 0076_yabanci_anahtar_indeksleri.sql, 0077_zombi_becerisi.sql, 0078_ejderha_zorluk.sql, 0079_otomatik_atis_dagilimi.sql, 0080_ejderha_rotalari.sql, 0081_roket_zorlugu.sql, 0082_roket_sprint_hiz.sql, 0083_oyuna_donus.sql, 0084_duraklatma.sql, 0085_duraklatma_atis_penceresi.sql, 0086_dart_farki.sql, 0087_sube_sirasi.sql, 0088_gorselli_anket.sql, 0089_sahne_notu.sql, 0090_anket_on_secenek.sql, 0091_slayt_gorseli_varsayilan.sql, 0092_eski_oturum_ve_icerik_silme.sql, 0093_ders_saatleri.sql, 0094_yoklama_var.sql, 0095_girisi_serbest_birak.sql, 0096_metin_karti.sql, 0097_kumanda_sessizlik.sql
+-- İçerdiği migration'lar: 0001_saglik.sql, 0002_yoklama.sql, 0003_ders_akisi.sql, 0004_ders_icerigi.sql, 0005_bilgi_yarismasi.sql, 0006_telefon_modu.sql, 0007_donem_sube_plan.sql, 0008_sube_gorunur.sql, 0009_uyandir.sql, 0010_tartisma.sql, 0011_kumanda_dersi_bitir.sql, 0012_quiz.sql, 0013_misafir_ogrenci.sql, 0014_sinif_etkilesimi.sql, 0015_takim_yarismasi.sql, 0016_hocayla_yaris.sql, 0017_bilgi_merdiveni.sql, 0018_ilk_ad.sql, 0019_oyun_adimi.sql, 0020_yoklama_haftalari.sql, 0021_pencere_6sn.sql, 0022_oturum_quizi.sql, 0023_acik_uclu_zombi.sql, 0024_kumanda_notu.sql, 0025_acik_uclu_sure.sql, 0026_devam_serisi.sql, 0027_hoca_davetleri.sql, 0028_etkinlik_fotograflari.sql, 0029_kod_yoklama_vermez.sql, 0030_sabit_ders_kodu.sql, 0031_kumanda_istegi.sql, 0032_slayt_gorseli_herkese.sql, 0033_slayt_gorseli_telefon_modu.sql, 0034_not_defteri.sql, 0035_kumanda_kale.sql, 0036_oyun_turlari.sql, 0037_katki_sil_hoca_yaris.sql, 0038_puan_turu_lobi.sql, 0039_takim_soru_ozeti.sql, 0040_kumanda_soru_sayisi.sql, 0041_takim_oyuncu_sonuclari.sql, 0042_soru_jokerleri.sql, 0043_kumanda_orman.sql, 0044_hizli_cevap.sql, 0045_ekran_goruntusu_kumanda_notu.sql, 0046_takim_on.sql, 0047_test_botu.sql, 0048_tur_sirasi.sql, 0049_final_turu.sql, 0050_kumanda_zorluk.sql, 0051_etkinlikler.sql, 0052_etkinlik_arsiv_akis.sql, 0053_numarayla_katil.sql, 0054_buradayim.sql, 0055_hedef_oyunu.sql, 0056_hedef_duzeltme.sql, 0057_iki_mod.sql, 0058_ogrenci_enerjisi.sql, 0059_gec_gelen_ve_kayip.sql, 0060_keskin_nisanci.sql, 0061_mahalle_kapismasi.sql, 0062_bitis_nedeni.sql, 0063_rozetler.sql, 0064_beceri_gunlugu.sql, 0065_oyuncu_anahtari_prova.sql, 0066_oyun_kurali.sql, 0067_puan_anahtari_prova_adimi.sql, 0068_durum_onbellek.sql, 0069_sure_ayari.sql, 0070_sure_ezme.sql, 0071_nisan_zorluk.sql, 0072_kale_kusatma.sql, 0073_beceri_atislari.sql, 0074_beceri_sunucu_hesabi.sql, 0075_yayin_temizligi.sql, 0076_yabanci_anahtar_indeksleri.sql, 0077_zombi_becerisi.sql, 0078_ejderha_zorluk.sql, 0079_otomatik_atis_dagilimi.sql, 0080_ejderha_rotalari.sql, 0081_roket_zorlugu.sql, 0082_roket_sprint_hiz.sql, 0083_oyuna_donus.sql, 0084_duraklatma.sql, 0085_duraklatma_atis_penceresi.sql, 0086_dart_farki.sql, 0087_sube_sirasi.sql, 0088_gorselli_anket.sql, 0089_sahne_notu.sql, 0090_anket_on_secenek.sql, 0091_slayt_gorseli_varsayilan.sql, 0092_eski_oturum_ve_icerik_silme.sql, 0093_ders_saatleri.sql, 0094_yoklama_var.sql, 0095_girisi_serbest_birak.sql, 0096_metin_karti.sql, 0097_kumanda_sessizlik.sql, 0098_ara_ekranda_biten_ders.sql, 0099_deneme_kaldigi_yeri_belirlemez.sql
 
 -- ===========================================================================
 -- 0001_saglik.sql
@@ -13290,3 +13290,85 @@ select pg_temp.yama(
         greatest((select max(a.zaman) from public.attendance a where a.session_id = s.id), s.basladi))))::integer
       from public.sessions s where s.id = p_session) end,
     ''katilan'', (select count(*)');
+
+-- ===========================================================================
+-- 0098_ara_ekranda_biten_ders.sql
+-- ===========================================================================
+
+-- 0098: Ara ekran açıkken biten ders kaldığı adıma döner
+--
+-- Hızlı durak, çıkış sorusu ve "Geçen ders" oturumu tek adımlık gizli bir akışa geçirir; dönülecek yer sahne notundadır
+-- (sahne_notu.donus). Dersi perde bitirirse dönüşü perde yapar. Sahne kapalıyken kumandadan ya da kendiliğinden biten ders ise
+-- gizli akışta kalıyor, sonraki ders kaldığı adımı bulamıyordu. Oturum biterken dönüş burada yapılır.
+-- Oyun akışlarına dokunulmaz (yarım oyun ders yeniden açılınca sürer). Dönüş yapılamazsa ders yine biter. Yeni tablo yoktur.
+
+create function ozel.ara_adimi_geri_al() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_lesson uuid;
+  v_adim   uuid;
+begin
+  if not exists (
+    select 1 from public.lessons l
+    where l.id = new.lesson_id and (l.ad like '⚡ Durak %' or l.ad like '⚡ Çıkış %' or l.ad like '⚡ Geçen ders %')
+  ) then
+    return null;
+  end if;
+
+  select k.lesson_id, k.id into v_lesson, v_adim
+  from public.lesson_steps k
+  join public.lessons l on l.id = k.lesson_id
+  join public.courses c on c.id = new.course_id and c.subject_id = l.subject_id
+  where k.id::text = new.sahne_notu -> 'donus' ->> 'aktif_adim'
+    and k.lesson_id::text = new.sahne_notu -> 'donus' ->> 'lesson_id';
+  if v_adim is null then
+    return null;
+  end if;
+
+  update public.sessions
+  set lesson_id = v_lesson, aktif_adim = v_adim, sure_ezme = (new.sahne_notu -> 'donus' ->> 'sure_ezme')::integer
+  where id = new.id;
+  -- Adım değişince soru kendiliğinden açılır; biten derste açık soru kalmaz
+  update public.sessions set soru_durum = 'sonuc' where id = new.id and soru_durum = 'acik';
+  return null;
+exception when others then
+  raise warning 'ara_adimi_geri_al: %', sqlerrm;
+  return null;
+end;
+$$;
+
+revoke all on function ozel.ara_adimi_geri_al() from public;
+
+-- Adı en sonda: durum yayını, dönüşten sonraki hâli en son gönderir
+create trigger zz_ara_adimi_geri_al after update of bitti on public.sessions
+  for each row when (old.bitti is null and new.bitti is not null)
+  execute function ozel.ara_adimi_geri_al();
+
+-- ===========================================================================
+-- 0099_deneme_kaldigi_yeri_belirlemez.sql
+-- ===========================================================================
+
+-- 0099: Kimsenin katılmadığı bitmiş oturum kumandada kaldığı yeri belirlemez
+--
+-- Kumandadaki "derse geç" şubenin bu akışta en son kaldığı adıma gider (kumanda_durumu, hedef_adim). Hocanın kendi denemesi de
+-- sayıldığı için sıradaki ders denemenin bıraktığı adımdan açılıyordu. Bitmiş ve kimsenin katılmadığı oturum artık atlanır
+-- (dersOnerisi.ts bosDeneme ile aynı kural); açık oturum deneme sayılmaz. Oturum kayıtlarına dokunulmaz.
+
+create or replace function pg_temp.yama(p_fn text, p_eski text, p_yeni text) returns void language plpgsql as $$
+declare
+  v_tanim text := replace(pg_get_functiondef(p_fn::regprocedure), chr(13), '');
+begin
+  if (length(v_tanim) - length(replace(v_tanim, p_eski, ''))) / length(p_eski) <> 1 then
+    raise exception 'yama yeri tek degil: %', p_fn;
+  end if;
+  execute replace(v_tanim, p_eski, p_yeni);
+end;
+$$;
+
+select pg_temp.yama(
+  'public.kumanda_durumu(uuid,text)',
+  'p.id <> p_session',
+  'p.id <> p_session
+          and (p.bitti is null or exists (select 1 from public.attendance y where y.session_id = p.id)
+            or exists (select 1 from public.session_players o where o.session_id = p.id))');

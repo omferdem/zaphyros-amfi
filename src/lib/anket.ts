@@ -1,5 +1,7 @@
 // Görselli anket (seçim ve sıralama): ayar.secenekler, sonuç hesapları ve CSV. Saf fonksiyonlar, birim testli.
 
+import { CIKIS_SORUSU, cikisOku } from './cikisSorusu'
+
 /** Anket ve sıralamada seçenek sınırı (veritabanı 0090 ile aynı). */
 export const EN_AZ_SECENEK = 2
 export const EN_COK_SECENEK = 10
@@ -84,9 +86,17 @@ export interface OzetAdimi {
 }
 
 /** Oturum özeti için bir etkinlik adımının sonucu: satırlar (etiket ve değer) ve indirilebilir CSV. */
-export function etkinlikOzeti(adim: OzetAdimi, katkilar: KatkiSatiri[]): { baslik: string; kisi: number; satirlar: { etiket: string; deger: number }[]; csv: string } {
+export function etkinlikOzeti(adim: OzetAdimi, hamKatkilar: KatkiSatiri[]): { baslik: string; kisi: number; satirlar: { etiket: string; deger: number }[]; csv: string } {
   const a = adim.ayar
   const baslik = a.soru ?? ''
+  // Çıkış sorusunun iki alanı tek katkıdadır
+  const katkilar =
+    baslik === CIKIS_SORUSU
+      ? hamKatkilar.map((k) => {
+          const c = cikisOku(k.metin)
+          return { ...k, metin: [c.kalan, c.anlamadim && `Anlamadığı: ${c.anlamadim}`].filter(Boolean).join(' · ') }
+        })
+      : hamKatkilar
   const kisi = katkilar.length
   if (adim.tur === 'oylama' && (a.mod === 'gorsel_secim' || a.mod === 'gorsel_siralama') && a.secenekler) {
     const n = a.secenekler.length

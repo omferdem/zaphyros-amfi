@@ -256,7 +256,7 @@ async function main() {
     await K.getByRole('tab', { name: /Ayarlar/ }).click()
     const t3 = Date.now()
     await K.getByRole('button', { name: /Dersi bitir/ }).click()
-    await K.locator('[data-denetim="pencere"] button[type="submit"]').click()
+    await K.locator('[data-denetim="pencere"]').getByRole('button', { name: 'Bitir', exact: true }).click()
     const kapandi = await T.getByText('Ders bitti').first().waitFor({ timeout: 12000 }).then(() => true, () => false)
     if (kapandi) gecikmeler.push({ olay: 'dersi bitir → telefon', ms: Date.now() - t3 })
     else bulgu('kritik', 'bitiş', 'telefon "Ders bitti" ekranına geçmedi')

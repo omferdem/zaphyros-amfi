@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useSayac } from '../lib/duraklatma'
 import { supabase } from '../lib/supabase'
 import { fikirAnahtari, oyAnahtari } from '../lib/cevapKaydi'
+import { cikisSorusuMu } from '../lib/cikisSorusu'
+import CikisFormu from './CikisFormu'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu } from '../lib/tipler'
 import { youtubeGomme } from '../lib/video'
@@ -206,7 +208,9 @@ export function EtkinlikCevabi({ oturum, adim, telefonModu }: { oturum: string; 
       </div>
     )
   }
-  return adim.tur === 'fikir' ? (
+  return cikisSorusuMu(adim) ? (
+    <CikisFormu oturum={oturum} adim={adim} />
+  ) : adim.tur === 'fikir' ? (
     <FikirFormu oturum={oturum} adim={adim} acik={acik} />
   ) : (
     <OyFormu oturum={oturum} adim={adim} acik={acik} />

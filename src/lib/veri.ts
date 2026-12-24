@@ -205,6 +205,16 @@ const DERSI_BITIR_SORUSU =
   'Ders bitirilsin mi? Yoklama kapanır ve öğrencilerin telefonunda "Ders bitti" görünür. İstersen sonra yeniden açabilirsin.'
 const ETKINLIGI_BITIR_SORUSU = 'Etkinlik bitirilsin mi? Öğrencilerin telefonunda "Etkinlik bitti" görünür. İstersen sonra yeniden açabilirsin.'
 
+/** Dersi bitirmeden önceki tek ekran */
+export const CIKIS_PENCERESI = {
+  baslik: 'Son 2 dakika: çıkış sorusu sorulsun mu?',
+  metin: 'Sor: telefonlarda "Bugün aklında kalan tek şey" ve "Anlamadığın yer" açılır. Bitir: ders hemen kapanır, telefonlarda "Ders bitti" görünür.',
+  dugmeler: [
+    { deger: 'sor', etiket: 'Sor' },
+    { deger: 'bitir', etiket: 'Bitir', tehlike: true },
+  ],
+}
+
 /** Bitirme onayının metni moda göredir: etkinlikte ders ve yoklama sözü geçmez. */
 export const bitirOnayi = (etkinlik: boolean) =>
   etkinlik ? { baslik: ETKINLIGI_BITIR_SORUSU, onayEtiketi: 'Etkinliği bitir', tehlike: true } : { baslik: DERSI_BITIR_SORUSU, onayEtiketi: 'Dersi bitir', tehlike: true }

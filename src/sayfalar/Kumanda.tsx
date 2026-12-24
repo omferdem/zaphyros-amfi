@@ -3,7 +3,7 @@ import KumandaSes from '../bilesenler/KumandaSes'
 import KumandaNotu from '../bilesenler/KumandaNotu'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { bitirOnayi } from '../lib/veri'
+import { CIKIS_PENCERESI, bitirOnayi } from '../lib/veri'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { supabase } from '../lib/supabase'
 import type { AdimTuru, DersDurumu, PuanSatiri } from '../lib/tipler'
@@ -18,6 +18,7 @@ import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
 import MerdivenPaneli from '../bilesenler/MerdivenPaneli'
 import KumandaDurak from '../bilesenler/KumandaDurak'
 import CevapDurumu from '../bilesenler/CevapDurumu'
+import { CIKIS_ISTEGI, cikisSorusuMu, gecenDersMi } from '../lib/cikisSorusu'
 import { useTelefonSayisi } from '../lib/varlik'
 import KumandaBaslat from '../bilesenler/KumandaBaslat'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
@@ -29,7 +30,7 @@ import { MOD_METINLERI, useYoklamaOzeti } from '../lib/oturumBaglami'
 import YedekYoklama from '../bilesenler/YedekYoklama'
 import { EnerjiOzeti } from '../bilesenler/EnerjiPaneli'
 import AtisDugmeleri from '../bilesenler/AtisDugmeleri'
-import { onayla } from '../lib/pencere'
+import { onayla, bildir, secenekSor } from '../lib/pencere'
 import { tazeleGonder, useTazeleKanali } from '../lib/tazele'
 import { DURUM_OLAYI } from '../lib/oturumYazimi'
 import { useNabiz } from '../lib/nabiz'
@@ -158,6 +159,8 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
     return () => clearTimeout(t)
   }, [gonderildi])
   const [listeAcik, setListeAcik] = useState(false)
+  const [perdeMesaji, setPerdeMesaji] = useState<string | null>(null)
+  const cikisSoruldu = useRef(false)
   const gorsel = useSlaytGorseli(durum?.adim?.tur === 'slayt' ? durum.adim.gorsel : null)
   const [ozet, kodAyarla] = useYoklamaOzeti(oturum, anahtar ?? null, !!oturum && !!anahtar)
   const etkinlik = ozet?.tur === 'etkinlik'
@@ -283,6 +286,11 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
           <Link to="/panel" className="parlak-buton rounded-full px-5 py-3">
             🏠 Ana sayfa
           </Link>
+          {!etkinlik && (
+            <Link to={`/panel/oturum/${oturum}`} className="ikincil-buton !py-3">
+              Ders sonu kartı
+            </Link>
+          )}
           <button className="ikincil-buton !py-3" disabled={mesgul} onClick={() => komut('ders_ac')}>
             {etkinlik ? 'Etkinliği yeniden aç' : 'Dersi yeniden aç'}
           </button>
@@ -296,6 +304,16 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
   // Yoklama ekranından derse geçişte hedef: bu cihazda saklanan "kaldığın adım"; başka cihazda sunucunun bildirdiği, yoksa ilk adım
   const hedef = [oku(hedefAdimAnahtari(oturum)), durum.hedef_adim].map((id) => adimlar.find((a) => a.id === id)).find(Boolean) ?? adimlar[0]
   const sonraki = sira < 0 ? hedef : adimlar[sira + 1]
+  const cikista = cikisSorusuMu(durum.adim)
+  const gecende = gecenDersMi(durum.adim)
+  /** Gizli ara ekranları perdedeki sahne açar ve kapatır */
+  const perdeyeIste = async (istek: Record<string, unknown>) => {
+    const { data, error } = await supabase.rpc('kumanda_istek', { p_session: oturum, p_anahtar: anahtar, p_istek: istek })
+    if (error || (data as { hata?: string } | null)?.hata) return void bildir('Gönderilemedi. Bağlantını kontrol edip tekrar dene.')
+    tazeleGonder(oturum, 'perde')
+    setPerdeMesaji('Gönderildi. Bilgisayardaki sahne ekranı açık olmalı.')
+    setTimeout(() => setPerdeMesaji(null), 6000)
+  }
   const derseGec = async (yoklamayiBitir: boolean) => {
     if (!hedef) return
     if (yoklamayiBitir) await komut('yoklama_kapat')
@@ -490,12 +508,19 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
                   {durum.adim.soru_durum === 'acik' ? 'açık' : 'kapalı'}
                 </p>
                 <CevapDurumu key={durum.adim.id} oturum={oturum} adim={durum.adim} telefon={telefon} />
-                {durum.adim.tur === 'fikir' ? (
+                {cikista ? (
+                  <>
+                    <p className="text-sm text-slate-300">Cevaplar perdeye gelmez, ders bitince ders sonu kartında görünür.</p>
+                    <button className="ikincil-buton w-full" disabled={mesgul} onClick={() => void perdeyeIste({ tur: 'derse_don' })}>
+                      ↩ Derse dön
+                    </button>
+                  </>
+                ) : durum.adim.tur === 'fikir' ? (
                   <KelimeBulutu fikirler={durum.adim.fikirler ?? []} gizle={fikriGizle} mod={durum.adim.mod} />
                 ) : (
                   <OylamaSonucu adim={durum.adim} />
                 )}
-                <button
+                {!cikista && <button
                   className="parlak-buton rounded-xl px-4 py-2 text-sm font-bold w-full"
                   disabled={mesgul}
                   onClick={() => komut(durum.adim?.soru_durum === 'acik' ? 'sonuc_goster' : 'yeniden_ac')}
@@ -505,11 +530,11 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
                       ? 'Toplamayı bitir'
                       : 'Sonucu göster'
                     : 'Yeniden aç'}
-                </button>
+                </button>}
               </div>
             ) : durum.adim.tur === 'video' ? (
               <div className="space-y-2">
-                <p className="font-bold">{durum.adim.soru || 'Video'}</p>
+                <p className="font-bold whitespace-pre-line">{durum.adim.soru || 'Video'}</p>
                 {durum.adim.video && <VideoOynatici adres={durum.adim.video} baslik={durum.adim.soru} />}
               </div>
             ) : (
@@ -545,8 +570,8 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
             ◀ Önceki
           </button>
           <button
-            disabled={!sonraki || mesgul}
-            onClick={() => komut('git', sonraki?.id)}
+            disabled={(!sonraki && !gecende) || mesgul}
+            onClick={() => (gecende ? void perdeyeIste({ tur: 'derse_don' }) : komut('git', sonraki?.id))}
             className="parlak-buton rounded-xl py-6 text-lg font-bold disabled:opacity-40"
           >
             Sonraki ▶
@@ -620,11 +645,21 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
           className="tehlike-buton"
           disabled={mesgul}
           onClick={async () => {
-            if (await onayla(bitirOnayi(etkinlik))) komut('ders_bitir')
+            if (etkinlik || cikista || cikisSoruldu.current) {
+              if (await onayla(bitirOnayi(etkinlik))) komut('ders_bitir')
+              return
+            }
+            const s = await secenekSor(CIKIS_PENCERESI)
+            if (s === 'bitir') komut('ders_bitir')
+            else if (s === 'sor') {
+              cikisSoruldu.current = true
+              await perdeyeIste({ tur: 'kahoot', paket: CIKIS_ISTEGI, mod: '' })
+            }
           }}
         >
           ⏹ {etkinlik ? 'Etkinliği bitir' : 'Dersi bitir'}
         </button>
+        {perdeMesaji && <p className="text-xs text-slate-400 -mt-4">{perdeMesaji}</p>}
       </section>
 
       {durum.kod && (

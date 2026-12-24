@@ -914,8 +914,9 @@ const SENARYOLAR = {
     denetle('yarım oyunda "Dersi bitir" podyumu açar', await gorunur(perde.locator('[data-final-liste="soru"]'), 20000))
     denetle('podyum açıkken ders henüz bitmemiştir', !(await oturumOku(s.id)).bitti)
     await perde.getByRole('button', { name: 'Tamam' }).click()
+    await perde.getByRole('alertdialog').getByRole('button', { name: 'Bitir', exact: true }).click()
     await bekle(3000)
-    denetle('podyum kapanınca ders biter', !!(await oturumOku(s.id)).bitti)
+    denetle('podyum kapanınca çıkış sorusu penceresi gelir, Bitir dersi bitirir', !!(await oturumOku(s.id)).bitti)
   },
 
   // 28: öğrenci düşmesi: telefon bağlantısı koparken hoca sonraki soruya geçer; bağlantı gelince telefon güncel soruya yetişir
@@ -2180,7 +2181,7 @@ const SENARYOLAR = {
     await bekle(1000)
     denetle('vazgeçince ders açık kalır', (await oturumOku(s.id)).bitti === null)
     await bitir.click()
-    await pencere.getByRole('button', { name: 'Dersi bitir' }).click()
+    await pencere.getByRole('button', { name: 'Bitir', exact: true }).click()
     const yeniden = perde.getByRole('button', { name: 'Dersi yeniden aç' })
     denetle('onaylayınca ders biter ve "Dersi yeniden aç" görünür', (await gorunur(yeniden)) && (await oturumOku(s.id)).bitti !== null)
     await yeniden.click()
@@ -2333,7 +2334,7 @@ const SENARYOLAR = {
     denetle('oyun bitirilip derse dönülür', (await oturumOku(s.id)).lesson_id === s.akis.id)
     const kod = await kodAl(s.id)
     await perde.locator('button[title="Dersi bitir"]').click()
-    await perde.locator('[data-denetim="pencere"]').getByRole('button', { name: 'Dersi bitir' }).click()
+    await perde.locator('[data-denetim="pencere"]').getByRole('button', { name: 'Bitir', exact: true }).click()
     await bekle(2000)
     let o = await oturumOku(s.id)
     denetle('ders bitince yoklama da kapanır', o.bitti !== null && o.yoklama_acik === false)
@@ -2788,6 +2789,151 @@ const SENARYOLAR = {
     denetle('hoca karakteri yatay telefonda gizli', !(await p.locator('[data-hoca]').isVisible()))
   },
 
+  // 54: ders sonu ve ders başı köprüsü: çıkış sorusu, ders sonu kartı, sonraki derste "Geçen ders"
+  async 54() {
+    const s = await sahneKur('54')
+    const icerik = s.ders.subject_id
+    const oy = tamam(await hoca.from('lesson_steps').insert({ lesson_id: s.akis.id, sira: 30, tur: 'oylama', ayar: { soru: 'Akıl tek başına yeter mi?', etiketler: ['Yeter', 'Yetmez'] } }).select('id').single()).id
+    const kod = await kodAl(s.id)
+    const [t1, t2] = await Promise.all(['901', '902'].map((no) => telefonKatil(kod, no)))
+    await yaz(s.id, { aktif_adim: oy })
+    const { cihazlar } = await sanalOyuncular(s.id, 6)
+    await Promise.all(cihazlar.map((c, i) => anon.rpc('katki_gonder', { p_session: s.id, p_cihaz: c, p_metin: '', p_taraf: i % 2 })))
+    await yaz(s.id, { aktif_adim: s.adimlar[1].id })
+    const akislarOnce = tamam(await hoca.from('lesson_steps').select('id').eq('lesson_id', s.akis.id).order('sira')).map((a) => a.id)
+
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    const bitir = perde.locator('button[title="Dersi bitir"]')
+    const pencere = perde.locator('[data-denetim="pencere"]')
+    await bitir.click({ timeout: 20000 })
+    denetle('bitirmeden önce tek ekran: Sor ve Bitir', (await gorunur(pencere.getByText('Son 2 dakika: çıkış sorusu sorulsun mu?'))) && (await pencere.getByRole('button', { name: 'Sor', exact: true }).isVisible()) && (await pencere.getByRole('button', { name: 'Bitir', exact: true }).isVisible()))
+    await bekle(500)
+    await perde.screenshot({ path: join(CIKTI, '54-pencere.png') })
+    await perde.keyboard.press('Escape')
+    await bekle(800)
+    denetle('Esc hiçbir şey yapmaz, ders sürer', (await oturumOku(s.id)).bitti === null && (await oturumOku(s.id)).aktif_adim === s.adimlar[1].id)
+    await bitir.click()
+    await pencere.getByRole('button', { name: 'Sor', exact: true }).click()
+    denetle('perdede çıkış sorusu açılır', await gorunur(perde.locator('[data-denetim="cikis-sahnesi"]'), 15000))
+    const form = (t) => t.locator('[data-denetim="cikis-formu"]')
+    denetle('telefonda iki kısa alan açılır', (await gorunur(form(t1), 15000)) && (await form(t1).locator('input').count()) === 2)
+    await form(t1).getByLabel('Bugün aklında kalan tek şey').fill('Kozmolojik kanıt')
+    await form(t1).getByLabel('Anlamadığın yer').fill('Teodise Ahmet')
+    await t1.screenshot({ path: join(CIKTI, '54-telefon-form.png') })
+    await form(t1).getByRole('button', { name: 'Gönder' }).click()
+    denetle('cevap gidince teşekkür yazar', await gorunur(form(t1).getByText('Cevabın gitti')))
+    await form(t2).getByLabel('Anlamadığın yer').fill('İbn Sina')
+    await form(t2).getByRole('button', { name: 'Gönder' }).click()
+    await Promise.all(cihazlar.slice(0, 4).map((c, i) => anon.rpc('katki_gonder', { p_session: s.id, p_cihaz: c, p_metin: ['x ‖ ibn sina', 'x ‖ yok', 'x ‖ Teodise ahmet!', 'x ‖ İbn sina.'][i], p_taraf: null })))
+    denetle('perdede yalnız sayı artar', await gorunur(perde.locator('[data-denetim="cikis-sahnesi"] b').getByText('6', { exact: true }), 15000))
+    denetle('cevap metni perdeye ve telefonlara gitmez', !/Teodise|Sina/i.test(await perde.locator('body').innerText()) && !/Teodise|Sina/i.test(JSON.stringify((await anon.rpc('ders_durumu', { p_session: s.id })).data)))
+    await perde.screenshot({ path: join(CIKTI, '54-perde-cikis.png') })
+
+    // Kumanda aynı anda: cevaplar yazmaz, dersi bitirebilir
+    const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
+    const k = await sayfaAc(390, 844)
+    await k.goto(`${BASE}#/kumanda?s=${s.id}&k=${anahtar}`)
+    denetle('kumandada çıkış sorusu ve cevaplayan sayısı', (await gorunur(k.getByText('Cevaplar perdeye gelmez'), 20000)) && !/Teodise|Sina/i.test(await k.locator('body').innerText()))
+    await k.screenshot({ path: join(CIKTI, '54-kumanda-cikis.png'), fullPage: true })
+    await k.getByRole('tab', { name: /Ayarlar/ }).click()
+    await k.getByRole('button', { name: /Dersi bitir/ }).click()
+    await k.locator('[data-denetim="pencere"]').getByRole('button', { name: 'Dersi bitir' }).click()
+    let o
+    for (let i = 0; i < 30; i++) {
+      o = await oturumOku(s.id)
+      if (o.bitti && o.lesson_id === s.akis.id && o.soru_durum !== 'acik') break
+      await bekle(500)
+    }
+    denetle('ders biter ve oturum kalınan adıma geri alınır', !!o.bitti && o.lesson_id === s.akis.id && o.aktif_adim === s.adimlar[1].id && o.soru_durum !== 'acik', JSON.stringify(o))
+    denetle('hocanın akışı değişmez', JSON.stringify(tamam(await hoca.from('lesson_steps').select('id').eq('lesson_id', s.akis.id).order('sira')).map((a) => a.id)) === JSON.stringify(akislarOnce))
+    denetle('perdede ders sonu kartına bağlantı var, cevap metni yok', (await gorunur(perde.getByRole('link', { name: 'Ders sonu kartı ve yoklama' }), 15000)) && !/Teodise|Sina/i.test(await perde.locator('body').innerText()))
+
+    // Sahne kapalıyken: çıkış sorusu açık, dersi yalnız kumanda bitirir
+    await perde.getByRole('button', { name: 'Dersi yeniden aç' }).click()
+    await bekle(2500)
+    await bitir.click()
+    await pencere.getByRole('button', { name: 'Sor', exact: true }).or(pencere.getByRole('button', { name: 'Dersi bitir' })).first().waitFor()
+    await perde.keyboard.press('Escape')
+    await perde.goto('about:blank')
+    const cikisAkisi = tamam(await hoca.from('lessons').select('id, lesson_steps(id)').eq('ad', `⚡ Çıkış ${s.id}`).single())
+    const not = tamam(await hoca.from('sessions').select('sahne_notu').eq('id', s.id).single()).sahne_notu
+    await yaz(s.id, { lesson_id: cikisAkisi.id, aktif_adim: cikisAkisi.lesson_steps[0].id, sahne_notu: { ...not, donus: { lesson_id: s.akis.id, aktif_adim: s.adimlar[1].id, ad: null } } })
+    await anon.rpc('kumanda_komut', { p_session: s.id, p_anahtar: anahtar, p_komut: 'ders_bitir', p_adim: null })
+    o = await oturumOku(s.id)
+    denetle('sahne kapalıyken kumandadan biten ders de kalınan adıma döner', !!o.bitti && o.lesson_id === s.akis.id && o.aktif_adim === s.adimlar[1].id && o.soru_durum === 'sonuc', JSON.stringify(o))
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+
+    // Kart
+    await perde.getByRole('link', { name: 'Ders sonu kartı ve yoklama' }).click()
+    const kart = perde.locator('[data-denetim="ders-sonu-karti"]')
+    await gorunur(kart, 20000)
+    const yazi = (await kart.innerText()).replace(/\s+/g, ' ')
+    denetle('kartta yoklama, katkı, bölünen oylama ve kalınan adım', /Yoklama \d+ \/ 4/.test(yazi) && /Fikir ya da oy veren telefon 8/.test(yazi) && /Akıl tek başına yeter mi\?/.test(yazi) && /3 oy · %50/.test(yazi) && /2 \/ 4\. adım/.test(yazi), yazi)
+    denetle('en sık anlamadım cevapları sayıyla, "yok" sayılmadan', /[İi]bn Sina 3 kişi/i.test(yazi) && /Teodise Ahmet 2 kişi/i.test(yazi) && !/yok 1 kişi/i.test(yazi))
+    const kutular = kart.locator('input[type="checkbox"]')
+    denetle('başta hiçbiri işaretli değil', (await kutular.count()) === 2 && !(await kutular.nth(0).isChecked()) && !(await kutular.nth(1).isChecked()))
+    await perde.screenshot({ path: join(CIKTI, '54-kart.png') })
+    await perde.setViewportSize({ width: 390, height: 844 })
+    denetle('kart telefonda yana taşmaz', await perde.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await kart.screenshot({ path: join(CIKTI, '54-kart-390.png') })
+    await perde.setViewportSize({ width: 1366, height: 768 })
+
+    // Sonraki ders: hiçbiri işaretli değilken yalnız oylama
+    const yeni = async () => tamam(await hoca.from('sessions').insert({ course_id: s.ders.id, lesson_id: s.akis.id, aktif_adim: null, yoklama_acik: true, baslik: 'Sonraki' }).select('id').single()).id
+    const gecen = perde.locator('[data-denetim="gecen-ders"]')
+    const ac = async (id) => {
+      await perde.goto(`${BASE}#/sahne/${id}`)
+      await perde.getByRole('button', { name: /derse geç/i }).first().waitFor({ timeout: 20000 })
+      await bekle(2500)
+      denetle('yoklama ekranında "Geçen ders" çıkmaz', (await gecen.count()) === 0)
+    }
+    const a = await yeni()
+    await ac(a)
+    await perde.keyboard.press('ArrowRight')
+    denetle('yoklama kapanınca ilk ekran "Geçen ders"', await gorunur(gecen, 15000))
+    denetle('işaretlenmeyen cevap perdeye gitmez', /Akıl tek başına/.test(await gecen.innerText()) && !/Teodise|Sina/i.test(await perde.locator('body').innerText()))
+    await perde.screenshot({ path: join(CIKTI, '54-gecen-oylama.png') })
+    await perde.keyboard.press('ArrowRight')
+    denetle('sonraki tuşuyla kalınan adıma geçilir', (await gecen.waitFor({ state: 'detached', timeout: 10000 }).then(() => true, () => false)) && (await oturumOku(a)).aktif_adim === s.adimlar[1].id && (await oturumOku(a)).lesson_id === s.akis.id)
+    await perde.reload()
+    await bekle(4000)
+    denetle('bir oturumda bir kez çıkar', (await gecen.count()) === 0)
+    denetle('ekranın gizli akışı kalmaz', tamam(await hoca.from('lessons').select('id').eq('subject_id', icerik).like('ad', '⚡ Geçen ders%')).length === 0)
+    await hoca.from('sessions').delete().eq('id', a)
+
+    // Bir cevap işaretlenince
+    await perde.goto(`${BASE}#/panel/oturum/${s.id}`)
+    await gorunur(kart, 20000)
+    await kart.getByLabel(/[İi]bn Sina/i).check()
+    await bekle(1500)
+    await perde.reload()
+    await gorunur(kart, 20000)
+    denetle('işaret saklanır', (await kart.getByLabel(/[İi]bn Sina/i).isChecked()) && !(await kart.getByLabel(/Teodise/i).isChecked()))
+    const b = await yeni()
+    await ac(b)
+    // Bu kez kumandadan geçilir
+    const k2 = await sayfaAc(390, 844)
+    await k2.goto(`${BASE}#/kumanda?s=${b}&k=${tamam(await hoca.rpc('kumanda_anahtari', { p_session: b }))}`)
+    await k2.getByRole('button', { name: /Yoklamayı bitir ve derse geç/ }).click({ timeout: 20000 })
+    denetle('kumandadan geçince de çıkar, yalnız işaretlenen cevapla', (await gorunur(gecen, 15000)) && /[İi]bn Sina/i.test(await gecen.innerText()) && !/Teodise|Ahmet/i.test(await perde.locator('body').innerText()))
+    await perde.screenshot({ path: join(CIKTI, '54-gecen-ders.png') })
+    await gorunur(k2.getByText('Anlaşılmayan yerler'), 12000)
+    await k2.screenshot({ path: join(CIKTI, '54-kumanda-gecen.png') })
+    await k2.getByRole('button', { name: /Sonraki/ }).click()
+    denetle('kumandanın Sonraki tuşu derse geçirir', (await gecen.waitFor({ state: 'detached', timeout: 12000 }).then(() => true, () => false)) && (await oturumOku(b)).aktif_adim === s.adimlar[1].id)
+    // Çıkış sorusu sorulmayan dersten sonra ekran çıkmaz
+    await sanalOyuncular(b, 2)
+    await bitir.click()
+    await pencere.getByRole('button', { name: 'Bitir', exact: true }).click()
+    await gorunur(perde.getByRole('button', { name: 'Dersi yeniden aç' }), 15000)
+    const c = await yeni()
+    await ac(c)
+    await perde.keyboard.press('ArrowRight')
+    await bekle(4000)
+    denetle('çıkış sorusu sorulmayan dersten sonra ekran çıkmaz', (await gecen.count()) === 0 && (await oturumOku(c)).lesson_id === s.akis.id && !!(await oturumOku(c)).aktif_adim)
+  },
+
   // 53: ders hızı, çıkış sorusunu kopyalama, dönem tarihi uyarısı, cevaplayan telefon sayısı, hatırlatma, sessizlik satırı, içerikle birlikte dosya silme
   async 53() {
     const s = await sahneKur('53', { bitti: new Date().toISOString() })
@@ -3145,6 +3291,8 @@ async function main() {
         for (const b of acikBaglamlar) for (const p of b.pages()) await p.screenshot({ path: join(CIKTI, `hata-${no}-${i++}.png`) }).catch(() => {})
       }
       for (const b of acikBaglamlar.splice(0)) await b.close().catch(() => {})
+      // Önceki senaryonun dersleri ve açık oturumları sonrakinin Bugün sayfasını ve kumanda eşleşmesini bozmasın
+      await temizle()
     }
   } finally {
     await tarayici?.close().catch(() => {})

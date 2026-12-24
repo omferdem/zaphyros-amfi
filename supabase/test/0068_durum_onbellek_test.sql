@@ -176,7 +176,10 @@ set role anon;
 do $$ begin assert etkinlik_kodu(current_setting('t68.esid')::uuid) = '{}'::jsonb, 'HATA: biten etkinlik kodu'; end $$;
 reset role;
 
--- Kumanda hedefi: bu şubede bu akışta son kalınan adım
+-- Kumanda hedefi: bu şubede bu akışta son kalınan adım (katılımlı ders; katılımsız deneme 0099 testindedir)
+insert into public.attendance (session_id, student_id, cihaz_id, yontem)
+select current_setting('t68.sid')::uuid, id, 'cihaz-hedef', 'qr' from public.students where course_id = current_setting('t68.ders')::uuid limit 1
+on conflict do nothing;
 update public.sessions set aktif_adim = current_setting('t68.a3')::uuid, bitti = now() where id = current_setting('t68.sid')::uuid;
 set role authenticated;
 set request.jwt.claims = '{"sub":"c6868686-6868-6868-6868-686868686801","email":"hoca68@ornek.edu.tr"}';

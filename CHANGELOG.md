@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.140.0 (24 Aralık 2026)
+Canlıya uygulanan migration'lar (24 Aralık 2026): `0098_ara_ekranda_biten_ders.sql` (`sessions` üzerine bir tetikleyici) ve `0099_deneme_kaldigi_yeri_belirlemez.sql` (v0.140.1'in kumanda tarafı). Yeni tablo yoktur.
+
+- **Çıkış sorusu.** Sahnede ya da kumandada "Dersi bitir"e basınca tek pencere çıkar: "Son 2 dakika: çıkış sorusu sorulsun mu?" "Sor" telefonlarda iki kısa alan açar ("Bugün aklında kalan tek şey", "Anlamadığın yer"), "Bitir" dersi kapatır. Hızlı duraktaki gibi gizli bir akışla çalışır, hocanın akışı değişmez. Perdede yalnız kaç kişinin yazdığı görünür. Etkinlikte ve panelden bitirmede eski onay penceresi kalır.
+- **Ders sonu kartı.** Biten dersin sayfasında yoklama sayısı, fikir ya da oy veren telefon sayısı, en çok bölünen oylama dağılımıyla, en sık yazılan üç "anlamadım" cevabı ve kalınan adım. Sayım yalnız sıklıktır, dış servise metin gitmez.
+- **Geçen ders.** Aynı şubenin sonraki dersinde yoklama ekranı kapanınca ilk ekran budur: en çok bölünen oylama ve hocanın kartta işaretlediği "anlamadım" cevapları, isimsiz. Sonraki tuşuyla geçilir, bir oturumda bir kez çıkar. Çıkış sorusu sorulmamışsa çıkmaz.
+- **Perdeye ne gider.** "Anlamadım" cevaplarından yalnız işaretlenenler. Başta hiçbiri işaretli değildir.
+- Hızlı durak, çıkış sorusu ya da "Geçen ders" açıkken biten ders kaldığı adıma geri alınır, sahne kapalıyken kumandadan bitirilse de; sonraki ders oradan sürer.
+
 ## v0.139.0 (24 Aralık 2026)
 Canlıya uygulanan migration: `0097_kumanda_sessizlik.sql` (24 Aralık 2026). `kumanda_durumu` cevabına tek alan ekler, yeni tablo ve yeni istek yoktur.
 

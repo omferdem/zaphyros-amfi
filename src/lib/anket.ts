@@ -82,13 +82,13 @@ export interface KatkiSatiri {
 }
 export interface OzetAdimi {
   tur: string
-  ayar: { soru?: string; mod?: string; etiketler?: string[]; secenekler?: AnketSecenegi[] }
+  ayar: { soru?: string; mod?: string; etiketler?: string[]; secenekler?: AnketSecenegi[]; bulmaca?: { kelime: string; ipucu: string } }
 }
 
 /** Oturum özeti için bir etkinlik adımının sonucu: satırlar (etiket ve değer) ve indirilebilir CSV. */
 export function etkinlikOzeti(adim: OzetAdimi, hamKatkilar: KatkiSatiri[]): { baslik: string; kisi: number; satirlar: { etiket: string; deger: number }[]; csv: string } {
   const a = adim.ayar
-  const baslik = a.soru ?? ''
+  const baslik = a.bulmaca ? `Kare bulmaca: ${a.bulmaca.kelime} (${a.bulmaca.ipucu})` : (a.soru ?? '')
   // Çıkış sorusunun iki alanı tek katkıdadır
   const katkilar =
     baslik === CIKIS_SORUSU

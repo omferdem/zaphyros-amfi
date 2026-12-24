@@ -4,7 +4,7 @@ import { etkinlikOzeti, type KatkiSatiri, type OzetAdimi } from '../lib/anket'
 
 type Adim = OzetAdimi & { id: string; sira: number }
 
-function csvIndir(csv: string, ad: string) {
+export function csvIndir(csv: string, ad: string) {
   const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
@@ -25,7 +25,8 @@ export default function EtkinlikSonuclari({ oturum }: { oturum: string }) {
       const idler = [...new Set(katkilar.map((k) => k.step_id))]
       if (idler.length === 0) return setListe([])
       const { data: adimlar } = await supabase.from('lesson_steps').select('id, sira, tur, ayar').in('id', idler)
-      const sonuc = ((adimlar ?? []) as Adim[]).sort((a, b) => a.sira - b.sira).map((adim) => ({ adim, katkilar: katkilar.filter((k) => k.step_id === adim.id) }))
+      // Bulmacanın kendi karnesi vardır (BulmacaKarnesi)
+      const sonuc = ((adimlar ?? []) as Adim[]).filter((a) => !a.ayar.bulmaca).sort((a, b) => a.sira - b.sira).map((adim) => ({ adim, katkilar: katkilar.filter((k) => k.step_id === adim.id) }))
       if (!iptal) setListe(sonuc)
     })().catch(() => setListe([]))
     return () => {

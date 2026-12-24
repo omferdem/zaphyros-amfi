@@ -123,6 +123,8 @@ export interface AdimAyari {
   kart?: boolean
   /** Slayt arasına konan tek soruluk durak (soru, kelime bulutu, oylama) */
   durak?: boolean
+  /** Kare bulmacanın kelimesi: yalnız hocanın ekranı okur, telefona gitmez */
+  bulmaca?: { no: number; yatay: boolean; x: number; y: number; kelime: string; ipucu: string }
   /** Hocanın bu adım için notu (yalnızca düzenleme ekranında görünür) */
   not?: string
 }

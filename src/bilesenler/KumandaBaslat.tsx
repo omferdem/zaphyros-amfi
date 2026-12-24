@@ -6,7 +6,7 @@ import { oyunKisaAdi, type OyunOnerisi } from '../lib/oyunOnerisi'
 import { OyunKapagi } from './UiGorsel'
 import { GRUPLU_OYUNLAR, grupSayilari } from '../lib/oyunAc'
 import { ZORLUKLAR, ZORLUK_OYUNLARI, type Zorluk } from '../lib/zorluk'
-import { adaGoreHafta, paketTuru } from '../lib/gecis'
+import { adaGoreHafta, bulmacaPaketiMi, paketTuru } from '../lib/gecis'
 import { tazeleGonder } from '../lib/tazele'
 
 interface Paket {
@@ -78,8 +78,8 @@ export default function KumandaBaslat({ oturum, anahtar }: { oturum: string; ana
     </button>
   )
 
-  const kahootlar = (paketler ?? []).filter((p) => paketTuru(p.ad) === 'kahoot').sort((a, b) => (adaGoreHafta(a.ad) ?? 99) - (adaGoreHafta(b.ad) ?? 99))
-  const quizler = (paketler ?? []).slice().sort((a, b) => (adaGoreHafta(a.ad) ?? 99) - (adaGoreHafta(b.ad) ?? 99))
+  const kahootlar = (paketler ?? []).filter((p) => !bulmacaPaketiMi(p.ad) && paketTuru(p.ad) === 'kahoot').sort((a, b) => (adaGoreHafta(a.ad) ?? 99) - (adaGoreHafta(b.ad) ?? 99))
+  const quizler = (paketler ?? []).filter((p) => !bulmacaPaketiMi(p.ad)).sort((a, b) => (adaGoreHafta(a.ad) ?? 99) - (adaGoreHafta(b.ad) ?? 99))
 
   return (
     <section className="cam-panel rounded-3xl p-4 space-y-3">

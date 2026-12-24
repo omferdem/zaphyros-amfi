@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.141.0 (25 Aralık 2026)
+Yeni migration: `0101_bulmaca_sonucu.sql` (bulmaca cevaplarını yalnız dersin hocasına adla verir; yeni tablo yoktur). Uygulanmadan da oyun çalışır, yalnız adlar görünmez.
+
+- **Yeni oyun: Kare bulmaca.** Sahnede Etkinlik menüsünden ya da kumandadan açılır. İpucu perdede ve telefonda çıkar, herkes kelimeyi telefonundan yazar (3 deneme; Türkçe harf ve şapka farkı sayılmaz). Bilenler arttıkça harfler belirir, telefonların yarısı bilince kelime açılır; süre biterse kelime sarı açılır. Kelime sayısı (6, 8, 10, 12), süre ve hocanın kendi kelimeleri açılış penceresinde seçilir. Bitince ders kaldığı adımdan sürer. Cevap telefona gönderilmez.
+- **Bulmacada kim ne kadar çözdü.** Perdede bilenlerin adı bilme sırasıyla yazılır, bitişte en çok kelime bilen altı kişi listelenir. Oturum sayfasındaki "Kare bulmaca" bölümünde her kelimenin doğru sayısı ve sık yanlışları, her öğrencinin bildiği kelimeler ve yazmayanlar görünür; CSV olarak iner. Telefonda öğrenci kendi sayısını görür. Beyin fırtınası ve açık uçlu cevaplar isimsiz kalır.
+- **Haftanın soruları ünitenin sonunda.** Akışın son adımında perdenin sol altında o haftanın Zapoot ve quiz paketleri ile Bulmaca düğmesi durur; tek dokunuşla açılır. Etkinlik menüsünün paket listesi "Bu hafta" ve "Diğer paketler" diye ikiye ayrılır.
+- **Paket adları üniteyle aynı.** Din Felsefesi I ve Din Felsefesi 2'deki Zapoot ve quiz paketleri "8. hafta: Konu | Zapoot" biçiminde yeniden adlandırıldı; eski numaralar ünitelerle uyuşmuyordu, hafta soruların konusuna göre belirlendi. Eski ad `ek.eski_paket` alanındadır (yalnız veri değişikliği).
+- **Hocayla yarış yenilendi.** Stadyumda iki kulvar: her puanda bir adım koşulur, bayrak bütün soruların bilindiği yerdir.
+- Kare bulmaca paketleri Zapoot, quiz ve "Hızlı durak" listelerinde görünmez.
+
 ## v0.140.4 (25 Aralık 2026)
 
 - **Ana sayfanın alt kısmı yeniden düzenlendi.** "Serbest etkinlik" altında Zapoot, Oyunlar, Quiz ve TEK Ders görselli, büyük kartlar oldu (telefonda ikişerli). "Yönetim" altında Yeni ders ekle, Soru arşivi, Hazırlık kontrolü ve Araçlar tek sırada durur; açılan içerik kartların altında tam genişlikte görünür, aynı anda yalnız biri açıktır.

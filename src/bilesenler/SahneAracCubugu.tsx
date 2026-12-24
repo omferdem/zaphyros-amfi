@@ -20,7 +20,7 @@ import YedekYoklama from './YedekYoklama'
 
 /** Aç/kapat ayarı: değeri ve değiştiren işlev */
 type Anahtar = readonly [acik: boolean, degistir: (a: boolean) => void]
-type Pencere = 'kahoot' | 'oyun' | 'quiz' | 'puan' | 'kumanda' | 'prova' | 'rehber'
+type Pencere = 'kahoot' | 'oyun' | 'quiz' | 'bulmaca' | 'puan' | 'kumanda' | 'prova' | 'rehber'
 
 export interface SahneAracCubuguOzellikleri {
   oturum: Oturum & { courses: Ders }
@@ -228,7 +228,7 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
           </button>
         </>
       ) : (
-        <AcilirPanel ozet="🎮 Etkinlik" baslik="Etkinlik: Zapoot, oyunlar ve quiz" vurgulu={!!o.yarim} sinif="left-0 w-[22rem]" kapatSinyali={o.kapatSinyali}>
+        <AcilirPanel ozet="🎮 Etkinlik" baslik="Etkinlik: Zapoot, oyunlar, bulmaca ve quiz" vurgulu={!!o.yarim} sinif="left-0 w-[22rem]" kapatSinyali={o.kapatSinyali}>
           {(acik, kapat) =>
             acik && (
               <EtkinlikMenusu

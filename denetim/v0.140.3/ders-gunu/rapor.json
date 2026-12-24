@@ -1,0 +1,89 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 56,
+      "ad": "sorusu olmayan satır bunu yazar ve başlatılamaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 56,
+      "ad": "onay, etkinlik satırının da kalkacağını söyler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 56,
+      "ad": "paket silinince etkinlik satırı da silinir",
+      "gecti": true,
+      "not": "[{\"ad\":\"İkinci satırı\",\"paket\":\"İkinci\"},{\"ad\":\"Yok satırı\",\"paket\":\"Yok\"}]"
+    },
+    {
+      "senaryo": 56,
+      "ad": "sayfadaki liste yenilenmeden güncellenir",
+      "gecti": true,
+      "not": 2
+    },
+    {
+      "senaryo": 56,
+      "ad": "arşiv kalan soru sayısını yazar",
+      "gecti": true,
+      "not": "Etkinlik: Oyunlar (8 soru)"
+    },
+    {
+      "senaryo": 56,
+      "ad": "son paketi silinen etkinlik bölümü arşiv listesinden çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 25,
+      "ad": "arşivde paket sekmeleri görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 25,
+      "ad": "seçilen içeriğin paketi listelenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 22,
+      "ad": "quiz lobisinin başlığı Quiz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 22,
+      "ad": "Quiz bölümünden Başlat quiz açar",
+      "gecti": true,
+      "not": "{\"quiz\":14,\"aktif_tur\":null}"
+    },
+    {
+      "senaryo": 19,
+      "ad": "anasayfada Ders kartı var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders satırı eklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "slayt akışı bağlantısı görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 19,
+      "ad": "ders perdesi açılır, kod ve karekod görünür",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

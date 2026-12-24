@@ -747,7 +747,60 @@ const SENARYOLAR = {
     await p.waitForURL(/sahne/, { timeout: 20000 })
     denetle('ders perdesi açılır, kod ve karekod görünür', await gorunur(p.getByText('Giriş kodu').first(), 20000))
     await p.screenshot({ path: join(CIKTI, '19-ders-perdesi.png') })
+    // Test hocasının etkinlik bölümünde satır birikmesin (oturum, satır ve akış)
+    const bolum = tamam(await hoca.from('courses').select('id, subject_id').eq('kod', '__etkinlik_ders'))[0]
+    await hoca.from('sessions').delete().eq('course_id', bolum.id).eq('baslik', 'Açık ders denemesi')
+    await hoca.from('etkinlikler').delete().eq('course_id', bolum.id).eq('ad', 'Açık ders denemesi')
+    await hoca.from('lessons').delete().eq('subject_id', bolum.subject_id).eq('ad', 'Açık ders denemesi')
     void s
+  },
+
+  // 56: soru paketi silinince arşivdeki sayı ve etkinlik satırı da gider
+  async 56() {
+    const kod = '__etkinlik_oyun'
+    const ders = tamam(await hoca.from('courses').select('id, subject_id').eq('kod', kod).limit(1))[0] ?? tamam(await hoca.from('courses').insert({ ad: 'Etkinlik: Oyunlar', kod, donem: '__etkinlik' }).select('id, subject_id').single())
+    const sifirla = async () => {
+      await hoca.from('etkinlikler').delete().eq('course_id', ders.id)
+      await hoca.from('questions').delete().eq('subject_id', ders.subject_id)
+    }
+    const satir = async () => tamam(await hoca.from('etkinlikler').select('ad, paket').eq('course_id', ders.id).order('sira'))
+    await sifirla()
+    try {
+      const paket = (ad, n) => Array.from({ length: n }, (_, i) => ({ subject_id: ders.subject_id, soru: `${ad} ${i + 1}?`, dogru: 'Evet', yanlislar: ['Bir', 'İki', 'Üç'], sure_sn: 20, ek: { paket: ad } }))
+      tamam(await hoca.from('questions').insert([...paket('Birinci', 20), ...paket('İkinci', 8)]).select('id'))
+      tamam(await hoca.from('etkinlikler').insert(['Birinci', 'İkinci', 'Yok'].map((ad, i) => ({ course_id: ders.id, ad: `${ad} satırı`, paket: ad, mod: 'ejderha', adet: 20, zorluk: 'orta', sira: i }))).select('id'))
+      const pencere = (p) => p.locator('[data-denetim="pencere"]')
+      const paketSil = async (p, ad) => {
+        const kutu = p.locator('details').filter({ has: p.locator('summary', { hasText: ad }) }).last()
+        await kutu.waitFor({ timeout: 15000 })
+        if (!(await kutu.evaluate((d) => d.open))) await kutu.locator('summary').first().click()
+        await kutu.getByRole('button', { name: 'Paketi sil' }).click({ timeout: 8000 })
+      }
+      const p = await sayfaAc(1366, 900, { girisli: true })
+      await p.goto(`${BASE}#/panel/etkinlik/oyun`)
+      denetle('sorusu olmayan satır bunu yazar ve başlatılamaz', (await gorunur(p.locator('[data-denetim="paketi-silinmis"]'), 20000)) && (await p.locator('[data-denetim="paketi-silinmis"]').count()) === 1 && (await p.locator('li', { has: p.locator('[data-denetim="paketi-silinmis"]') }).getByRole('button', { name: /Başlat/ }).isDisabled()))
+      await p.screenshot({ path: join(CIKTI, '56-etkinlik.png'), fullPage: true })
+      await paketSil(p, 'Birinci')
+      denetle('onay, etkinlik satırının da kalkacağını söyler', await gorunur(pencere(p).getByText(/1 etkinlik de listeden kalkar/), 8000))
+      await pencere(p).getByRole('button', { name: 'Paketi sil' }).click()
+      let l = await satir()
+      for (let i = 0; i < 20 && l.length > 2; i++) { await bekle(300); l = await satir() }
+      denetle('paket silinince etkinlik satırı da silinir', l.length === 2 && !l.some((x) => x.paket === 'Birinci'), JSON.stringify(l))
+      await bekle(2000)
+      denetle('sayfadaki liste yenilenmeden güncellenir', (await p.getByLabel('Etkinlik adı').count()) === 2, await p.getByLabel('Etkinlik adı').count())
+      await p.goto(`${BASE}#/panel/soru-arsivi`)
+      const sec = p.locator('[data-denetim="arsiv-icerik"]')
+      await sec.selectOption(ders.subject_id, { timeout: 20000 })
+      const secenek = sec.locator(`option[value="${ders.subject_id}"]`)
+      denetle('arşiv kalan soru sayısını yazar', /8 soru/.test(await secenek.textContent()), await secenek.textContent())
+      await paketSil(p, 'İkinci')
+      await pencere(p).getByRole('button', { name: 'Paketi sil' }).click({ timeout: 8000 })
+      await secenek.waitFor({ state: 'detached', timeout: 10000 }).catch(() => {})
+      denetle('son paketi silinen etkinlik bölümü arşiv listesinden çıkar', (await secenek.count()) === 0 && (await gorunur(p.getByText(/soru kalmadı, listeden çıkarıldı/), 3000)))
+      await p.screenshot({ path: join(CIKTI, '56-arsiv.png') })
+    } finally {
+      await sifirla()
+    }
   },
 
   // 22: yoklamasız Quiz bölümünden başlatılan etkinlik quiz olarak açılır (Zapoot değil)

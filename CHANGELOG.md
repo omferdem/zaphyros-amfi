@@ -1,5 +1,14 @@
 # Sürüm Geçmişi
 
+## v0.140.3 (24 Aralık 2026)
+
+- **Silinen soru paketi listeden de gider.** Etkinlik bölümünün soru bankasında paket silinince o paketi kullanan etkinlik satırları da kalkar; onay penceresi kaç satır olduğunu yazar. Paketin adı değişince satır yeni adı izler.
+- Soruları tek tek silinip boşalan paketin satırında "Soru yok: başka paket seç ya da satırı sil" yazar, soru sayısı görünmez ve satır başlatılamaz.
+- **Soru arşivinde güncel sayı.** İçerik listesindeki soru sayısı silme ve eklemeden sonra hemen değişir. Sorusu kalmayan etkinlik bölümü listeden çıkar, sorusu olmayan ders içeriğinde "boş" yazar.
+- Etkinlikler sayfasında "Başlat" ve "Etkinlik ekle" düğme gibi görünür, soru sayısı kutusunda sayı kesilmez.
+- `scripts/depo-temizligi.mjs` sahipsiz klasör listesini SQL sorgusundan alır (`service_role` tabloları okuyamıyor). 24 Aralık 2026'da 149 klasördeki 1523 sahipsiz dosya (60,6 MB) silindi.
+- Ders günü testi, test hocasının etkinlik bölümünde satır bırakmaz.
+
 ## v0.140.2 (24 Aralık 2026)
 Canlıya uygulanan migration: `0100_oyunda_biten_ders.sql` (24 Aralık 2026). Yalnız `kumanda_durumu` içindeki hedef adımı değiştirir, yeni tablo yoktur.
 

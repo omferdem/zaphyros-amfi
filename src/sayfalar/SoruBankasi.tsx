@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Soru } from '../lib/tipler'
 import { adimlarEkle, akisOlustur, digerIcerikPaketleri, paketiKopyala, paketiSil, soruKullanimi, paketiYenidenAdlandir, soruPaketiniDegistir, sorulariEkle, sorulariGetir } from '../lib/akis'
+import { etkinlikGuncelle, etkinlikSatirlariniSil, paketEtkinlikleri } from '../lib/etkinlik'
 import { otomatikSure, paketleriGrupla, type PaketGrubu } from '../lib/paket'
 import { paketTuru } from '../lib/gecis'
 import SoruFormu, { type SoruDegisikligi } from '../bilesenler/SoruFormu'
@@ -24,7 +25,7 @@ function toplamSure(sorular: Soru[]): string {
 }
 
 /** Ders içeriğinin soru bankası: soru paketleri (hafta ya da konu başına), ZOMR içe aktarma, yarışma akışı. */
-export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; /** Paket yüklenince çağrılır (etkinlik alanı paketten etkinlik satırı açar) */ yuklendi?: (paketAdi: string, sayi: number) => void | Promise<void> }) {
+export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti }: { icerikId: string; /** Sorular her okunduğunda toplamı bildirir */ sayiDegisti?: (sayi: number) => void; /** Paket yüklenince çağrılır (etkinlik alanı paketten etkinlik satırı açar) */ yuklendi?: (paketAdi: string, sayi: number) => void | Promise<void> }) {
   const navigate = useNavigate()
   const [sorular, setSorular] = useState<Soru[] | null>(null)
   const [metin, setMetin] = useState('')
@@ -46,11 +47,13 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
 
   const yukle = useCallback(async () => {
     try {
-      setSorular(await sorulariGetir(icerikId))
+      const l = await sorulariGetir(icerikId)
+      setSorular(l)
+      sayiDegisti?.(l.length)
     } catch {
       setHata('Sorular yüklenemedi.')
     }
-  }, [icerikId])
+  }, [icerikId, sayiDegisti])
 
   useEffect(() => {
     yukle()
@@ -164,7 +167,10 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
     if (yeni === null || yeni.trim() === g.ad) return
     setMesgul(true)
     try {
+      const etkinlikler = await paketEtkinlikleri(icerikId, g.ad)
       await paketiYenidenAdlandir(g.sorular, yeni)
+      // Etkinlik satırı paketi adıyla tutar: ad değişince satır da izler
+      for (const id of etkinlikler) await etkinlikGuncelle(id, { paket: yeni.trim().slice(0, 80) })
     } catch {
       setHata('Paket yeniden adlandırılamadı.')
     }
@@ -268,9 +274,11 @@ export default function SoruBankasi({ icerikId, yuklendi }: { icerikId: string; 
   }
 
   async function paketiKaldir(g: PaketGrubu) {
-    if (!(await onayla({ baslik: `"${g.ad || 'Paketsiz'}" paketi silinsin mi?`, metin: `İçindeki ${g.sorular.length} soru bankadan ve onları kullanan akışlardan silinir.`, onayEtiketi: 'Paketi sil', tehlike: true }))) return
+    const etkinlikler = await paketEtkinlikleri(icerikId, g.ad).catch(() => [] as string[])
+    if (!(await onayla({ baslik: `"${g.ad || 'Paketsiz'}" paketi silinsin mi?`, metin: `İçindeki ${g.sorular.length} soru bankadan ve onları kullanan akışlardan silinir.${etkinlikler.length ? ` Bu paketi kullanan ${etkinlikler.length} etkinlik de listeden kalkar.` : ''}`, onayEtiketi: 'Paketi sil', tehlike: true }))) return
     try {
       await paketiSil(g.sorular)
+      await etkinlikSatirlariniSil(etkinlikler)
     } catch {
       setHata('Paket silinemedi.')
     }

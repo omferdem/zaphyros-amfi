@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { HIZLAR, HIZ_OYUNLARI } from '../lib/zorluk'
@@ -69,6 +69,8 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
   const [bankaSurum, setBankaSurum] = useState(0)
   const [denemePaketi, setDenemePaketi] = useState('')
 
+  const soruSayisi = useRef<number | null>(null)
+
   const yukle = useCallback(async () => {
     try {
       const a = await etkinlikAlani(bolum)
@@ -77,6 +79,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
       setSatirlar(l)
       setArsivSayisi(arsivde ? l.length : digerleri.length)
       setTumSorular(sorular)
+      soruSayisi.current = sorular.length
       const gruplar = paketleriGrupla(sorular).filter((g) => g.ad)
       setPaketAdlari(gruplar.map((g) => g.ad))
       setPaketModlari(Object.fromEntries(gruplar.map((g) => [g.ad, String(g.sorular[0]?.ek?.mod ?? '')])))
@@ -88,6 +91,15 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
   useEffect(() => {
     yukle()
   }, [yukle])
+
+  // Soru bankasında paket silinince ya da eklenince üstteki etkinlik listesi de tazelenir
+  const bankaDegisti = useCallback(
+    (sayi: number) => {
+      if (soruSayisi.current !== null && soruSayisi.current !== sayi) void yukle()
+    },
+    [yukle],
+  )
+  const paketiSilinmis = (e: EtkinlikSatiri) => !e.akis_id && !!e.paket && !paketAdlari.includes(e.paket)
 
   const modlar = modSecenekleri(bolum)
   /** Satırın gerçekten oynanacak modu: "önerilen" ise paketin kendi modu */
@@ -313,6 +325,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                 )}
                 {!e.akis_id && <select className="giris-kutusu !w-auto !py-1.5 text-sm max-w-56" value={e.paket} onChange={(ev) => degistir(e, { paket: ev.target.value })} aria-label="Soru paketi">
                   <option value="">Paket seç…</option>
+                  {paketiSilinmis(e) && <option value={e.paket}>{e.paket} (soruları silinmiş)</option>}
                   {paketAdlari.map((p) => (
                     <option key={p} value={p}>
                       {p}
@@ -334,13 +347,14 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                     Önerilen: {paketModlari[e.paket] && paketModlari[e.paket] in OYUNLAR ? OYUNLAR[paketModlari[e.paket] as OyunAnahtari].ad : 'yok (bireysel)'}
                   </span>
                 )}
-                {!e.akis_id && <label className="flex items-center gap-1 text-xs text-slate-300">
+                {paketiSilinmis(e) && <span className="text-xs text-amber-200" data-denetim="paketi-silinmis">Soru yok: başka paket seç ya da satırı sil</span>}
+                {!e.akis_id && !paketiSilinmis(e) && <label className="flex items-center gap-1 text-xs text-slate-300">
                   Soru
                   <input
                     type="number"
                     min={1}
                     max={100}
-                    className="giris-kutusu !w-16 !py-1.5 text-sm"
+                    className="giris-kutusu !w-20 !px-3 !py-1.5 text-sm"
                     defaultValue={e.adet}
                     onBlur={(ev) => {
                       const n = Math.min(100, Math.max(1, Number(ev.target.value) || 20))
@@ -367,19 +381,19 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                     ))}
                   </select>
                 )}
-                {!e.akis_id && bolum !== 'quiz' && e.paket && zorlukOzeti(cozulenMod(e), e.zorluk, e.adet) && (
+                {!e.akis_id && bolum !== 'quiz' && e.paket && !paketiSilinmis(e) && zorlukOzeti(cozulenMod(e), e.zorluk, e.adet) && (
                   <span className="text-xs text-slate-300" data-denetim="zorluk-ozeti">
                     {zorlukOzeti(cozulenMod(e), e.zorluk, e.adet)}
                   </span>
                 )}
                 <span className="flex-1" />
-                {!e.akis_id && e.paket && !arsivde && cozulenMod(e) in OYUNLAR && (
+                {!e.akis_id && e.paket && !paketiSilinmis(e) && !arsivde && cozulenMod(e) in OYUNLAR && (
                   <span className="text-xs text-slate-400 hidden xl:inline" data-denetim="baslatma-ozeti">
                     {baslatmaOzeti(OYUNLAR[cozulenMod(e) as OyunAnahtari].ad, cozulenMod(e), e.zorluk, e.hiz, e.adet)}
                   </span>
                 )}
                 {!arsivde && (
-                  <button className="dugme-birincil !py-1.5" disabled={mesgul === e.id} onClick={() => baslat(e)}>
+                  <button className="parlak-buton rounded-full px-4 py-1.5 text-sm" disabled={mesgul === e.id || paketiSilinmis(e)} onClick={() => baslat(e)}>
                     {mesgul === e.id ? 'Açılıyor…' : '▶ Başlat'}
                   </button>
                 )}
@@ -426,7 +440,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
               </option>
             ))}
           </select>
-          <button className="dugme-ikincil" disabled={!yeniAd.trim() || !alan} onClick={ekle}>
+          <button className="ikincil-buton" disabled={!yeniAd.trim() || !alan} onClick={ekle}>
             + Etkinlik ekle
           </button>
           <button className="text-xs text-slate-400 hover:text-white px-2" onClick={yukle} title="Soru bankasına yeni paket yükledinse listeyi tazele">
@@ -436,7 +450,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
         {!arsivde && (
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <input className="giris-kutusu !w-56" placeholder={bolum === 'ders' ? 'Yeni ders adı (ör. Açık ders: Teodise)' : 'Slaytlı etkinlik adı (ders gibi işlenir)'} value={yeniAkisAd} onChange={(e) => setYeniAkisAd(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void akisliEtkinlikEkle()} />
-            <button className="dugme-ikincil" disabled={!yeniAkisAd.trim() || !alan} onClick={() => void akisliEtkinlikEkle()} title="Slayt, video ve soru adımlarından oluşan bir akış kurar; yoklama aranmaz, kod ve karekodla girilir">
+            <button className="ikincil-buton" disabled={!yeniAkisAd.trim() || !alan} onClick={() => void akisliEtkinlikEkle()} title="Slayt, video ve soru adımlarından oluşan bir akış kurar; yoklama aranmaz, kod ve karekodla girilir">
               {bolum === 'ders' ? '+ Ders ekle' : '+ Slaytlı etkinlik ekle'}
             </button>
           </div>
@@ -446,7 +460,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
       <section className="space-y-3">
         <h2 className="text-xl font-bold">{bolum === 'ders' ? 'Soru bankası' : `${b.ad} soru bankası`}</h2>
         <p className="text-sm text-slate-400">{bolum === 'ders' ? 'Derslerine soru adımı eklerken kullanacağın paketler.' : 'Bu bölümün soru paketleri. Etkinlik satırları buradaki paketlerden seçer.'}</p>
-        {alan && <SoruBankasi key={bankaSurum} icerikId={alan.icerikId} yuklendi={paketYuklendi} />}
+        {alan && <SoruBankasi key={bankaSurum} icerikId={alan.icerikId} yuklendi={paketYuklendi} sayiDegisti={bankaDegisti} />}
       </section>
     </div>
   )

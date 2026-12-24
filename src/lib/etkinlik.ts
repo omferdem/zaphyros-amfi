@@ -89,6 +89,21 @@ export async function etkinlikGuncelle(id: string, alanlar: Partial<Omit<Etkinli
   if (error) throw error
 }
 
+/** İçerik bir etkinlik bölümünün soru bankasıysa, bu paketi kullanan etkinlik satırları (arşivdekiler dahil). Ders içeriğinde boştur. */
+export async function paketEtkinlikleri(icerikId: string, paket: string): Promise<string[]> {
+  if (!paket) return []
+  const { data, error } = await supabase.from('etkinlikler').select('id, courses!inner(subject_id)').eq('courses.subject_id', icerikId).eq('paket', paket).is('akis_id', null)
+  if (error) throw error
+  return (data as { id: string }[]).map((e) => e.id)
+}
+
+/** Satırları siler; sorulara dokunmaz (paketi silinmiş satırlar için). */
+export async function etkinlikSatirlariniSil(idler: string[]): Promise<void> {
+  if (idler.length === 0) return
+  const { error } = await supabase.from('etkinlikler').delete().in('id', idler)
+  if (error) throw error
+}
+
 /**
  * Etkinliği siler. Başka etkinlik (arşivdekiler dahil) kullanmıyorsa içeriği de silinir: soru paketinin soruları ve
  * bağlı ders akışı. Başka etkinliğin kullandığı içerik korunur.

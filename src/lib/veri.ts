@@ -59,16 +59,15 @@ export function oturumCevaplari(oturumIdleri: string[]): Promise<CevapKaydi[]> {
 }
 
 /** Bankadaki soruların geçmiş cevapları (yalnız hocanın kendi oturumları, RLS). Canlı prova oturumları sayılmaz. */
-export async function soruCevaplari(soruIdleri: string[]): Promise<{ question_id: string; dogru: boolean }[]> {
-  if (soruIdleri.length === 0) return []
+export async function soruCevaplari(icerikId: string): Promise<{ question_id: string; dogru: boolean }[]> {
   const { data: prova, error } = await supabase.from('sessions').select('id, courses!inner(kod)').eq('courses.kod', '__etkinlik_prova')
   if (error) throw error
   const atla = new Set((prova ?? []).map((s) => s.id as string))
-  const hepsi = await parcaliCek<{ session_id: string; question_id: string; dogru: boolean }>(soruIdleri, (parca, bas) =>
+  const hepsi = await parcaliCek<{ session_id: string; question_id: string; dogru: boolean }>([icerikId], (parca, bas) =>
     supabase
       .from('responses')
-      .select('session_id, question_id, dogru')
-      .in('question_id', parca)
+      .select('session_id, question_id, dogru, questions!inner(subject_id)')
+      .in('questions.subject_id', parca)
       .order('session_id')
       .order('step_id')
       .order('cihaz_id')

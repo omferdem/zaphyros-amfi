@@ -366,14 +366,13 @@ export async function digerIcerikPaketleri(buIcerik: string): Promise<{ icerik: 
 }
 
 /** Soru kimliklerinin hangi akışlarda (dolayısıyla hangi derslerde) kullanıldığı: paket adı → akış adları. */
-export async function soruKullanimi(sorular: Soru[]): Promise<Map<string, string[]>> {
+export async function soruKullanimi(icerikId: string, sorular: Soru[]): Promise<Map<string, string[]>> {
   const ad = new Map<string, string>()
   const paketOf = new Map(sorular.map((s) => [s.id, (s.ek?.paket ?? '').trim()]))
-  const idler = sorular.map((s) => s.id)
   const sonuc = new Map<string, Set<string>>()
-  if (idler.length === 0) return new Map()
-  // Yüzlerce kimlik tek adrese sığmaz (sunucu 400 döner); parça parça sorulur
-  const data = await parcaliCek<unknown>(idler, (parca, bas) => supabase.from('lesson_steps').select('question_id, lessons(ad)').in('question_id', parca).order('id').range(bas, bas + 999))
+  if (sorular.length === 0) return new Map()
+  // Yüzlerce soru kimliği tek adrese sığmaz (sunucu 400 döner); kimlik yerine içerikle sorulur, tek istek yeter
+  const data = await parcaliCek<unknown>([icerikId], (parca, bas) => supabase.from('lesson_steps').select('question_id, lessons(ad), questions!inner(subject_id)').in('questions.subject_id', parca).order('id').range(bas, bas + 999))
   // Etkinlik kartları soruları ayarlarında taşır
   const { data: kartlar } = await supabase.from('lesson_steps').select('ayar, lessons(ad)').not('ayar->etkinlik', 'is', null)
   const kartSatirlari = ((kartlar ?? []) as unknown as { ayar: AdimAyari; lessons: { ad: string } | null }[]).flatMap((k) => (k.ayar.etkinlik?.sorular ?? []).map((question_id) => ({ question_id, lessons: k.lessons })))

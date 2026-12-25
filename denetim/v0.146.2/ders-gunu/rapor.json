@@ -1,0 +1,215 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 33,
+      "ad": "cevaplanan iki soruda doğru oranı görünür",
+      "gecti": true,
+      "not": "2 satır"
+    },
+    {
+      "senaryo": 33,
+      "ad": "herkesin bildiği soru %100 ve \"çok kolay\"",
+      "gecti": true,
+      "not": "Geçmişte %100 doğru (10 cevap)\nçok kolay | Geçmişte %10 doğru (10 cevap)\nçok zor"
+    },
+    {
+      "senaryo": 33,
+      "ad": "tek kişinin bildiği soru %10 ve \"çok zor\"",
+      "gecti": true,
+      "not": "Geçmişte %100 doğru (10 cevap)\nçok kolay | Geçmişte %10 doğru (10 cevap)\nçok zor"
+    },
+    {
+      "senaryo": 41,
+      "ad": "1366x768: en az iki \"Derse başla\" kaydırmadan görünür",
+      "gecti": true,
+      "not": "4"
+    },
+    {
+      "senaryo": 41,
+      "ad": "öğrencisiz ders Hazırlık başlığında ve kapalı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "390x844: en az iki \"Derse başla\" kaydırmadan görünür",
+      "gecti": true,
+      "not": "2"
+    },
+    {
+      "senaryo": 41,
+      "ad": "telefonda yatay taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "düğme biten akıştan sonrakini önerir",
+      "gecti": true,
+      "not": "▶ Derse başla: 2. hafta, Varlık meselesi"
+    },
+    {
+      "senaryo": 41,
+      "ad": "yoklama haftası takvimden gelir (9)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "işlenecek hafta ve yoklama haftası başlatmadan önce görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "\"diğer ayarlar\" yoklama alma ve projeksiyon yok seçeneklerini açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "onay penceresi çıkmadan sahne açılır, karekod görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "oturuma hem akış hem hafta yazılır",
+      "gecti": true,
+      "not": "{\"lesson_id\":\"51fb12fb-c372-49ea-96eb-c65ccd504fe8\",\"hafta_no\":9,\"aktif_adim\":null,\"yoklama_acik\":true}"
+    },
+    {
+      "senaryo": 41,
+      "ad": "derse geçince doğru akışın ilk adımı açılır",
+      "gecti": true,
+      "not": "{\"bitti\":null,\"yoklama_acik\":false,\"lesson_id\":\"51fb12fb-c372-49ea-96eb-c65ccd504fe8\",\"aktif_adim\":\"8303a491-bf65-4fbd-b289-241f912e646e\",\"soru_durum\":\"acik\",\"aktif_tur\":null}"
+    },
+    {
+      "senaryo": 41,
+      "ad": "ders sayfasında 9. hafta alınmış görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "haftasız ders uyarısı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "\"Ek ders başlat\" formu kalktı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "seçicide yalnız boş haftalar var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "haftaya bağla 8. haftaya yazar, uyarı kalkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "dolu haftada \"devam et / ilk boş haftaya yaz\" sorulur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "sorulurken hiçbir oturum değişmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 41,
+      "ad": "ilk boş haftaya yazılır, önceki açık ders kapanır",
+      "gecti": true,
+      "not": "{\"hafta_no\":1,\"bitti\":null}"
+    },
+    {
+      "senaryo": 57,
+      "ad": "1366: dört etkinlik kartı büyük, eşit ve 4 sütun",
+      "gecti": true,
+      "not": "[{\"x\":187,\"w\":239,\"h\":195},{\"x\":438,\"w\":239,\"h\":195},{\"x\":689,\"w\":239,\"h\":195},{\"x\":940,\"w\":239,\"h\":195}]"
+    },
+    {
+      "senaryo": 57,
+      "ad": "1366: yana taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "1920: dört etkinlik kartı büyük, eşit ve 4 sütun",
+      "gecti": true,
+      "not": "[{\"x\":464,\"w\":239,\"h\":195},{\"x\":715,\"w\":239,\"h\":195},{\"x\":966,\"w\":239,\"h\":195},{\"x\":1217,\"w\":239,\"h\":195}]"
+    },
+    {
+      "senaryo": 57,
+      "ad": "1920: yana taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "820: dört etkinlik kartı büyük, eşit ve 2 sütun",
+      "gecti": true,
+      "not": "[{\"x\":16,\"w\":388,\"h\":195},{\"x\":416,\"w\":388,\"h\":195},{\"x\":16,\"w\":388,\"h\":195},{\"x\":416,\"w\":388,\"h\":195}]"
+    },
+    {
+      "senaryo": 57,
+      "ad": "820: yana taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "390: dört etkinlik kartı büyük, eşit ve 2 sütun",
+      "gecti": true,
+      "not": "[{\"x\":16,\"w\":173,\"h\":211},{\"x\":201,\"w\":173,\"h\":211},{\"x\":16,\"w\":173,\"h\":211},{\"x\":201,\"w\":173,\"h\":211}]"
+    },
+    {
+      "senaryo": 57,
+      "ad": "390: yana taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "Yeni ders ekle formu açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "açılan araçlar ekranda görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "Araçlar açılınca ders formu kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "ikinci basış kapatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "son paketi silinen ders içeriği arşiv listesinden çıkar",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": []
+}

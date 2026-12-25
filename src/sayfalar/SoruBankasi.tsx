@@ -59,13 +59,13 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti }: { iceri
     yukle()
   }, [yukle])
   useEffect(() => {
-    if (sorular) soruKullanimi(sorular).then(setKullanim).catch(() => setKullanim(new Map()))
+    if (sorular) soruKullanimi(icerikId, sorular).then(setKullanim).catch(() => setKullanim(new Map()))
   }, [sorular])
 
   // Kimlikler aynıysa (süre, paket düzenlemesi) geçmiş cevaplar yeniden çekilmez
   const soruKimlikleri = (sorular ?? []).map((s) => s.id).join(',')
   useEffect(() => {
-    soruCevaplari(soruKimlikleri ? soruKimlikleri.split(',') : [])
+    (soruKimlikleri ? soruCevaplari(icerikId) : Promise.resolve([]))
       .then((c) => setZorluk(zorlukOzeti(c)))
       .catch(() => setZorluk(new Map()))
   }, [soruKimlikleri])

@@ -1,5 +1,10 @@
 # Sürüm Geçmişi
 
+## v0.146.2 (25 Aralık 2026)
+Yeni migration yoktur.
+
+- Soru arşivi "kullanıldığı akışlar" bilgisini ve soruların geçmiş cevaplarını yirmişer parça yerine birer istekte alır; çok sorulu içerik daha hızlı açılır, sunucuya yük binmez.
+
 ## v0.146.1 (25 Aralık 2026)
 Baştan sona tarama. Yeni migration yoktur.
 

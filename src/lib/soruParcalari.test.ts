@@ -13,7 +13,7 @@ vi.mock('./supabase', () => {
       not: () => z,
       in: (_: string, idler: string[]) => {
         istekler.push({ islem, adet: idler.length })
-        return zincirSonuc(idler.map((id) => ({ id, question_id: id, lessons: { ad: 'Akış 1' } })))
+        return zincirSonuc((idler[0] === 'icerik' ? ['s0'] : idler).map((id) => ({ id, question_id: id, lessons: { ad: 'Akış 1' } })))
       },
       then: (f: (s: unknown) => unknown) => f({ data: [], error: null }),
     }
@@ -31,7 +31,9 @@ const sorular = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, ek: { pake
 it('yüzlerce soru tek adrese yığılmaz, parça parça istenir ve hiçbiri atlanmaz', async () => {
   const { paketiSil, soruKullanimi, sorulariGetirIdIle } = await import('./akis')
   expect(await sorulariGetirIdIle(sorular.map((s) => s.id))).toHaveLength(450)
-  expect((await soruKullanimi(sorular)).get('Paket A')).toEqual(['Akış 1'])
+  const once = istekler.length
+  expect((await soruKullanimi('icerik', sorular)).get('Paket A')).toEqual(['Akış 1'])
+  expect(istekler.length - once).toBe(1)
   await paketiSil(sorular)
   expect(istekler.every((i) => i.adet <= 100)).toBe(true)
   expect(istekler.filter((i) => i.islem === 'sil').reduce((t, i) => t + i.adet, 0)).toBe(450)

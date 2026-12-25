@@ -1,5 +1,17 @@
 # Sürüm Geçmişi
 
+## v0.143.0 (25 Aralık 2026)
+Yeni migration yoktur.
+
+- **Öğrenciye tekrar kartları.** Derste sorulan ve cevabı açıklanan sorular öğrencinin telefonunda kart olur. Ders bitince ve kodla giriş sayfasında "Kaçırdıklarımı çalış" düğmesi çıkar: soru okunur, cevap açılır, "Biliyorum" denen kart bir daha sorulmaz. Kartlar yalnız o telefondadır, sunucuya yazılmaz, hoca görmez; yoklamasız etkinlikte tutulmaz.
+- **Haftanın kartları tek dokunuşla.** Akış düzenlemede "Haftanın kartlarını ekle", ders içeriğinde "Bütün haftalara ekle" o haftanın bulmaca, Zapoot ve quiz kartlarını akışın sonuna koyar. Aynı türden kart yinelenmez, toplu ekleme geri alınabilir.
+- **Silinen adım geri alınır.** Akıştan silinen adım ya da seçili adımlar "Geri al" ile eski yerine döner.
+- **Kartın içinden yeni soru.** Etkinlik kartı açıkken "+ Yeni soru yaz" ile soru hem karta hem pakete eklenir.
+- **Hoca telefonundan ders.** Sahnenin üst çubuğu dar ekranda simgeye iner; "⋯" ve "Bitir" artık ekran dışında kalmaz. Etkinlik kartı yatay telefonda sığar.
+- Soru bankasında bulmaca kelimelerinin kendi sekmesi var, Zapoot sekmesinde görünmez.
+- Kumandadaki "Karekodu gizle / göster" ve etkinliklerdeki "Paketleri yenile" sonucu söyler. Doğrudan bağlantıyla açılan akışta "Geri" ana sayfaya gider.
+- Veri: Din Felsefesi 2'ye 14 haftalık 160 bulmaca kelimesi; Din Felsefesi I'in 11, 13, 14. haftalarına ve Din Felsefesi 2'nin 6, 8, 11, 13. haftalarına Zapoot ve quiz soruları.
+
 ## v0.142.0 (25 Aralık 2026)
 Yeni migration yoktur.
 

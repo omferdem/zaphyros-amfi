@@ -6,6 +6,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
     baslik: '📅 Ders öncesi',
     maddeler: [
       'Ana sayfada şubenin “▶ Derse başla” düğmesi sıradaki akışı bugünün yoklama haftasına yazarak açar. Akışı, haftayı ya da yoklamayı “değiştir” ile seçersin.',
+      'Akışa Zapoot, oyun, quiz ya da kare bulmaca eklemek için “+ Adım ekle”de türü ve soru paketini seç; akışta tek kart olur. Karta dokununca soruları ve ayarları açılır. “✨ Haftanın kartlarını ekle” hazır paketlerden hepsini bir dokunuşla koyar.',
       'Akışı önceden dene: akış sayfasında “👁 Önizle” perdeyi ve öğrenci telefonunu yan yana gösterir.',
       'Bir oyunu gerçek perde ve gerçek telefonla denemek için oyun kartındaki “Dene”ye bas: önce oyunu seç ve Dene, telefonda bir kez cevap verip atış katmanını gör, perdede sonuca bakıp Sıfırla.',
       '“🧪 Hızlı prova” (önizlemede oyun adımı dışında “🎮 Oyunları izle”) sunucuya bağlanmadan, örnek öğrencilerle sahneyi baştan sona oynatır.',
@@ -19,6 +20,8 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
       'Karekod gösteremiyorsan (projeksiyon yoksa) ⋯ menüsünün Yoklama bölümündeki “Kodla yoklama (yedek)” ile süreli aç; bu kayıtlar listede “⌨ kodla” görünür.',
       'Akışı yukarıdaki listeden seç. Önceki derste yarım kalan akışın başında ↺ durur; seçince kaldığın yerden açılır.',
       'Konu bitince “🎮 Etkinlik”e bas. Üç oyun önerisi çıkar (“Kale ile başla” gibi); birine dokununca haftanın paketiyle lobi açılır; soru sayısını lobide “Kaç soru?” satırından değiştirebilirsin. “🏁 Oyunu bitir” yalnız oyunu, “⏹ Dersi bitir” dersi kapatır. Ayar yapmak için aynı panelden Zapoot, Oyunlar ya da Quiz’i seç. Bitince “↩ Derse dön” kaldığın slayta götürür.',
+      'Akıştaki etkinlik kartında → tuşu etkinliği başlatır; bitince karta dönülür, sonraki → derse devam eder. “Atla” kartı geçer.',
+      'Kare bulmacada kimin hangi kelimeyi bildiği ders bitince oturum sayfasındaki “Kare bulmaca” bölümünde görünür.',
       'Uzun anlatımın arasında D tuşuna ya da “🎮 Etkinlik › Hızlı durak”a bas: tek soru sorulur, sonuçtan sonra aynı slayta dönülür. Kumandada da var. Durakları önceden koymak için akışı düzenlerken “+ Durak ekle”yi kullan.',
       '“⏹ Dersi bitir”e basınca son 2 dakika için çıkış sorusu önerilir. “Sor” dersen telefonlarda iki kısa alan açılır, “Bitir” dersi kapatır. Ders bitince oturum sayfasında ders sonu kartı çıkar; orada işaretlediğin “anlamadım” cevapları sonraki dersin ilk ekranı “Geçen ders”te görünür. İşaretlemezsen hiçbiri perdeye gitmez.',
       '“🧰 Araçlar”da not, tahta, kalem, lazer, puan tablosu ve kumanda karekodu durur. Açık olan araç çubukta renkli görünür, dokununca kapanır.',
@@ -33,6 +36,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
       'Dersi yanlışlıkla bitirdin: oturum sayfasından “Dersi yeniden aç”.',
       'Yoklama yanlış alındı: Yoklama haftası kartındaki “İptal et” haftayı sıfırlar, yeniden başlatabilirsin.',
       'Bütün sesleri kapatmak için araç şeridindeki 🔊 düğmesine dokun (yalnız ses açıkken görünür). Sesi açmak ve düzeyi ayarlamak için ⋯ menüsünde “Ses ve oyun ayarları”nı aç.',
+      'Akışta bir adımı yanlışlıkla sildiysen alttaki “↶ Geri al” düğmesine bas; adım eski yerine gelir.',
       'Yanlış oyunu başlattıysan 5 saniye içinde çıkan “↶ Geri al” düğmesine bas.',
     ],
   },
@@ -40,6 +44,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
     baslik: '🔒 Kişisel veri',
     maddeler: [
       'Derste öğrenci numarası yalnızca yoklama ve ders içi kimlik için kullanılır; konum, fotoğraf ya da cihaz bilgisi alınmaz.',
+      'Öğrencinin tekrar kartları (derste sorulan sorular) yalnız kendi telefonunda durur; sen görmezsin, sunucuya yazılmaz.',
       'Ders dışı etkinlikte ad ve numara istenmez; takma adlar ve cevaplar etkinlik bittikten 24 saat sonra silinir.',
     ],
   },

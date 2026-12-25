@@ -1,15 +1,15 @@
 import { EN_AZ_SECENEK, EN_COK_SECENEK, otomatikSecenekler, secenekleriOku } from '../lib/anket'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Adim, AdimAyari, Akis, KartEtkinligi, Soru, Sunum } from '../lib/tipler'
 import { videoAdresi } from '../lib/video'
 import { sunumYazisiz } from '../lib/slaytYolu'
-import { adimlarEkle, adimlariGetir, akislariGetir, akisGetir, akisSirala, sorulariAkisaYerlestir, sorulariGetir, sunumYukle, sunumlariGetir } from '../lib/akis'
+import { adimlarEkle, adimlariGetir, akislariGetir, akisGetir, akisSirala, sorulariAkisaYerlestir, sorulariEkle, sorulariGetir, sunumYukle, sunumlariGetir } from '../lib/akis'
 import { adimSirasi, konumuCoz } from '../lib/paket'
 import SoruPaketiEkle from '../bilesenler/SoruPaketiEkle'
 import KartDuzenle from '../bilesenler/KartDuzenle'
-import { KART_TURLERI, kartAdi, kartAyari, kartKonusu, kartOzeti, ortakPaket } from '../lib/etkinlikKarti'
+import { KART_TURLERI, haftaninKartlari, kartAdi, kartAyari, kartKonusu, kartOzeti, ortakPaket } from '../lib/etkinlikKarti'
 import DurakEkle from '../bilesenler/DurakEkle'
 import DersSonuCizgisi from '../bilesenler/DersSonuCizgisi'
 import { cikisAdayi, dersSonlari, soruAdimiMi } from '../lib/dersHizi'
@@ -51,6 +51,8 @@ const VARSAYILAN_ANKET = 'Hangisini seçersin?'
 export default function AkisDuzenle() {
   const { akisId = '' } = useParams()
   const navigate = useNavigate()
+  // Sayfa doğrudan bağlantıyla açıldıysa geri gidilecek yer yoktur
+  const konumBilgisi = useLocation()
   const [akis, setAkis] = useState<Akis | null | undefined>(undefined)
   const [adimlar, setAdimlar] = useState<Adim[]>([])
   const [sunumlar, setSunumlar] = useState<Sunum[]>([])
@@ -251,6 +253,20 @@ export default function AkisDuzenle() {
       setBilgi(`${kartAdi(e)} kartı akışa eklendi.`)
     } catch {
       setHata('Kart eklenemedi. Bağlantını kontrol edip tekrar dene.')
+    }
+    await yukle()
+  }
+
+  /** Haftanın bulmaca, Zapoot ve quiz paketlerinden, akışta henüz olmayanlar */
+  const hazirKartlar = akis ? haftaninKartlari(akis.ad, sorular, adimlar) : []
+  async function haftaKartlariniEkle() {
+    if (!akis) return
+    setHata(null)
+    try {
+      await adimlarEkle(akis.id, 0, hazirKartlar.map((k) => ({ tur: 'video' as const, ayar: kartAyari(k) })))
+      setBilgi(`${hazirKartlar.length} kart akışın sonuna eklendi.`)
+    } catch {
+      setHata('Kartlar eklenemedi. Bağlantını kontrol edip tekrar dene.')
     }
     await yukle()
   }
@@ -518,6 +534,7 @@ export default function AkisDuzenle() {
       return
     }
     setBilgi(`${idler.length} kart silindi.`)
+    setSilinen({ adimlar: adimlar.filter((a) => secim.has(a.id)), sira: adimlar.map((a) => a.id) })
     setSecim(new Set())
     await yukle()
   }
@@ -531,9 +548,24 @@ export default function AkisDuzenle() {
     })
   }
 
+  // Silinen adımlar ve silmeden önceki sıra: yanlış dokunuş geri alınabilsin
+  const [silinen, setSilinen] = useState<{ adimlar: Adim[]; sira: string[] } | null>(null)
+  async function silineniGeriAl() {
+    if (!akis || !silinen) return
+    const { error } = await supabase.from('lesson_steps').insert(silinen.adimlar)
+    if (error) return setHata('Geri alınamadı. Bağlantını kontrol edip tekrar dene.')
+    // Silmeden sonra eklenenler sona kalır
+    const onceki = new Set(silinen.sira)
+    const duran = new Set([...adimlar, ...silinen.adimlar].map((a) => a.id))
+    await akisSirala(akis.id, [...silinen.sira.filter((id) => duran.has(id)), ...adimlar.map((a) => a.id).filter((id) => !onceki.has(id))]).catch(() => setHata('Adımlar geldi ama sırası kaydedilemedi.'))
+    setSilinen(null)
+    await yukle()
+  }
+
   async function sil(a: Adim) {
     const { error } = await supabase.from('lesson_steps').delete().eq('id', a.id)
-    if (error) setHata('Adım silinemedi.')
+    if (error) return setHata('Adım silinemedi.')
+    setSilinen({ adimlar: [a], sira: adimlar.map((x) => x.id) })
     setAdimlar((l) => l.filter((x) => x.id !== a.id))
   }
 
@@ -549,7 +581,7 @@ export default function AkisDuzenle() {
     <div className="space-y-6">
       <div>
         <button
-          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/panel'))}
+          onClick={() => (konumBilgisi.key !== 'default' ? navigate(-1) : navigate('/panel'))}
           className="text-xs text-slate-400 hover:text-white"
         >
           ← Geri
@@ -573,6 +605,14 @@ export default function AkisDuzenle() {
       </div>
 
       {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
+      {/* Ekleme alanı açıkken aynı ileti düğmenin yanında çıkar */}
+      {bilgi && !eklemeAcik && <p className="text-sm text-emerald-300 bg-emerald-500/10 rounded-xl p-3">{bilgi}</p>}
+
+      {hazirKartlar.length > 0 && (
+        <button className="ikincil-buton" data-denetim="haftanin-kartlari" onClick={() => void haftaKartlariniEkle()} title="Bu haftanın hazır paketlerinden, akışın sonuna">
+          ✨ Haftanın kartlarını ekle: {hazirKartlar.map((k) => KART_TURLERI[k.tur].ad).join(', ')}
+        </button>
+      )}
 
       <DurakEkle akis={akis} adimlar={adimlar} sunumlar={sunumHaritasi} sorular={sorular} yenile={yukle} />
 
@@ -1019,6 +1059,11 @@ export default function AkisDuzenle() {
                     sorular={sorular}
                     kaydet={(e) => ayarKaydet(a.id, kartAyari(e, a.ayar.not))}
                     soruKaydet={soruKaydet}
+                    soruEkle={async (paket, d) => {
+                      const [id] = await sorulariEkle(akis.subject_id, [{ soru: d.soru, dogru: d.dogru, yanlislar: d.yanlislar, ek: {} }], d.sure_sn, paket)
+                      setSorular(await sorulariGetir(akis.subject_id))
+                      return id
+                    }}
                     kapat={() => setDuzenlenen(null)}
                   />
                 )}
@@ -1041,6 +1086,17 @@ export default function AkisDuzenle() {
       )}
       {onizleme !== null && (
         <SlaytOnizleme adimlar={adimlar} baslangic={onizleme} belgeler={belgeler} sunumlar={sunumHaritasi} notKaydet={notKaydet} kapat={() => setOnizleme(null)} />
+      )}
+      {silinen && (
+        <div role="status" className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 menu-paneli rounded-2xl px-4 py-3 flex items-center gap-4 text-sm" data-denetim="silineni-geri-al">
+          <span>{silinen.adimlar.length === 1 ? 'Adım silindi.' : `${silinen.adimlar.length} adım silindi.`}</span>
+          <button className="parlak-buton rounded-xl px-4 py-1.5 font-bold" onClick={() => void silineniGeriAl()}>
+            ↶ Geri al
+          </button>
+          <button className="text-slate-300 hover:text-white px-1" aria-label="Kapat" onClick={() => setSilinen(null)}>
+            ✕
+          </button>
+        </div>
       )}
     </div>
   )

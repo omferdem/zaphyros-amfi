@@ -5,6 +5,7 @@ import { paketAdi } from '../lib/paket'
 import type { Adim, KartEtkinligi, Soru } from '../lib/tipler'
 import AdimDuzenle, { type SoruDegisikligi } from './AdimDuzenle'
 import KartAyarlari from './KartAyarlari'
+import SoruFormu from './SoruFormu'
 
 /** Akıştaki etkinlik kartının içi: türü ve ayarları, altında soruları. İşareti kalkan soru sorulmaz; soruya dokununca düzenlenir. */
 export default function KartDuzenle({
@@ -12,17 +13,21 @@ export default function KartDuzenle({
   sorular,
   kaydet,
   soruKaydet,
+  soruEkle,
   kapat,
 }: {
   e: KartEtkinligi
   sorular: Soru[]
   kaydet: (e: KartEtkinligi) => Promise<void>
   soruKaydet: (soruId: string, d: SoruDegisikligi) => Promise<void>
+  /** Yeni soruyu kartın paketine yazar, kimliğini döndürür */
+  soruEkle: (paket: string, d: SoruDegisikligi) => Promise<string>
   kapat: () => void
 }) {
   const [yeni, setYeni] = useState(e)
   const [secili, setSecili] = useState(() => new Set(kartSorulari(e, sorular).map((s) => s.id)))
   const [acik, setAcik] = useState<string | null>(null)
+  const [yeniAcik, setYeniAcik] = useState(false)
   const [hata, setHata] = useState<string | null>(null)
   const [mesgul, setMesgul] = useState(false)
   // Kartın soruları kendi sırasıyla, ardından aynı paketin kartta olmayan soruları
@@ -95,6 +100,23 @@ export default function KartDuzenle({
             </li>
           ))}
         </ol>
+        {yeniAcik ? (
+          <SoruFormu
+            soru={{ id: '', soru: '', dogru: '', yanlislar: [], sure_sn: 20, ek: {} } as unknown as Soru}
+            paket={e.paket}
+            paketAdlari={[e.paket]}
+            kaydet={async (d) => {
+              const id = await soruEkle(d.paket || e.paket, d)
+              setSecili((k) => new Set([...k, id]))
+              setYeniAcik(false)
+            }}
+            vazgec={() => setYeniAcik(false)}
+          />
+        ) : (
+          <button type="button" className="ikincil-buton text-sm" onClick={() => setYeniAcik(true)}>
+            + Yeni soru yaz
+          </button>
+        )}
       </div>
       {hata && <p role="alert" className="text-sm text-rose-300">{hata}</p>}
       <div className="flex gap-2">

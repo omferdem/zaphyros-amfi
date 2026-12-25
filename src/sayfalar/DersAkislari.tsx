@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Akis, Ders, Sunum } from '../lib/tipler'
-import { akisOlustur, akisiCogalt, adimIsaretiniBosalt, akislariGetir, gorselleriHazirla, sunumSil, sunumlariGetir } from '../lib/akis'
+import { adimlarEkle, adimlariGetir, sorulariGetir, akisOlustur, akisiCogalt, adimIsaretiniBosalt, akislariGetir, gorselleriHazirla, sunumSil, sunumlariGetir } from '../lib/akis'
 import { tarihSaat } from '../lib/bicim'
 import { icerigiDisaAktar, icerigiIceAktar, paketiOku } from '../lib/icerikAktar'
 import SoruBankasi from './SoruBankasi'
@@ -11,6 +11,7 @@ import SunumSayfalari from '../bilesenler/SunumSayfalari'
 import TopluAkis from '../bilesenler/TopluAkis'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { onayla } from '../lib/pencere'
+import { haftaninKartlari, kartAyari } from '../lib/etkinlikKarti'
 import { sunumYazisiz } from '../lib/slaytYolu'
 
 /** Ders sayfasındaki "Ders akışları" sekmesi: akışlar ve dersin sunum kitaplığı. */
@@ -69,6 +70,40 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
     } catch {
       setHata('Akış çoğaltılamadı.')
     }
+  }
+
+  // Her haftanın sonuna o haftanın bulmaca, Zapoot ve quiz kartı; geri almak için eklenenlerin kimlikleri tutulur
+  const [kartMesgul, setKartMesgul] = useState(false)
+  const [eklenenKartlar, setEklenenKartlar] = useState<string[]>([])
+  async function haftaKartlariniEkle() {
+    if (!akislar || kartMesgul) return
+    setHata(null)
+    setBilgi(null)
+    setKartMesgul(true)
+    try {
+      const sorular = await sorulariGetir(ders.subject_id)
+      const plan = (await Promise.all(akislar.map(async (a) => ({ akis: a, kartlar: haftaninKartlari(a.ad, sorular, await adimlariGetir(a.id)) })))).filter((p) => p.kartlar.length > 0)
+      const toplam = plan.reduce((n, p) => n + p.kartlar.length, 0)
+      if (toplam === 0) return setBilgi('Eklenecek kart yok: haftaların kartları zaten duruyor ya da haftaya ait paket bulunamadı.')
+      if (!(await onayla({ baslik: `${plan.length} haftaya ${toplam} kart eklensin mi?`, metin: 'Her haftanın sonuna o haftanın bulmaca, Zapoot ve quiz kartı konur. Aynı türden kartı olan haftaya o tür eklenmez; slaytların ve öteki adımların yeri değişmez.', onayEtiketi: 'Ekle' }))) return
+      const idler: string[] = []
+      try {
+        for (const p of plan) idler.push(...(await adimlarEkle(p.akis.id, 0, p.kartlar.map((k) => ({ tur: 'video' as const, ayar: kartAyari(k) })))))
+      } finally {
+        setEklenenKartlar(idler)
+      }
+      setBilgi(`${plan.length} haftaya ${toplam} kart eklendi. Yerlerini ve sorularını haftanın akışından değiştirebilirsin.`)
+    } catch {
+      setHata('Kartların hepsi eklenemedi. Bağlantını kontrol edip yeniden dene: eklenmiş olanlar yinelenmez.')
+    } finally {
+      setKartMesgul(false)
+    }
+  }
+  async function kartlariGeriAl() {
+    const { error } = await supabase.from('lesson_steps').delete().in('id', eklenenKartlar)
+    if (error) return setHata('Geri alınamadı. Bağlantını kontrol edip tekrar dene.')
+    setBilgi(`${eklenenKartlar.length} kart geri alındı.`)
+    setEklenenKartlar([])
   }
 
   async function akisSil(a: Akis) {
@@ -161,8 +196,7 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
       <form onSubmit={olustur} className="cam-panel rounded-2xl p-5 space-y-3">
         <h2 className="font-bold">Yeni ders akışı</h2>
         <p className="text-sm text-slate-400">
-          Akış, derste perdede sırayla göstereceğin adımlardır: yoklama, sunum slaytları ve bilgi yarışması soruları.
-          Sonraki sürümlerde video ve beyin fırtınası da araya eklenebilecek.
+          Akış, derste perdede sırayla göstereceğin adımlardır: slaytlar, Zapoot, oyun, quiz, bulmaca, beyin fırtınası, oylama ve video.
         </p>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
@@ -196,6 +230,23 @@ export default function DersAkislari({ ders }: { ders: Ders }) {
             void yukle()
           }}
         />
+      )}
+
+      {akislar && akislar.length > 0 && (
+        <section className="cam-panel rounded-2xl p-5 flex flex-wrap items-center gap-3" data-denetim="hafta-kartlari">
+          <div className="min-w-0 flex-1 basis-72">
+            <h2 className="font-bold">✨ Haftaların oyun ve quiz kartları</h2>
+            <p className="text-sm text-slate-400">Her haftanın sonuna kendi bulmaca, Zapoot ve quiz kartını tek seferde koyar.</p>
+          </div>
+          {eklenenKartlar.length > 0 && (
+            <button className="ikincil-buton" onClick={() => void kartlariGeriAl()}>
+              ↶ Geri al
+            </button>
+          )}
+          <button className="ikincil-buton" disabled={kartMesgul} onClick={() => void haftaKartlariniEkle()}>
+            {kartMesgul ? 'Hazırlanıyor…' : 'Bütün haftalara ekle'}
+          </button>
+        </section>
       )}
 
       {akislar === null ? (

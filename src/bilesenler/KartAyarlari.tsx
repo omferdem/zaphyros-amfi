@@ -83,7 +83,7 @@ export default function KartAyarlari({ deger, degistir, turler = Object.keys(KAR
         {deger.tur === 'quiz' && (
           <Alan ad="Toplam süre">
             <select className={KUTU} value={deger.sureDk ?? 15} onChange={(e) => degistir({ sureDk: Number(e.target.value) })}>
-              {QUIZ_SURELERI.map((n) => (
+              {[...new Set([...QUIZ_SURELERI, deger.sureDk ?? 15])].sort((a, b) => a - b).map((n) => (
                 <option key={n} value={n}>
                   {n} dakika
                 </option>

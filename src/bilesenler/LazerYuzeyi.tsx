@@ -30,6 +30,15 @@ export default function LazerYuzeyi({ oturum }: { oturum: string }) {
   function komut(k: string, r?: number) {
     void kanal.httpSend('komut', { k, r }).catch(() => {})
   }
+  // Karekodun açık mı kapalı mı olduğunu yalnız perde bilir: burada komutun gittiği söylenir
+  const [kodMesaji, setKodMesaji] = useState<string | null>(null)
+  function koduDegistir() {
+    void kanal
+      .httpSend('komut', { k: 'kod' })
+      .then(() => setKodMesaji('✓ Perdeye gönderildi'))
+      .catch(() => setKodMesaji('Gönderilemedi, tekrar dene'))
+    setTimeout(() => setKodMesaji(null), 2500)
+  }
   /** Açık araca yeniden basmak kapatır */
   function sec(a: 'lazer' | 'kalem') {
     const yeni = arac === a ? 'kapali' : a
@@ -96,8 +105,8 @@ export default function LazerYuzeyi({ oturum }: { oturum: string }) {
       )}
       </>
       )}
-      <button className="ikincil-buton !py-1.5 !px-2.5 text-xs" onClick={() => komut('kod')}>
-        🔳 Karekodu gizle / göster
+      <button className="ikincil-buton !py-1.5 !px-2.5 text-xs" onClick={koduDegistir}>
+        {kodMesaji ?? '🔳 Karekodu gizle / göster'}
       </button>
     </section>
   )

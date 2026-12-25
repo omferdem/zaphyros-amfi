@@ -798,9 +798,11 @@ body::after {
 /* Sahne araç çubuğu sığdırma kademeleri (src/lib/aracCubugu.ts) */
 [data-sikisik='1'] [data-etiket='1'],
 [data-sikisik='2'] :is([data-etiket='1'], [data-etiket='2']),
-[data-sikisik='3'] :is([data-etiket='1'], [data-etiket='2'], [data-etiket='3']) { display: none !important; }
-[data-sikisik='3'] > :is(button, details > summary) { padding-inline: 0.4rem !important; }
-[data-sikisik='3'] { gap: 0.25rem; }
+[data-sikisik='3'] :is([data-etiket='1'], [data-etiket='2'], [data-etiket='3']),
+[data-sikisik='4'] [data-etiket] { display: none !important; }
+[data-sikisik='4'] > details > summary,
+:is([data-sikisik='3'], [data-sikisik='4']) > :is(button, details > summary) { padding-inline: 0.4rem !important; }
+:is([data-sikisik='3'], [data-sikisik='4']) { gap: 0.25rem; }
 
 /* Soru başı 3-2-1 / FİNAL ve final öncesi gerilim: yalnız transform ve opacity */
 .soru-basi b {

@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.142.0 (25 Aralık 2026)
+Yeni migration yoktur.
+
+- **Zapoot, oyun, quiz ve bulmaca akışta tek kart.** Akış düzenlemede önce türü (Zapoot, oyun ve hangi oyun, quiz, kare bulmaca), sonra soru paketi ve yer seçilir; akışa tek kart eklenir. Karta dokununca ayarları ve soruları açılır: soru düzenlenir, işareti kaldırılan soru o kartta sorulmaz, tür sonradan değiştirilebilir.
+- **Derste:** Sırası gelince perdede etkinliğin kartı çıkar; "ileri" ya da Başlat ile açılır, bitince aynı karta dönülür, bir sonraki "ileri" derse devam eder. Kumandada "Perdede başlat" düğmesi vardır.
+- **Eski akışlar:** Tek tek eklenmiş sorular seçilip "Tek Zapoot kartında topla" ile bir karta indirilir. Soruları ayrı adımlar olarak eklemek de durur.
+- Hafta başka derse kopyalanınca kartın soruları da kopyalanır.
+- Etkinlik formundaki eski "Oyun" seçeneği kaldırıldı: 15 oyundan yalnız 4'ü eklenebiliyordu, ötekiler hata veriyordu. Yeni kartta hepsi var. Akışta duran eski oyun adımları çalışır.
+- Lobi açıkken üst çubuktaki "Derse dön" lobiyi kapatmıyordu; düzeltildi.
+
 ## v0.141.0 (25 Aralık 2026)
 Yeni migration: `0101_bulmaca_sonucu.sql` (bulmaca cevaplarını yalnız dersin hocasına adla verir; yeni tablo yoktur). Uygulanmadan da oyun çalışır, yalnız adlar görünmez.
 

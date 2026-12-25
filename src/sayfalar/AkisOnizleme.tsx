@@ -1,3 +1,4 @@
+import { kartAdi } from '../lib/etkinlikKarti'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { adimlariGetir, akisGetir, sorulariGetir, sunumlariGetir } from '../lib/akis'
@@ -36,7 +37,8 @@ function etiketAdi(a: Adim): string {
   if (a.tur === 'soru') return 'Soru'
   if (a.tur === 'fikir') return a.ayar.mod === 'acik' ? 'Açık uçlu' : a.ayar.mod === 'firtina' ? 'Beyin fırtınası' : 'Kelime bulutu'
   if (a.tur === 'oylama') return 'Oylama'
-  if (a.tur === 'video') return 'Video'
+  if (a.ayar.etkinlik) return kartAdi(a.ayar.etkinlik)
+  if (a.tur === 'video') return a.ayar.url ? 'Video' : 'Metin'
   if (a.tur === 'oyun') return 'Oyun'
   return 'Yoklama'
 }
@@ -450,6 +452,7 @@ function TelefonIcerigi({ adim, soru, metin, belge }: { adim: Adim; soru: Soru |
       </div>
     )
   }
+  if (adim.tur === 'video' && !adim.ayar.url) return <p className="m-auto text-center text-lg font-bold whitespace-pre-line">{adim.ayar.baslik}</p>
   if (adim.tur === 'video') return <p className="text-slate-300 m-auto text-center">Perdedeki videoyu izle.{adim.ayar.baslik ? ` (${adim.ayar.baslik})` : ''}</p>
   if (adim.tur === 'oyun') {
     const o = OYUNLAR[(adim.ayar.oyun ?? 'takim') as OyunAnahtari] ?? OYUNLAR.takim

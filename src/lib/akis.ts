@@ -374,7 +374,10 @@ export async function soruKullanimi(sorular: Soru[]): Promise<Map<string, string
   const sonuc = new Map<string, Set<string>>()
   if (idler.length === 0) return new Map()
   const { data } = await supabase.from('lesson_steps').select('question_id, lessons(ad)').in('question_id', idler)
-  for (const r of (data ?? []) as unknown as { question_id: string; lessons: { ad: string } | null }[]) {
+  // Etkinlik kartları soruları ayarlarında taşır
+  const { data: kartlar } = await supabase.from('lesson_steps').select('ayar, lessons(ad)').not('ayar->etkinlik', 'is', null)
+  const kartSatirlari = ((kartlar ?? []) as unknown as { ayar: AdimAyari; lessons: { ad: string } | null }[]).flatMap((k) => (k.ayar.etkinlik?.sorular ?? []).map((question_id) => ({ question_id, lessons: k.lessons })))
+  for (const r of [...((data ?? []) as unknown as { question_id: string; lessons: { ad: string } | null }[]), ...kartSatirlari]) {
     const p = paketOf.get(r.question_id) ?? ''
     if (!p || !r.lessons) continue
     ad.set(p, p)

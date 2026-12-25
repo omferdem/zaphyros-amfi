@@ -2,12 +2,14 @@ import { EN_AZ_SECENEK, EN_COK_SECENEK, otomatikSecenekler, secenekleriOku } fro
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import type { Adim, AdimAyari, Akis, Soru, Sunum } from '../lib/tipler'
+import type { Adim, AdimAyari, Akis, KartEtkinligi, Soru, Sunum } from '../lib/tipler'
 import { videoAdresi } from '../lib/video'
 import { sunumYazisiz } from '../lib/slaytYolu'
 import { adimlarEkle, adimlariGetir, akislariGetir, akisGetir, akisSirala, sorulariAkisaYerlestir, sorulariGetir, sunumYukle, sunumlariGetir } from '../lib/akis'
 import { adimSirasi, konumuCoz } from '../lib/paket'
 import SoruPaketiEkle from '../bilesenler/SoruPaketiEkle'
+import KartDuzenle from '../bilesenler/KartDuzenle'
+import { KART_TURLERI, kartAdi, kartAyari, kartKonusu, kartOzeti, ortakPaket } from '../lib/etkinlikKarti'
 import DurakEkle from '../bilesenler/DurakEkle'
 import DersSonuCizgisi from '../bilesenler/DersSonuCizgisi'
 import { cikisAdayi, dersSonlari, soruAdimiMi } from '../lib/dersHizi'
@@ -33,6 +35,7 @@ function ilkSatir(metin: string | undefined): string {
 
 /** Akış kartının türü: etiket ve vurgu rengi (zapedu2 tasarımı). */
 function kartTuru(a: Adim): { ad: string; renk: string } {
+  if (a.ayar.etkinlik) return { ad: kartAdi(a.ayar.etkinlik).split(' ').slice(1).join(' ').toLocaleUpperCase('tr'), renk: KART_TURLERI[a.ayar.etkinlik.tur].renk }
   if (a.tur === 'soru') return { ad: 'SORU', renk: '#ff4d9d' }
   if (a.tur === 'fikir') return a.ayar.mod === 'acik' ? { ad: 'AÇIK UÇLU', renk: '#ffd23f' } : a.ayar.mod === 'firtina' ? { ad: 'BEYİN FIRTINASI', renk: '#b8ff4a' } : { ad: 'KELİME BULUTU', renk: '#b8ff4a' }
   if (a.tur === 'oylama') return { ad: 'OYLAMA', renk: '#7c5cff' }
@@ -61,10 +64,9 @@ export default function AkisDuzenle() {
   const [konum, setKonum] = useState('son')
   const [bilgi, setBilgi] = useState<string | null>(null)
   const soruPaneli = useRef<HTMLDivElement>(null)
-  const [etkinlikTuru, setEtkinlikTuru] = useState<'bulut' | 'firtina' | 'acik' | 'oylama' | 'gsecim' | 'gsiralama' | 'video' | 'foto' | 'metin' | 'oyun'>('bulut')
+  const [etkinlikTuru, setEtkinlikTuru] = useState<'bulut' | 'firtina' | 'acik' | 'oylama' | 'gsecim' | 'gsiralama' | 'video' | 'foto' | 'metin'>('bulut')
   const [secenekMetni, setSecenekMetni] = useState('')
   const [secenekSayisi, setSecenekSayisi] = useState(4)
-  const [oyunSecimi, setOyunSecimi] = useState<OyunAnahtari>('takim')
   const [etkinlikSorusu, setEtkinlikSorusu] = useState('')
   // Cevap süresi (saniye); 0 = süresiz. Açık uçlu soruda varsayılan 90 sn.
   const [etkinlikSuresi, setEtkinlikSuresi] = useState(0)
@@ -234,11 +236,54 @@ export default function AkisDuzenle() {
     await yukle()
   }
 
+  /** Zapoot, oyun, quiz ya da bulmacayı seçilen yere tek kart olarak koyar. */
+  async function kartEkle(e: KartEtkinligi) {
+    if (!akis || e.sorular.length === 0) return
+    setHata(null)
+    setBilgi(null)
+    try {
+      const yeni = await adimlarEkle(akis.id, 0, [{ tur: 'video', ayar: kartAyari(e) }])
+      if (konum !== 'son') {
+        await akisSirala(akis.id, adimSirasi(adimlar.map((a) => a.id), yeni, konumuCoz(konum)))
+        // Art arda eklenenler ters sıraya düşmesin: sıradaki, bunun arkasına gelir
+        setKonum(`sonra:${yeni[0]}`)
+      }
+      setBilgi(`${kartAdi(e)} kartı akışa eklendi.`)
+    } catch {
+      setHata('Kart eklenemedi. Bağlantını kontrol edip tekrar dene.')
+    }
+    await yukle()
+  }
+
+  /** Seçili soru adımlarını ilk sorunun yerinde tek Zapoot kartında toplar; sorular bankada kalır. */
+  async function karttaTopla() {
+    const secilenler = adimlar.filter((a) => secim.has(a.id) && a.question_id)
+    if (!akis || secilenler.length < 2) return
+    if (!(await onayla({ baslik: `${secilenler.length} soru tek Zapoot kartında toplansın mı?`, metin: 'Kart ilk sorunun yerine gelir, soruların ayrı kartları kalkar. Sorular soru bankasında durur; oyun türünü kartın içinden değiştirebilirsin.', onayEtiketi: 'Topla' }))) return
+    setHata(null)
+    setBilgi(null)
+    let yeni: string[] = []
+    try {
+      const sorulari = secilenler.flatMap((a) => soruHaritasi.get(a.question_id!) ?? [])
+      yeni = await adimlarEkle(akis.id, 0, [{ tur: 'video', ayar: kartAyari({ tur: 'zapoot', paket: ortakPaket(sorulari), sorular: sorulari.map((s) => s.id) }) }])
+      await akisSirala(akis.id, adimSirasi(adimlar.map((a) => a.id), yeni, { tur: 'sonra', adim: secilenler[0].id }))
+      const { error } = await supabase.from('lesson_steps').delete().in('id', secilenler.map((a) => a.id))
+      if (error) throw error
+      setBilgi(`${secilenler.length} soru tek kartta toplandı.`)
+      setSecim(new Set())
+    } catch {
+      // Yarım kalırsa sorular iki kez durmasın: kart geri alınır
+      if (yeni.length) await supabase.from('lesson_steps').delete().in('id', yeni)
+      setHata('Sorular toplanamadı. Bağlantını kontrol edip tekrar dene.')
+    }
+    await yukle()
+  }
+
   /** Adım satırındaki "+ Soru" düğmesi: ekleme konumunu o adımın arkasına alıp paneli gösterir. */
   function buraya(adimId: string) {
     setKonum(`sonra:${adimId}`)
     setEklemeAcik(true)
-    setBilgi('Ekleme konumu bu adımın arkası olarak seçildi. Aşağıdan bir soru paketi ya da etkinlik (açık uçlu soru, kelime bulutu, oyun…) ekleyebilirsin.')
+    setBilgi('Ekleme konumu bu adımın arkası olarak seçildi. Aşağıdan Zapoot, oyun, quiz, bulmaca ya da etkinlik (açık uçlu soru, kelime bulutu…) ekleyebilirsin.')
     setTimeout(() => soruPaneli.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120)
   }
 
@@ -263,7 +308,7 @@ export default function AkisDuzenle() {
             ? 'Yoklama'
             : a.tur === 'oyun'
               ? `Oyun: ${OYUNLAR[(a.ayar.oyun ?? 'takim') as OyunAnahtari]?.ad ?? 'Oyun'}`
-              : a.ayar.soru || a.ayar.baslik || (a.tur === 'video' ? 'Video' : 'Etkinlik')
+              : (a.ayar.etkinlik && `${kartAdi(a.ayar.etkinlik)}: ${kartKonusu(a.ayar.etkinlik.paket)}`) || a.ayar.soru || a.ayar.baslik || (a.tur === 'video' ? 'Video' : 'Etkinlik')
     const metin = `${i + 1}. ${ad.replace(/\s+/g, ' ')}`
     return metin.length > 64 ? `${metin.slice(0, 63)}…` : metin
   }
@@ -311,9 +356,7 @@ export default function AkisDuzenle() {
     setEkHata(null)
     setEkBilgi(null)
     let ayar: AdimAyari
-    if (etkinlikTuru === 'oyun') {
-      ayar = { oyun: oyunSecimi }
-    } else if (etkinlikTuru === 'metin') {
+    if (etkinlikTuru === 'metin') {
       const metin = kartMetni.trim().slice(0, 1500)
       if (!metin) {
         setEkHata('Kartın metnini yaz.')
@@ -535,7 +578,7 @@ export default function AkisDuzenle() {
 
       {/* Adım ekleme alanı uzun olduğu için akış doluyken kapalı durur; akışın kendisi (adım listesi) önce görünsün */}
       <details className="group" open={eklemeAcik} onToggle={(e) => setEklemeAcik(e.currentTarget.open)}>
-      <summary className="ikincil-buton cursor-pointer list-none inline-block select-none mb-3">+ Adım ekle (slayt, etkinlik, soru paketi)</summary>
+      <summary className="ikincil-buton cursor-pointer list-none inline-block select-none mb-3">+ Adım ekle (slayt, Zapoot, oyun, quiz, bulmaca, etkinlik)</summary>
       <section className="cam-panel rounded-2xl p-5 space-y-4">
         <h2 className="font-bold">Adım ekle</h2>
         <SunumSurukle dosyalar={dosyalarSecildi} mesgul={!!yukleme} durum={yukleme} />
@@ -574,6 +617,7 @@ export default function AkisDuzenle() {
             konum={konum}
             setKonum={setKonum}
             ekle={sorulariAkisaEkle}
+            kartEkle={kartEkle}
             disabled={!!yukleme}
           />
         </div>
@@ -641,7 +685,6 @@ export default function AkisDuzenle() {
                   ['video', '🎬', 'Video', 'Perdede ve telefonda oynatılır'],
                   ['metin', '📝', 'Metin kartı', 'İstediğini yazarsın (not, tanım, ayet/metin, ödev); perdede büyük, telefonda okunur görünür'],
                   ['foto', '🖼️', 'Fotoğraf', 'Bilgisayardan ya da telefondan yüklenir; perdede büyük gösterilir'],
-                  ['oyun', '🎮', 'Oyun', 'Zombi kaçışı, takım yarışı, halat çekme, hocayla yarış, bilgi merdiveni'],
                 ] as const
               ).map(([k, emoji, ad, aciklama]) => (
                 <button
@@ -665,7 +708,7 @@ export default function AkisDuzenle() {
               ))}
             </div>
           </div>
-          {etkinlikTuru !== 'oyun' && etkinlikTuru !== 'video' && etkinlikTuru !== 'foto' && etkinlikTuru !== 'metin' && (
+          {etkinlikTuru !== 'video' && etkinlikTuru !== 'foto' && etkinlikTuru !== 'metin' && (
             <label className="flex flex-wrap items-center gap-2 text-xs text-slate-300 min-w-0 max-w-full">
               Cevap süresi
               <select className="giris-kutusu !w-auto !py-1 text-sm max-w-full min-w-0" value={etkinlikSuresi} onChange={(e) => setEtkinlikSuresi(Number(e.target.value))}>
@@ -679,18 +722,7 @@ export default function AkisDuzenle() {
               <span className="text-slate-400">Süre bitince cevap alınmaz; açık uçlu soruda cevapları sen yansıtırsın.</span>
             </label>
           )}
-          {etkinlikTuru === 'oyun' ? (
-            <div className="space-y-2">
-              <select className="giris-kutusu text-sm max-w-full min-w-0" value={oyunSecimi} onChange={(e) => setOyunSecimi(e.target.value as OyunAnahtari)} aria-label="Oyun">
-                {(Object.keys(OYUNLAR) as OyunAnahtari[]).map((k) => (
-                  <option key={k} value={k}>
-                    {OYUNLAR[k].emoji} {OYUNLAR[k].ad}
-                  </option>
-                ))}
-              </select>
-              <p className="text-xs text-slate-400">{OYUNLAR[oyunSecimi].nasil}</p>
-            </div>
-          ) : etkinlikTuru === 'metin' ? (
+          {etkinlikTuru === 'metin' ? (
             <textarea
               className="giris-kutusu text-sm"
               rows={5}
@@ -832,6 +864,11 @@ export default function AkisDuzenle() {
             <button className="ikincil-buton !py-1.5 text-sm" disabled={!hedefAkis} onClick={() => gonder(true)} title="Kartları bu akıştan çıkarıp hedef akışın sonuna koyar">
               Taşı
             </button>
+            {secim.size > 1 && adimlar.every((a) => !secim.has(a.id) || a.tur === 'soru') && (
+              <button className="ikincil-buton !py-1.5 text-sm" onClick={() => void karttaTopla()} title="Seçili soruları akışta tek kart yapar" data-denetim="kartta-topla">
+                ⚡ Tek Zapoot kartında topla
+              </button>
+            )}
             <button className="tehlike-buton !py-1.5 text-sm" onClick={secilileriSil} title="Seçili kartları akıştan siler">
               🗑 Seçilenleri sil
             </button>
@@ -880,6 +917,7 @@ export default function AkisDuzenle() {
                     const t = kartTuru(a)
                     return (
                       <div className="w-28 h-16 shrink-0 rounded-lg flex flex-col items-center justify-center text-xs font-bold text-center leading-tight" style={{ background: `${t.renk}1f`, color: t.renk, border: `1px solid ${t.renk}55` }}>
+                        {a.ayar.etkinlik && <span className="text-xl">{kartAdi(a.ayar.etkinlik).split(' ')[0]}</span>}
                         {a.tur === 'oyun' && <span className="text-xl">{OYUNLAR[(a.ayar.oyun ?? 'takim') as OyunAnahtari]?.emoji ?? '🎮'}</span>}
                         {t.ad}
                       </div>
@@ -927,6 +965,13 @@ export default function AkisDuzenle() {
                           : `Şeytanın avukatı · ${(a.ayar.etiketler ?? ['Katılıyorum', 'Katılmıyorum']).join(' / ')}`}
                       </p>
                     </>
+                  ) : a.ayar.etkinlik ? (
+                    <button type="button" className="block w-full text-left" aria-expanded={duzenlenen === a.id} title="Soruları ve ayarları aç" onClick={() => setDuzenlenen(duzenlenen === a.id ? null : a.id)}>
+                      <span className="block text-sm font-semibold truncate">{kartKonusu(a.ayar.etkinlik.paket)}</span>
+                      <span className="block text-xs text-slate-400 truncate">
+                        {kartAdi(a.ayar.etkinlik)} · {kartOzeti(a.ayar.etkinlik)}
+                      </span>
+                    </button>
                   ) : a.tur === 'video' ? (
                     <>
                       <p className="text-sm font-semibold truncate">{a.ayar.baslik?.split('\n')[0] || (a.ayar.url && gorselMi(a.ayar.url) ? 'Fotoğraf' : 'Video')}</p>
@@ -968,7 +1013,16 @@ export default function AkisDuzenle() {
                     ✕
                   </button>
                 </div>
-                {duzenlenen === a.id && (
+                {duzenlenen === a.id && a.ayar.etkinlik && (
+                  <KartDuzenle
+                    e={a.ayar.etkinlik}
+                    sorular={sorular}
+                    kaydet={(e) => ayarKaydet(a.id, kartAyari(e, a.ayar.not))}
+                    soruKaydet={soruKaydet}
+                    kapat={() => setDuzenlenen(null)}
+                  />
+                )}
+                {duzenlenen === a.id && !a.ayar.etkinlik && (
                   <AdimDuzenle
                     adim={a}
                     soru={a.question_id ? soruHaritasi.get(a.question_id) : undefined}

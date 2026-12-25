@@ -18,6 +18,7 @@ import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
 import MerdivenPaneli from '../bilesenler/MerdivenPaneli'
 import KumandaDurak from '../bilesenler/KumandaDurak'
 import CevapDurumu from '../bilesenler/CevapDurumu'
+import { KART_ISTEGI, kartOku } from '../lib/etkinlikKarti'
 import { BULMACA_ISTEGI, bulmacaOku } from '../lib/bulmaca'
 import { CIKIS_ISTEGI, cikisSorusuMu, gecenDersMi } from '../lib/cikisSorusu'
 import { useTelefonSayisi } from '../lib/varlik'
@@ -308,6 +309,7 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
   const cikista = cikisSorusuMu(durum.adim)
   const gecende = gecenDersMi(durum.adim)
   const bulmaca = bulmacaOku(durum.adim)
+  const kart = kartOku(durum.adim)
   /** Gizli ara ekranları perdedeki sahne açar ve kapatır */
   const perdeyeIste = async (istek: Record<string, unknown>) => {
     const { data, error } = await supabase.rpc('kumanda_istek', { p_session: oturum, p_anahtar: anahtar, p_istek: istek })
@@ -547,6 +549,15 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
                   </button>
                 )}
               </div>
+            ) : kart ? (
+              <div className="space-y-3 text-center" data-denetim="kumanda-kart">
+                <p className="text-xl font-extrabold">{kart.ad}</p>
+                <p className="font-bold">{kart.konu}</p>
+                <p className="text-sm text-slate-300">{kart.sayi}</p>
+                <button className="parlak-buton rounded-xl px-4 py-3 font-bold w-full" disabled={mesgul} onClick={() => void perdeyeIste({ tur: 'kahoot', paket: KART_ISTEGI, mod: '' })}>
+                  ▶ Perdede başlat
+                </button>
+              </div>
             ) : durum.adim.tur === 'video' ? (
               <div className="space-y-2">
                 <p className="font-bold whitespace-pre-line">{durum.adim.soru || 'Video'}</p>
@@ -710,7 +721,7 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
                             : a.tur === 'oylama'
                               ? `Oylama: ${ilkSatir(a.ozet)}`
                               : a.tur === 'video'
-                                ? `Video: ${ilkSatir(a.ozet)}`
+                                ? (ilkSatir(a.ozet).startsWith('Sırada: ') ? ilkSatir(a.ozet).slice(8) : `Video: ${ilkSatir(a.ozet)}`)
                                 : a.tur === 'oyun'
                                   ? '🎮 Oyun'
                                   : ilkSatir(a.ozet) || `${a.sunum ?? 'Slayt'} s. ${a.sayfa_no}`}

@@ -1,5 +1,6 @@
 // Habersiz quiz: hoca tarafı veri işlemleri ve sonuç hesabı.
 import { supabase } from './supabase'
+import { provaQuizKopyasi } from './prova'
 import { parcaliCek } from './veri'
 import type { Quiz, QuizCevap, QuizDeneme, QuizSoruBagi } from './quizHesap'
 
@@ -40,13 +41,13 @@ export function quizSoruBaglari(quizIdleri: string[]): Promise<QuizSoruBagi[]> {
 
 /** Quiz açar; dönen kod öğrencilere gösterilir. */
 export async function quizOlustur(dersId: string, baslik: string, sureDk: number, soruIdleri: string[], sonucOgrenciye: boolean): Promise<{ id: string; kod: string }> {
-  const { data, error } = await supabase.rpc('quiz_olustur', {
-    p_course: dersId,
-    p_baslik: baslik,
-    p_sure_dk: sureDk,
-    p_sorular: soruIdleri,
-    p_sonuc_ogrenciye: sonucOgrenciye,
-  })
+  const olustur = (sorular: string[]) => supabase.rpc('quiz_olustur', { p_course: dersId, p_baslik: baslik, p_sure_dk: sureDk, p_sorular: sorular, p_sonuc_ogrenciye: sonucOgrenciye })
+  let { data, error } = await olustur(soruIdleri)
+  // Ders provasında sorular başka içeriktedir
+  if (error?.message.includes('icerigine ait degil')) {
+    const kopya = await provaQuizKopyasi(dersId, soruIdleri)
+    if (kopya) ({ data, error } = await olustur(kopya))
+  }
   if (error) throw error
   return data as { id: string; kod: string }
 }

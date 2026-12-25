@@ -7,9 +7,9 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
     maddeler: [
       'Ana sayfada şubenin “▶ Derse başla” düğmesi sıradaki akışı bugünün yoklama haftasına yazarak açar. Akışı, haftayı ya da yoklamayı “değiştir” ile seçersin.',
       'Akışa Zapoot, oyun, quiz ya da kare bulmaca eklemek için “+ Adım ekle”de türü ve soru paketini seç; akışta tek kart olur. Karta dokununca soruları ve ayarları açılır. “✨ Haftanın kartlarını ekle” hazır paketlerden hepsini bir dokunuşla koyar.',
-      'Akışı önceden dene: akış sayfasında “👁 Önizle” perdeyi ve öğrenci telefonunu yan yana gösterir.',
+      'Dersi önceden dene: akış sayfasındaki “👁 Önizle” dersi gerçek perde ve öğrenci telefonuyla, kendi sorularıyla açar. Soldaki listeden istediğin adıma atla. Yoklamaya ve öğrenci listene dokunmaz.',
       'Bir oyunu gerçek perde ve gerçek telefonla denemek için oyun kartındaki “Dene”ye bas: önce oyunu seç ve Dene, telefonda bir kez cevap verip atış katmanını gör, perdede sonuca bakıp Sıfırla.',
-      '“🧪 Hızlı prova” (önizlemede oyun adımı dışında “🎮 Oyunları izle”) sunucuya bağlanmadan, örnek öğrencilerle sahneyi baştan sona oynatır.',
+      '“🎮 Oyunları izle” (önizlemede) sunucuya bağlanmadan, örnek öğrencilerle sahneyi baştan sona oynatır.',
       'Slayt notunu slayda tıklayıp yaz; telefondaki kumandada o slayt açıkken görünür.',
     ],
   },

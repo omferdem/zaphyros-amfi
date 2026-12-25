@@ -1,19 +1,23 @@
 import { supabase } from './supabase'
 import { adimIsaretiniBosalt, sorulariEkle, sorulariGetir } from './akis'
 
-/** Anasayfadaki dört etkinlik bölümü. Her birinin soru bankası gizli bir derse bağlıdır. */
-export type EtkinlikBolumu = 'zapoot' | 'oyun' | 'quiz' | 'ders'
+/** Ana sayfadaki etkinlik bölümü. Her birinin soru bankası gizli bir derse bağlıdır. */
+export type EtkinlikBolumu = 'zapoot' | 'oyun' | 'quiz' | 'bulmaca' | 'ders'
 
 export const BOLUMLER: Record<EtkinlikBolumu, { ad: string; emoji: string; aciklama: string }> = {
   zapoot: { ad: 'Zapoot', emoji: '⚡', aciklama: 'Hızlı soru serileri: bireysel ya da önerilen oyun moduyla.' },
   oyun: { ad: 'Oyunlar', emoji: '🎮', aciklama: 'Ejderha, halat çekme, merdiven gibi sınıf oyunları.' },
   quiz: { ad: 'Quiz', emoji: '📝', aciklama: 'Süreli, ciddi quiz; öğrenci kodla girer, sonuç hocaya kalır.' },
+  bulmaca: { ad: 'Kare bulmaca', emoji: '🧩', aciklama: 'İpucu perdede çıkar, herkes kelimeyi telefonundan yazar. Tek kelimelik cevabı olan sorulardan kurulur.' },
   ders: { ad: 'TEK Ders', emoji: '📚', aciklama: 'Slayt, video ve sorulu ders; karekod ya da kodla girilir, sınıf listesi gerekmez.' },
 }
 
 /** Gizli etkinlik derslerinin dönem metni ve ders kodu öneki; Derslerim listelerinde gösterilmez. */
 export const GIZLI_DONEM = '__etkinlik'
 export const GIZLI_KOD_ONEKI = '__etkinlik_'
+/** Bulmaca etkinliğinde `mod` kelime başına süredir (sn), `adet` kelime sayısıdır */
+export const BULMACA_BOLUMU = `${GIZLI_KOD_ONEKI}bulmaca`
+export const BULMACA_VARSAYILAN = { mod: '45', adet: 8 }
 
 /** Oturum ders dışı bir etkinlik mi? Mod `sessions.tur` alanından okunur; lobi ve karekod kararlarının tek kaynağıdır. */
 export function oturumEtkinlikMi(oturum: { tur?: 'ders' | 'etkinlik' } | null | undefined): boolean {

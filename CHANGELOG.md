@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.147.0 (26 Aralık 2026)
+Yeni migration yoktur.
+
+- **Önizleme artık dersin kendisidir.** Elle çizilmiş örnek perde ve telefon kalktı. "Önizle" ve "Demo / prova", akışı gerçek perde, gerçek öğrenci telefonu ve istenirse kumandayla açar. Solda dersin adımları durur; ok tuşlarıyla ilerlenir, listeden istenen adıma atlanır.
+- **Provada "sorular silinmiş" uyarısı düzeldi.** Perde, bulmaca ve etkinlik kartlarının sorularını dersin içeriği yerine boş prova dersinde arıyordu. Bulmaca, Zapoot, oyun, quiz, durak ve çıkış sorusu artık akışın kendi sorularıyla açılır; oyun adımları örnek soru sormaz.
+- Sanal öğrenciler kelime bulutuna, açık uçlu soruya, oylamaya, görselli ankete, bulmacaya ve quize de katılır. Açık bir ders ya da etkinlik varken önizleme sanal öğrencisiz başlar.
+- Provanın içeriğe yazdığı gizli adımlar prova bitince silinir. Sayfa kapatılırsa sonraki provada temizlenir.
+- **Serbest etkinliklere Kare bulmaca eklendi.** Derslerdeki bulmaca paketleri "Başka dersten paket çek" ile alınır; kelime sayısı ve kelime süresi seçilir, etkinlik lobiyle başlar.
+- "Başka dersten paket çek" bütün etkinlik bölümlerinde, yüklenen pakette olduğu gibi etkinlik satırını da açar.
+- Provada fark kalan yerler: yoklama alınmaz ve perdedeki karekod çalışmaz.
+
 ## v0.146.2 (25 Aralık 2026)
 Yeni migration yoktur.
 

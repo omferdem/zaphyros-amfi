@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const ekle = vi.fn(async () => ({ error: null }))
 vi.mock('./supabase', () => ({ supabase: { from: () => ({ insert: ekle }) } }))
 
-import { BECERI_DENEMESI, BECERI_DENEMESI_SORU, beceriDenemesiKur, type EtkinlikSatiri } from './etkinlik'
+import { KELIME_SAYILARI, KELIME_SURELERI } from './bulmaca'
+import { BECERI_DENEMESI, BOLUMLER, BULMACA_BOLUMU, BULMACA_VARSAYILAN, BECERI_DENEMESI_SORU, beceriDenemesiKur, type EtkinlikSatiri } from './etkinlik'
 
 const satir = (ad: string): EtkinlikSatiri => ({ id: ad, course_id: 'c', ad, paket: 'P', mod: 'dart', adet: 8, zorluk: 'orta', sira: 1, arsiv: false, akis_id: null })
 
@@ -22,5 +23,14 @@ describe('beceri denemesi kurulumu', () => {
   it('daha önce kurulanları yinelemez', async () => {
     expect(await beceriDenemesiKur('c', 'P', BECERI_DENEMESI.slice(0, 2).map((b) => satir(b.ad)))).toBe(1)
     expect(await beceriDenemesiKur('c', 'P', BECERI_DENEMESI.map((b) => satir(b.ad)))).toBe(0)
+  })
+})
+
+describe('kare bulmaca bölümü', () => {
+  it('etkinlik listesinde vardır; varsayılan kelime süresi ve sayısı seçilebilenlerdendir', () => {
+    expect(Object.keys(BOLUMLER)).toContain('bulmaca')
+    expect(BULMACA_BOLUMU).toBe('__etkinlik_bulmaca')
+    expect(KELIME_SURELERI.map(String)).toContain(BULMACA_VARSAYILAN.mod)
+    expect(KELIME_SAYILARI).toContain(BULMACA_VARSAYILAN.adet)
   })
 })

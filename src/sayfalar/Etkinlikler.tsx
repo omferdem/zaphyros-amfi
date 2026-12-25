@@ -8,11 +8,14 @@ import { supabase } from '../lib/supabase'
 import { metniIndir, soruMetniYaz } from '../lib/soruBicimi'
 import type { Soru } from '../lib/tipler'
 import { paketleriGrupla } from '../lib/paket'
+import { kartPaketleri } from '../lib/etkinlikKarti'
+import { KELIME_SAYILARI, KELIME_SURELERI } from '../lib/bulmaca'
 import { oturumBaslat } from '../lib/veri'
 import {
   BOLUMLER,
   acikEtkinlik,
   BECERI_DENEMESI,
+  BULMACA_VARSAYILAN,
   beceriDenemesiKur,
   etkinlikAlani,
   etkinlikEkle,
@@ -36,6 +39,7 @@ const ZORLUKLAR = [
 /** Bölümün oyun modu seçenekleri. Quizde mod yoktur. */
 function modSecenekleri(bolum: EtkinlikBolumu): { anahtar: string; ad: string }[] {
   if (bolum === 'quiz') return []
+  if (bolum === 'bulmaca') return KELIME_SURELERI.map((s) => ({ anahtar: String(s), ad: `⏱ Kelime başına ${s} sn` }))
   if (bolum === 'zapoot') return [{ anahtar: 'oneri', ad: '✨ Paketin önerilen modu' }, { anahtar: 'bireysel', ad: '🧑 Bireysel' }]
   return (Object.keys(OYUNLAR) as OyunAnahtari[]).map((k) => ({ anahtar: k, ad: `${OYUNLAR[k].emoji} ${OYUNLAR[k].ad}` }))
 }
@@ -71,6 +75,8 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
   const [denemePaketi, setDenemePaketi] = useState('')
 
   const soruSayisi = useRef<number | null>(null)
+  /** Yeni satırın modu ve soru (bulmacada kelime) sayısı */
+  const ilkAyar = (sayi = 20) => (bolum === 'bulmaca' ? { ...BULMACA_VARSAYILAN, adet: Math.min(BULMACA_VARSAYILAN.adet, sayi) } : { mod: modSecenekleri(bolum)[0]?.anahtar ?? 'bireysel', adet: Math.min(20, sayi) })
 
   const yukle = useCallback(async () => {
     try {
@@ -81,7 +87,8 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
       setArsivSayisi(arsivde ? l.length : digerleri.length)
       setTumSorular(sorular)
       soruSayisi.current = sorular.length
-      const gruplar = paketleriGrupla(sorular).filter((g) => g.ad)
+      // Bulmacada yalnız yeterli tek kelimelik cevabı olan paketler seçilir
+      const gruplar = bolum === 'bulmaca' ? kartPaketleri(sorular, 'bulmaca') : paketleriGrupla(sorular).filter((g) => g.ad)
       setPaketAdlari(gruplar.map((g) => g.ad))
       setPaketModlari(Object.fromEntries(gruplar.map((g) => [g.ad, String(g.sorular[0]?.ek?.mod ?? '')])))
     } catch {
@@ -112,7 +119,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
     try {
       await etkinlikEkle(
         alan.courseId,
-        { ad: yeniAd.trim(), paket: yeniPaket, mod: modlar[0]?.anahtar ?? 'bireysel', adet: 20, zorluk: 'orta' },
+        { ad: yeniAd.trim(), paket: yeniPaket, ...ilkAyar(), zorluk: 'orta' },
         (satirlar?.length ?? 0) + 1,
       )
       setYeniAd('')
@@ -141,9 +148,13 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
   async function paketYuklendi(paketAdi: string, sayi: number) {
     if (!alan) return
     try {
+      if (bolum === 'bulmaca' && !kartPaketleri(await sorulariGetir(alan.icerikId), 'bulmaca').some((g) => g.ad === paketAdi)) {
+        setHata(`"${paketAdi}" paketinde yeterli tek kelimelik cevap yok, bulmaca kurulamaz.`)
+        return void (await yukle())
+      }
       const mevcut = await etkinlikleriGetir(alan.courseId)
       if (!mevcut.some((e) => e.paket === paketAdi)) {
-        await etkinlikEkle(alan.courseId, { ad: paketAdi, paket: paketAdi, mod: modlar[0]?.anahtar ?? 'bireysel', adet: Math.min(20, sayi), zorluk: 'orta' }, mevcut.length + 1)
+        await etkinlikEkle(alan.courseId, { ad: paketAdi, paket: paketAdi, ...ilkAyar(sayi), zorluk: 'orta' }, mevcut.length + 1)
       }
       await yukle()
     } catch {
@@ -258,7 +269,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
           ← Derslerim
         </Link>
         <h1 className="text-3xl font-extrabold">
-          {bolum === 'ders' ? <span aria-hidden>📚</span> : <UiGorsel ad={bolum === 'oyun' ? 'oyunlar' : (bolum as 'zapoot' | 'quiz')} boyut={48} />} {b.ad}
+          {bolum === 'ders' ? <span aria-hidden>📚</span> : <UiGorsel ad={bolum === 'oyun' ? 'oyunlar' : (bolum as 'zapoot' | 'quiz' | 'bulmaca')} boyut={48} />} {b.ad}
         </h1>
       </div>
       <p className="text-sm text-slate-300">
@@ -334,8 +345,8 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                   ))}
                 </select>}
                 {!e.akis_id && modlar.length > 0 && (
-                  <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={e.mod} onChange={(ev) => degistir(e, { mod: ev.target.value })} aria-label="Oyun modu">
-                    {!modlar.some((m) => m.anahtar === e.mod) && <option value={e.mod}>✨ Paketin önerilen modu</option>}
+                  <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={e.mod} onChange={(ev) => degistir(e, { mod: ev.target.value })} aria-label={bolum === 'bulmaca' ? 'Kelime süresi' : 'Oyun modu'}>
+                    {bolum !== 'bulmaca' && !modlar.some((m) => m.anahtar === e.mod) && <option value={e.mod}>✨ Paketin önerilen modu</option>}
                     {modlar.map((m) => (
                       <option key={m.anahtar} value={m.anahtar}>
                         {m.ad}
@@ -349,7 +360,16 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                   </span>
                 )}
                 {paketiSilinmis(e) && <span className="text-xs text-amber-200" data-denetim="paketi-silinmis">Soru yok: başka paket seç ya da satırı sil</span>}
-                {!e.akis_id && !paketiSilinmis(e) && <label className="flex items-center gap-1 text-xs text-slate-300">
+                {!e.akis_id && bolum === 'bulmaca' && (
+                  <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={e.adet} onChange={(ev) => degistir(e, { adet: Number(ev.target.value) })} aria-label="Kelime sayısı">
+                    {[...new Set([...KELIME_SAYILARI, e.adet])].sort((a, b) => a - b).map((n) => (
+                      <option key={n} value={n}>
+                        {n} kelime
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {!e.akis_id && bolum !== 'bulmaca' && !paketiSilinmis(e) && <label className="flex items-center gap-1 text-xs text-slate-300">
                   Soru
                   <input
                     type="number"
@@ -363,7 +383,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                     }}
                   />
                 </label>}
-                {!e.akis_id && bolum !== 'quiz' && (
+                {!e.akis_id && bolum !== 'quiz' && bolum !== 'bulmaca' && (
                   <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={e.zorluk} onChange={(ev) => degistir(e, { zorluk: ev.target.value as EtkinlikSatiri['zorluk'] })} aria-label="Zorluk">
                     {ZORLUKLAR.map((z) => (
                       <option key={z.anahtar} value={z.anahtar}>
@@ -403,7 +423,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                     ⬇ Dışa aktar
                   </button>
                 )}
-                {!e.akis_id && (
+                {!e.akis_id && bolum !== 'bulmaca' && (
                   <select
                     className="giris-kutusu !w-auto !py-1 text-xs"
                     value=""
@@ -412,7 +432,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                   >
                     <option value="">Kopyala…</option>
                     {(Object.keys(BOLUMLER) as EtkinlikBolumu[])
-                      .filter((k) => k !== bolum && k !== 'ders')
+                      .filter((k) => k !== bolum && k !== 'ders' && k !== 'bulmaca')
                       .map((k) => (
                         <option key={k} value={k}>
                           → {BOLUMLER[k].ad}
@@ -448,7 +468,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
             {yenileniyor ?? '↻ Paketleri yenile'}
           </button>
         </div>}
-        {!arsivde && (
+        {!arsivde && bolum !== 'bulmaca' && (
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <input className="giris-kutusu !w-56" placeholder={bolum === 'ders' ? 'Yeni ders adı (ör. Açık ders: Teodise)' : 'Slaytlı etkinlik adı (ders gibi işlenir)'} value={yeniAkisAd} onChange={(e) => setYeniAkisAd(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void akisliEtkinlikEkle()} />
             <button className="ikincil-buton" disabled={!yeniAkisAd.trim() || !alan} onClick={() => void akisliEtkinlikEkle()} title="Slayt, video ve soru adımlarından oluşan bir akış kurar; yoklama aranmaz, kod ve karekodla girilir">
@@ -460,8 +480,8 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold">{bolum === 'ders' ? 'Soru bankası' : `${b.ad} soru bankası`}</h2>
-        <p className="text-sm text-slate-400">{bolum === 'ders' ? 'Derslerine soru adımı eklerken kullanacağın paketler.' : 'Bu bölümün soru paketleri. Etkinlik satırları buradaki paketlerden seçer.'}</p>
-        {alan && <SoruBankasi key={bankaSurum} icerikId={alan.icerikId} yuklendi={paketYuklendi} sayiDegisti={bankaDegisti} />}
+        <p className="text-sm text-slate-400">{bolum === 'ders' ? 'Derslerine soru adımı eklerken kullanacağın paketler.' : bolum === 'bulmaca' ? 'Derslerindeki bulmaca paketlerini "Başka dersten paket çek" ile buraya al ya da yeni paket yükle; paket gelince yukarıda etkinliği hazır olur.' : 'Bu bölümün soru paketleri. Etkinlik satırları buradaki paketlerden seçer.'}</p>
+        {alan && <SoruBankasi key={bankaSurum} icerikId={alan.icerikId} yuklendi={paketYuklendi} bulmaca={bolum === 'bulmaca'} sayiDegisti={bankaDegisti} />}
       </section>
     </div>
   )

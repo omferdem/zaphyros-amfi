@@ -1,5 +1,5 @@
 // Ana sayfadaki "Demo / prova": ders başlatmadan, içeriklerdeki bir akış seçilip akış düzenlemedeki önizleme açılır
-// (perde ve öğrenci telefonu yan yana, "Hızlı prova" ve "Bu adımı dene").
+// (gerçek perde ve öğrenci telefonu yan yana, dersin kendi sorularıyla).
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'

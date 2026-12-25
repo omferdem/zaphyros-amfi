@@ -1,3 +1,4 @@
+import { kartPaketleri } from '../lib/etkinlikKarti'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -25,7 +26,7 @@ function toplamSure(sorular: Soru[]): string {
 }
 
 /** Ders içeriğinin soru bankası: soru paketleri (hafta ya da konu başına), ZOMR içe aktarma, yarışma akışı. */
-export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti }: { icerikId: string; /** Sorular her okunduğunda toplamı bildirir */ sayiDegisti?: (sayi: number) => void; /** Paket yüklenince çağrılır (etkinlik alanı paketten etkinlik satırı açar) */ yuklendi?: (paketAdi: string, sayi: number) => void | Promise<void> }) {
+export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti, bulmaca = false }: { icerikId: string; /** Başka dersten yalnız bulmaca kurulabilen paketler listelenir */ bulmaca?: boolean; /** Sorular her okunduğunda toplamı bildirir */ sayiDegisti?: (sayi: number) => void; /** Paket yüklenince çağrılır (etkinlik alanı paketten etkinlik satırı açar) */ yuklendi?: (paketAdi: string, sayi: number) => void | Promise<void> }) {
   const navigate = useNavigate()
   const [sorular, setSorular] = useState<Soru[] | null>(null)
   const [metin, setMetin] = useState('')
@@ -268,6 +269,7 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti }: { iceri
       await paketiKopyala(sorulari, icerikId, ad)
       setMesaj(`"${ad}" paketi kopyalandı (${sorulari.length} soru). Kaynak ders değişmedi.`)
       setBaska(null)
+      if (yuklendi) await yuklendi(ad, sorulari.length)
     } catch {
       setHata('Paket kopyalanamadı.')
     }
@@ -451,7 +453,7 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti }: { iceri
           {baska.map((b) => (
             <div key={b.icerik.id} className="space-y-1">
               <p className="text-xs text-slate-400">{b.icerik.ad}</p>
-              {paketleriGrupla(b.sorular).filter((g) => g.ad).map((g) => (
+              {(bulmaca ? kartPaketleri(b.sorular, 'bulmaca') : paketleriGrupla(b.sorular).filter((g) => g.ad)).map((g) => (
                 <div key={g.ad} className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="flex-1 min-w-40">{g.ad} <span className="text-xs text-slate-400">({g.sorular.length} soru)</span></span>
                   <button className="ikincil-buton" onClick={() => setAcikBaska(acikBaska === `${b.icerik.id}|${g.ad}` ? null : `${b.icerik.id}|${g.ad}`)}>

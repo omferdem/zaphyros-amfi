@@ -51,9 +51,12 @@ export function Lobi({
   duraktaSorulan = 0,
   ornekTakimSayisi,
   quizMi = false,
+  bulmacaMi = false,
 }: {
   /** Quiz lobisi: başlık ve kural Zapoot değil quiz anlatır */
   quizMi?: boolean;
+  /** Kare bulmaca etkinliğinin lobisi (quizMi ile birlikte gelir) */
+  bulmacaMi?: boolean;
   /** Hızlı prova: sunucu yok; verilirse adlar bu sayıda örnek takıma bölünür */
   ornekTakimSayisi?: number;
   /** Ders dışı etkinlik: oyuncu gelmeden başlamaz, bekleme müziği çalar. Verilmezse karekodlu lobi etkinlik sayılır */
@@ -191,6 +194,8 @@ export function Lobi({
   // Geri sayımda tek cümlelik kural: öğrenci ne yapacağını bilsin
   const kuralCumlesi = mod
     ? OYUNLAR[mod].kural
+    : bulmacaMi
+      ? "İpucu perdede çıkar, kelimeyi telefonundan yaz. Bilenler çoğaldıkça harfler açılır."
     : quizMi
       ? "Telefonundan cevap ver; süre dolunca sonuçlar açıklanır."
       : "Telefonundan cevap ver; ne kadar hızlı ve doğru bilirsen o kadar çok puan alırsın.";
@@ -336,15 +341,17 @@ export function Lobi({
             <h2 className="font-display font-extrabold text-4xl flex items-center justify-center gap-3">
               {mod ? (
                 <OyunKapagi oyun={mod} boyut={56} />
+              ) : bulmacaMi ? (
+                <span className="text-5xl leading-none" aria-hidden>🧩</span>
               ) : quizMi ? (
                 <UiGorsel ad="quiz" boyut={56} />
               ) : (
                 <UiGorsel ad="oyunlar" boyut={56} />
               )}
-              {mod ? OYUNLAR[mod].ad : quizMi ? "Quiz" : "Zapoot"}
+              {mod ? OYUNLAR[mod].ad : bulmacaMi ? "Kare bulmaca" : quizMi ? "Quiz" : "Zapoot"}
             </h2>
             <p className="text-slate-300">
-              {paketAdi} · {sureDk ? `${sureDk} dakika` : `${soruSayisi} soru`}
+              {paketAdi} · {sureDk ? `${sureDk} dakika` : `${soruSayisi} ${bulmacaMi ? "kelime" : "soru"}`}
             </p>
             <p className="text-lg font-bold text-ze-lime">
               {takimli

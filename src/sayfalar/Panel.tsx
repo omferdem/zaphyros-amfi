@@ -65,6 +65,7 @@ const ETKINLIK_KARTI: Record<EtkinlikBolumu, { gorsel: UiAdi; renk: string; not:
   zapoot: { gorsel: 'zapoot', renk: 'from-amber-400 to-pink-500', not: 'Hızlı soru yarışması' },
   oyun: { gorsel: 'oyunlar', renk: 'from-violet-500 to-fuchsia-500', not: 'Ejderha, halat, merdiven ve diğerleri' },
   quiz: { gorsel: 'quiz', renk: 'from-cyan-400 to-blue-500', not: 'Süreli sınav, sonuç sende kalır' },
+  bulmaca: { gorsel: 'bulmaca', renk: 'from-emerald-400 to-lime-400', not: 'İpucu perdede, kelime telefonda' },
   ders: { gorsel: 'bos-akis', renk: 'from-emerald-400 to-cyan-400', not: 'Sınıf listesi olmadan slaytlı ders' },
 }
 
@@ -320,7 +321,7 @@ export default function Panel() {
 
       <section aria-label="Serbest etkinlik" className="space-y-3 pt-3" data-denetim="serbest-etkinlik">
         <BolumBasligi ad="Serbest etkinlik" not="Yoklama alınmaz, öğrenciler kodla girer." />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {(Object.keys(BOLUMLER) as EtkinlikBolumu[]).map((k) => (
             <Link key={k} to={`/panel/etkinlik/${k}`} className="cam-panel kart-hover relative overflow-hidden rounded-3xl p-4 pt-5 flex flex-col items-center text-center gap-2">
               <span className={`absolute inset-x-0 top-0 h-1.5 bg-linear-to-r ${ETKINLIK_KARTI[k].renk}`} aria-hidden />

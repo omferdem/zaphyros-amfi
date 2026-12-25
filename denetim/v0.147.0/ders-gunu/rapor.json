@@ -1,0 +1,2089 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 7,
+      "ad": "boş şube yedeği iner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 7,
+      "ad": "boş şubede rapor açıklama gösterir, hata vermez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 7,
+      "ad": "boş yedek geri yüklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 7,
+      "ad": "250 öğrencili şube yedeği eksiksiz (1000 satırı aşan yoklama)",
+      "gecti": true,
+      "not": "250 öğrenci, 5 oturum, 1250 yoklama"
+    },
+    {
+      "senaryo": 7,
+      "ad": "Excel dışa aktarımında 250 öğrencinin hepsi var",
+      "gecti": true,
+      "not": "251 satır"
+    },
+    {
+      "senaryo": 7,
+      "ad": "250 öğrencili yedek geri yüklenir",
+      "gecti": true,
+      "not": "Yüklendi: 1 şube, 250 öğrenci, 5 oturum, 1250 yoklama kaydı. Aynı adlı şube zaten olduğu için yeni şube adı: yedek."
+    },
+    {
+      "senaryo": 8,
+      "ad": "oyun bitirilip derse dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 8,
+      "ad": "ders bitince yoklama da kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 8,
+      "ad": "biten derse kodla girilemez",
+      "gecti": true,
+      "not": "{\"hata\":\"kod_yanlis\"}"
+    },
+    {
+      "senaryo": 8,
+      "ad": "ertesi gün yeniden açılır, yoklama kapalı kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 8,
+      "ad": "yoklama menüden yeniden açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: araç çubuğu ekrana sığar",
+      "gecti": true,
+      "not": "taşma 0px"
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: \"Kodu gizle\" ders kodunu kaldırır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: tam ekran düğmesi çalışır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: kumandadan ileri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1366x768: kumandadan geri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: araç çubuğu ekrana sığar",
+      "gecti": true,
+      "not": "taşma 0px"
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: \"Kodu gizle\" ders kodunu kaldırır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: tam ekran düğmesi çalışır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: kumandadan ileri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 9,
+      "ad": "1920x1080: kumandadan geri",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 10,
+      "ad": "251. öğrenci de katılabilir",
+      "gecti": true,
+      "not": "251/251"
+    },
+    {
+      "senaryo": 10,
+      "ad": "251 cevabın hepsi kabul edilir",
+      "gecti": true,
+      "not": "251/251 "
+    },
+    {
+      "senaryo": 10,
+      "ad": "perdede 250 sınırı uyarı bandı çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 11,
+      "ad": "yük ölçümü alındı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "hazırlık kontrolü: sunucu ve canlı bağlantı tamam, öğrenci ve paket sayılır",
+      "gecti": true,
+      "not": "Yeniden kontrol et | Ders yapılabilir; sarı satırlara bak. | Sunucu bağlantısı: Veritabanı yanıt veriyor. | Canlı bağlantı: Telefonlar perdeyi anında izleyebilir. | Ses: Ses ve müzik kapalı. İstersen sahnedeki menüden aç. | Tam ekran: Bu tarayıcı destekliyor. | TEST-BOT Gun 12: 4 öğrenci, 1 soru paketi. Açık dersin kodu 617936."
+    },
+    {
+      "senaryo": 12,
+      "ad": "yeni tarayıcıda ses ve müzik kapalı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "ana sayfada \"Demo / prova\" içerik akışlarını listeler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "seçilen akış önizlemede açılır (oyunları izle ve adım listesi)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "hızlı provada sahnenin \"Küçült\" düğmesi görünmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "Esc yalnız provayı kapatır, önizlemede kalınır",
+      "gecti": false,
+      "not": ""
+    },
+    {
+      "senaryo": 12,
+      "ad": "senaryo tamamlandı",
+      "gecti": false,
+      "not": "locator.click: Timeout 30000ms exceeded."
+    },
+    {
+      "senaryo": 13,
+      "ad": "ArrowRight 2. adıma götürür",
+      "gecti": true,
+      "not": "adım 2"
+    },
+    {
+      "senaryo": 13,
+      "ad": "ArrowLeft 1. adıma götürür",
+      "gecti": true,
+      "not": "adım 1"
+    },
+    {
+      "senaryo": 13,
+      "ad": "PageDown 2. adıma götürür",
+      "gecti": true,
+      "not": "adım 2"
+    },
+    {
+      "senaryo": 13,
+      "ad": "PageUp 1. adıma götürür",
+      "gecti": true,
+      "not": "adım 1"
+    },
+    {
+      "senaryo": 13,
+      "ad": "Space 2. adıma götürür",
+      "gecti": true,
+      "not": "adım 2"
+    },
+    {
+      "senaryo": 13,
+      "ad": "ArrowLeft 1. adıma götürür",
+      "gecti": true,
+      "not": "adım 1"
+    },
+    {
+      "senaryo": 13,
+      "ad": "videoya tıkladıktan sonra kumanda çalışır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "oyun lobisinde ileri tuşu oyundan çıkarmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada PageDown 2. adıma götürür",
+      "gecti": false,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada PageUp 1. adıma götürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada ArrowDown 2. adıma götürür",
+      "gecti": false,
+      "not": ""
+    },
+    {
+      "senaryo": 13,
+      "ad": "provada ArrowUp 1. adıma götürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 14,
+      "ad": "sahnede takım puanının ne olduğu yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 14,
+      "ad": "yan tabloda takım toplamı üye başı yetenek + soru",
+      "gecti": true,
+      "not": "tablo {\"1\":1064,\"2\":1351} beklenen {\"1\":1064,\"2\":1351}"
+    },
+    {
+      "senaryo": 14,
+      "ad": "finalde takımlar yetenek + soru ile sıralanır",
+      "gecti": true,
+      "not": "1.  Mavi üye başı yetenek + soru 1351 | 2.  Kırmızı üye başı yetenek + soru 1064"
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova lobisinde takım sütunları ve üyeler görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova çubuğu alt şeritleri kapatmaz",
+      "gecti": true,
+      "not": "ok-alt-şerit-yok"
+    },
+    {
+      "senaryo": 21,
+      "ad": "prova çubuğu açıkken alt boşluk (--prova-alt) yayınlanır",
+      "gecti": true,
+      "not": "218px"
+    },
+    {
+      "senaryo": 21,
+      "ad": "lobide Başlat düğmesi prova çubuğunun altında kalmaz",
+      "gecti": true,
+      "not": "ok"
+    },
+    {
+      "senaryo": 21,
+      "ad": "oyun sahnesinde prova çubuğuna binen alt şerit yok",
+      "gecti": true,
+      "not": "ok"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%70 (534/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (648/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (768/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 30/30"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%74 (566/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (642/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%70 (534/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (648/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (768/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 100/100"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%74 (566/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%84 (642/768 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1366x768 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%76 (826/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%89 (960/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (1080/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 30/30"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%81 (878/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 30 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%91 (986/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 30 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%76 (826/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kale 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 18/18"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%89 (960/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kule 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 24/24"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%100 (1080/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Halat 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 100/100"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%81 (878/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Kavga 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/0"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 100 oyuncu: oyun alanı >= %60",
+      "gecti": true,
+      "not": "%91 (986/1080 px)"
+    },
+    {
+      "senaryo": 29,
+      "ad": "Orman 1920x1080 100 oyuncu: öğrenci başına en fazla bir enerji çubuğu",
+      "gecti": true,
+      "not": "çift: 0, çubuklu: 0/8"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: çubukta Etkinlik ve Araçlar var, eski tekil düğmeler yok",
+      "gecti": true,
+      "not": "📋 Yoklama ekranı Gün Akışı ◀ 4 / 4 ▶ 🎮 Etkinlik 🧰 Araçlar ⏱ Süre kur ⋯ ⏹ Dersi bitir"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: açılan kalem çubukta vurgulu görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: kalem açıkken Araçlar paneli çizim katmanının üstündedir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: tek dokunuşla kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366x768: yoklama açıkken de menüde kaydırma çubuğu yok",
+      "gecti": true,
+      "not": "677 / 677"
+    },
+    {
+      "senaryo": 45,
+      "ad": "kapatılan ekran görüntüsü ayarı yeni derste de kapalı gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "yeni bilgisayarda ses varsayılan olarak kapalıdır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "slaytta \"Soru sor\" ilk sırada, 20. dakikada \"Sıkıldım\" görünür",
+      "gecti": true,
+      "not": "Soru sor, Parmak kaldır, Sıkıldım"
+    },
+    {
+      "senaryo": 45,
+      "ad": "\"Soru sor\" bütün genişliktedir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "yoklama ekranında \"Sıkıldım\" görünmez, \"Parmak kaldır\" kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "soruda \"Sıkıldım\" görünmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "öneriler: son oynatılan dart, en çok oynatılan kule, denenmemiş bir oyun; prova sayılmaz",
+      "gecti": true,
+      "not": "dart, kule, kale"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: Etkinlik > öneri iki tıklamada oyun lobisini açar",
+      "gecti": true,
+      "not": "{\"mod\":\"kule\",\"grup\":4}"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: oyun sihirbazında bütün oyunlar kapalı gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: üç başlık altında 15 oyun",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1366: oyun resimleri yüklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: çubukta Etkinlik ve Araçlar var, eski tekil düğmeler yok",
+      "gecti": true,
+      "not": "📋 Yoklama ekranı Gün Akışı ◀ 4 / 4 ▶ 🎮 Etkinlik 🧰 Araçlar ⏱ Süre kur ⋯ ⏹ Dersi bitir"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: açılan kalem çubukta vurgulu görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: kalem açıkken Araçlar paneli çizim katmanının üstündedir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: tek dokunuşla kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: Etkinlik > öneri iki tıklamada oyun lobisini açar",
+      "gecti": true,
+      "not": "{\"mod\":\"kule\",\"grup\":4}"
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: oyun sihirbazında bütün oyunlar kapalı gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: üç başlık altında 15 oyun",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "1920: oyun resimleri yüklenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "kumandada perdeden gelen üç öneri görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 45,
+      "ad": "kumandada öneriye dokununca perdede lobi açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "sahne kapalıyken kumanda cevap gelmediğini söyler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "sahne açılınca öneriler kendiliğinden gelir, uyarı kalkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "lobide 10, 20 ve Hepsi (25) seçenekleri, 20 işaretli",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "1920: karekod ve kod panelin içinde",
+      "gecti": true,
+      "not": "299-811 / 220-890"
+    },
+    {
+      "senaryo": 46,
+      "ad": "1920: lobi düğmeleri ekrana sığar",
+      "gecti": true,
+      "not": "906+130"
+    },
+    {
+      "senaryo": 46,
+      "ad": "1366: karekod ve kod panelin içinde",
+      "gecti": true,
+      "not": "199-599 / 192-606"
+    },
+    {
+      "senaryo": 46,
+      "ad": "1366: lobi düğmeleri ekrana sığar",
+      "gecti": true,
+      "not": "622+130"
+    },
+    {
+      "senaryo": 46,
+      "ad": "Hepsi: 25 farklı soru, önceki 20 içinde",
+      "gecti": true,
+      "not": "20 -> 25"
+    },
+    {
+      "senaryo": 46,
+      "ad": "10: turda yalnız 10 soru kalır",
+      "gecti": true,
+      "not": "10"
+    },
+    {
+      "senaryo": 46,
+      "ad": "telefonda ilk soru açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "oyun yeni seçimin ilk sorusuyla başlar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "sahnede toplam 10 soru yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 46,
+      "ad": "çubukta \"Oyunu bitir\" ve \"Dersi bitir\" ayrı",
+      "gecti": true,
+      "not": "Hedefi Vur: Dart · Gün 46 ◀ ▶ 🏁 Oyunu bitir ↩ 🧰 ⋯ ⏹ Dersi bitir"
+    },
+    {
+      "senaryo": 46,
+      "ad": "768: bitirme düğmesi ekran içinde",
+      "gecti": true,
+      "not": "760"
+    },
+    {
+      "senaryo": 47,
+      "ad": "ders başlatma kartında akış nabzı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "akış düzenlede nabız satırı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "iki durak önerilir: soru ve kelime bulutu",
+      "gecti": true,
+      "not": "soru,bulut"
+    },
+    {
+      "senaryo": 47,
+      "ad": "soru slaytın yazısına göre seçilir",
+      "gecti": true,
+      "not": "Mucize hakkında hangisi söylenebilir?"
+    },
+    {
+      "senaryo": 47,
+      "ad": "önizleme akışa yazmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "eklenince geri al çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "duraklar slaytların arasına girer",
+      "gecti": true,
+      "not": "yssssssssssssssosssssss"
+    },
+    {
+      "senaryo": 47,
+      "ad": "elle yazılan oylama metni kaydedilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "tek dokunuşla geri alınır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "D tuşu slayta yakın soruyu açar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "süre 20 saniye, lobi ve oyun turu yok",
+      "gecti": true,
+      "not": "{\"lesson_id\":\"79a2beec-9c62-40cb-bdf2-ab22248e0d9e\",\"aktif_adim\":\"d13667ad-7302-408f-b8df-42a804de68a2\",\"aktif_tur\":null,\"soru_durum\":\"acik\",\"sure_ezme\":20}"
+    },
+    {
+      "senaryo": 47,
+      "ad": "soru telefonda görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "cevaplar kabul edilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "sonuçtan sonra kendiliğinden aynı slayta döner, eski süre ayarı geri gelir",
+      "gecti": true,
+      "not": "{\"lesson_id\":\"8a9a863d-38fd-4543-8819-d262a19b7f3d\",\"aktif_adim\":\"de2d4669-d0a0-4f8a-a0c6-211a1b6c167b\",\"sure_ezme\":45}"
+    },
+    {
+      "senaryo": 47,
+      "ad": "dönünce podyum ve yarım oyun önerisi yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "puan tablosuna yazılır",
+      "gecti": true,
+      "not": "[{\"k\":\"19b861542225\",\"ad\":\"Sanal 3\",\"puan\":942,\"seri\":1,\"sira\":1,\"dogru\":1},{\"k\":\"9e808cce2d50\",\"ad\":\"Sanal 2\",\"puan\":94"
+    },
+    {
+      "senaryo": 47,
+      "ad": "Etkinlik panelinden açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "sayfa yenilense de durak sürer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "aynı soru ikinci durakta gelmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "yenilemeden sonra da slayta dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "kumandadan durak açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "kumandada Slayta dön çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "kumandadan slayta dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "soru seçiminde \"durakta kullanıldı\" işareti (3 soru)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 47,
+      "ad": "soru bankası değişmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 48,
+      "ad": "aynı hafta varsa karar istenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 48,
+      "ad": "dosya alanı ve eklenecek boyut gösterilir",
+      "gecti": true,
+      "not": "Dosya alanın: 135 KB / 1 GB. Bu seçim 135 KB ekler."
+    },
+    {
+      "senaryo": 48,
+      "ad": "kesilince \"Kaldığı yerden sürdür\" çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 48,
+      "ad": "yarımken eski akış yerinde durur, eksik kayıt görünmez",
+      "gecti": true,
+      "not": "görsel 0"
+    },
+    {
+      "senaryo": 48,
+      "ad": "sayfa yenilendikten sonra tamamlanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 48,
+      "ad": "sayılar kaynakla aynı, kopya kayıt yok",
+      "gecti": true,
+      "not": "akış 2, sunum 1, görsel 9, pdf 1, soru 10, adım 11"
+    },
+    {
+      "senaryo": 48,
+      "ad": "adımlar hedefin kendi kayıtlarını gösterir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 48,
+      "ad": "eski akış arşiv ekiyle sonda, adımları duruyor",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 48,
+      "ad": "geçmiş oturumun akış bağı bozulmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 48,
+      "ad": "kaynak içerik değişmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 48,
+      "ad": "kopyalanan görsel telefonda açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 48,
+      "ad": "kopyalanan PDF perdede çizilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 48,
+      "ad": "yanına ekle: \"(yeni)\" adıyla ikinci akış, sunum ve sorular yinelenmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "Dönem özeti yoklamasız derste boş uyarısını korur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "Hafta planından film sayfası açılır",
+      "gecti": true,
+      "not": "/film/f83a7aa9-c348-41d3-b8eb-f47ef5538c4f?hafta=6&donem=6a9ead88-4b1e-489f-9629-515c735749c3"
+    },
+    {
+      "senaryo": 49,
+      "ad": "verisi yeten sahneler listelenir",
+      "gecti": true,
+      "not": "acilis,sayilar,sikildim,hizli,yaris,rovans,eniyi,jenerik"
+    },
+    {
+      "senaryo": 49,
+      "ad": "az katılımlı şube hocaya söylenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "yoruma öğrenci adı yazılınca film oynamaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "düzenlenen cümle saklanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "inen dosyada hiçbir öğrenci adı, soyadı ve numarası yok",
+      "gecti": true,
+      "not": "sinif-filmi-test-bot-gun-49-6-hafta.html 15433 bayt, 0 sızıntı"
+    },
+    {
+      "senaryo": 49,
+      "ad": "inen dosyada az katılımlı şube ve test dersi adı yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "sayılar doğru: 137 cevap, 25 kişi, tam puan",
+      "gecti": true,
+      "not": "data-say=\"137\" data-say=\"25\" data-say=\"6\" data-say=\"3\""
+    },
+    {
+      "senaryo": 49,
+      "ad": "soru sayısı farkı not olarak yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "düzenlenen cümle filmde",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "film açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "sunum kumandası tuşu sahne değiştirir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "Kapat düğmesi sahne sayacının üstüne binmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "Esc hazırlık sayfasına döner",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "hazırlık sayfası 390x844 yana taşmıyor",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "hazırlık sayfası 1920x1080 yana taşmıyor",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "Dönem özetinden dönem filmi açılır, yalnız o şube seçili gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 49,
+      "ad": "girişsiz kişi filmi göremez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "ders açılmadan eşleştirme karekodu çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "karekod kesilmeden görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "telefon girişsiz bağlanır ve dersi bekler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "eşleşme kodu telefonun adres çubuğunda kalmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "bilgisayarda \"Telefonun bağlı\" yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "yarım hafta kaldığın yerden seçili gelir, \"Baştan\" da sunulur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "yeni yoklama haftası önerilir",
+      "gecti": true,
+      "not": "2"
+    },
+    {
+      "senaryo": 50,
+      "ad": "ders başlayınca kumanda telefonda kendiliğinden açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "yoklama sürerken perdede kumanda karekodu kendiliğinden belirmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "istenirse karekod gösterilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "kaldığın yerden: kumandadan 2. adıma geçilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "ders bitince telefon sıradaki dersi beklediğini söyler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "telefon sıradaki derse kendiliğinden geçer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "baştan: ilk adım açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "başka hafta seçilince düğme onu söyler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "başka haftanın içeriğiyle başlar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "telefon üçüncü derse de geçer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "başka telefon için yeni karekod çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "eşleşme kimliği değişir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "ilk okutmada yoklama yazılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "yoklama açıkken yeniden okutan öğrenciye numara sorulmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "süresi geçmiş kodla dönen derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "başka tarayıcıdan dönene \"yoklaman alınmış\" denir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "derse girer, yoklama uyarısı görmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "ikinci yoklama kaydı yazılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "yoklama kapalıyken dönen derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "başka tarayıcı kapalı yoklamada da derste kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "yoklama kapandıktan sonra ilk kez gelen hata yerine numara kartını görür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 51,
+      "ad": "derse girer, yoklaması yazılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "eksik bilgi uyarısı düğmenin yanında ve ekranda",
+      "gecti": true,
+      "not": "En az 2 seçenek (satır) yaz."
+    },
+    {
+      "senaryo": 52,
+      "ad": "eklendi yazısı düğmenin yanında çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "soru yazmadan sıralama matrisi akışa eklenir",
+      "gecti": true,
+      "not": "{\"mod\":\"gorsel_siralama\",\"soru\":\"Numaralı resimleri sırala\",\"secenekler\":[{\"ad\":\"Kant\"},{\"ad\":\"Hume\"},{\"ad\":\"Gazali\"}]}"
+    },
+    {
+      "senaryo": 52,
+      "ad": "kutuların açıklaması seçilen haftayı yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "hafta kutusu seçilen haftayı bağlar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "ilk telefon derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "ikinci telefon reddedilir ve ne yapacağı yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "sahnede \"başka telefondan girmek istiyor\" çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "serbest bırakınca bildirim kalkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "ikinci telefon derse girer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "kayıt ikiye çıkmaz, yeni telefona taşınır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "hoca karakteri bilgisayarda görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "hoca karakteri dar ekranda gizli",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 52,
+      "ad": "hoca karakteri yatay telefonda gizli",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "tek dersle tahmin yazılmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "kartta kalan ders sayısı yazar",
+      "gecti": true,
+      "not": "Kalan 15 adım, senin hızınla yaklaşık 1-2 ders"
+    },
+    {
+      "senaryo": 53,
+      "ad": "\"Baştan\" seçilince kalan bütün akıştır",
+      "gecti": true,
+      "not": "Kalan 40 adım, senin hızınla yaklaşık 3-4 ders"
+    },
+    {
+      "senaryo": 53,
+      "ad": "ders sonları çizilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "ne ekleneceği önce gösterilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "onaydan önce akış değişmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "soru dersin son adımı olarak kopyalanır, aslı kalır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "telefonda yana taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "geri al akışı eski hâline döndürür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "ada uymayan dönem başlangıcı hafta planında sarı satırla yazar",
+      "gecti": true,
+      "not": "2026-2027 BAHAR 18.10.2027'de başlıyor, doğru mu? Tarihi Bugün sayfasında, Araçlar altından değiştirebilirsin."
+    },
+    {
+      "senaryo": 53,
+      "ad": "payda derste görünen telefonlardır",
+      "gecti": true,
+      "not": "0 / 2 telefon cevapladı\n\nHatırlat"
+    },
+    {
+      "senaryo": 53,
+      "ad": "cevap gelince sayı artar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "kumandada isim yazmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "cevaplamayan telefonda yazı çıkar ve titrer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "cevaplayan telefonda bir şey olmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "perdede hatırlatma ve sayı yazmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "adım başına en çok iki kez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "cevap verince yazı kalkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "12 dakika dolmadan satır çıkmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "12 dakikada kumandada satır çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "perdede çıkmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "\"Şimdi değil\" satırı kaldırır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "sayfa yenilense de susar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 53,
+      "ad": "içerik silinince üç klasördeki dosyalar da silinir",
+      "gecti": true,
+      "not": "{\"vardi\":[1,2,1],\"silinen\":4}"
+    },
+    {
+      "senaryo": 54,
+      "ad": "bitirmeden önce tek ekran: Sor ve Bitir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "Esc hiçbir şey yapmaz, ders sürer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "perdede çıkış sorusu açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "telefonda iki kısa alan açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "cevap gidince teşekkür yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "perdede yalnız sayı artar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "cevap metni perdeye ve telefonlara gitmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "kumandada çıkış sorusu ve cevaplayan sayısı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "ders biter ve oturum kalınan adıma geri alınır",
+      "gecti": true,
+      "not": "{\"bitti\":\"2026-12-25T22:30:49.563256+00:00\",\"yoklama_acik\":false,\"lesson_id\":\"6f16635c-b7c9-4a7f-bae0-0af2bd9274b4\",\"aktif_adim\":\"b8cc3a3d-b8e6-4ffb-80af-f8b8cf080ca3\",\"soru_durum\":\"sonuc\",\"aktif_tur\":null}"
+    },
+    {
+      "senaryo": 54,
+      "ad": "hocanın akışı değişmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "perdede ders sonu kartına bağlantı var, cevap metni yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "sahne kapalıyken kumandadan biten ders de kalınan adıma döner",
+      "gecti": true,
+      "not": "{\"bitti\":\"2026-12-25T22:30:53.676267+00:00\",\"yoklama_acik\":false,\"lesson_id\":\"6f16635c-b7c9-4a7f-bae0-0af2bd9274b4\",\"aktif_adim\":\"b8cc3a3d-b8e6-4ffb-80af-f8b8cf080ca3\",\"soru_durum\":\"sonuc\",\"aktif_tur\":null}"
+    },
+    {
+      "senaryo": 54,
+      "ad": "kartta yoklama, katkı, bölünen oylama ve kalınan adım",
+      "gecti": true,
+      "not": "Ders sonu Yoklama 0 / 4 Fikir ya da oy veren telefon 8 Kalınan adım Gün Akışı, 2 / 4. adım En çok bölünen oylama Akıl tek başına yeter mi? Yeter 3 oy · %50 Yetmez 3 oy · %50 En sık yazılan \"anlamadım\" cevapları (6 kişi çıkış sorusunu yazdı) Sonraki derste perdede görünmesini istediklerini işaretle. İşaretlemediğin hiçbir cevap perdeye gitmez. ibn sina 3 kişi Teodise Ahmet 2 kişi"
+    },
+    {
+      "senaryo": 54,
+      "ad": "en sık anlamadım cevapları sayıyla, \"yok\" sayılmadan",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "başta hiçbiri işaretli değil",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "kart telefonda yana taşmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "yoklama ekranında \"Geçen ders\" çıkmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "yoklama kapanınca ilk ekran \"Geçen ders\"",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "işaretlenmeyen cevap perdeye gitmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "sonraki tuşuyla kalınan adıma geçilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "bir oturumda bir kez çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "ekranın gizli akışı kalmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "işaret saklanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "yoklama ekranında \"Geçen ders\" çıkmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "kumandadan geçince de çıkar, yalnız işaretlenen cevapla",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "kumandanın Sonraki tuşu derse geçirir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "yoklama ekranında \"Geçen ders\" çıkmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 54,
+      "ad": "çıkış sorusu sorulmayan dersten sonra ekran çıkmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "yalnız deneme varsa \"Kaldığın yerden\" çıkmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "yalnız deneme varsa ders 1. adımdan başlar, kumanda da",
+      "gecti": true,
+      "not": "{\"adim\":1,\"kumanda\":1}"
+    },
+    {
+      "senaryo": 55,
+      "ad": "katılımlı dersin adımı önerilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "yeni ders 15. adımdan sürer, kumanda da",
+      "gecti": true,
+      "not": "{\"adim\":15,\"kumanda\":15}"
+    },
+    {
+      "senaryo": 55,
+      "ad": "deneme kaydı değişmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "oyun sürerken biten dersin adımı önerilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "oyun sürerken biten dersten sonra ders 22. adımdan sürer, kumanda da",
+      "gecti": true,
+      "not": "{\"adim\":22,\"kumanda\":22}"
+    },
+    {
+      "senaryo": 55,
+      "ad": "oyunlu oturumun kaydı değişmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "390 px Bugün: marka yazısı içeriğin üstünde değil",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "390 px ders sayfası: marka yazısı içeriğin üstünde değil",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "390 px katılım: marka yazısı içeriğin üstünde değil",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "390 px akış düzenleme: marka yazısı içeriğin üstünde değil",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "390 px kumanda: marka yazısı içeriğin üstünde değil",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 55,
+      "ad": "geniş ekranda marka yazısı yerinde",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 56,
+      "ad": "sorusu olmayan satır bunu yazar ve başlatılamaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 56,
+      "ad": "onay, etkinlik satırının da kalkacağını söyler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 56,
+      "ad": "paket silinince etkinlik satırı da silinir",
+      "gecti": true,
+      "not": "[{\"ad\":\"İkinci satırı\",\"paket\":\"İkinci\"},{\"ad\":\"Yok satırı\",\"paket\":\"Yok\"}]"
+    },
+    {
+      "senaryo": 56,
+      "ad": "sayfadaki liste yenilenmeden güncellenir",
+      "gecti": true,
+      "not": 2
+    },
+    {
+      "senaryo": 56,
+      "ad": "arşiv kalan soru sayısını yazar",
+      "gecti": true,
+      "not": "Etkinlik: Oyunlar (8 soru)"
+    },
+    {
+      "senaryo": 56,
+      "ad": "son paketi silinen etkinlik bölümü arşiv listesinden çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "1366: dört etkinlik kartı büyük, eşit ve 4 sütun",
+      "gecti": false,
+      "not": "[{\"x\":187,\"w\":189,\"h\":211},{\"x\":388,\"w\":189,\"h\":211},{\"x\":589,\"w\":189,\"h\":211},{\"x\":789,\"w\":189,\"h\":211},{\"x\":990,\"w\":189,\"h\":211}]"
+    },
+    {
+      "senaryo": 57,
+      "ad": "1366: yana taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "1920: dört etkinlik kartı büyük, eşit ve 4 sütun",
+      "gecti": false,
+      "not": "[{\"x\":464,\"w\":189,\"h\":211},{\"x\":665,\"w\":189,\"h\":211},{\"x\":866,\"w\":189,\"h\":211},{\"x\":1066,\"w\":189,\"h\":211},{\"x\":1267,\"w\":189,\"h\":211}]"
+    },
+    {
+      "senaryo": 57,
+      "ad": "1920: yana taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "820: dört etkinlik kartı büyük, eşit ve 2 sütun",
+      "gecti": false,
+      "not": "[{\"x\":16,\"w\":255,\"h\":195},{\"x\":283,\"w\":255,\"h\":195},{\"x\":549,\"w\":255,\"h\":195},{\"x\":16,\"w\":255,\"h\":195},{\"x\":283,\"w\":255,\"h\":195}]"
+    },
+    {
+      "senaryo": 57,
+      "ad": "820: yana taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "390: dört etkinlik kartı büyük, eşit ve 2 sütun",
+      "gecti": false,
+      "not": "[{\"x\":16,\"w\":173,\"h\":211},{\"x\":201,\"w\":173,\"h\":211},{\"x\":16,\"w\":173,\"h\":211},{\"x\":201,\"w\":173,\"h\":211},{\"x\":16,\"w\":173,\"h\":211}]"
+    },
+    {
+      "senaryo": 57,
+      "ad": "390: yana taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "Yeni ders ekle formu açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "açılan araçlar ekranda görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "Araçlar açılınca ders formu kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "ikinci basış kapatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 57,
+      "ad": "son paketi silinen ders içeriği arşiv listesinden çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 58,
+      "ad": "bitiş yazılı değilse geri sayım yok, 50 ya da 90 dakika uydurulmaz",
+      "gecti": true,
+      "not": "⏱ Süre kur"
+    },
+    {
+      "senaryo": 58,
+      "ad": "ders 10 dakika geç başlasa da sayaç yazılı bitişe sayar",
+      "gecti": true,
+      "not": "⏱ 36:53"
+    },
+    {
+      "senaryo": 58,
+      "ad": "geri sayım işler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 58,
+      "ad": "kumandada aynı bitişe kalan dakika",
+      "gecti": true,
+      "not": "⏳ 37 dk"
+    },
+    {
+      "senaryo": 58,
+      "ad": "bitiş sonradan değişirse sayaç da değişir",
+      "gecti": true,
+      "not": "⏱ 51:42"
+    },
+    {
+      "senaryo": 58,
+      "ad": "elle eklenen 5 dakika yenileyince korunur",
+      "gecti": true,
+      "not": "⏱ 56:36"
+    },
+    {
+      "senaryo": 59,
+      "ad": "Dersler sekmesi öteki şubeyi listeler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 59,
+      "ad": "öteki şubenin dersi açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 59,
+      "ad": "perde yeni derse kendiliğinden geçer",
+      "gecti": true,
+      "not": "/sahne/4c5a9db7-5e75-49bd-b9cb-319e04e7fe56"
+    },
+    {
+      "senaryo": 59,
+      "ad": "telefon yeni derse kendiliğinden geçer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 59,
+      "ad": "eski ders kapanır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 59,
+      "ad": "eski dersin öğrencisi dersin bittiğini görür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "perdede bulmaca kartı görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "ızgara perdede açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "kelime telefona gelir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "telefona kelimenin kendisi gönderilmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "yanlış denemede kalan hak yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "küçük harfle yazılan doğru kelime kabul edilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "bilenin adı perdede yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "bulmaca bitince derse, aynı karta dönülür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "oynanan kart \"Derse devam\" önerir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "ders bitince kaçırılan soru tekrar kartında",
+      "gecti": true,
+      "not": "🃏 Tekrar kartların\n\nDerste sorulan 1 sorudan 1 tanesini kaçırdın. Kartlar yalnız bu telefonda durur, hocan görmez.\n\nKaçırdıklarımı çalış (1)\nHepsini tekrar et (1)"
+    },
+    {
+      "senaryo": 60,
+      "ad": "kart doğru cevabı ve derste verileni gösterir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 60,
+      "ad": "ders sayfasında bulmaca karnesi var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 62,
+      "ad": "ana sayfada Kare bulmaca etkinliği var",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 62,
+      "ad": "yalnız bulmaca kurulabilen paketler listelenir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 62,
+      "ad": "paket gelince etkinlik hazır olur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 62,
+      "ad": "bulmaca lobisi açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 62,
+      "ad": "ızgara açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 62,
+      "ad": "bitince etkinlik kapanır",
+      "gecti": true,
+      "not": ""
+    }
+  ],
+  "sayfaHatalari": [
+    "54: Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+  ]
+}

@@ -4,6 +4,8 @@
 // seçimi birkaç turda bir yinelenir.
 import { createClient } from '@supabase/supabase-js'
 import { ayarlar } from './ayarlar'
+import { BOT_NUMARALARI } from './prova'
+import { supabase } from './supabase'
 import { hizSiniri } from './hizSiniri'
 import { HAMLELER } from './kavga'
 import { KALE_HAMLELERI } from './kaleKusatma'
@@ -21,7 +23,27 @@ export interface BotDongusu {
   durdur: () => void
 }
 
-export function provaBotlari(oturum: string, sayi: number, takim: number): BotDongusu {
+/** Botların yazdıkları: kelime bulutu, beyin fırtınası ve açık uçlu soru için */
+const KELIMELER = ['akıl', 'iman', 'vahiy', 'özgürlük', 'ahlak', 'hakikat', 'şüphe', 'bilgi', 'anlam', 'varlık']
+const CUMLELER = ['Örnek cevap: bence iki görüş birbirini tamamlıyor.', 'Örnek cevap: önce kavramı tanımlamak gerekir.', 'Örnek cevap: buna günlük hayattan örnek verilebilir.', 'Örnek cevap: karşı görüşün de haklı yanı var.', 'Örnek cevap: emin değilim, kanıtı zayıf buluyorum.']
+const sec = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)]
+
+interface BotAdimi {
+  id: string
+  tur: string
+  soru_durum?: string | null
+  secenekler?: string[]
+  elenen?: number[]
+  mod?: string
+  anket?: string
+  anket_secenekleri?: unknown[]
+}
+
+/**
+ * `takim`: oyunun takım sayısı; 'ders' ise akış provasıdır. O zaman takım, bulmaca kelimesi ve açık quiz hocanın oturumundan
+ * okunur: botlar hoca hangi etkinliği açarsa ona katılır.
+ */
+export function provaBotlari(oturum: string, sayi: number, takim: number | 'ders'): BotDongusu {
   if (sayi <= 0) return { durdur: () => {} }
   const { supabaseUrl, supabaseKey } = ayarlar()
   // Hoca oturumunu taşımayan ayrı istemci: botlar öğrenci gibi (anon) davranır
@@ -48,13 +70,24 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
   }
 
   let turNo = 0
+  let takimSayisi = takim === 'ders' ? 0 : takim
+  let oyunTuru: string | null = null
   async function takimlar() {
-    if (!takim || turNo++ % TAKIM_DENEMESI !== 0) return
+    if (turNo++ % TAKIM_DENEMESI !== 0) return
+    if (takim === 'ders') {
+      const [{ data: o }, { data: t }] = await Promise.all([supabase.from('sessions').select('aktif_tur').eq('id', oturum).maybeSingle(), supabase.from('takim_ayar').select('sayi').eq('session_id', oturum).maybeSingle()])
+      const yeni = (t?.sayi as number | undefined) ?? 0
+      // Her oyunda takımlar baştan kurulur
+      if (yeni !== takimSayisi || o?.aktif_tur !== oyunTuru) for (const b of botlar) b.takimda = false
+      takimSayisi = yeni
+      oyunTuru = (o?.aktif_tur as string | undefined) ?? null
+    }
+    if (!takimSayisi) return
     const bekleyen = botlar.filter((b) => !b.takimda)
     for (let i = 0; i < bekleyen.length && !dur; i += 10)
       await Promise.all(
         bekleyen.slice(i, i + 10).map(async (b) => {
-          const { data, error } = await rpc('takim_sec', { p_session: oturum, p_cihaz: b.cihaz, p_takim: (botlar.indexOf(b) % takim) + 1 })
+          const { data, error } = await rpc('takim_sec', { p_session: oturum, p_cihaz: b.cihaz, p_takim: (botlar.indexOf(b) % takimSayisi) + 1 })
           if (!error && !(data as { hata?: string } | null)?.hata) b.takimda = true
         }),
       )
@@ -108,14 +141,59 @@ export function provaBotlari(oturum: string, sayi: number, takim: number): BotDo
     }
   }
 
+  /** Fikir, oylama, görselli anket ve bulmaca kelimesi: hepsi aynı fonksiyonla gönderilir */
+  async function katkilar(adim: BotAdimi) {
+    const { data } = adim.tur === 'fikir' ? await supabase.from('lesson_steps').select('ayar').eq('id', adim.id).maybeSingle() : { data: null }
+    const kelime = (data?.ayar as { bulmaca?: { kelime: string } } | undefined)?.bulmaca?.kelime
+    const n = adim.anket_secenekleri?.length ?? 2
+    for (const b of botlar) {
+      const metin =
+        adim.anket === 'siralama'
+          ? Array.from({ length: n }, (_, i) => ({ i, r: Math.random() })).sort((x, y) => x.r - y.r).map((x) => x.i).join(',')
+          : adim.tur === 'oylama'
+            ? adim.anket || Math.random() < 0.6 ? '' : 'Örnek gerekçe'
+            : kelime
+              ? Math.random() < BASARI ? kelime : 'BİLMEM'
+              : sec(adim.mod === 'acik' || adim.mod === 'firtina' ? CUMLELER : KELIMELER)
+      const taraf = adim.tur === 'oylama' ? Math.floor(Math.random() * n) : null
+      sonra(rastgele(2000, 14000), async () => rpc('katki_gonder', { p_session: oturum, p_cihaz: b.cihaz, p_metin: metin, p_taraf: taraf }))
+    }
+  }
+
+  /** Açık quize birkaç bot kendi numarasıyla girer ve sırayla cevaplar */
+  const girilenQuiz = new Set<string>()
+  async function quizeGir() {
+    const { data: o } = await supabase.from('sessions').select('course_id').eq('id', oturum).maybeSingle()
+    const { data } = await supabase.from('quizzes').select('id, kod').eq('course_id', o?.course_id as string).eq('durum', 'acik').limit(1).maybeSingle()
+    if (!data || girilenQuiz.has(data.id as string)) return
+    girilenQuiz.add(data.id as string)
+    botlar.slice(0, BOT_NUMARALARI.length).forEach((b, i) =>
+      sonra(rastgele(500, 4000), async () => {
+        const p = (await rpc('quiz_baslat', { p_kod: data.kod, p_ogrenci_no: BOT_NUMARALARI[i], p_cihaz: b.cihaz })).data as { attempt?: string; sorular?: { id: string; secenekler: string[] }[] } | null
+        if (!p?.attempt) return
+        for (const s of p.sorular ?? []) {
+          if (dur) return
+          await rpc('quiz_cevapla', { p_attempt: p.attempt, p_cihaz: b.cihaz, p_soru: s.id, p_secim: Math.floor(Math.random() * s.secenekler.length) })
+          await new Promise((r) => setTimeout(r, rastgele(800, 2500)))
+        }
+        if (!dur) await rpc('quiz_bitir', { p_attempt: p.attempt, p_cihaz: b.cihaz })
+      }),
+    )
+  }
+
   async function tur() {
     if (dur) return
     try {
       const { data } = await rpc('ders_durumu', { p_session: oturum })
-      const d = data as { bitti?: boolean; adim?: { id: string; tur: string; soru_durum?: string | null; secenekler?: string[]; elenen?: number[] } | null } | null
+      const d = data as { bitti?: boolean; adim?: BotAdimi | null } | null
       if (d?.bitti) return
       await takimlar()
+      if (takim === 'ders' && turNo % 3 === 0) await quizeGir()
       const adim = d?.adim
+      if ((adim?.tur === 'fikir' || adim?.tur === 'oylama') && adim.soru_durum === 'acik' && !cevaplanan.has(adim.id)) {
+        cevaplanan.add(adim.id)
+        await katkilar(adim)
+      }
       if (adim?.tur === 'soru' && adim.soru_durum === 'acik' && !cevaplanan.has(adim.id)) {
         cevaplanan.add(adim.id)
         const dogru = ((await rpc('test_dogru_index', { p_session: oturum })).data as { dogru_index?: number } | null)?.dogru_index

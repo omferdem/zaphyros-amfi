@@ -30,7 +30,7 @@ import { SURE_OLAYI, sureEzmeAyarla } from '../lib/sureEzme'
 import { oyunDuraklat, useSayac } from '../lib/duraklatma'
 import { roketKuraliYaz } from '../lib/roket'
 import { adimlariGetir, adimlarEkle, akisGetir, akislariGetir, sorulariGetir, sunumlariGetirIdIle } from '../lib/akis'
-import { paketleriGrupla } from '../lib/paket'
+import { paketAdi, paketleriGrupla } from '../lib/paket'
 import { quizOlustur } from '../lib/quiz'
 import { DURAK_ISTEGI, DURAK_SURESI, durakAkisiMi, durakHazirla } from '../lib/hizliDurak'
 import { useDurakSorulari } from '../lib/useDurakSorulari'
@@ -47,7 +47,7 @@ import { oyunuAc, TAKIM_SECILEBILIR } from '../lib/oyunAc'
 import { yarimMi, yarimOku, yarimYaz, type YarimOyun } from '../lib/oyunDevam'
 import { adimTusu, yazidaMi } from '../lib/tuslar'
 import { zorlukBekleyenAl, zorlukBekleyenAyarla, zorlukOku, zorlukYaz, hizBekleyenAl, hizBekleyenAyarla, onerilenHiz, type Hiz } from '../lib/zorluk'
-import { GIZLI_KOD_ONEKI, oturumEtkinlikMi } from '../lib/etkinlik'
+import { BULMACA_BOLUMU, GIZLI_KOD_ONEKI, oturumEtkinlikMi } from '../lib/etkinlik'
 import GirisEkrani, { Katilanlar } from '../bilesenler/GirisEkrani'
 import YorumBandi, { yorumYayinla } from '../bilesenler/YorumBandi'
 import { sinifYorumlari } from '../lib/yorum'
@@ -170,6 +170,8 @@ export default function Sahne() {
   const etkinlikKimligi = aramaParametreleri.get('etkinlik')
   // Canlı prova çerçevesi: karekod ve ders kodu gösterilmez, üstte "PROVA" bandı ve Sıfırla durur
   const [provaMi] = useState(() => aramaParametreleri.get('prova') === '1')
+  // Ders provası: oturum gizli prova dersindedir, sorular ve paketler akışın kendi içeriğinden okunur
+  const [provaIcerigi] = useState(() => (provaMi ? aramaParametreleri.get('icerik') : null))
   const etkinlikBasladi = useRef(false)
   const [quizLobi, setQuizLobi] = useState<KumandaIstegi | null>(null)
   const [etkinlikHazirlaniyor, setEtkinlikHazirlaniyor] = useState(!!aramaParametreleri.get('etkinlik'))
@@ -432,7 +434,7 @@ export default function Sahne() {
       .then((a) => setZapootAkisi(a && kahootAkisiMi(a.ad) ? { id: a.id, ad: a.ad } : null))
       .catch(() => setZapootAkisi(null))
   }, [akisId])
-  const icerikId = oturum?.courses.subject_id
+  const icerikId = provaIcerigi ?? oturum?.courses.subject_id
   useEffect(() => {
     if (!icerikId) return
     akislariGetir(icerikId)
@@ -508,15 +510,7 @@ export default function Sahne() {
       .catch(() => setAdimlar([]))
   }, [akisId, aktifTur])
 
-  // Provada adım başka dersin akışından gelir: slayt dosyaları o akışın içeriğindedir (prova dersi ona bağlanmaz)
-  const [provaIcerigi, setProvaIcerigi] = useState<string | null>(null)
-  useEffect(() => {
-    if (!provaMi || !akisId) return
-    akisGetir(akisId)
-      .then((a) => setProvaIcerigi(a?.subject_id ?? null))
-      .catch(() => setProvaIcerigi(null))
-  }, [provaMi, akisId])
-  const { belgeler } = usePdfBelgeleri(provaMi ? (provaIcerigi ?? undefined) : oturum?.courses.subject_id, [...sunumlar.keys()])
+  const { belgeler } = usePdfBelgeleri(icerikId, [...sunumlar.keys()])
 
   // Gelenler listesi: ilk yüklemede ve her yeni kayıtta yeniden çekilir.
   const etkinlikOturumu = oturum?.tur === 'etkinlik'
@@ -700,6 +694,9 @@ export default function Sahne() {
   const kartIleri = useRef<() => boolean>(() => false)
   const durakDonRef = useRef<() => Promise<void>>(async () => {})
   const durakDonus = useCallback(() => void durakDonRef.current(), [])
+  // Bulmacanın sonu: derste kalınan yere, tek başına açılan bulmaca etkinliğinde bitişe gider
+  const bulmacaSonuRef = useRef<() => void>(() => {})
+  const bulmacaSonu = useCallback(() => bulmacaSonuRef.current(), [])
   // Bulmacada "ileri": açık kelime tamamlanır, sonra sıradaki kelime gelir, son kelimeden sonra derse dönülür
   const kelimeyiAc = useCallback(async () => {
     setOturum((o) => (o ? { ...o, soru_durum: 'sonuc' } : o))
@@ -710,10 +707,10 @@ export default function Sahne() {
   const bulmacaIleri = useCallback(() => {
     if (soruAcikMi) return void kelimeyiAc()
     const sonraki = adimlar[aktifSira + 1]
-    if (!sonraki) return durakDonus()
+    if (!sonraki) return bulmacaSonu()
     setOturum((o) => (o ? { ...o, soru_durum: 'acik' } : o))
     void git(sonraki)
-  }, [soruAcikMi, kelimeyiAc, adimlar, aktifSira, durakDonus, git])
+  }, [soruAcikMi, kelimeyiAc, adimlar, aktifSira, bulmacaSonu, git])
   const ileri = useCallback(() => (cikista ? undefined : bulmacada ? bulmacaIleri() : durakta ? durakDonus() : aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : kartIleri.current() ? undefined : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira, cikista, bulmacada, bulmacaIleri, durakta, durakDonus])
   const geri = useCallback(() => (bulmacada ? undefined : durakta ? durakDonus() : git(adimlar[aktifSira - 1])), [git, adimlar, aktifSira, bulmacada, durakta, durakDonus])
 
@@ -820,7 +817,7 @@ export default function Sahne() {
 
   const [zombiBeceriKapali, setZombiBeceriKapali] = useState(false)
   async function kahootaGit(paketAdi: string, sorular: { id: string }[], mod: OyunAnahtari | null, grup: number | null = null, lobiyle: TurIstegi | null = null) {
-    if (!icerikId || sorular.length === 0) throw new Error('bos')
+    if (!oturum || !icerikId || sorular.length === 0) throw new Error('bos')
     const ad = kahootAkisAdi(paketAdi)
     let id: string
     const { data: mevcutAkis } = await supabase.from('lessons').select('id').eq('subject_id', icerikId).eq('ad', ad).limit(1)
@@ -1067,7 +1064,7 @@ export default function Sahne() {
     setFinalAcik(false)
     const bekleyen = secenek.sakla === false ? null : await yarimHazirla().catch(() => null)
     const kayit = donusKaydi()
-    // Provada ders akışı başka dersin içeriğinden gelir (bu sayfanın akış listesinde yoktur): varlığı veritabanından sorulur
+    // Akış listesi henüz okunmadıysa varlığı veritabanından sorulur
     let hedefAkis: string | null = null
     if (kayit?.lesson_id) {
       if (akislar.some((a) => a.id === kayit.lesson_id)) hedefAkis = kayit.lesson_id
@@ -1148,6 +1145,23 @@ export default function Sahne() {
     const { data, error } = await supabase.from('sessions').select('lesson_id, aktif_adim, sure_ezme').eq('id', oturumId).single()
     if (error) throw error
     await araAdimaGec(await bulmacaHazirla(icerikId, oturumId, z, sureSn), data as Omit<DonusNotu, 'ad'>, null)
+  }
+  /** Quiz ve bulmaca etkinliğinin lobisindeki ▶ Başlat */
+  async function quizLobisindenBasla() {
+    const i = quizLobi
+    if (!i) return
+    if (i.mod !== 'bulmaca') {
+      setQuizLobi(null)
+      return void istekIsleyici.current({ ...i, t: Date.now() })
+    }
+    try {
+      const z = izgaraKur(haftaninKelimeleri((await sorulariGetir(icerikId!)).filter((s) => paketAdi(s) === i.paket), null), i.adet ?? 8)
+      if (!z) return toastGoster('Bu paketin kelimeleri birbirine bağlanamadı. Pakete kelime ekle.', 'hata')
+      await bulmacaAc(z, i.sure)
+      setQuizLobi(null)
+    } catch {
+      toastGoster('Bulmaca açılamadı. Bağlantını kontrol edip tekrar dene', 'hata')
+    }
   }
   /** Kumandadan istenince: bu haftanın kelimeleriyle, varsayılan ayarla */
   async function hizliBulmaca() {
@@ -1305,6 +1319,13 @@ export default function Sahne() {
       if (etkinlikBasladi.current) return
       etkinlikBasladi.current = true
       const { data } = await supabase.from('etkinlikler').select('paket, mod, adet, zorluk, hiz, courses(kod)').eq('id', etkinlikKimligi).maybeSingle()
+      if (BULMACA_BOLUMU === (data as unknown as { courses: { kod: string | null } | null } | null)?.courses?.kod) {
+        const b = data as unknown as { paket: string; mod: string; adet: number }
+        // Kelime süresi etkinliğin mod alanındadır; önce lobi açılır, ▶ Başlat bulmacayı kurar
+        setQuizLobi({ tur: 'kahoot', paket: b.paket, mod: 'bulmaca', adet: b.adet, sure: Number(b.mod) || 45, lobi: true, t: Date.now() })
+        setAramaParametreleri({}, { replace: true })
+        return setEtkinlikHazirlaniyor(false)
+      }
       const e = data as unknown as { paket: string; mod: string; adet: number; zorluk: string; hiz: string | null; courses: { kod: string | null } | null } | null
       if (e) {
         const quizMi = e.courses?.kod === `${GIZLI_KOD_ONEKI}quiz`
@@ -1365,7 +1386,7 @@ export default function Sahne() {
 
   /** Bitirmeden önce tek ekran: derste "çıkış sorusu sorulsun mu?", etkinlikte ve soru zaten sorulduysa bitirme onayı */
   async function sorupKapat() {
-    if (!etkinlikMi && !provaMi && !cikisSoruldu.current && !cikista) {
+    if (!etkinlikMi && !cikisSoruldu.current && !cikista) {
       const s = await secenekSor(CIKIS_PENCERESI)
       if (s === 'sor') return await cikisSorusuAc()
       if (s === null) return
@@ -1445,10 +1466,8 @@ export default function Sahne() {
     if (!oturum || oturum.bitti) return false
     if (is === 'basla') {
       if (lobi) await lobidenBasla()
-      else if (quizLobi) {
-        setQuizLobi(null)
-        await istekIsleyici.current({ ...quizLobi, t: Date.now() })
-      } else return false
+      else if (quizLobi) await quizLobisindenBasla()
+      else return false
     } else if (is === 'vazgec') {
       if (lobi) await dersedon()
       else setQuizLobi(null)
@@ -1527,7 +1546,9 @@ export default function Sahne() {
   if (oturum.bitti) return <DersBitti oturum={oturum} katilan={gelenler.length} yenidenAc={dersiYenidenAc} />
 
   const yoklamaSahnesiMi = !(aktif?.tur === 'soru' || aktif?.tur === 'fikir' || aktif?.tur === 'oylama' || aktif?.tur === 'video' || aktif?.tur === 'oyun' || (slaytGorunumu && aktif))
-  const etkinlikMi = oturumEtkinlikMi(oturum)
+  // Prova dersinin oturumu sunucuda etkinliktir; ders provasında perde gerçek dersteki gibi davranır
+  const etkinlikMi = oturumEtkinlikMi(oturum) && !provaIcerigi
+  bulmacaSonuRef.current = () => (etkinlikMi ? void oturumuKapat() : durakDonus())
 
   const ekranGoruntusuAyarla = async (acik: boolean) => {
     tercihYaz({ ekranGoruntusu: acik })
@@ -1611,7 +1632,7 @@ export default function Sahne() {
       ileri={() => void ileri()}
       kahootAkisi={kahootAkisi}
       durakta={durakta}
-      araAdi={cikista ? { ad: 'Çıkış sorusu', don: '↩ Derse dön' } : gecende ? { ad: 'Geçen ders', don: 'Derse geç ▶' } : bulmacada ? { ad: 'Kare bulmaca', don: '↩ Derse dön' } : { ad: 'Hızlı durak', don: '↩ Slayta dön' }}
+      araAdi={cikista ? { ad: 'Çıkış sorusu', don: '↩ Derse dön' } : gecende ? { ad: 'Geçen ders', don: 'Derse geç ▶' } : bulmacada ? { ad: 'Kare bulmaca', don: etkinlikMi ? '↩ Bulmacadan çık' : '↩ Derse dön' } : { ad: 'Hızlı durak', don: '↩ Slayta dön' }}
       hizliDurak={slaytGorunumu ? durakRef.current : null}
       oyun={zapootOyunu}
       yarim={yarim}
@@ -1664,7 +1685,7 @@ export default function Sahne() {
 
   return (
     <>
-      {provaMi && <ProvaBandi oturum={oturum.id} />}
+      {provaMi && <ProvaBandi oturum={oturum.id} yer={`${oturum.lesson_id ?? ''}|${oturum.aktif_adim ?? ''}`} git={(id) => void git(adimlar.find((a) => a.id === id))} ileri={() => void ileri()} geri={() => void geri()} />}
       <AracSeridi>{araclar}</AracSeridi>
       {kodSeridiGoster && !kumandaAcik && <KodSeridiKabugu oturumId={oturum.id} kod={kod} katilan={gelenler.length} acik={acik} qrGizli={!yoklamaKatmani || !!lobi} qrAc={setYoklamaKatmani} etkinlik={etkinlikMi && !lobi && !quizLobi} />}
       <div
@@ -1696,7 +1717,7 @@ export default function Sahne() {
       ) : aktif && gecende && (aktif.ayar as { gecen?: GecenDers }).gecen ? (
         <GecenDersSahnesi g={(aktif.ayar as { gecen: GecenDers }).gecen} ileri={durakDonus} />
       ) : aktif && bulmacada ? (
-        <BulmacaSahnesi oturumId={oturum.id} adimlar={adimlar} sira={aktifSira} acik={soruAcikMi} durakladi={durakladi} cevrimici={cevrimici} kelimeyiAc={kelimeyiAc} ileri={bulmacaIleri} don={durakDonus} />
+        <BulmacaSahnesi oturumId={oturum.id} adimlar={adimlar} sira={aktifSira} acik={soruAcikMi} durakladi={durakladi} cevrimici={provaMi ? Math.max(cevrimici, gelenler.length) : cevrimici} kelimeyiAc={kelimeyiAc} ileri={bulmacaIleri} don={bulmacaSonu} donYazisi={etkinlikMi ? 'Etkinliği bitir' : 'Derse dön ▶'} />
       ) : aktif && aktif.ayar.etkinlik ? (
         <EtkinlikKartiSahnesi
           key={aktif.id}
@@ -1787,20 +1808,17 @@ export default function Sahne() {
           oturumId={oturum.id}
           mod={null}
           quizMi
+          bulmacaMi={quizLobi.mod === 'bulmaca'}
           takimliAyar={false}
           paketAdi={quizLobi.paket ?? 'Quiz'}
           soruSayisi={quizLobi.adet ?? 0}
-          sureDk={quizLobi.sure || null}
+          sureDk={quizLobi.mod === 'bulmaca' ? null : quizLobi.sure || null}
           cevrimici={cevrimici}
           adlar={lobiAdlari}
           kod={kod ? kodBicimle(kod) : null}
           adres={kisaAdres()}
           girisAdresi={kod ? girisAdresi(kod) : undefined}
-          basla={async () => {
-            const istek = quizLobi
-            setQuizLobi(null)
-            istekIsleyici.current({ ...istek, t: Date.now() })
-          }}
+          basla={quizLobisindenBasla}
           iptal={() => setQuizLobi(null)}
         />
       )}
@@ -1897,7 +1915,25 @@ export default function Sahne() {
 }
 
 /** Prova sayfasına perdenin hazır olduğunu bildirir ve provayı sıfırlama düğmesini taşır */
-function ProvaBandi({ oturum }: { oturum: string }) {
+function ProvaBandi({ oturum, yer, git, ileri, geri }: { oturum: string; yer: string; git: (adimId: string) => void; ileri: () => void; geri: () => void }) {
+  // Önizleme sayfasındaki adım listesi: perdenin yeri bildirilir, listeden ve oklardan gelen istek perdede uygulanır
+  useEffect(() => {
+    const [akis, adim] = yer.split('|')
+    window.parent.postMessage({ tur: 'prova-yer', oturum, akis, adim }, window.location.origin)
+  }, [oturum, yer])
+  const isler = useRef({ git, ileri, geri })
+  isler.current = { git, ileri, geri }
+  useEffect(() => {
+    function dinle(e: MessageEvent) {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return
+      const v = e.data as { tur?: string; adim?: string } | null
+      if (v?.tur === 'prova-git' && v.adim) isler.current.git(v.adim)
+      if (v?.tur === 'prova-ileri') isler.current.ileri()
+      if (v?.tur === 'prova-geri') isler.current.geri()
+    }
+    window.addEventListener('message', dinle)
+    return () => window.removeEventListener('message', dinle)
+  }, [])
   useEffect(() => {
     // Oturum yüklendikten kısa süre sonra: gerçek zamanlı abonelik de kurulmuş olur
     const t = setTimeout(() => window.parent.postMessage({ tur: 'prova-hazir', oturum }, window.location.origin), 2500)

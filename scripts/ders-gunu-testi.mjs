@@ -62,6 +62,20 @@ async function temizle() {
   if (kalan.length) console.log('TEMİZLİK EKSİK', kalan.slice(0, 3).join(' | '))
 }
 
+const BULMACA_KELIMELERI = ['MUCİZE', 'MERAK', 'KADER', 'ÂLEM', 'DELİL', 'İRADE']
+const bekleKosul = async (kosul, ms) => {
+  for (const son = Date.now() + ms; Date.now() < son; await bekle(500)) if (await kosul().catch(() => false)) return true
+  return false
+}
+/** Test hocasının bulmaca bölümü: senaryo 62 kurar ve siler */
+async function bulmacaBolumunuSil() {
+  const { data } = await hoca.from('courses').select('id, subject_id').eq('kod', '__etkinlik_bulmaca')
+  for (const d of data ?? []) {
+    await hoca.from('courses').delete().eq('id', d.id)
+    await hoca.from('subjects').delete().eq('id', d.subject_id)
+  }
+}
+
 let tarayici
 let girisOturumu
 const sayfaHatalari = []
@@ -483,10 +497,12 @@ const SENARYOLAR = {
 
     // Demo / provada da kumanda tuşları çalışır
     await perde.goto(`${BASE}#/panel/akis/${s.akis.id}/onizle`)
-    await perde.getByText('Gün sorusu 1?').first().waitFor({ timeout: 15000 })
+    const onizleme = perde.frameLocator('iframe[data-cerceve="perde"]')
+    await onizleme.getByText('Gün sorusu 1?').first().waitFor({ timeout: 30000 })
+    await bekle(3000)
     for (const [tus, soru] of [['PageDown', 2], ['PageUp', 1], ['ArrowDown', 2], ['ArrowUp', 1]]) {
       await perde.keyboard.press(tus)
-      const gorundu = await perde.getByText(`Gün sorusu ${soru}?`).first().waitFor({ timeout: 5000 }).then(() => true, () => false)
+      const gorundu = await onizleme.getByText(`Gün sorusu ${soru}?`).first().waitFor({ timeout: 8000 }).then(() => true, () => false)
       denetle(`provada ${tus} ${soru}. adıma götürür`, gorundu)
     }
   },
@@ -517,7 +533,7 @@ const SENARYOLAR = {
     await akisBagi.scrollIntoViewIfNeeded()
     await panel.screenshot({ path: join(CIKTI, '12-demo-secici.png') })
     await akisBagi.click()
-    denetle('seçilen akış önizlemede açılır (oyunları izle ve adımı dene)', (await gorunur(panel.getByRole('button', { name: /Oyunları izle/ }))) && (await gorunur(panel.getByRole('button', { name: /Bu adımı dene/ }))))
+    denetle('seçilen akış önizlemede açılır (oyunları izle ve adım listesi)', (await gorunur(panel.getByRole('button', { name: /Oyunları izle/ }))) && (await gorunur(panel.locator('[data-denetim="prova-adimlari"]'))))
     await panel.getByRole('button', { name: /Oyunları izle/ }).click()
     await panel.locator('[data-denetim="prova-kapat"]').waitFor({ timeout: 10000 })
     await bekle(1500)
@@ -525,7 +541,7 @@ const SENARYOLAR = {
     await panel.screenshot({ path: join(CIKTI, '12-oyun-izle.png') })
     await panel.keyboard.press('Escape')
     await bekle(1000)
-    denetle('Esc yalnız provayı kapatır, önizlemede kalınır', (await panel.locator('[data-denetim="prova-kapat"]').count()) === 0 && (await gorunur(panel.getByRole('button', { name: /Bu adımı dene/ }), 3000)))
+    denetle('Esc yalnız provayı kapatır, önizlemede kalınır', (await panel.locator('[data-denetim="prova-kapat"]').count()) === 0 && (await gorunur(panel.locator('[data-denetim="prova-adimlari"]'), 3000)))
     await panel.screenshot({ path: join(CIKTI, '12-demo-onizleme.png') })
     await panel.getByRole('link', { name: '← Ana sayfa' }).click()
     denetle('önizlemeden ana sayfaya dönülür', await gorunur(araclar))
@@ -836,6 +852,103 @@ const SENARYOLAR = {
     denetle('eski dersin öğrencisi dersin bittiğini görür', await gorunur(ogrenci.getByText(/Ders bitti/i), 40000))
     await k.screenshot({ path: join(CIKTI, '59-yeni-ders.png') })
     await p.screenshot({ path: join(CIKTI, '59-perde.png') })
+  },
+
+  // 61: önizleme dersin kendisidir: akıştaki bulmaca ve Zapoot kartı kendi sorularıyla açılır, botlar katılır, iz kalmaz
+  async 61() {
+    const s = await sahneKur('61')
+    const kelimeler = tamam(await hoca.from('questions').insert(BULMACA_KELIMELERI.map((k, i) => ({ subject_id: s.ders.subject_id, soru: `Bulmaca ipucu ${i + 1}`, dogru: k, yanlislar: ['Bir', 'İki', 'Üç'], sure_sn: 60, ek: { paket: 'Gun | Kare bulmaca' } }))).select('id'))
+    const gun = tamam(await hoca.from('questions').select('id').eq('subject_id', s.ders.subject_id).eq('ek->>paket', 'Gun'))
+    const kartlar = tamam(
+      await hoca
+        .from('lesson_steps')
+        .insert([
+          { lesson_id: s.akis.id, sira: 9, tur: 'video', ayar: { kart: true, baslik: 'Sırada: 🧩 Kare bulmaca', etkinlik: { tur: 'bulmaca', paket: 'Gun | Kare bulmaca', sorular: kelimeler.map((q) => q.id), adet: 6, soruSure: 60 } } },
+          { lesson_id: s.akis.id, sira: 10, tur: 'video', ayar: { kart: true, baslik: 'Sırada: ⚡ Zapoot', etkinlik: { tur: 'zapoot', paket: 'Gun', sorular: gun.map((q) => q.id), adet: 6 } } },
+          { lesson_id: s.akis.id, sira: 11, tur: 'video', ayar: { kart: true, baslik: 'Sırada: 📝 Quiz', etkinlik: { tur: 'quiz', paket: 'Gun', sorular: gun.map((q) => q.id), adet: 6, sureDk: 5 } } },
+        ])
+        .select('id, sira'),
+    )
+    // Gerçek ders sürerken önizleme sanal öğrencisiz açılır: burada ders kapatılır
+    await yaz(s.id, { bitti: new Date().toISOString() })
+    const p = await sayfaAc(1600, 900, { girisli: true })
+    await p.goto(`${BASE}#/panel/akis/${s.akis.id}/onizle`)
+    const perde = p.frameLocator('iframe[data-cerceve="perde"]')
+    const liste = p.locator('[data-denetim="prova-adimlari"]')
+    denetle('önizleme gerçek perdeyi akışın ilk sorusuyla açar', await gorunur(perde.getByText('Gün sorusu 1?').first(), 30000))
+    denetle('adım listesinde 6 adım var', (await liste.locator('li').count()) === 6)
+    await bekle(4000)
+    await p.screenshot({ path: join(CIKTI, '61-onizleme.png') })
+    await p.getByRole('button', { name: 'Anladım' }).click({ timeout: 3000 }).catch(() => {})
+    await liste.getByRole('button', { name: /Kare bulmaca/ }).click()
+    const kart = perde.locator('[data-denetim="etkinlik-karti"]')
+    denetle('listeden bulmaca kartına atlanır', await gorunur(kart, 15000))
+    await kart.getByRole('button', { name: /Başlat/ }).click()
+    const izgara = await gorunur(perde.locator('[data-denetim="bulmaca-izgara"]'), 20000)
+    denetle('provada bulmaca kendi kelimeleriyle açılır, "soru yok" demez', izgara && /Bulmaca ipucu/.test(await perde.locator('[data-denetim="bulmaca-ipucu"]').innerText()))
+    denetle('sanal öğrenciler kelime yazar', await bekleKosul(async () => /[1-9]\d* yazdı/.test(await perde.locator('[data-denetim="bulmaca-durum"]').innerText({ timeout: 1000 }).catch(() => '')) || (await perde.locator('[data-denetim="bulmaca-cevap"]').count()) > 0, 25000))
+    await p.screenshot({ path: join(CIKTI, '61-bulmaca.png') })
+    // Bulmaca sürerken listeden başka adım seçilir: prova o adımdan yeniden kurulur
+    await liste.getByRole('button', { name: /Zapoot/ }).click()
+    denetle('oyun içinden başka adıma atlanır', await gorunur(kart, 30000))
+    await kart.getByRole('button', { name: /Başlat/ }).click()
+    await perde.getByRole('button', { name: /▶ Başlat/ }).click({ timeout: 20000 })
+    denetle('Zapoot kartı akışın kendi sorusunu sorar', await gorunur(perde.getByText(/Gün sorusu \d\?/).first(), 30000))
+    await p.screenshot({ path: join(CIKTI, '61-zapoot.png') })
+    await liste.getByRole('button', { name: /Quiz/ }).click()
+    await gorunur(kart, 30000)
+    await kart.getByRole('button', { name: /Başlat/ }).click()
+    const pd = tamam(await hoca.from('courses').select('id').eq('kod', '__etkinlik_prova').single())
+    denetle('quiz kartı provada açılır', await bekleKosul(async () => tamam(await hoca.from('quizzes').select('id').eq('course_id', pd.id).eq('durum', 'acik')).length === 1, 20000))
+    denetle('sanal öğrenciler quize girer', await gorunur(perde.getByText(/^[1-8] \/ 20$/).first(), 25000))
+    await p.screenshot({ path: join(CIKTI, '61-quiz.png') })
+    await p.getByRole('button', { name: 'Provayı bitir' }).click()
+    await bekle(4000)
+    denetle('prova dersin içeriğinde iz bırakmaz', tamam(await hoca.from('lessons').select('ad').eq('subject_id', s.ders.subject_id)).length === 1 && tamam(await hoca.from('questions').select('id').eq('subject_id', s.ders.subject_id)).length === 6 + BULMACA_KELIMELERI.length && kartlar.length === 3)
+    const telefon = await sayfaAc(390, 844, { girisli: true })
+    await telefon.goto(`${BASE}#/panel/akis/${s.akis.id}/onizle`)
+    await gorunur(telefon.getByLabel('Adıma git'), 20000)
+    await bekle(5000)
+    await telefon.screenshot({ path: join(CIKTI, '61-dar.png') })
+    denetle('dar ekranda yatay taşma yok', (await telefon.evaluate(() => document.documentElement.scrollWidth)) <= 390)
+  },
+
+  // 62: etkinlikler listesinde Kare bulmaca: ders paketi çekilir, etkinlik lobiyle başlar, bitince kapanır
+  async 62() {
+    await bulmacaBolumunuSil()
+    const s = await sahneKur('62')
+    await yaz(s.id, { bitti: new Date().toISOString() })
+    tamam(await hoca.from('questions').insert(BULMACA_KELIMELERI.map((k, i) => ({ subject_id: s.ders.subject_id, soru: `Bulmaca ipucu ${i + 1}`, dogru: k, yanlislar: ['Bir', 'İki', 'Üç'], sure_sn: 60, ek: { paket: 'Gun62 | Kare bulmaca' } }))).select('id'))
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.goto(`${BASE}#/panel`)
+    const bag = p.locator('a[href*="etkinlik/bulmaca"]').first()
+    denetle('ana sayfada Kare bulmaca etkinliği var', await gorunur(bag, 20000))
+    await p.screenshot({ path: join(CIKTI, '62-ana-sayfa.png') })
+    await bag.click()
+    await p.getByRole('button', { name: /Başka dersten paket çek/ }).click({ timeout: 20000 })
+    const kutu = p.locator('[data-denetim="baska-ders-paketleri"]')
+    denetle('yalnız bulmaca kurulabilen paketler listelenir', (await gorunur(kutu.getByText('Gun62 | Kare bulmaca'), 15000)) && (await kutu.getByText(/^Gun /).count()) === 0)
+    await kutu.getByRole('button', { name: 'Hepsini kopyala' }).first().click()
+    denetle('paket gelince etkinlik hazır olur', await gorunur(p.getByLabel('Kelime sayısı'), 15000))
+    await p.screenshot({ path: join(CIKTI, '62-liste.png'), fullPage: true })
+    await p.getByRole('button', { name: /Başlat/ }).first().click()
+    await p.waitForURL(/sahne/, { timeout: 20000 })
+    denetle('bulmaca lobisi açılır', await gorunur(p.getByText('Kare bulmaca').first(), 20000))
+    await bekle(2000)
+    await p.screenshot({ path: join(CIKTI, '62-lobi.png') })
+    const oturum62 = p.url().match(/sahne\/([\w-]+)/)[1]
+    tamam(await anon.rpc('takma_ad_al', { p_session: oturum62, p_cihaz: 'deneme-62-telefon-0001', p_ad: 'Deneme' }))
+    await p.getByRole('button', { name: /▶ Başlat/ }).click({ timeout: 20000 })
+    denetle('ızgara açılır', await gorunur(p.locator('[data-denetim="bulmaca-izgara"]'), 20000))
+    for (let i = 0; i < 20 && !(await p.locator('[data-denetim="bulmaca-skor"]').count()); i++) {
+      await p.keyboard.press('PageDown')
+      await bekle(900)
+    }
+    await p.screenshot({ path: join(CIKTI, '62-son.png') })
+    await p.getByRole('button', { name: 'Etkinliği bitir' }).last().click()
+    denetle('bitince etkinlik kapanır', await gorunur(p.getByText('Etkinlik bitti').first(), 15000))
+    await p.screenshot({ path: join(CIKTI, '62-bitti.png') })
+    await bulmacaBolumunuSil()
   },
 
   // 60 yalnız istenince koşar: akıştaki bulmaca kartı perdeden açılır, telefondan çözülür, sonunda derse dönülür; tekrar kartları

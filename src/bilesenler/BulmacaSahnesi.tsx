@@ -25,6 +25,7 @@ export default function BulmacaSahnesi({
   kelimeyiAc,
   ileri,
   don,
+  donYazisi,
 }: {
   oturumId: string
   adimlar: Adim[]
@@ -37,6 +38,7 @@ export default function BulmacaSahnesi({
   kelimeyiAc: () => void
   ileri: () => void
   don: () => void
+  donYazisi: string
 }) {
   const kelimeler = useMemo(() => adimlar.map((a) => a.ayar.bulmaca as Yer), [adimlar])
   const [sonuclar, setSonuclar] = useState<Map<string, KelimeSonucu>>(new Map())
@@ -167,7 +169,7 @@ export default function BulmacaSahnesi({
             <p className="text-xl lg:text-2xl font-bold">kelimeyi sınıf buldu</p>
             {karne.katilan > 0 ? <Siralama satirlar={karne.kisiler} katilan={karne.katilan} toplam={kelimeler.length} /> : <Aciklama kelime={k} s={s} />}
             <button className="parlak-buton rounded-xl px-6 py-3 font-bold" onClick={don}>
-              Derse dön ▶
+              {donYazisi}
             </button>
           </>
         ) : (

@@ -6,6 +6,7 @@ export const UI_GORSEL = {
   zapoot: '⚡',
   oyunlar: '🎮',
   quiz: '📝',
+  bulmaca: '🧩',
   podyum: '🏆',
   kupa: '🏆',
   yoklama: '📋',

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useDersBitisi } from '../lib/dersBitisi'
 import {
   SAYAC_BOS,
   bitisSaatindenSure,
@@ -13,6 +14,14 @@ import {
 
 const ANAHTAR = (oturum: string) => `amfi_sayac_${oturum}`
 const HAZIR_SURELER = [10, 20, 30, 45, 50, 60]
+
+function kayitliMi(oturum: string): boolean {
+  try {
+    return localStorage.getItem(ANAHTAR(oturum)) !== null
+  } catch {
+    return false
+  }
+}
 
 function oku(oturum: string): SayacDurumu {
   try {
@@ -49,8 +58,10 @@ function uyariCal() {
 /**
  * Sahnenin araç çubuğundaki ders sayacı. Hoca süreyi dakika ya da bitiş saati olarak ayarlar; geri sayım
  * ders sonuna kadar sürer, bitince tam ekran uyarı çıkar ve ses çalar. Durum tarayıcıda saklanır.
+ * Şubenin ders saati girilmişse sayaç ders açılınca kendiliğinden başlar; hocanın elle ayarı önceliklidir. Kendiliğinden başlayan
+ * sayaç bitince dersi bölmez: yalnız yazısı değişir.
  */
-export default function DersSayaci({ oturum }: { oturum: string }) {
+export default function DersSayaci({ oturum, bitisBildir }: { oturum: string; /** Çalışan sayacın biteceği an; çalışmıyorsa null */ bitisBildir?: (bitis: number | null) => void }) {
   const [s, setS] = useState<SayacDurumu>(() => oku(oturum))
   const [simdi, setSimdi] = useState(() => Date.now())
   const [acik, setAcik] = useState(false)
@@ -73,12 +84,24 @@ export default function DersSayaci({ oturum }: { oturum: string }) {
   }, [])
 
   const kalan = kalanSure(s, simdi)
+  const dersBitisi = useDersBitisi(oturum)
+  useEffect(() => {
+    if (!dersBitisi || kayitliMi(oturum)) return
+    const an = Date.now()
+    if (dersBitisi > an) guncelle({ durum: 'calisiyor', toplamMs: dersBitisi - an, bitis: dersBitisi, oto: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dersBitisi, oturum])
+  // Biten kendiliğinden sayaç da bildirilir ki kumandada "süre doldu" görünsün
+  const bildirilen = s.durum === 'calisiyor' ? (s.bitis ?? null) : s.durum === 'bitti' && s.oto ? (s.bitis ?? null) : null
+  const bildir = useRef(bitisBildir)
+  bildir.current = bitisBildir
+  useEffect(() => bildir.current?.(bildirilen), [bildirilen])
 
   // Çalışan sayaç sıfıra inince bitti olur ve uyarı sesi çalar
   useEffect(() => {
     if (s.durum === 'calisiyor' && kalan <= 0) {
-      guncelle({ durum: 'bitti', toplamMs: s.toplamMs })
-      uyariCal()
+      guncelle({ durum: 'bitti', toplamMs: s.toplamMs, ...(s.oto ? { oto: true, bitis: s.bitis } : {}) })
+      if (!s.oto) uyariCal()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.durum, kalan])
@@ -109,8 +132,8 @@ export default function DersSayaci({ oturum }: { oturum: string }) {
   return (
     <>
       <div className="relative">
-        <button className={`ikincil-buton tabular-nums ${ton}`} onClick={() => setAcik((a) => !a)} title="Ders sayacı">
-          ⏱ {sureMetni(kalan)}
+        <button className={`ikincil-buton tabular-nums ${ton}`} onClick={() => setAcik((a) => !a)} title={s.oto ? 'Dersin bitişine kalan süre (ders saatinden). Değiştirmek için dokun' : 'Ders sayacı'}>
+          ⏱ {s.oto && s.durum === 'bitti' ? 'Süre doldu' : sureMetni(kalan)}
           {s.durum === 'durdu' && ' ⏸'}
         </button>
         {acik && (
@@ -153,12 +176,12 @@ export default function DersSayaci({ oturum }: { oturum: string }) {
               </button>
             </div>
             {hata && <p className="text-xs text-rose-300">{hata}</p>}
-            <p className="text-[11px] text-slate-400">Süre bitince perdede uyarı çıkar ve ses çalar.</p>
+            <p className="text-[11px] text-slate-400">{s.oto ? 'Ders saatinden kendiliğinden başladı; bitince perdeyi kaplamaz. Süreyi buradan değiştirebilirsin.' : 'Süre bitince perdede uyarı çıkar ve ses çalar.'}</p>
           </div>
         )}
       </div>
 
-      {s.durum === 'bitti' && (
+      {s.durum === 'bitti' && !s.oto && (
         <div className="fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur flex items-center justify-center p-6">
           <div className="cam-panel rounded-[2rem] p-8 sm:p-12 text-center space-y-5 max-w-xl w-full pop">
             <p className="text-8xl nabiz" aria-hidden>

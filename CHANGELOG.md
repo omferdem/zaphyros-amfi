@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.145.0 (25 Aralık 2026)
+Yeni migration yoktur.
+
+- **Derse kalan süre kendiliğinden sayar.** Şubenin ders saati girilmişse ders açılınca (yoklama ekranından başlayarak) perdenin üstündeki sayaç dersin bitişine göre geri sayar. Geç başlanan derste de bitiş ders saatinden hesaplanır. Kalan dakika kumandanın üstünde ve sahnenin telefon görünümünde de yazar; son 5 dakikada kumandada sarıya döner.
+- Ders saatleri formuna "Ders kaç dakika sürüyor?" eklendi (başlangıçta 90; hocanın hesabında durur, bütün şubelerde aynıdır).
+- Kendiliğinden başlayan sayaç bitince perdeyi kaplamaz ve ses çalmaz, "Süre doldu" yazar. Hocanın elle kurduğu sayaç önceliklidir ve eskisi gibi çalışır. Ders saati girilmemiş ya da ders başka saatte açılmışsa sayaç kendiliğinden başlamaz.
+
 ## v0.144.0 (25 Aralık 2026)
 Yeni migration yoktur.
 

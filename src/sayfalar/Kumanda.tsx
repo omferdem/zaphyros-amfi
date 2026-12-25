@@ -39,6 +39,7 @@ import { useNabiz } from '../lib/nabiz'
 import { hedefAdimAnahtari } from '../lib/veri'
 import { useKopruTelefon } from '../lib/kopru'
 import { useDokunus } from '../lib/dokunus'
+import { kalanDakika, useDakikaSaati, useDersBitisi } from '../lib/dersBitisi'
 import { useEkranUyanik } from '../lib/ekranUyanik'
 import { girisDenemeleri, type OgrenciEkleIstegi } from '../lib/ogrenciEkle'
 import KumandaDersler, { useTelefondaHoca } from '../bilesenler/KumandaDersler'
@@ -175,6 +176,10 @@ function DersKumandasi({ es, gec, suruyorBildir }: { es: string | null; gec: (d:
   const ogrenciIste = useCallback((i: OgrenciEkleIstegi) => kopruIste('ekle', i), [kopruIste])
   const denemeIste = useCallback((o: string) => kopruIste('denemeler', { oturum: o }), [kopruIste])
   const perdeVar = !!kopru.perde
+  // Perde açıksa oradaki sayaç, değilse (telefonda hoca girişi varsa) ders saatinden hesap
+  const kendiBitisi = useDersBitisi(oturum, telefondaHoca && suruyor && !perdeVar)
+  const dersBitis = kopru.perde ? kopru.perde.bitis : (kendiBitisi ?? null)
+  const simdi = useDakikaSaati(!!dersBitis)
   const yoklamaAcik = suruyor && !!durum?.yoklama_acik
   // Listede olmadığı için giremeyen varsa yoklama kartında sayısı görünür
   useEffect(() => {
@@ -612,6 +617,12 @@ function DersKumandasi({ es, gec, suruyorBildir }: { es: string | null; gec: (d:
           )}
           <h1 className="text-base font-extrabold truncate">{durum.baslik ?? 'Ders'}</h1>
         </div>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+        {dersBitis && (
+          <span data-denetim="kumanda-kalan" className={`rounded-lg px-2 py-0.5 text-xs font-extrabold tabular-nums ${dersBitis - simdi < 5 * 60_000 ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-emerald-200'}`} title="Dersin bitişine kalan süre">
+            ⏳ {kalanDakika(dersBitis, simdi)}
+          </span>
+        )}
         {durum.kod && (
           <button
             className="shrink-0 rounded-xl bg-sari/15 border border-sari/40 px-2.5 py-1 font-mono text-xs font-extrabold text-sari"
@@ -626,6 +637,7 @@ function DersKumandasi({ es, gec, suruyorBildir }: { es: string | null; gec: (d:
             {kopyalandi ? 'Kopyalandı' : `Kod: ${durum.kod.kod.slice(0, 3)} ${durum.kod.kod.slice(3)}`}
           </button>
         )}
+        </div>
       </header>
 
       <nav className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Kumanda bölümleri">

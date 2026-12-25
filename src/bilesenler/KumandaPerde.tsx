@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import YenidenBak from './YenidenBak'
 import type { Kopru, PerdeIsi } from '../lib/kopru'
 
 /** Perdede bir pencere ya da oyun açıkken gereken düğmeler: lobi, podyum, quiz ve yarım oyun bilgisayara gidilmeden yönetilir. */
@@ -42,9 +43,7 @@ export default function KumandaPerde({ kopru, derseDon, araclar, telefonSahnesi 
               Sahneyi bu telefonda aç
             </Link>
           )}
-          <button className="ikincil-buton !py-2 text-xs" onClick={() => void kopru.ara()}>
-            Yeniden bak
-          </button>
+          <YenidenBak ara={kopru.ara} sinif="ikincil-buton !py-2 text-xs" />
         </span>
       </section>
     )

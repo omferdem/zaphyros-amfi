@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { gecmistenSaat, gununDersleri, saatleriCoz, saatleriYaz, saatMetni } from './dersSaati'
+import { dersBitisi, gecmistenSaat, gununDersleri, saatleriCoz, saatleriYaz, saatMetni } from './dersSaati'
 
 // 23 Aralık 2026 Çarşamba
 const an = (s: number, d = 0) => new Date(2026, 11, 23, s, d)
@@ -38,5 +38,21 @@ describe('ders saati', () => {
   it('aynı gün iki dersi olan şubede sıradaki ders kalır', () => {
     const r = gununDersleri([{ id: 'a', saatler: saatleriCoz('3 10:00,3 14:00'), oturumlar: [ders(10, 3)] }], an(12))
     expect(r.dersler).toEqual([{ id: 'a', saat: '14:00' }])
+  })
+})
+
+describe('dersBitisi', () => {
+  const l = saatleriCoz('3 10:00,3 14:00')
+  const saat = (b: number | null) => b && new Date(b).toTimeString().slice(0, 5)
+  it('geç ya da erken açılan ders kendi saatine göre biter', () => {
+    expect(saat(dersBitisi(l, an(10, 7).toISOString(), 90, an(10, 7)))).toBe('11:30')
+    expect(saat(dersBitisi(l, an(13, 50).toISOString(), 80, an(13, 50)))).toBe('15:20')
+  })
+  it('ders saatine uymayan, başka gün açılmış ya da süresi dolmuş oturumda yoktur', () => {
+    expect(dersBitisi(l, an(19).toISOString(), 90, an(19))).toBeNull()
+    expect(dersBitisi(l, new Date(2026, 11, 16, 10).toISOString(), 90, an(10, 5))).toBeNull()
+    expect(dersBitisi(l, an(10).toISOString(), 90, an(12))).toBeNull()
+    expect(dersBitisi([], an(10).toISOString(), 90, an(10))).toBeNull()
+    expect(dersBitisi(saatleriCoz('2 10:00'), an(10).toISOString(), 90, an(10))).toBeNull()
   })
 })

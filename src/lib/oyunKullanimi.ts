@@ -30,8 +30,8 @@ export const onerileriGetir = (): Promise<OyunOnerisi[]> => kullanimiGetir().cat
 export type SiraliPaket = PaketGrubu & { onerilen: boolean }
 export const paketleriGetir = async (icerikId: string, hafta: number | null): Promise<SiraliPaket[]> => paketleriSirala(paketleriGrupla(await sorulariGetir(icerikId)), 'kahoot', hafta)
 
-/** Öneriye dokununca açılacak tur: sihirbazın varsayılanlarıyla aynı (20 soru, orta zorluk, paketin kendi sırası) */
-export function hizliTur(oturumId: string, oyun: OyunAnahtari, grup: number | null, paket: SiraliPaket, soruSure: number | null): TurIstegi {
+/** Öneriye (ya da oyunsuz Zapoot'ta pakete) dokununca açılacak tur: sihirbazın varsayılanlarıyla aynı (20 soru, orta zorluk, paketin kendi sırası) */
+export function hizliTur(oturumId: string, oyun: OyunAnahtari | null, grup: number | null, paket: SiraliPaket, soruSure: number | null): TurIstegi {
   const secilen = havuzSirasinaDiz(
     dengeliSec([{ ad: paket.ad, sorular: paket.sorular }], Math.min(20, paket.sorular.length), (s) => s.id, sonSorulanlar(oturumId)),
     paket.sorular,

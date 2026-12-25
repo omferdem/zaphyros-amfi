@@ -1,6 +1,6 @@
 // Slayt aralarına tek soruluk durak önerisi: yer, tür ve soru seçimi. Saf fonksiyonlar, dışarıya hiçbir istek gitmez.
 import { etkilesimsizBolumler, NABIZ_ESIGI } from './akisNabzi'
-import { adaGoreHafta, paketTuru } from './gecis'
+import { adaGoreHafta, bulmacaPaketiMi, paketTuru } from './gecis'
 import { paketAdi } from './paket'
 import { slaytBasligi, slaytMetniniTemizle } from './slaytMetni'
 import type { AdimAyari, AdimTuru, Soru } from './tipler'
@@ -74,7 +74,7 @@ export function durakSorusuSec(slayt: string, bolum: string, adaylar: Soru[], ku
 /** Haftanın Zapoot paketlerindeki sorular; Zapoot yoksa o haftanın quiz paketleri. */
 export function haftaninSorulari(sorular: Soru[], hafta: number | null): Soru[] {
   if (hafta === null) return []
-  const benim = sorular.filter((s) => adaGoreHafta(paketAdi(s)) === hafta)
+  const benim = sorular.filter((s) => adaGoreHafta(paketAdi(s)) === hafta && !bulmacaPaketiMi(paketAdi(s)))
   const zapoot = benim.filter((s) => paketTuru(paketAdi(s)) === 'kahoot')
   const secilen = zapoot.length ? zapoot : benim
   // Eskisinin yerine getirilen paket varsa yalnız o

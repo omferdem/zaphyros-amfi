@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Ders, Ogrenci, Oturum, PuanSatiri, Yoklama } from '../lib/tipler'
 import { eskiAcikOturum } from '../lib/eskiOturum'
+import BulmacaKarnesi from '../bilesenler/BulmacaKarnesi'
 import DersRaporu from '../bilesenler/DersRaporu'
 import DersSonuKarti from '../bilesenler/DersSonuKarti'
 import EtkinlikSonuclari from '../bilesenler/EtkinlikSonuclari'
@@ -193,6 +194,7 @@ export default function OturumDetay() {
         />
       )}
 
+      <BulmacaKarnesi oturum={oturumId} />
       <EtkinlikSonuclari oturum={oturumId} />
 
       <KayipDenemeleri oturum={oturumId} ogrenciler={ogrenciler} varOlanlar={new Set(kayit.keys())} degisti={() => void yukle()} />

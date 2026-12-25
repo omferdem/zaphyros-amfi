@@ -18,6 +18,7 @@ import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
 import MerdivenPaneli from '../bilesenler/MerdivenPaneli'
 import KumandaDurak from '../bilesenler/KumandaDurak'
 import CevapDurumu from '../bilesenler/CevapDurumu'
+import { BULMACA_ISTEGI, bulmacaOku } from '../lib/bulmaca'
 import { CIKIS_ISTEGI, cikisSorusuMu, gecenDersMi } from '../lib/cikisSorusu'
 import { useTelefonSayisi } from '../lib/varlik'
 import KumandaBaslat from '../bilesenler/KumandaBaslat'
@@ -306,6 +307,7 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
   const sonraki = sira < 0 ? hedef : adimlar[sira + 1]
   const cikista = cikisSorusuMu(durum.adim)
   const gecende = gecenDersMi(durum.adim)
+  const bulmaca = bulmacaOku(durum.adim)
   /** Gizli ara ekranları perdedeki sahne açar ve kapatır */
   const perdeyeIste = async (istek: Record<string, unknown>) => {
     const { data, error } = await supabase.rpc('kumanda_istek', { p_session: oturum, p_anahtar: anahtar, p_istek: istek })
@@ -429,6 +431,12 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
           {anahtar && <HocaYarisiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
           {anahtar && <MerdivenPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
           {anahtar && <KumandaBaslat oturum={oturum} anahtar={anahtar} />}
+          {anahtar && !bulmaca && !cikista && (
+            <button className="ikincil-buton w-full !py-3 text-left" data-denetim="kumanda-bulmaca" disabled={mesgul} onClick={() => void perdeyeIste({ tur: 'kahoot', paket: BULMACA_ISTEGI, mod: '' }).then(() => setSekme('ders'))}>
+              <b className="block">🧩 Kare bulmaca</b>
+              <span className="block text-xs text-slate-300">Bu haftanın 8 kelimesi, kelime başına 45 sn</span>
+            </button>
+          )}
           {anahtar && <EnerjiOzeti oturum={oturum} anahtar={anahtar} />}
           {anahtar && <ZombiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
           {anahtar && <RoketPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
@@ -502,7 +510,7 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
               </div>
             ) : durum.adim.tur === 'fikir' || durum.adim.tur === 'oylama' ? (
               <div className="space-y-3">
-                <p className="font-bold whitespace-pre-line">{durum.adim.soru}</p>
+                <p className="font-bold whitespace-pre-line">{bulmaca ? `🧩 ${bulmaca.no} ${bulmaca.yatay ? 'soldan sağa' : 'yukarıdan aşağı'}, ${bulmaca.desen.length} harf\n${bulmaca.ipucu}` : durum.adim.soru}</p>
                 <p className="text-xs text-slate-400">
                   {durum.adim.cevap_sayisi ?? 0} {durum.adim.tur === 'fikir' ? 'kişi yazdı' : 'oy'} ·{' '}
                   {durum.adim.soru_durum === 'acik' ? 'açık' : 'kapalı'}
@@ -527,10 +535,17 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
                 >
                   {durum.adim.soru_durum === 'acik'
                     ? durum.adim.tur === 'fikir'
-                      ? 'Toplamayı bitir'
+                      ? bulmaca
+                        ? 'Kelimeyi aç'
+                        : 'Toplamayı bitir'
                       : 'Sonucu göster'
                     : 'Yeniden aç'}
                 </button>}
+                {bulmaca && (
+                  <button className="ikincil-buton w-full" disabled={mesgul} onClick={() => void perdeyeIste({ tur: 'derse_don' })}>
+                    ↩ Bulmacadan çık
+                  </button>
+                )}
               </div>
             ) : durum.adim.tur === 'video' ? (
               <div className="space-y-2">

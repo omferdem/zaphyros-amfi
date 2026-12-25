@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase'
 import { fikirAnahtari, oyAnahtari } from '../lib/cevapKaydi'
 import { cikisSorusuMu } from '../lib/cikisSorusu'
 import CikisFormu from './CikisFormu'
+import { bulmacaOku } from '../lib/bulmaca'
+import BulmacaFormu from './BulmacaFormu'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu } from '../lib/tipler'
 import { youtubeGomme } from '../lib/video'
@@ -208,7 +210,10 @@ export function EtkinlikCevabi({ oturum, adim, telefonModu }: { oturum: string; 
       </div>
     )
   }
-  return cikisSorusuMu(adim) ? (
+  const bulmaca = bulmacaOku(adim)
+  return bulmaca ? (
+    <BulmacaFormu oturum={oturum} adim={adim} b={bulmaca} />
+  ) : cikisSorusuMu(adim) ? (
     <CikisFormu oturum={oturum} adim={adim} />
   ) : adim.tur === 'fikir' ? (
     <FikirFormu oturum={oturum} adim={adim} acik={acik} />

@@ -116,7 +116,7 @@ export function soruMetniYaz(sorular: { soru: string; dogru: string; yanlislar: 
     sorular
       .map((q) => {
         const ekler = Object.entries(q.ek ?? {})
-          .filter(([k, v]) => k !== 'paket' && typeof v === 'string' && v)
+          .filter(([k, v]) => k !== 'paket' && k !== 'eski_paket' && typeof v === 'string' && v)
           .map(([k, v]) => `#${k.toUpperCase()}:${v}`)
         return [`#QUESTION:${q.soru}`, `#CORRECT:${q.dogru}`, ...q.yanlislar.map((y) => `#WRONG:${y}`), ...ekler].join(NL)
       })

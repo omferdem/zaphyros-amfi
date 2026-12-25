@@ -1,6 +1,11 @@
 import { BitisKapisi } from '../lib/bitisKapisi'
 import { useHafifGorunum } from '../lib/hafifGorunum'
 import { sahneNotuOku, sahneNotuYaz, type DonusNotu } from '../lib/sahneNotu'
+import { BULMACA_ISTEGI, bulmacaAkisiMi, haftaninKelimeleri, izgaraKur, type Izgara } from '../lib/bulmaca'
+import { bosBulmacayiSil, bulmacaHazirla } from '../lib/bulmacaAc'
+import BulmacaPenceresi from '../bilesenler/BulmacaPenceresi'
+import HaftaninPaketleri from '../bilesenler/HaftaninPaketleri'
+import BulmacaSahnesi from '../bilesenler/BulmacaSahnesi'
 import { CIKIS_ISTEGI, cikisAkisiMi, type GecenDers } from '../lib/cikisSorusu'
 import { cikisHazirla, gecenAkisiMi, gecenDersGetir, gecenHazirla, gecenSil } from '../lib/dersSonu'
 import { secenekSor } from '../lib/pencere'
@@ -268,6 +273,8 @@ export default function Sahne() {
       .catch(() => setSonAkis(null))
   }, [dersKimligi, akissizMi])
   const [quizAcik, setQuizAcik] = useState(false)
+  const [bulmacaAcik, setBulmacaAcik] = useState(false)
+  const [paketKartiKapali, setPaketKartiKapali] = useState(false)
   // Ders başladıktan sonra karekod kendiliğinden çıkmaz; hoca ⋯ menüsünden ya da şeritten "karekodu göster" der
   const [yoklamaKatmani, setYoklamaKatmani] = useState(false)
   const [quizBitirSinyali, setQuizBitirSinyali] = useState(0)
@@ -275,10 +282,11 @@ export default function Sahne() {
   const istekIsleyici = useRef<(i: KumandaIstegi) => void>(() => {})
   const sonIstek = useRef(0)
   /** Ekranda aynı anda tek panel açık kalır: biri açılırken öbürleri kapanır. */
-  function tekAc(hangisi: 'kahoot' | 'oyun' | 'quiz' | 'puan' | 'kumanda' | 'prova' | 'rehber' | null) {
+  function tekAc(hangisi: 'kahoot' | 'oyun' | 'quiz' | 'bulmaca' | 'puan' | 'kumanda' | 'prova' | 'rehber' | null) {
     setZapootSecimi(hangisi === 'kahoot')
     setOyunSecimi(hangisi === 'oyun')
     setQuizAcik(hangisi === 'quiz')
+    setBulmacaAcik(hangisi === 'bulmaca')
     setPuanAcik(hangisi === 'puan')
     setKumandaAcik(hangisi === 'kumanda')
     setProvaAcik(hangisi === 'prova')
@@ -300,6 +308,8 @@ export default function Sahne() {
   // Çıkış sorusu ve "Geçen ders" aynı yöntemi kullanır: gizli tek adım, sonra kalınan yere dönüş
   const cikista = cikisAkisiMi(kahootAkisi?.ad)
   const gecende = gecenAkisiMi(kahootAkisi?.ad)
+  // Kare bulmaca da ara akıştır ama birden çok adımı vardır: kelime başına bir adım
+  const bulmacada = bulmacaAkisiMi(kahootAkisi?.ad)
   const durakta = cikista || gecende || durakAkisiMi(kahootAkisi?.ad)
   const oyunAkisi = durakta ? null : kahootAkisi
   const oyunKilitli = !!oyunAkisi && zapootOyunu !== null
@@ -656,8 +666,22 @@ export default function Sahne() {
   // Hızlı durakta "ileri" ve "geri" slayta döndürür; önceki durağın sorusuna gidilmez
   const durakDonRef = useRef<() => Promise<void>>(async () => {})
   const durakDonus = useCallback(() => void durakDonRef.current(), [])
-  const ileri = useCallback(() => (cikista ? undefined : durakta ? durakDonus() : aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira, cikista, durakta, durakDonus])
-  const geri = useCallback(() => (durakta ? durakDonus() : git(adimlar[aktifSira - 1])), [git, adimlar, aktifSira, durakta, durakDonus])
+  // Bulmacada "ileri": açık kelime tamamlanır, sonra sıradaki kelime gelir, son kelimeden sonra derse dönülür
+  const kelimeyiAc = useCallback(async () => {
+    setOturum((o) => (o ? { ...o, soru_durum: 'sonuc' } : o))
+    const { error } = await supabase.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', oturumId)
+    if (error) toastGoster('Kelime telefonlarda kapatılamadı. Bağlantını kontrol et', 'hata')
+  }, [oturumId])
+  const soruAcikMi = oturum?.soru_durum === 'acik'
+  const bulmacaIleri = useCallback(() => {
+    if (soruAcikMi) return void kelimeyiAc()
+    const sonraki = adimlar[aktifSira + 1]
+    if (!sonraki) return durakDonus()
+    setOturum((o) => (o ? { ...o, soru_durum: 'acik' } : o))
+    void git(sonraki)
+  }, [soruAcikMi, kelimeyiAc, adimlar, aktifSira, durakDonus, git])
+  const ileri = useCallback(() => (cikista ? undefined : bulmacada ? bulmacaIleri() : durakta ? durakDonus() : aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira, cikista, bulmacada, bulmacaIleri, durakta, durakDonus])
+  const geri = useCallback(() => (bulmacada ? undefined : durakta ? durakDonus() : git(adimlar[aktifSira - 1])), [git, adimlar, aktifSira, bulmacada, durakta, durakDonus])
 
   // Klavye ve sunum kumandası (clicker): sağ ok, PageDown, boşluk ileri; sol ok, PageUp geri.
   // Oyun lobisinde ve podyumda adım değişmez: "ileri" oyundan atıp ders akışına geçirmesin.
@@ -1046,7 +1070,7 @@ export default function Sahne() {
   }
 
   /** Oturumu gizli tek adımlık akışa geçirir; `yer` dönülecek yerdir. */
-  async function araAdimaGec(d: { akis: { id: string; ad: string }; adim: Adim }, yer: Omit<DonusNotu, 'ad'>, sureEzme: number | null, ekNot: { gecen?: true } = {}) {
+  async function araAdimaGec(d: { akis: { id: string; ad: string }; adim: Adim; adimlar?: Adim[] }, yer: Omit<DonusNotu, 'ad'>, sureEzme: number | null, ekNot: { gecen?: true } = {}) {
     const donus: DonusNotu = { ...yer, ad: akislar.find((a) => a.id === yer.lesson_id)?.ad ?? null }
     notDonus.current = donus
     try {
@@ -1061,7 +1085,7 @@ export default function Sahne() {
     tekAc(null)
     durakOncesi.current = yer.lesson_id === oturum?.lesson_id ? adimlar : null
     setZapootAkisi(d.akis)
-    setAdimlar([d.adim])
+    setAdimlar(d.adimlar ?? [d.adim])
     setOturum((o) => (o ? { ...o, ...degisiklik, soru_durum: d.adim.tur === 'video' ? null : 'acik' } : o))
   }
 
@@ -1078,6 +1102,27 @@ export default function Sahne() {
       cikisSoruldu.current = true
     } catch {
       toastGoster('Çıkış sorusu açılamadı. Bağlantını kontrol edip tekrar dene', 'hata')
+    }
+  }
+
+  /** Kare bulmaca: kelimeler gizli bir akışta sırayla sorulur, bitince kalınan yere dönülür. Açılamazsa hata fırlatır. */
+  async function bulmacaAc(z: Izgara, sureSn: number) {
+    if (!oturum || !icerikId || durakta) return
+    if (oyunAkisi || oturum.aktif_tur) await dersedon({ sakla: false })
+    const { data, error } = await supabase.from('sessions').select('lesson_id, aktif_adim, sure_ezme').eq('id', oturumId).single()
+    if (error) throw error
+    await araAdimaGec(await bulmacaHazirla(icerikId, oturumId, z, sureSn), data as Omit<DonusNotu, 'ad'>, null)
+  }
+  /** Kumandadan istenince: bu haftanın kelimeleriyle, varsayılan ayarla */
+  async function hizliBulmaca() {
+    if (!icerikId || durakta) return
+    try {
+      const sorular = await sorulariGetir(icerikId)
+      const z = izgaraKur(haftaninKelimeleri(sorular, haftaNo), 8) ?? izgaraKur(haftaninKelimeleri(sorular, null), 8)
+      if (!z) return toastGoster('Bu içerikte bulmacaya uygun tek kelimelik cevap yok', 'hata')
+      await bulmacaAc(z, 45)
+    } catch {
+      toastGoster('Bulmaca açılamadı. Bağlantını kontrol edip tekrar dene', 'hata')
     }
   }
 
@@ -1154,6 +1199,7 @@ export default function Sahne() {
       // Bitmiş ders bir soruda kalmışsa geri alınca telefonlarda soru yeniden açılmasın
       if (oturum.bitti) await supabase.from('sessions').update({ soru_durum: 'sonuc' }).eq('id', oturumId).eq('soru_durum', 'acik')
       if (gecende && kahootAkisi) void gecenSil(kahootAkisi.id).catch(() => {})
+      if (bulmacada && kahootAkisi) void bosBulmacayiSil(kahootAkisi.id, adimlar).catch(() => {})
       setZapootAkisi(null)
       if (durakOncesi.current) setAdimlar(durakOncesi.current)
       setOturum((o) => (o ? { ...o, ...degisiklik, soru_durum: null } : o))
@@ -1177,6 +1223,7 @@ export default function Sahne() {
       }
       if (i.tur === 'kahoot' && i.paket === DURAK_ISTEGI) return void (await hizliDurak())
       if (i.tur === 'kahoot' && i.paket === CIKIS_ISTEGI) return void (await cikisSorusuAc())
+      if (i.tur === 'kahoot' && i.paket === BULMACA_ISTEGI) return void (await hizliBulmaca())
       // Durak sürerken kumandadan oyun açılırsa 20 saniyelik süre oyuna taşınmaz; dönüş noktası slayt olarak kalır
       if (durakta) {
         const sure = donusKaydi()?.sure_ezme ?? null
@@ -1383,7 +1430,7 @@ export default function Sahne() {
       ileri={() => void ileri()}
       kahootAkisi={kahootAkisi}
       durakta={durakta}
-      araAdi={cikista ? { ad: 'Çıkış sorusu', don: '↩ Derse dön' } : gecende ? { ad: 'Geçen ders', don: 'Derse geç ▶' } : { ad: 'Hızlı durak', don: '↩ Slayta dön' }}
+      araAdi={cikista ? { ad: 'Çıkış sorusu', don: '↩ Derse dön' } : gecende ? { ad: 'Geçen ders', don: 'Derse geç ▶' } : bulmacada ? { ad: 'Kare bulmaca', don: '↩ Derse dön' } : { ad: 'Hızlı durak', don: '↩ Slayta dön' }}
       hizliDurak={slaytGorunumu ? durakRef.current : null}
       oyun={zapootOyunu}
       yarim={yarim}
@@ -1465,6 +1512,8 @@ export default function Sahne() {
         <CikisSahnesi oturumId={oturum.id} adimId={aktif.id} durakladi={durakladi} bitir={() => void dersiBitir()} />
       ) : aktif && gecende && (aktif.ayar as { gecen?: GecenDers }).gecen ? (
         <GecenDersSahnesi g={(aktif.ayar as { gecen: GecenDers }).gecen} ileri={durakDonus} />
+      ) : aktif && bulmacada ? (
+        <BulmacaSahnesi oturumId={oturum.id} adimlar={adimlar} sira={aktifSira} acik={soruAcikMi} durakladi={durakladi} cevrimici={cevrimici} kelimeyiAc={kelimeyiAc} ileri={bulmacaIleri} don={durakDonus} />
       ) : aktif && (aktif.tur === 'fikir' || aktif.tur === 'oylama' || aktif.tur === 'video') ? (
         <EtkinlikSahnesi
           key={aktif.id}
@@ -1619,6 +1668,20 @@ export default function Sahne() {
           void sorupKapat()
         }
       }} />}
+      {!paketKartiKapali && !sade && !kahootAkisi && !oturum.bitti && !lobi && !finalAcik && icerikId && haftaNo !== null && adimlar.length > 1 && aktifSira === adimlar.length - 1 && ustKatman < KATMAN.menu && (
+        <HaftaninPaketleri oturumId={oturumId} icerikId={icerikId} hafta={haftaNo} soruSure={oturum.sure_ezme ?? null} basla={turuBaslat} ac={tekAc} kapat={() => setPaketKartiKapali(true)} />
+      )}
+      {bulmacaAcik && icerikId && (
+        <BulmacaPenceresi
+          icerikId={icerikId}
+          hafta={haftaNo}
+          kapat={() => setBulmacaAcik(false)}
+          baslat={async (z, sn) => {
+            await bulmacaAc(z, sn)
+            setBulmacaAcik(false)
+          }}
+        />
+      )}
       {quizAcik && icerikId && <QuizPaneli etkinlik={etkinlikMi} dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
       <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} girisYanitla={sinif.girisYanitla} mod="perde" />

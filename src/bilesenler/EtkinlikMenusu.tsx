@@ -28,7 +28,7 @@ export default function EtkinlikMenusu({
   soruSure: number | null
   yarim: YarimOyun | null
   oyunaDon: () => void
-  ac: (hangisi: 'kahoot' | 'oyun' | 'quiz') => void
+  ac: (hangisi: 'kahoot' | 'oyun' | 'quiz' | 'bulmaca') => void
   basla: (i: TurIstegi) => Promise<void>
   /** Slayt açık değilse null */
   hizliDurak: (() => void) | null
@@ -100,11 +100,18 @@ export default function EtkinlikMenusu({
             <span className="shrink-0 font-bold">Paket</span>
             <select className="giris-kutusu !py-1 !px-2 text-sm flex-1 min-w-0" value={paket?.ad ?? ''} onChange={(e) => setSecilen(e.target.value)} disabled={!paketler} aria-label="Soru paketi">
               {!paketler && <option value="">Yükleniyor…</option>}
-              {paketler?.map((p) => (
-                <option key={p.ad} value={p.ad}>
-                  {p.ad} ({p.sorular.length} soru){p.onerilen ? ' · bu hafta' : ''}
-                </option>
-              ))}
+              {[true, false].map((buHafta) => {
+                const l = paketler?.filter((p) => p.onerilen === buHafta) ?? []
+                return l.length === 0 ? null : (
+                  <optgroup key={String(buHafta)} label={buHafta ? 'Bu hafta' : 'Diğer paketler'}>
+                    {l.map((p) => (
+                      <option key={p.ad} value={p.ad}>
+                        {p.ad} ({p.sorular.length} soru)
+                      </option>
+                    ))}
+                  </optgroup>
+                )
+              })}
             </select>
           </label>
           {oneriler ? (
@@ -125,7 +132,7 @@ export default function EtkinlikMenusu({
           )}
         </div>
       )}
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5">
         <button className="ikincil-buton !px-2" onClick={() => ac('kahoot')} title="Zapoot: bireysel ya da takım, hızlı bilgi yarışması">
           🎮 Zapoot
         </button>
@@ -135,6 +142,11 @@ export default function EtkinlikMenusu({
         <button className="ikincil-buton !px-2" onClick={() => ac('quiz')} title="Ciddi quizi başlat; bitince sonuçlar açıklanır">
           📝 Quiz
         </button>
+        {icerikId && (
+          <button className="ikincil-buton !px-2" data-bulmaca onClick={() => ac('bulmaca')} title="Kare bulmaca: ipucu perdede, herkes kelimeyi telefonundan yazar">
+            🧩 Bulmaca
+          </button>
+        )}
       </div>
     </div>
   )

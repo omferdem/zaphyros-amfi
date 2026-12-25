@@ -1,7 +1,7 @@
 // Etkinlik kartı: akışta tek adım olarak duran Zapoot, oyun, quiz ya da kare bulmaca. Soruları soru bankasındadır, kart kimliklerini
 // taşır. Veritabanında metin kartıdır (adresi olmayan 'video' adımı): telefon ve kumanda metnini gösterir, perde etkinliği başlatır.
 import { EN_AZ_KELIME, haftaninKelimeleri } from './bulmaca'
-import { bulmacaPaketiMi, KAHOOT_ISARETI } from './gecis'
+import { adaGoreHafta, bulmacaPaketiMi, KAHOOT_ISARETI, onerilenQuizSuresi, paketTuru } from './gecis'
 import { OYUNLAR, TAKIM_SECILEBILIR, type OyunAnahtari } from './oyun'
 import { paketAdi, paketleriGrupla, type PaketGrubu } from './paket'
 import type { AdimAyari, KartEtkinligi, Soru } from './tipler'
@@ -79,4 +79,25 @@ export function ortakPaket(sorular: Soru[]): string {
   const say = new Map<string, number>()
   for (const s of sorular) say.set(paketAdi(s), (say.get(paketAdi(s)) ?? 0) + 1)
   return [...say].sort((a, b) => b[1] - a[1])[0]?.[0] || 'Sorular'
+}
+
+/**
+ * Haftanın hazır kartları: o haftanın bulmaca, Zapoot ve quiz paketlerinden birer kart (en çok sorusu olan). Akışta aynı türden kart
+ * varsa o tür yinelenmez; akış haftasızsa ya da paketi yoksa boş döner.
+ */
+export function haftaninKartlari(akisAdi: string, sorular: Soru[], adimlar: { ayar: AdimAyari }[]): KartEtkinligi[] {
+  const hafta = adaGoreHafta(akisAdi)
+  if (hafta === null) return []
+  const duran = new Set(adimlar.flatMap((a) => (a.ayar.etkinlik ? [a.ayar.etkinlik.tur] : [])))
+  const enDolu = (tur: KartTuru, uyar: (ad: string) => boolean) =>
+    kartPaketleri(sorular, tur)
+      .filter((g) => adaGoreHafta(g.ad) === hafta && uyar(g.ad))
+      .sort((a, b) => b.sorular.length - a.sorular.length)[0]
+  const zapootVar = duran.has('zapoot') || duran.has('oyun')
+  const secim: [KartTuru, PaketGrubu | undefined][] = [
+    ['bulmaca', duran.has('bulmaca') ? undefined : enDolu('bulmaca', bulmacaPaketiMi)],
+    ['zapoot', zapootVar ? undefined : enDolu('zapoot', (ad) => paketTuru(ad) === 'kahoot')],
+    ['quiz', duran.has('quiz') ? undefined : enDolu('quiz', (ad) => paketTuru(ad) === 'quiz')],
+  ]
+  return secim.flatMap(([tur, g]) => (g ? [{ tur, paket: g.ad, sorular: g.sorular.map((s) => s.id), ...(tur === 'quiz' ? { sureDk: onerilenQuizSuresi(g.sorular.length) } : {}) }] : []))
 }

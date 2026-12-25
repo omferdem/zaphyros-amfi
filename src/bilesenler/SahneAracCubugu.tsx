@@ -220,15 +220,15 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
       ) : oyunda ? (
         <>
           <button className="ikincil-buton" onClick={o.finalAc} aria-label="Oyunu bitir" title="Oyunu bitir ve final podyumunu göster">
-            🏁 <span className="@[1000px]:hidden">Bitir</span>
+            🏁 <span data-etiket="4" className="@[1000px]:hidden">Bitir</span>
             <span className="hidden @[1000px]:inline">Oyunu bitir</span>
           </button>
-          <button className={`parlak-buton rounded-xl px-4 py-1.5 text-sm font-bold ${aktifSira === adimlar.length - 1 ? 'nabiz' : ''}`} onClick={o.dersedon} title="Zapoottan çık, kaldığın slayta dön">
-            ↩ {etkinlikMi ? 'Oyundan çık' : 'Derse dön'}
+          <button className={`parlak-buton rounded-xl px-4 py-1.5 text-sm font-bold ${aktifSira === adimlar.length - 1 ? 'nabiz' : ''}`} onClick={o.dersedon} title="Zapoottan çık, kaldığın slayta dön" aria-label={etkinlikMi ? 'Oyundan çık' : 'Derse dön'}>
+            ↩<span data-etiket="4"> {etkinlikMi ? 'Oyundan çık' : 'Derse dön'}</span>
           </button>
         </>
       ) : (
-        <AcilirPanel ozet="🎮 Etkinlik" baslik="Etkinlik: Zapoot, oyunlar, bulmaca ve quiz" vurgulu={!!o.yarim} sinif="left-0 w-[22rem]" kapatSinyali={o.kapatSinyali}>
+        <AcilirPanel ozet={<>🎮<span data-etiket="4">&nbsp;Etkinlik</span></>} baslik="Etkinlik: Zapoot, oyunlar, bulmaca ve quiz" vurgulu={!!o.yarim} sinif="left-0 w-[22rem]" kapatSinyali={o.kapatSinyali}>
           {(acik, kapat) =>
             acik && (
               <EtkinlikMenusu
@@ -249,7 +249,7 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
           }
         </AcilirPanel>
       )}
-      <AcilirPanel ozet="🧰 Araçlar" baslik="Araçlar: not, tahta, kalem, lazer, puan tablosu, kumanda" sinif="left-0 w-64 grid gap-1" kapatSinyali={o.kapatSinyali}>
+      <AcilirPanel ozet={<>🧰<span data-etiket="4">&nbsp;Araçlar</span></>} baslik="Araçlar: not, tahta, kalem, lazer, puan tablosu, kumanda" sinif="left-0 w-64 grid gap-1" kapatSinyali={o.kapatSinyali}>
         {() => (
           <>
             <button className="ikincil-buton text-left" aria-pressed={o.not[0]} onClick={() => o.not[1](!o.not[0])} title="Not al: şubenin not defterine kaydedilir">
@@ -378,7 +378,7 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
         )}
       </AcilirPanel>
       <button className="tehlike-buton whitespace-nowrap" onClick={o.dersiBitir} title={etkinlikMi ? 'Etkinliği bitir' : 'Dersi bitir'} aria-label={etkinlikMi ? 'Etkinliği bitir' : 'Dersi bitir'}>
-        ⏹ <span className="@[1000px]:hidden">Bitir</span>
+        ⏹ <span data-etiket="4" className="@[1000px]:hidden">Bitir</span>
         <span className="hidden @[1000px]:inline">{etkinlikMi ? 'Etkinliği bitir' : 'Dersi bitir'}</span>
       </button>
     </div>

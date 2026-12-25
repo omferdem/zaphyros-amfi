@@ -33,6 +33,9 @@ import UiGorsel from '../bilesenler/UiGorsel'
 import { Rozetlerim } from '../bilesenler/Rozetler'
 import BeceriAnketi from '../bilesenler/BeceriAnketi'
 import { useTazele, useTazeleKanali } from '../lib/tazele'
+import TekrarKartlari from '../bilesenler/TekrarKartlari'
+import { cevapAnahtari } from '../lib/cevapKaydi'
+import { kartEkle } from '../lib/tekrarKartlari'
 import { biletHatasindaDonus, yoklamaVarAnahtari } from '../lib/yenidenBaglan'
 
 interface Bilet {
@@ -337,6 +340,7 @@ export default function Katil() {
             </button>
           )}
           <KodFormu gonder={kodlaKatil} />
+          <TekrarKartlari />
         </div>
       )}
 
@@ -660,6 +664,18 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
   }
   const adim = durum?.adim
   const dersBasi = useDersBasi(oturum, dersMi)
+  // Cevabı açıklanan soru öğrencinin tekrar kartlarına girer (yalnız bu telefonda; etkinlikte tutulmaz)
+  const aciklanan = dersMi && adim?.tur === 'soru' && adim.soru_durum === 'sonuc' && typeof adim.dogru_index === 'number' ? adim.id : null
+  useEffect(() => {
+    if (!aciklanan || !adim?.soru || !adim.secenekler) return
+    const dogru = adim.secenekler[adim.dogru_index!]
+    if (!dogru) return
+    const secim = oku(cevapAnahtari(aciklanan))
+    const benim = secim === null || secim === '' ? null : (adim.secenekler[Number(secim)] ?? null)
+    kartEkle({ soru: adim.soru, dogru, benim, ders: durum?.ders ?? ders, baslik: durum?.baslik ?? '', gun: new Date().toLocaleDateString('sv-SE'), biliyor: benim === dogru })
+    // Aynı sorunun sonraki yoklamaları kartı yeniden yazmaz
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aciklanan])
   // Oturumun türü öğrenilene kadar da çizilmez: düğme bir an görünüp kaybolmasın
   const sikildimVar = tur !== null && sikildimGorunsunMu({ yoklamada: dersMi && (!adim || adim.tur === 'yoklama'), oyunda: adim?.tur === 'soru' || adim?.tur === 'oyun', dersBasi })
   const atis = useOyunDurumu(oturum, adim?.id ?? '')
@@ -840,6 +856,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
               </div>
             )}
             <Rozetlerim oturum={oturum} bitti />
+            {dersMi && <TekrarKartlari ders={durum.ders} />}
             {tur === 'etkinlik' && <BeceriAnketi oturum={oturum} />}
             <p className="text-xs text-slate-400">Bu sayfayı kapatabilirsin.</p>
           </div>

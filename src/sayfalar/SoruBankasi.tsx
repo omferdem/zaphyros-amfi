@@ -5,7 +5,7 @@ import type { Soru } from '../lib/tipler'
 import { adimlarEkle, akisOlustur, digerIcerikPaketleri, paketiKopyala, paketiSil, soruKullanimi, paketiYenidenAdlandir, soruPaketiniDegistir, sorulariEkle, sorulariGetir } from '../lib/akis'
 import { etkinlikGuncelle, etkinlikSatirlariniSil, paketEtkinlikleri } from '../lib/etkinlik'
 import { otomatikSure, paketleriGrupla, type PaketGrubu } from '../lib/paket'
-import { paketTuru } from '../lib/gecis'
+import { bulmacaPaketiMi, paketTuru } from '../lib/gecis'
 import SoruFormu, { type SoruDegisikligi } from '../bilesenler/SoruFormu'
 import { BICIMLER, metniIndir, soruMetniOku, soruMetniYaz, type SoruBicimi } from '../lib/soruBicimi'
 import { metinSor, onayla } from '../lib/pencere'
@@ -38,7 +38,7 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti }: { iceri
   const [mesgul, setMesgul] = useState(false)
   const [duzenlenen, setDuzenlenen] = useState<string | null>(null)
   const [arama, setArama] = useState('')
-  const [sekme, setSekme] = useState<'tumu' | 'quiz' | 'kahoot' | 'paketsiz'>('tumu')
+  const [sekme, setSekme] = useState<'tumu' | 'quiz' | 'kahoot' | 'bulmaca' | 'paketsiz'>('tumu')
   const [kullanim, setKullanim] = useState<Map<string, string[]>>(new Map())
   const [zorluk, setZorluk] = useState<Map<string, ZorlukKaydi>>(new Map())
   const [secili, setSecili] = useState<Map<string, Soru>>(new Map())
@@ -299,12 +299,13 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti }: { iceri
     }
   }
 
+  const turu = (ad: string) => (bulmacaPaketiMi(ad) ? 'bulmaca' : paketTuru(ad))
   const aranan = arama.toLocaleLowerCase('tr')
   const gorunenGruplar = gruplar
     .map((g) => ({ ...g, sorular: g.sorular.filter((s) => !aranan || s.soru.toLocaleLowerCase('tr').includes(aranan)) }))
     .filter((g) => g.sorular.length > 0)
-    .filter((g) => sekme === 'tumu' || (sekme === 'paketsiz' ? !g.ad : !!g.ad && paketTuru(g.ad) === sekme))
-  const sekmeSayisi = (s: typeof sekme) => gruplar.filter((g) => (s === 'tumu' ? true : s === 'paketsiz' ? !g.ad : !!g.ad && paketTuru(g.ad) === s)).length
+    .filter((g) => sekme === 'tumu' || (sekme === 'paketsiz' ? !g.ad : !!g.ad && turu(g.ad) === sekme))
+  const sekmeSayisi = (s: typeof sekme) => gruplar.filter((g) => (s === 'tumu' ? true : s === 'paketsiz' ? !g.ad : !!g.ad && turu(g.ad) === s)).length
 
   return (
     <section className="cam-panel rounded-3xl p-5 space-y-5">
@@ -431,7 +432,7 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti }: { iceri
       </div>
 
       <div className="flex flex-wrap gap-2 items-center" role="tablist" aria-label="Paket türü">
-        {([['tumu', 'Tümü'], ['quiz', 'Quiz paketleri'], ['kahoot', 'Zapoot paketleri'], ['paketsiz', 'Paketsiz']] as const).map(([k, ad]) => (
+        {([['tumu', 'Tümü'], ['quiz', 'Quiz paketleri'], ['kahoot', 'Zapoot paketleri'], ['bulmaca', 'Bulmaca kelimeleri'], ['paketsiz', 'Paketsiz']] as const).map(([k, ad]) => (
           <button key={k} role="tab" aria-selected={sekme === k} onClick={() => setSekme(k)} className={`rounded-full px-4 py-1.5 text-sm font-semibold border ${sekme === k ? 'bg-violet-500/30 border-violet-400 text-white' : 'border-white/15 text-slate-300 hover:bg-white/5'}`}>
             {ad} <span className="text-xs text-slate-400">({sekmeSayisi(k)})</span>
           </button>
@@ -507,7 +508,7 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti }: { iceri
                 <span className="min-w-0 flex-1">
                   <b className="font-display text-lg">{g.ad || 'Paketsiz sorular'}</b>
                   <span className="block text-xs text-slate-400">
-                    {g.sorular.length} soru · {toplamSure(g.sorular)} · {g.ad ? (paketTuru(g.ad) === 'quiz' ? 'Quiz' : 'Zapoot') + ' · ' : ''}son ekleme {new Date(g.sorular.reduce((m, s) => (s.olusturuldu > m ? s.olusturuldu : m), '')).toLocaleDateString('tr-TR')}
+                    {g.sorular.length} soru · {toplamSure(g.sorular)} · {g.ad ? ({ quiz: 'Quiz', kahoot: 'Zapoot', bulmaca: 'Kare bulmaca' }[turu(g.ad)]) + ' · ' : ''}son ekleme {new Date(g.sorular.reduce((m, s) => (s.olusturuldu > m ? s.olusturuldu : m), '')).toLocaleDateString('tr-TR')}
                     {(kullanim.get(g.ad)?.length ?? 0) > 0 && <> · kullanıldığı akışlar: {kullanim.get(g.ad)!.slice(0, 3).join(', ')}{kullanim.get(g.ad)!.length > 3 ? ` +${kullanim.get(g.ad)!.length - 3}` : ''}</>}
                   </span>
                 </span>

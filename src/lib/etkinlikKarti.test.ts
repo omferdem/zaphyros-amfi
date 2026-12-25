@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kartAyari, kartOku, kartOyunu, kartOzeti, kartPaketleri, kartSorulari, ortakPaket } from './etkinlikKarti'
+import { haftaninKartlari, kartAyari, kartOku, kartOyunu, kartOzeti, kartPaketleri, kartSorulari, ortakPaket } from './etkinlikKarti'
 import type { KartEtkinligi, Soru } from './tipler'
 
 const soru = (id: string, paket: string, dogru = 'İki kelime'): Soru => ({ id, subject_id: 's', soru: `Soru ${id}?`, dogru, yanlislar: ['x'], sure_sn: 20, ek: { paket }, olusturuldu: '' }) as Soru
@@ -31,5 +31,13 @@ describe('etkinlik kartı', () => {
     const s = [soru('a', 'Uzun'), ...['Kant', 'Platon', 'Hegel', 'Akıl'].map((k, i) => soru(`k${i}`, '1. hafta: X | Kare bulmaca', k))]
     expect(kartPaketleri(s, 'bulmaca').map((g) => g.ad)).toEqual(['1. hafta: X | Kare bulmaca'])
     expect(kartPaketleri(s, 'zapoot').map((g) => g.ad)).toEqual(['Uzun'])
+  })
+  it('haftanın kartları: türden birer kart, duran tür yinelenmez, başka hafta karışmaz', () => {
+    const kelime = ['Kant', 'Platon', 'Hegel', 'Akıl'].map((k, i) => soru(`k${i}`, '8. hafta: X | Kare bulmaca', k))
+    const s = [soru('z1', '8. hafta: X | Zapoot'), soru('z2', '8. hafta: X | Zapoot'), soru('q1', '8. hafta: X | Quiz'), soru('b1', '9. hafta: Y | Zapoot'), ...kelime]
+    const l = haftaninKartlari('8. hafta: Değerler', s, [])
+    expect(l.map((k) => [k.tur, k.sorular.length])).toEqual([['bulmaca', 4], ['zapoot', 2], ['quiz', 1]])
+    expect(haftaninKartlari('8. hafta: Değerler', s, [{ ayar: kartAyari({ ...l[1], tur: 'oyun' }) }]).map((k) => k.tur)).toEqual(['bulmaca', 'quiz'])
+    expect(haftaninKartlari('Giriş', s, [])).toEqual([])
   })
 })

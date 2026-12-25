@@ -59,6 +59,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
   const [paketModlari, setPaketModlari] = useState<Record<string, string>>({})
   const [hata, setHata] = useState<string | null>(null)
   const [mesgul, setMesgul] = useState<string | null>(null)
+  const [yenileniyor, setYenileniyor] = useState<string | null>(null)
   const [yeniAd, setYeniAd] = useState('')
   const [yeniPaket, setYeniPaket] = useState('')
   const [arsivde, setArsivde] = useState(false)
@@ -443,8 +444,8 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
           <button className="ikincil-buton" disabled={!yeniAd.trim() || !alan} onClick={ekle}>
             + Etkinlik ekle
           </button>
-          <button className="text-xs text-slate-400 hover:text-white px-2" onClick={yukle} title="Soru bankasına yeni paket yükledinse listeyi tazele">
-            ↻ Paketleri yenile
+          <button className="text-xs text-slate-400 hover:text-white px-2" disabled={yenileniyor !== null} onClick={() => { setYenileniyor('…'); void Promise.resolve(yukle()).then(() => setYenileniyor('✓ Liste güncel')).finally(() => setTimeout(() => setYenileniyor(null), 2000)) }} title="Soru bankasına yeni paket yükledinse listeyi tazele">
+            {yenileniyor ?? '↻ Paketleri yenile'}
           </button>
         </div>}
         {!arsivde && (

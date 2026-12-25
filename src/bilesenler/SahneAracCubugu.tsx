@@ -9,7 +9,7 @@ import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import type { YarimOyun } from '../lib/oyunDevam'
 import { useMuzikAyari, useSesAyari, useSesDuzeyi } from '../lib/ses'
 import type { Adim, Ders, Oturum } from '../lib/tipler'
-import AkisSeridi from './AkisSeridi'
+import AkisSeridi, { adimEtiketi } from './AkisSeridi'
 import { BuradayimDugmesi } from './Buradayim'
 import type { CizimModu } from './Cizim'
 import DersSayaci from './DersSayaci'
@@ -66,6 +66,8 @@ export interface SahneAracCubuguOzellikleri {
   /** Yoklama ekranı dışında, yoklama açıkken karekod gösterilebilir */
   karekod: Anahtar | null
   yoklamaSayisi: number
+  /** Sınıf listesine öğrenci ekleme penceresini açar */
+  ogrenciEkle: () => void
   // Görünüm
   kodGoster: Anahtar
   mevcutGoster: Anahtar | null
@@ -310,6 +312,39 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
             <p data-denetim="mod" className={`px-2 text-[11px] font-extrabold tracking-wide ${etkinlikMi ? 'text-fuchsia-200' : 'text-emerald-200'}`}>
               {metinler.rozet}
             </p>
+
+            {/* Dar ekranda çubuktaki akış seçici sığmaz: telefondan ders işleyen hoca hafta ve adım seçimini buradan yapar */}
+            {!kahootAkisi && (
+              <div className="grid gap-1.5 px-1 sm:hidden" data-denetim="telefon-akis">
+                <label className="grid gap-1 text-xs text-slate-300">
+                  İşlenen akış
+                  <select className="giris-kutusu !py-2 text-sm" value={aktif ? (oturum.lesson_id ?? '') : ''} onChange={(e) => o.akisSec(e.target.value)}>
+                    <option value="">{metinler.anaEkran}</option>
+                    {o.akislar.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.ad}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {adimlar.length > 0 && (
+                  <label className="grid gap-1 text-xs text-slate-300">
+                    Adıma git
+                    <select className="giris-kutusu !py-2 text-sm" value={aktif?.id ?? ''} onChange={(e) => {
+                      const a = adimlar.find((x) => x.id === e.target.value)
+                      if (a) o.git(a)
+                    }}>
+                      {!aktif && <option value="">Seç</option>}
+                      {adimlar.map((a, i) => (
+                        <option key={a.id} value={a.id}>
+                          {i + 1}. {adimEtiketi(a)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+            )}
             {!etkinlikMi && (
               <Kume ad="yoklama" baslik="Yoklama" acik>
                 <div className="grid grid-cols-2 gap-1">
@@ -318,6 +353,9 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
                     📋 Yoklama listesi
                   </Link>
                 </div>
+                <button className="ikincil-buton text-left" onClick={o.ogrenciEkle} data-denetim="sahne-ogrenci-ekle">
+                  ➕ Listeye öğrenci ekle
+                </button>
                 {o.karekod && anahtarDugmesi(o.karekod, (a) => (a ? '📱 Karekodu gizle' : '📱 Karekodu göster'))}
                 <BuradayimDugmesi oturum={oturum.id} yoklamaSayisi={o.yoklamaSayisi} />
                 {yoklamaOzeti && <YedekYoklama ozet={yoklamaOzeti} ayarla={o.kodYoklamaAyarla} />}

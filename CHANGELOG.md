@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.144.0 (25 Aralık 2026)
+Yeni migration yoktur.
+
+- **Kumandadan ders değiştirme.** Yeni "Dersler" sekmesi şubeleri listeler: sıradaki dersi başlatır, açık başka derse geçer, ana sayfa etkinliğini açar. Bilgisayarda ZAPEDU'nun herhangi bir sayfası açık olsun yeter; perde kendiliğinden o derse geçer. Aynı sekmeden süren derste başka haftanın akışına da geçilir. Ders bitince ve ders başlamadan önce de liste kumandada durur.
+- **Kumandadan perde.** Lobi, podyum, quiz penceresi ve yarım oyun telefondan yönetilir; puan tablosu, karekod, ders kodu, tahta, sade görünüm ve "Temizle" düğmeleri eklendi. YouTube videosu telefondan oynatılır ve durdurulur. Perde bağlı değilse kumanda bunu söyler.
+- **Tam ekran slayt.** Kumandada ve sahnenin telefon görünümünde slayta çift dokununca tam ekran olur; sağa dokunma ya da sola kaydırma ileri, tersi geri, yeniden çift dokunma çıkış.
+- **Ders sürerken sınıf listesine öğrenci ekleme.** Kumandada, sahnenin ⋯ menüsünde ve oturum sayfasında. Listede olmadığı için giremeyenlerin numaraları hazır gelir; istenirse yoklamaya "var" yazılır. Listede olan öğrencinin adı değişmez.
+- **Yalnız telefonla ders.** Sahnenin telefon görünümünde sağdaki boş şerit kalktı, lobide karekod yazılara binmiyor, oylama şıkları taşmıyor. ⋯ menüsüne "İşlenen akış" ve "Adıma git", slayta hoca notu düğmesi geldi. Kumandadan sahne aynı telefonda açılabilir.
+- Kumandada slayt ekranın üstüne alındı, sıradaki adım düğmelerin üstünde yazar, ders sürerken telefon kilitlenmez.
+- Bilgisayar ile telefon Realtime Broadcast üzerinden, kumanda anahtarından türeyen gizli kanalda konuşur (`src/lib/kopru.ts`); veritabanına yazılmaz.
+
 ## v0.143.0 (25 Aralık 2026)
 Yeni migration yoktur.
 

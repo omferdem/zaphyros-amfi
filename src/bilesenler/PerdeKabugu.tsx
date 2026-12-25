@@ -81,12 +81,14 @@ export function KodSerit({
   buyut?: () => void
 }) {
   // Dar ekranda (telefon) şerit kapalı başlar; içeriğe yer kalsın
-  const [kapali, setKapali] = useState(() => typeof window !== 'undefined' && window.innerWidth < 700)
+  const [dar] = useState(() => typeof window !== 'undefined' && window.innerWidth < 700)
+  const [kapali, setKapali] = useState(dar)
   const qrVar = donuyor ? acik && !qrGizli : !!qr
   // Giriş karekodu (etkinlik) amfinin arka sırasından okunsun diye büyük; döner yoklama karekodu küçük kalır
   const boy = donuyor ? 128 : 288
   const kucukQr = !qrVar && !!girisQr
-  const genislik = kapali ? 40 : qrVar ? boy + 20 : kucukQr ? 104 : 56
+  // Telefonda kapalı şerit yer kaplamaz: yalnız kenarda küçük bir kulakçık kalır
+  const genislik = kapali ? (dar ? 0 : 40) : qrVar ? boy + 20 : kucukQr ? 104 : 56
   usePerdeDegiskeni('--perde-sag', `${genislik}px`)
   if (kapali)
     return (
@@ -95,8 +97,8 @@ export function KodSerit({
         onClick={() => setKapali(false)}
         aria-label="Kod şeridini göster"
         title="Katılım kodunu göster"
-        className="fixed right-0 z-[64] bg-slate-900/70 text-slate-300 hover:text-white text-xs"
-        style={{ top: ARAC_YUKSEKLIK, bottom: 0, width: 40 }}
+        className={`fixed right-0 z-[64] bg-slate-900/70 text-slate-300 hover:text-white text-xs ${dar ? 'rounded-l-xl border border-r-0 border-white/15 !p-0' : ''}`}
+        style={dar ? { top: '45%', height: 64, width: 22, minWidth: 0 } : { top: ARAC_YUKSEKLIK, bottom: 0, width: 40 }}
       >
         ◂
       </button>

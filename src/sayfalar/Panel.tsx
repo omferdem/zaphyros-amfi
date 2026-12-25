@@ -36,15 +36,7 @@ import { takvimHaftasi } from '../lib/dersOnerisi'
 import { GUNLER, gununDersleri, haftaninGunu, saatleriCoz, saatMetni } from '../lib/dersSaati'
 import { tarih } from '../lib/bicim'
 import HocaGorunumu from '../bilesenler/HocaGorunumu'
-
-const SECILI_DONEM = 'amfi_secili_donem'
-
-/** Bugüne göre varsayılan dönem: başlamış dönemlerin en yenisi; hiçbiri başlamadıysa en yakın gelecek dönem. */
-function varsayilanDonem(donemler: Donem[]): string {
-  const bugun = new Date().toISOString().slice(0, 10)
-  const baslamis = donemler.find((d) => d.baslangic <= bugun)
-  return (baslamis ?? donemler[donemler.length - 1]).id
-}
+import { SECILI_DONEM, varsayilanDonem } from '../lib/donemSec'
 
 const VURGULAR = [
   'from-pink-500 to-violet-500',

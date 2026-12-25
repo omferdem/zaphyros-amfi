@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dersBitisi, gecmistenSaat, gununDersleri, saatleriCoz, saatleriYaz, saatMetni } from './dersSaati'
+import { dersBitisi, dersDakikasi, gecmistenSaat, gununDersleri, saatleriCoz, saatleriYaz, saatMetni } from './dersSaati'
 
 // 23 Aralık 2026 Çarşamba
 const an = (s: number, d = 0) => new Date(2026, 11, 23, s, d)
@@ -42,17 +42,23 @@ describe('ders saati', () => {
 })
 
 describe('dersBitisi', () => {
-  const l = saatleriCoz('3 10:00,3 14:00')
+  const l = saatleriCoz('3 10:00-11:30,3 14:00-15:20,3 17:00')
   const saat = (b: number | null) => b && new Date(b).toTimeString().slice(0, 5)
-  it('geç ya da erken açılan ders kendi saatine göre biter', () => {
-    expect(saat(dersBitisi(l, an(10, 7).toISOString(), 90, an(10, 7)))).toBe('11:30')
-    expect(saat(dersBitisi(l, an(13, 50).toISOString(), 80, an(13, 50)))).toBe('15:20')
+  it('bitişi okur, yazar ve gösterir; bitişsiz eski biçim de geçerlidir', () => {
+    expect(l).toEqual([{ gun: 3, saat: '10:00', bitis: '11:30' }, { gun: 3, saat: '14:00', bitis: '15:20' }, { gun: 3, saat: '17:00' }])
+    expect(saatleriYaz(l)).toBe('3 10:00-11:30,3 14:00-15:20,3 17:00')
+    expect(saatMetni(l.slice(1))).toBe('Çar 14:00-15:20, Çar 17:00')
+    expect(l.map(dersDakikasi)).toEqual([90, 80, null])
   })
-  it('ders saatine uymayan, başka gün açılmış ya da süresi dolmuş oturumda yoktur', () => {
-    expect(dersBitisi(l, an(19).toISOString(), 90, an(19))).toBeNull()
-    expect(dersBitisi(l, new Date(2026, 11, 16, 10).toISOString(), 90, an(10, 5))).toBeNull()
-    expect(dersBitisi(l, an(10).toISOString(), 90, an(12))).toBeNull()
-    expect(dersBitisi([], an(10).toISOString(), 90, an(10))).toBeNull()
-    expect(dersBitisi(saatleriCoz('2 10:00'), an(10).toISOString(), 90, an(10))).toBeNull()
+  it('geç ya da erken açılan ders yazılan saatte biter', () => {
+    expect(saat(dersBitisi(l, an(10, 7).toISOString(), an(10, 7)))).toBe('11:30')
+    expect(saat(dersBitisi(l, an(13, 50).toISOString(), an(13, 50)))).toBe('15:20')
+  })
+  it('bitiş yazılmamışsa tahmin etmez; başka saatte, başka gün ya da süresi dolmuş derste de yoktur', () => {
+    expect(dersBitisi(l, an(17, 5).toISOString(), an(17, 5))).toBeNull()
+    expect(dersBitisi(l, an(12, 30).toISOString(), an(12, 30))).toBeNull()
+    expect(dersBitisi(l, new Date(2026, 11, 16, 10).toISOString(), an(10, 5))).toBeNull()
+    expect(dersBitisi(l, an(10).toISOString(), an(12))).toBeNull()
+    expect(dersBitisi(saatleriCoz('3 10:00-09:00'), an(10).toISOString(), an(10))).toBeNull()
   })
 })

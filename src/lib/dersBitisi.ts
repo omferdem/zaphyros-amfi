@@ -1,33 +1,24 @@
-// Derse kalan süre: şubenin ders saati ve hocanın ders süresinden kendiliğinden bulunur; perde ve kumanda aynı hesabı kullanır.
+// Derse kalan süre: hocanın yazdığı ders bitiş saatinden bulunur; perde ve kumanda aynı hesabı kullanır.
 import { useEffect, useState } from 'react'
-import { DERS_DK, dersBitisi, saatleriCoz } from './dersSaati'
+import { dersBitisi, saatleriCoz } from './dersSaati'
 import { supabase } from './supabase'
 
-/** Ders süresi (dakika) hocanın hesabında durur: bütün şubelerde ve bilgisayarlarda aynıdır */
-export async function dersSuresiOku(): Promise<number> {
-  const { data } = await supabase.auth.getSession()
-  const n = Number(data.session?.user.user_metadata?.ders_dk)
-  return Number.isInteger(n) && n >= 20 && n <= 300 ? n : DERS_DK
-}
-
-export async function dersSuresiYaz(dk: number): Promise<void> {
-  const { error } = await supabase.auth.updateUser({ data: { ders_dk: dk } })
-  if (error) throw error
-}
-
-/** Dersin biteceği an (ms); undefined: okunuyor, null: ders saati girilmemiş ya da bu ders o saatte değil */
+/** Dersin biteceği an (ms); undefined: okunuyor, null: bitiş saati girilmemiş ya da bu ders o saatte değil */
 export function useDersBitisi(oturum: string, etkin = true): number | null | undefined {
   const [bitis, setBitis] = useState<number | null | undefined>(undefined)
   useEffect(() => {
     setBitis(undefined)
     if (!etkin || !oturum) return
     let iptal = false
-    void Promise.all([supabase.from('sessions').select('basladi, tur, courses(ders_saatleri)').eq('id', oturum).maybeSingle(), dersSuresiOku()])
-      .then(([{ data }, dk]) => {
+    void supabase
+      .from('sessions')
+      .select('basladi, tur, courses(ders_saatleri)')
+      .eq('id', oturum)
+      .maybeSingle()
+      .then(({ data }) => {
         const o = data as unknown as { basladi: string; tur: string; courses: { ders_saatleri: string | null } | null } | null
-        if (!iptal) setBitis(!o || o.tur === 'etkinlik' ? null : dersBitisi(saatleriCoz(o.courses?.ders_saatleri), o.basladi, dk, new Date()))
+        if (!iptal) setBitis(!o || o.tur === 'etkinlik' ? null : dersBitisi(saatleriCoz(o.courses?.ders_saatleri), o.basladi, new Date()))
       })
-      .catch(() => !iptal && setBitis(null))
     return () => {
       iptal = true
     }

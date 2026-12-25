@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.146.0 (25 Aralık 2026)
+Yeni migration: `0102_ders_bitis_saati.sql`.
+
+- **Ders saatine bitiş eklendi.** Ders saatleri formunda her günün başlangıcı ve bitişi yazılır, süresi yanında görünür. Perdedeki sayaç, kumanda ve telefon görünümü yazılan bitiş saatine göre geri sayar.
+- Süre tahmin edilmez: 0.145'teki 90 dakikalık varsayım ve "Ders kaç dakika sürüyor?" alanı kaldırıldı. Bitiş yazılmamış derste sayaç kendiliğinden başlamaz.
+
 ## v0.145.0 (25 Aralık 2026)
 Yeni migration yoktur.
 

@@ -26,7 +26,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
       '“⏹ Dersi bitir”e basınca son 2 dakika için çıkış sorusu önerilir. “Sor” dersen telefonlarda iki kısa alan açılır, “Bitir” dersi kapatır. Ders bitince oturum sayfasında ders sonu kartı çıkar; orada işaretlediğin “anlamadım” cevapları sonraki dersin ilk ekranı “Geçen ders”te görünür. İşaretlemezsen hiçbiri perdeye gitmez.',
       '“🧰 Araçlar”da not, tahta, kalem, lazer, puan tablosu ve kumanda karekodu durur. Açık olan araç çubukta renkli görünür, dokununca kapanır.',
       'Telefondan yönetmek için dersi başlatmadan önce Bugün sayfasındaki “📱 Kumandayı bağla” kodunu okut; ders başlayınca kumanda telefonda kendiliğinden açılır. Ders açıksa “🧰 Araçlar”daki karekod da olur; projeksiyon yoksa yoklamayı “telefondan yönet” seçeneğiyle aç.',
-      'Ana sayfada dersin “Ders saatleri”ni bir kez gir: ders açılınca bitişe kalan süre perdede ve kumandada kendiliğinden sayar.',
+      'Ana sayfada dersin “Ders saatleri”ne başlangıç ve bitişi bir kez yaz: ders açılınca bitişe kalan süre perdede ve kumandada kendiliğinden sayar.',
       'Kumandadaki “🔀 Dersler” sekmesi sıradaki dersi başlatır ve şubeler arasında geçirir; bilgisayarda ZAPEDU sayfası açık olsun yeter, perde kendiliğinden değişir.',
       'Kumandada slayta çift dokun: tam ekran olur. Sağa dokun ya da sola kaydır ileri, tersi geri; yeniden çift dokununca kumandaya dönersin.',
       'Öğrenci listede yoksa ders sürerken ekle: kumandada yoklama kartındaki, sahnede “⋯ › Yoklama”daki “➕ Listeye öğrenci ekle”. Girmeyi deneyen numaralar orada hazır durur, yalnız adını yazarsın.',

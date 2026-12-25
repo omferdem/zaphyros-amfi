@@ -1,10 +1,10 @@
+import { TAKIM_SECILEBILIR } from './oyun'
 import { supabase } from './supabase'
 import { OYUN_OLAYI, type OyunAnahtari } from './oyun'
 
 /** Takımla oynanabilen oyunlar ve seçilebilir grup sayıları (halat çekme her zaman 2 takımdır). */
 export const GRUPLU_OYUNLAR: OyunAnahtari[] = ['takim', 'kule', 'kale', 'kavga']
-/** Hem bireysel hem takımla oynanabilen oyunlar: takım seçilirse (grup sayısı verilirse) öğrenciler takımlara ayrılır, oyunun sahnesi aynı kalır, sıralama ve final takım bazında da gösterilir. */
-export const TAKIM_SECILEBILIR: OyunAnahtari[] = ['ejderha', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan']
+export { TAKIM_SECILEBILIR }
 export const GRUP_SAYILARI = [2, 3, 4, 5, 6, 7, 8, 9, 10] as const
 /** Oyunun kaldırdığı takım sayıları: Mahalle Kapışması en çok 3 takımla oynanır */
 export const grupSayilari = (mod: string | null): readonly number[] => (mod === 'kavga' ? [2, 3] : GRUP_SAYILARI)

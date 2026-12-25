@@ -2,8 +2,10 @@ import { BitisKapisi } from '../lib/bitisKapisi'
 import { useHafifGorunum } from '../lib/hafifGorunum'
 import { sahneNotuOku, sahneNotuYaz, type DonusNotu } from '../lib/sahneNotu'
 import { BULMACA_ISTEGI, bulmacaAkisiMi, haftaninKelimeleri, izgaraKur, type Izgara } from '../lib/bulmaca'
+import { KART_ISTEGI, kartOyunu as kartKipi, kartSorulari } from '../lib/etkinlikKarti'
 import { bosBulmacayiSil, bulmacaHazirla } from '../lib/bulmacaAc'
 import BulmacaPenceresi from '../bilesenler/BulmacaPenceresi'
+import EtkinlikKartiSahnesi from '../bilesenler/EtkinlikKartiSahnesi'
 import HaftaninPaketleri from '../bilesenler/HaftaninPaketleri'
 import BulmacaSahnesi from '../bilesenler/BulmacaSahnesi'
 import { CIKIS_ISTEGI, cikisAkisiMi, type GecenDers } from '../lib/cikisSorusu'
@@ -274,6 +276,16 @@ export default function Sahne() {
   }, [dersKimligi, akissizMi])
   const [quizAcik, setQuizAcik] = useState(false)
   const [bulmacaAcik, setBulmacaAcik] = useState(false)
+  // Bu derste başlatılan etkinlik kartları: "ileri" oynanmış kartta sonraki adıma geçer, oynanmamışta kartı başlatır
+  const kartKaydi = `amfi_kart_${oturumId}`
+  const [oynanan, setOynanan] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(kartKaydi) ?? '[]') as string[]
+    } catch {
+      return []
+    }
+  })
+  const [kartMesgul, setKartMesgul] = useState(false)
   const [paketKartiKapali, setPaketKartiKapali] = useState(false)
   // Ders başladıktan sonra karekod kendiliğinden çıkmaz; hoca ⋯ menüsünden ya da şeritten "karekodu göster" der
   const [yoklamaKatmani, setYoklamaKatmani] = useState(false)
@@ -664,6 +676,7 @@ export default function Sahne() {
   // Yoklama ekranında "ileri" (ok tuşu, sunum kumandası) ilk adıma değil, derste kalınan yere götürür
   const yoklamadanGec = useRef<(() => void) | null>(null)
   // Hızlı durakta "ileri" ve "geri" slayta döndürür; önceki durağın sorusuna gidilmez
+  const kartIleri = useRef<() => boolean>(() => false)
   const durakDonRef = useRef<() => Promise<void>>(async () => {})
   const durakDonus = useCallback(() => void durakDonRef.current(), [])
   // Bulmacada "ileri": açık kelime tamamlanır, sonra sıradaki kelime gelir, son kelimeden sonra derse dönülür
@@ -680,7 +693,7 @@ export default function Sahne() {
     setOturum((o) => (o ? { ...o, soru_durum: 'acik' } : o))
     void git(sonraki)
   }, [soruAcikMi, kelimeyiAc, adimlar, aktifSira, durakDonus, git])
-  const ileri = useCallback(() => (cikista ? undefined : bulmacada ? bulmacaIleri() : durakta ? durakDonus() : aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira, cikista, bulmacada, bulmacaIleri, durakta, durakDonus])
+  const ileri = useCallback(() => (cikista ? undefined : bulmacada ? bulmacaIleri() : durakta ? durakDonus() : aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : kartIleri.current() ? undefined : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira, cikista, bulmacada, bulmacaIleri, durakta, durakDonus])
   const geri = useCallback(() => (bulmacada ? undefined : durakta ? durakDonus() : git(adimlar[aktifSira - 1])), [git, adimlar, aktifSira, bulmacada, durakta, durakDonus])
 
   // Klavye ve sunum kumandası (clicker): sağ ok, PageDown, boşluk ileri; sol ok, PageUp geri.
@@ -1025,6 +1038,8 @@ export default function Sahne() {
 
   /** Zapoot bitince: kaldığın akışa ve slayta döner. */
   async function dersedon(secenek: { sakla?: boolean } = {}) {
+    // Lobideyken üst çubuktan dönülürse lobi dersin üstünde kalmasın
+    setLobi(null)
     // Anında dön: bekleyen final zamanlayıcısı iptal olur, aynı oyun için podyum yeniden açılmaz
     bitisKapisi.current?.don()
     bitisKapisi.current?.kapandi(finalAnahtariRef.current)
@@ -1223,6 +1238,7 @@ export default function Sahne() {
       }
       if (i.tur === 'kahoot' && i.paket === DURAK_ISTEGI) return void (await hizliDurak())
       if (i.tur === 'kahoot' && i.paket === CIKIS_ISTEGI) return void (await cikisSorusuAc())
+      if (i.tur === 'kahoot' && i.paket === KART_ISTEGI) return void (await kartiBaslat())
       if (i.tur === 'kahoot' && i.paket === BULMACA_ISTEGI) return void (await hizliBulmaca())
       // Durak sürerken kumandadan oyun açılırsa 20 saniyelik süre oyuna taşınmaz; dönüş noktası slayt olarak kalır
       if (durakta) {
@@ -1404,6 +1420,48 @@ export default function Sahne() {
     await kahootaGit(i.ad, i.sorular, i.mod, i.grup, i)
   }
 
+  /** Akıştaki etkinlik kartını (Zapoot, oyun, quiz, bulmaca) kartta yazan sorular ve ayarlarla açar */
+  const etkinlikKarti = !kahootAkisi && !oturum.bitti ? aktif?.ayar.etkinlik : undefined
+  async function kartiBaslat() {
+    const e = etkinlikKarti
+    if (!e || !aktif || !oturum || !icerikId || kartMesgul || lobi || quizAcik) return
+    setKartMesgul(true)
+    try {
+      const sorular = kartSorulari(e, await sorulariGetir(icerikId))
+      if (sorular.length === 0) return toastGoster('Bu kartın soruları soru bankasından silinmiş. Kartı akış düzenlemeden yenile.', 'hata')
+      if (e.tur === 'bulmaca') {
+        const z = izgaraKur(haftaninKelimeleri(sorular, null), e.adet ?? 8)
+        if (!z) return toastGoster('Bu kartın kelimeleri birbirine bağlanamadı. Karta kelime ekle.', 'hata')
+        await bulmacaAc(z, e.soruSure ?? 45)
+      } else if (e.tur === 'quiz') {
+        await quizOlustur(oturum.course_id, e.paket.slice(0, 200), e.sureDk ?? 15, sorular.map((s) => s.id), false)
+        tazeleGonder(oturum.id, 'quiz')
+        tekAc('quiz')
+      } else {
+        turuKaydet(oturumId, sorular.map((s) => s.id))
+        await turuBaslat({ ad: e.paket, sorular, mod: kartKipi(e), grup: e.grup ?? null, sureDk: null, zorluk: e.zorluk ?? 'orta', soruSure: e.soruSure ?? oturum.sure_ezme ?? null })
+      }
+      const yeni = [...oynanan.filter((x) => x !== aktif.id), aktif.id]
+      setOynanan(yeni)
+      try {
+        localStorage.setItem(kartKaydi, JSON.stringify(yeni))
+      } catch {
+        /* saklanamazsa yenilenen perdede kart oynanmamış görünür */
+      }
+    } catch {
+      toastGoster('Etkinlik açılamadı. Bağlantını kontrol edip tekrar dene', 'hata')
+    } finally {
+      setKartMesgul(false)
+    }
+  }
+  kartIleri.current = () => {
+    if (!etkinlikKarti || !aktif) return false
+    if (kartMesgul) return true
+    if (oynanan.includes(aktif.id)) return false
+    void kartiBaslat()
+    return true
+  }
+
   const araclar = (
     <SahneAracCubugu
       oturum={oturum}
@@ -1514,6 +1572,15 @@ export default function Sahne() {
         <GecenDersSahnesi g={(aktif.ayar as { gecen: GecenDers }).gecen} ileri={durakDonus} />
       ) : aktif && bulmacada ? (
         <BulmacaSahnesi oturumId={oturum.id} adimlar={adimlar} sira={aktifSira} acik={soruAcikMi} durakladi={durakladi} cevrimici={cevrimici} kelimeyiAc={kelimeyiAc} ileri={bulmacaIleri} don={durakDonus} />
+      ) : aktif && aktif.ayar.etkinlik ? (
+        <EtkinlikKartiSahnesi
+          key={aktif.id}
+          e={aktif.ayar.etkinlik}
+          oynandi={oynanan.includes(aktif.id)}
+          mesgul={kartMesgul}
+          baslat={() => void kartiBaslat()}
+          ileri={aktifSira < adimlar.length - 1 ? () => void git(adimlar[aktifSira + 1]) : undefined}
+        />
       ) : aktif && (aktif.tur === 'fikir' || aktif.tur === 'oylama' || aktif.tur === 'video') ? (
         <EtkinlikSahnesi
           key={aktif.id}
@@ -1668,7 +1735,7 @@ export default function Sahne() {
           void sorupKapat()
         }
       }} />}
-      {!paketKartiKapali && !sade && !kahootAkisi && !oturum.bitti && !lobi && !finalAcik && icerikId && haftaNo !== null && adimlar.length > 1 && aktifSira === adimlar.length - 1 && ustKatman < KATMAN.menu && (
+      {!paketKartiKapali && !sade && !kahootAkisi && !oturum.bitti && !lobi && !finalAcik && icerikId && haftaNo !== null && adimlar.length > 1 && aktifSira === adimlar.length - 1 && !aktif?.ayar.etkinlik && ustKatman < KATMAN.menu && (
         <HaftaninPaketleri oturumId={oturumId} icerikId={icerikId} hafta={haftaNo} soruSure={oturum.sure_ezme ?? null} basla={turuBaslat} ac={tekAc} kapat={() => setPaketKartiKapali(true)} />
       )}
       {bulmacaAcik && icerikId && (

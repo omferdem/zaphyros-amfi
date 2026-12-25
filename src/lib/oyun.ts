@@ -184,3 +184,6 @@ export const OYUN_ANLATIMI: Record<OyunAnahtari, string> = {
 
 /** Başka panellerin (takım, merdiven) dinlediği, oyunun başlatıldığını bildiren tarayıcı olayı. */
 export const OYUN_OLAYI = 'amfi-oyun'
+
+/** Hem bireysel hem takımla oynanabilen oyunlar: takım seçilirse (grup sayısı verilirse) öğrenciler takımlara ayrılır, oyunun sahnesi aynı kalır, sıralama ve final takım bazında da gösterilir. */
+export const TAKIM_SECILEBILIR: OyunAnahtari[] = ['ejderha', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan']

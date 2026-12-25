@@ -3,7 +3,7 @@
 import { adimlariGetir, akislariGetir, gorselYolu, sorulariGetir, sunumlariGetir, sunumlariGetirIdIle, sunumYolu } from './akis'
 import { fotoYolu, kopyaKimligi, kopyalanacakSorular, kopyaPlani, soruSatirlari, type Karar } from './haftaKopya'
 import { supabase } from './supabase'
-import type { AdimAyari, Akis, Sunum } from './tipler'
+import type { Adim, AdimAyari, Akis, Sunum } from './tipler'
 
 const SUNUM_KOVASI = 'sunumlar'
 const GORSEL_KOVASI = 'slayt-gorselleri'
@@ -69,6 +69,9 @@ export interface KaynakHafta {
   soru: number
 }
 
+/** Adımın soruları: soru adımında bir, etkinlik kartında hepsi */
+const adimSorulari = (a: Adim): string[] => (a.question_id ? [a.question_id] : (a.ayar.etkinlik?.sorular ?? []))
+
 export async function digerIcerikler(hedef: string): Promise<{ id: string; ad: string; akis: number }[]> {
   const { data, error } = await supabase.from('subjects').select('id, ad, lessons(ad)').neq('id', hedef).order('ad')
   if (error) throw error
@@ -82,7 +85,7 @@ export async function kaynakHaftalari(kaynak: string): Promise<KaynakHafta[]> {
     akis,
     adim: adimlar[i].filter((a) => !a.tur_id).length,
     sunumlar: [...new Set(adimlar[i].flatMap((a) => (a.presentation_id ? [a.presentation_id] : [])))],
-    soru: kopyalanacakSorular(akis.ad, new Set(adimlar[i].flatMap((a) => (a.question_id ? [a.question_id] : []))), sorular).length,
+    soru: kopyalanacakSorular(akis.ad, new Set(adimlar[i].flatMap(adimSorulari)), sorular).length,
   }))
 }
 
@@ -154,7 +157,7 @@ async function haftaKopyala(is: AktarmaIsi, secim: HaftaSecimi, bildir: (m: stri
   for (const s of sunumlar) if (!mevcutSunum.has(kopyaKimligi(hedef, s.id))) await sunumKopyala(s, hedef, bildir)
 
   bildir('Soru paketi kopyalanıyor…')
-  const sorular = kopyalanacakSorular(secim.ad, new Set(adimlar.flatMap((a) => (a.question_id ? [a.question_id] : []))), kaynakSorulari)
+  const sorular = kopyalanacakSorular(secim.ad, new Set(adimlar.flatMap(adimSorulari)), kaynakSorulari)
   if (sorular.length) {
     const { error } = await supabase.from('questions').upsert(soruSatirlari(sorular, hedef, hedefSorulari, secim.karar), { onConflict: 'id', ignoreDuplicates: true })
     if (error) throw error
@@ -191,7 +194,7 @@ async function haftaKopyala(is: AktarmaIsi, secim: HaftaSecimi, bildir: (m: stri
         presentation_id: a.presentation_id && kopyaKimligi(hedef, a.presentation_id),
         sayfa_no: a.sayfa_no,
         question_id: a.question_id && kopyaKimligi(hedef, a.question_id),
-        ayar: ayarlar.get(a.id) ?? a.ayar,
+        ayar: ayarlar.get(a.id) ?? (a.ayar.etkinlik ? { ...a.ayar, etkinlik: { ...a.ayar.etkinlik, sorular: a.ayar.etkinlik.sorular.map((id) => kopyaKimligi(hedef, id)) } } : a.ayar),
       })),
     )
     if (error) throw error

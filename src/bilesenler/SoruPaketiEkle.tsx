@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react'
-import type { Soru } from '../lib/tipler'
-import { karistir, paketleriGrupla } from '../lib/paket'
+import type { KartEtkinligi, Soru } from '../lib/tipler'
+import { EN_AZ_KELIME, haftaninKelimeleri } from '../lib/bulmaca'
+import { KART_TURLERI, kartAdi, kartPaketleri, type KartTuru } from '../lib/etkinlikKarti'
+import { adaGoreHafta } from '../lib/gecis'
+import { karistir } from '../lib/paket'
 import { sorulariEkle } from '../lib/akis'
 import { zomrOku } from '../lib/zomr'
+import KartAyarlari from './KartAyarlari'
 
 /**
- * Akışa soru paketi ekleme: pakette kaç soru olursa olsun tek seferde, sona, başa ya da seçilen adımın
- * (ör. bir slaytın) arkasına. İsteğe bağlı karıştırma ve soru sayısı sınırı. Yeni paket de buradan yüklenebilir.
+ * Akışa Zapoot, oyun, quiz ya da kare bulmaca ekleme: önce türü ve ayarları, sonra soru paketi seçilir; akışta tek kart olur.
+ * İstenirse sorular eskisi gibi ayrı adımlar olarak da eklenir. Yeni paket de buradan yüklenebilir.
  */
 export default function SoruPaketiEkle({
   akisAdi,
@@ -16,6 +20,7 @@ export default function SoruPaketiEkle({
   konum,
   setKonum,
   ekle,
+  kartEkle,
   disabled,
 }: {
   akisAdi: string
@@ -27,14 +32,19 @@ export default function SoruPaketiEkle({
   setKonum: (k: string) => void
   /** Soruları (id listesi) seçili konuma ekler */
   ekle: (idler: string[]) => Promise<void>
+  /** Etkinliği seçili konuma tek kart olarak ekler */
+  kartEkle: (e: KartEtkinligi) => Promise<void>
   disabled?: boolean
 }) {
+  const [ayar, setAyar] = useState<KartEtkinligi>({ tur: 'zapoot', paket: '', sorular: [] })
   const paketler = useMemo(() => {
-    const l = paketleriGrupla(sorular).filter((g) => g.ad)
-    const bu = akisAdi.trim().toLocaleLowerCase('tr')
-    // Adı akışın adıyla aynı olan paket ("bu haftanın paketi") en üstte
-    return [...l.filter((g) => g.ad.toLocaleLowerCase('tr') === bu), ...l.filter((g) => g.ad.toLocaleLowerCase('tr') !== bu)]
-  }, [sorular, akisAdi])
+    const l = kartPaketleri(sorular, ayar.tur)
+    // Akışın haftasının paketleri en üstte
+    const hafta = adaGoreHafta(akisAdi)
+    const bu = (ad: string) => hafta !== null && adaGoreHafta(ad) === hafta
+    return [...l.filter((g) => bu(g.ad)), ...l.filter((g) => !bu(g.ad))]
+  }, [sorular, akisAdi, ayar.tur])
+  const turler = useMemo(() => (Object.keys(KART_TURLERI) as KartTuru[]).filter((t) => t !== 'bulmaca' || kartPaketleri(sorular, 'bulmaca').length > 0), [sorular])
   const [secili, setSecili] = useState('')
   const [karisik, setKarisik] = useState(false)
   const [adet, setAdet] = useState('')
@@ -44,18 +54,24 @@ export default function SoruPaketiEkle({
   const [sure, setSure] = useState(20)
   const [yuklemeHata, setYuklemeHata] = useState<string | null>(null)
 
-  const grup = paketler.find((g) => g.ad === (secili || paketler[0]?.ad))
+  const grup = paketler.find((g) => g.ad === secili) ?? paketler[0]
   const sinir = Math.max(0, Math.floor(Number(adet) || 0))
   const eklenecek = grup ? (sinir > 0 ? Math.min(sinir, grup.sorular.length) : grup.sorular.length) : 0
   const onizleme = useMemo(() => (metin.trim() ? zomrOku(metin) : null), [metin])
 
-  async function paketiEkle() {
+  /** Bulmacada bütün paket kartta durur: kelimeler her açılışta içinden seçilir */
+  function secilenSorular(): string[] {
+    if (!grup) return []
+    let idler = grup.sorular.map((s) => s.id)
+    if (ayar.tur === 'bulmaca') return idler
+    if (karisik) idler = karistir(idler)
+    return sinir > 0 ? idler.slice(0, sinir) : idler
+  }
+
+  async function paketiEkle(tekTek: boolean) {
     if (!grup) return
     setMesgul(true)
-    let idler = grup.sorular.map((s) => s.id)
-    if (karisik) idler = karistir(idler)
-    if (sinir > 0) idler = idler.slice(0, sinir)
-    await ekle(idler)
+    await (tekTek ? ekle(secilenSorular()) : kartEkle({ ...ayar, paket: grup.ad, sorular: secilenSorular() }))
     setMesgul(false)
   }
 
@@ -72,8 +88,14 @@ export default function SoruPaketiEkle({
     setMesgul(true)
     setYuklemeHata(null)
     try {
-      const idler = await sorulariEkle(icerikId, onizleme.sorular, sure, yeniAd || akisAdi)
-      await ekle(idler)
+      const yeniler = onizleme.sorular
+      if (ayar.tur === 'bulmaca' && haftaninKelimeleri(yeniler.map((y) => ({ ...y, ek: y.ek ?? {} }) as unknown as Soru), null).length < EN_AZ_KELIME) {
+        setYuklemeHata(`Bulmaca için tek kelimelik cevabı olan en az ${EN_AZ_KELIME} soru gerekir.`)
+        setMesgul(false)
+        return
+      }
+      const paket = (yeniAd || akisAdi).trim().slice(0, 80)
+      await kartEkle({ ...ayar, paket, sorular: await sorulariEkle(icerikId, yeniler, sure, paket) })
       setMetin('')
       setYeniAd('')
     } catch {
@@ -85,12 +107,13 @@ export default function SoruPaketiEkle({
   return (
     <div className="rounded-2xl bg-slate-950/60 border border-white/10 p-4 space-y-4">
       <div>
-        <p className="text-sm font-semibold">🎯 Soru paketi ekle (Zapoot tarzı yarışma)</p>
+        <p className="text-sm font-semibold">🎯 Zapoot, oyun, quiz ya da bulmaca ekle</p>
         <p className="text-xs text-slate-400 mt-1">
-          Pakette ne kadar soru varsa hepsi arka arkaya perdeye gelir: her soru için süre, cevap dağılımı ve puan tablosu.
-          Paketi akışın sonuna ya da bir slaytın arasına koyabilirsin.
+          Nasıl oynanacağını ve soru paketini seç; akışta tek kart olur. Karta dokununca soruları ve ayarları açılır. Derste sırası gelince perdede başlar.
         </p>
       </div>
+
+      <KartAyarlari deger={ayar} degistir={(d) => setAyar((x) => ({ ...x, ...d }))} turler={turler} />
 
       <label className="block text-sm space-y-1">
         <span className="text-slate-300">Nereye eklensin?</span>
@@ -120,7 +143,7 @@ export default function SoruPaketiEkle({
                 ))}
               </select>
             </label>
-            <label className="text-sm space-y-1 w-32">
+            {ayar.tur !== 'bulmaca' && <label className="text-sm space-y-1 w-32">
               <span className="text-slate-300">Soru sayısı</span>
               <input
                 className="giris-kutusu !py-2 text-sm"
@@ -129,19 +152,22 @@ export default function SoruPaketiEkle({
                 value={adet}
                 onChange={(e) => setAdet(e.target.value.replace(/\D/g, '').slice(0, 3))}
               />
-            </label>
-            <label className="text-sm flex items-center gap-2 pb-2.5 cursor-pointer">
+            </label>}
+            {ayar.tur !== 'bulmaca' && <label className="text-sm flex items-center gap-2 pb-2.5 cursor-pointer">
               <input type="checkbox" className="accent-pink-500" checked={karisik} onChange={(e) => setKarisik(e.target.checked)} />
               Sırayı karıştır
-            </label>
+            </label>}
           </div>
-          <button
-            className="parlak-buton rounded-full px-5 py-2.5 text-sm disabled:opacity-60"
-            disabled={disabled || mesgul || !grup}
-            onClick={paketiEkle}
-          >
-            {mesgul ? 'Ekleniyor…' : `${eklenecek} soruyu akışa ekle`}
-          </button>
+          <div className="flex flex-wrap items-center gap-4">
+            <button className="parlak-buton rounded-full px-5 py-2.5 text-sm font-bold disabled:opacity-60" data-denetim="kart-ekle" disabled={disabled || mesgul || !grup} onClick={() => void paketiEkle(false)}>
+              {mesgul ? 'Ekleniyor…' : `${kartAdi(ayar)} kartını akışa ekle${ayar.tur === 'bulmaca' ? '' : ` (${eklenecek} soru)`}`}
+            </button>
+            {ayar.tur === 'zapoot' && (
+              <button className="text-xs text-slate-300 underline hover:text-white disabled:opacity-60" disabled={disabled || mesgul || !grup} onClick={() => void paketiEkle(true)} title="Her soru akışta ayrı bir adım olur">
+                Soruları tek tek adım olarak ekle
+              </button>
+            )}
+          </div>
         </div>
       )}
 

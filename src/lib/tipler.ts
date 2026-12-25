@@ -105,6 +105,24 @@ export interface Soru {
 export type AdimTuru = 'yoklama' | 'slayt' | 'soru' | 'fikir' | 'oylama' | 'video' | 'oyun'
 
 /** Etkinlik adımlarının ayarı: fikir ve oylamada soru, oylamada iki etiket, videoda adres ve başlık. */
+/** Akışta tek kart olarak duran etkinlik: soruları soru bankasındadır */
+export interface KartEtkinligi {
+  tur: 'zapoot' | 'oyun' | 'quiz' | 'bulmaca'
+  /** Soruların geldiği paketin adı (kartta konu olarak görünür) */
+  paket: string
+  sorular: string[]
+  oyun?: string
+  /** Takım sayısı; boşsa bireysel */
+  grup?: number | null
+  /** Soru (bulmacada kelime) başına saniye; boşsa soruların kendi süresi */
+  soruSure?: number | null
+  zorluk?: 'kolay' | 'orta' | 'zor'
+  /** Quizin toplam süresi */
+  sureDk?: number
+  /** Bulmacada kelime sayısı */
+  adet?: number
+}
+
 export interface AdimAyari {
   soru?: string
   etiketler?: string[]
@@ -121,6 +139,8 @@ export interface AdimAyari {
   secenekler?: { ad: string; gorsel?: string }[]
   /** Metin kartı: adresi olmayan video adımı; metin baslik alanında durur */
   kart?: boolean
+  /** Etkinlik kartı (Zapoot, oyun, quiz, bulmaca); `kart` da true olur */
+  etkinlik?: KartEtkinligi
   /** Slayt arasına konan tek soruluk durak (soru, kelime bulutu, oylama) */
   durak?: boolean
   /** Kare bulmacanın kelimesi: yalnız hocanın ekranı okur, telefona gitmez */

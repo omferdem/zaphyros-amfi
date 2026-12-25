@@ -4,6 +4,8 @@ import type { AdimTuru } from './tipler'
 /** Bu türler öğrenciyi işe katar; ötekiler (slayt, video, yoklama) diziyi bölmez. */
 const ETKILESIM: AdimTuru[] = ['soru', 'fikir', 'oylama', 'oyun']
 
+type NabizAdimi = { tur: AdimTuru; ayar?: { etkinlik?: unknown } }
+
 /** Bundan kısa diziler gösterilmez */
 export const NABIZ_ESIGI = 8
 
@@ -16,7 +18,7 @@ export interface EtkilesimsizBolum {
 }
 
 /** Akışı etkileşim adımlarından böler; slaytı olmayan parçalar atlanır. */
-export function etkilesimsizBolumler(adimlar: { tur: AdimTuru }[]): EtkilesimsizBolum[] {
+export function etkilesimsizBolumler(adimlar: NabizAdimi[]): EtkilesimsizBolum[] {
   const sonuc: EtkilesimsizBolum[] = []
   let slaytlar: number[] = []
   const kapat = () => {
@@ -24,7 +26,7 @@ export function etkilesimsizBolumler(adimlar: { tur: AdimTuru }[]): Etkilesimsiz
     slaytlar = []
   }
   adimlar.forEach((a, i) => {
-    if (ETKILESIM.includes(a.tur)) kapat()
+    if (ETKILESIM.includes(a.tur) || a.ayar?.etkinlik) kapat()
     else if (a.tur === 'slayt') slaytlar.push(i)
   })
   kapat()
@@ -32,12 +34,12 @@ export function etkilesimsizBolumler(adimlar: { tur: AdimTuru }[]): Etkilesimsiz
 }
 
 /** En çok slaytı olan bölüm; eşitlikte ilki. Slayt yoksa null. */
-export function enUzunEtkilesimsiz(adimlar: { tur: AdimTuru }[]): EtkilesimsizBolum | null {
+export function enUzunEtkilesimsiz(adimlar: NabizAdimi[]): EtkilesimsizBolum | null {
   return etkilesimsizBolumler(adimlar).reduce<EtkilesimsizBolum | null>((en, b) => (!en || b.slaytlar.length > en.slaytlar.length ? b : en), null)
 }
 
 /** "En uzun etkileşimsiz bölüm: 20 slayt (2-21)"; eşiğin altındaysa null. */
-export function nabizMetni(adimlar: { tur: AdimTuru }[]): string | null {
+export function nabizMetni(adimlar: NabizAdimi[]): string | null {
   const b = enUzunEtkilesimsiz(adimlar)
   return b && b.slaytlar.length >= NABIZ_ESIGI ? `En uzun etkileşimsiz bölüm: ${b.slaytlar.length} slayt (${b.bas}-${b.son})` : null
 }

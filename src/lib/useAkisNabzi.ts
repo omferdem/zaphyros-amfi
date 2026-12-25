@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { nabizMetni } from './akisNabzi'
 import { supabase } from './supabase'
-import type { AdimTuru } from './tipler'
+import type { AdimAyari, AdimTuru } from './tipler'
 
 /** Aynı akış birçok şubede önerilir: sorgu kart sayısı kadar yinelenmesin diye sonuç kısa süre saklanır. */
 const TAZELIK = 30_000
@@ -13,9 +13,9 @@ export interface AkisOzeti {
 const bellek = new Map<string, { an: number; ozet: Promise<AkisOzeti> }>()
 
 async function oku(akisId: string): Promise<AkisOzeti> {
-  const { data, error } = await supabase.from('lesson_steps').select('tur').eq('lesson_id', akisId).order('sira').order('id')
+  const { data, error } = await supabase.from('lesson_steps').select('tur, ayar').eq('lesson_id', akisId).order('sira').order('id')
   if (error) throw error
-  return { nabiz: nabizMetni(data as { tur: AdimTuru }[]), adimSayisi: data.length }
+  return { nabiz: nabizMetni(data as { tur: AdimTuru; ayar: AdimAyari }[]), adimSayisi: data.length }
 }
 
 /** Ders başlatma kartı için akışın özeti; okunamazsa null. */

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { oku as cihazOku, sakla } from '../lib/cihaz'
 import { useDersBitisi } from '../lib/dersBitisi'
 import {
   SAYAC_BOS,
@@ -13,6 +14,8 @@ import {
 } from '../lib/sayac'
 
 const ANAHTAR = (oturum: string) => `amfi_sayac_${oturum}`
+/** Kendiliğinden başlayan sayacın dayandığı ders bitişi; hoca bitişi sonradan değiştirirse sayaç da değişir */
+const DERS_ANAHTARI = (oturum: string) => `amfi_sayac_ders_${oturum}`
 const HAZIR_SURELER = [10, 20, 30, 45, 50, 60]
 
 function kayitliMi(oturum: string): boolean {
@@ -58,7 +61,7 @@ function uyariCal() {
 /**
  * Sahnenin araç çubuğundaki ders sayacı. Hoca süreyi dakika ya da bitiş saati olarak ayarlar; geri sayım
  * ders sonuna kadar sürer, bitince tam ekran uyarı çıkar ve ses çalar. Durum tarayıcıda saklanır.
- * Şubenin ders saati girilmişse sayaç ders açılınca kendiliğinden başlar; hocanın elle ayarı önceliklidir. Kendiliğinden başlayan
+ * Şubenin ders saatlerinde bitiş yazılıysa sayaç ders açılınca kendiliğinden başlar; hocanın elle ayarı önceliklidir. Kendiliğinden başlayan
  * sayaç bitince dersi bölmez: yalnız yazısı değişir.
  */
 export default function DersSayaci({ oturum, bitisBildir }: { oturum: string; /** Çalışan sayacın biteceği an; çalışmıyorsa null */ bitisBildir?: (bitis: number | null) => void }) {
@@ -86,9 +89,11 @@ export default function DersSayaci({ oturum, bitisBildir }: { oturum: string; /*
   const kalan = kalanSure(s, simdi)
   const dersBitisi = useDersBitisi(oturum)
   useEffect(() => {
-    if (!dersBitisi || kayitliMi(oturum)) return
+    if (!dersBitisi || (kayitliMi(oturum) && (!s.oto || cihazOku(DERS_ANAHTARI(oturum)) === String(dersBitisi)))) return
     const an = Date.now()
-    if (dersBitisi > an) guncelle({ durum: 'calisiyor', toplamMs: dersBitisi - an, bitis: dersBitisi, oto: true })
+    if (dersBitisi <= an) return
+    sakla(DERS_ANAHTARI(oturum), String(dersBitisi))
+    guncelle({ durum: 'calisiyor', toplamMs: dersBitisi - an, bitis: dersBitisi, oto: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dersBitisi, oturum])
   // Biten kendiliğinden sayaç da bildirilir ki kumandada "süre doldu" görünsün
@@ -126,14 +131,15 @@ export default function DersSayaci({ oturum, bitisBildir }: { oturum: string; /*
     setAcik(false)
   }
 
+  const kurulmamis = s.durum === 'hazir' && s.toplamMs <= 0
   const calisiyor = s.durum === 'calisiyor'
   const ton = s.durum === 'bitti' || (calisiyor && kalan < 60_000) ? 'text-rose-300 animate-pulse' : calisiyor && kalan < 5 * 60_000 ? 'text-amber-300' : ''
 
   return (
     <>
       <div className="relative">
-        <button className={`ikincil-buton tabular-nums ${ton}`} onClick={() => setAcik((a) => !a)} title={s.oto ? 'Dersin bitişine kalan süre (ders saatinden). Değiştirmek için dokun' : 'Ders sayacı'}>
-          ⏱ {s.oto && s.durum === 'bitti' ? 'Süre doldu' : sureMetni(kalan)}
+        <button className={`ikincil-buton tabular-nums ${ton}`} onClick={() => setAcik((a) => !a)} title={s.oto ? 'Dersin bitişine kalan süre (ders saatlerindeki bitişe göre). Değiştirmek için dokun' : 'Ders sayacı'}>
+          ⏱ {s.oto && s.durum === 'bitti' ? 'Süre doldu' : kurulmamis ? 'Süre kur' : sureMetni(kalan)}
           {s.durum === 'durdu' && ' ⏸'}
         </button>
         {acik && (
@@ -164,7 +170,7 @@ export default function DersSayaci({ oturum, bitisBildir }: { oturum: string; /*
                   Durdur
                 </button>
               ) : (
-                <button className="parlak-buton rounded-xl px-4 py-1.5 text-sm font-bold" onClick={() => guncelle(sayaciBaslat(s, Date.now()))}>
+                <button className="parlak-buton rounded-xl px-4 py-1.5 text-sm font-bold disabled:opacity-50" disabled={kurulmamis} onClick={() => guncelle(sayaciBaslat(s, Date.now()))}>
                   {s.durum === 'durdu' ? 'Devam' : 'Başlat'}
                 </button>
               )}
@@ -176,7 +182,7 @@ export default function DersSayaci({ oturum, bitisBildir }: { oturum: string; /*
               </button>
             </div>
             {hata && <p className="text-xs text-rose-300">{hata}</p>}
-            <p className="text-[11px] text-slate-400">{s.oto ? 'Ders saatinden kendiliğinden başladı; bitince perdeyi kaplamaz. Süreyi buradan değiştirebilirsin.' : 'Süre bitince perdede uyarı çıkar ve ses çalar.'}</p>
+            <p className="text-[11px] text-slate-400">{s.oto ? 'Ders saatlerindeki bitişe göre kendiliğinden başladı; bitince perdeyi kaplamaz. Süreyi buradan değiştirebilirsin.' : kurulmamis ? 'Ana sayfadaki "Ders saatleri"ne bitiş saatini yazarsan geri sayım derste kendiliğinden başlar.' : 'Süre bitince perdede uyarı çıkar ve ses çalar.'}</p>
           </div>
         )}
       </div>

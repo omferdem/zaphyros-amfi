@@ -61,7 +61,8 @@ try {
   let qrIstek = 0
   perde.on('request', (r) => r.url().includes('rpc/qr_token') && qrIstek++)
   await perde.goto(`${BASE}#/sahne/${bos.id}`)
-  await perde.waitForTimeout(5000)
+  await perde.locator('[data-denetim="akis-yok"]').waitFor({ timeout: 20000 }).catch(() => {})
+  await perde.waitForTimeout(1500)
   kontrol((await perde.locator('[data-denetim="akis-yok"]').count()) === 1, '#14 akış yokken yönlendirici mesaj')
   await perde.screenshot({ path: join(CIKTI, '1-akis-yok.png') })
 

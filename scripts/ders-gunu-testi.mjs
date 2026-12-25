@@ -214,6 +214,7 @@ const SENARYOLAR = {
     await perde.goto(`${BASE}#/sahne/${s.id}`)
     const sayac = tel.locator('span', { hasText: /^\d+s$/ }).first()
     await sayac.waitFor({ timeout: 20000 })
+    await perde.getByText('Gün sorusu 1?').first().waitFor({ timeout: 20000 })
     await bekle(2000)
     await perde.keyboard.press('p')
     denetle('P tuşu perdede duraklatır', await gorunur(perde.locator('[data-denetim="duraklatildi"]')))
@@ -753,6 +754,149 @@ const SENARYOLAR = {
     await hoca.from('etkinlikler').delete().eq('course_id', bolum.id).eq('ad', 'Açık ders denemesi')
     await hoca.from('lessons').delete().eq('subject_id', bolum.subject_id).eq('ad', 'Açık ders denemesi')
     void s
+  },
+
+  // 58: derste geri sayım ders saatlerindeki bitişe göre yapılır; bitiş yazılı değilse süre uydurulmaz
+  async 58() {
+    const s = await sahneKur('58')
+    const iki = (n) => String(n).padStart(2, '0')
+    const saat = (t) => `${iki(t.getHours())}:${iki(t.getMinutes())}`
+    const gun = new Date().getDay() || 7
+    const simdi = new Date()
+    if (simdi.getHours() * 60 + simdi.getMinutes() < 15 || simdi.getHours() >= 22) return denetle('gece yarısına yakın saatte bu senaryo koşulmaz', false)
+    const bas = saat(new Date(simdi.getTime() - 10 * 60_000))
+    const saatYaz = async (m) => tamam(await hoca.from('courses').update({ ders_saatleri: m }).eq('id', s.ders.id).select('id'))
+    await saatYaz(`${gun} ${bas}`)
+    const perde = await sayfaAc(1366, 768, { girisli: true })
+    await perde.goto(`${BASE}#/sahne/${s.id}`)
+    const sayac = perde.locator('button', { hasText: '⏱' }).first()
+    await sayac.waitFor({ timeout: 20000 })
+    await bekle(4000)
+    denetle('bitiş yazılı değilse geri sayım yok, 50 ya da 90 dakika uydurulmaz', /Süre kur/.test(await sayac.innerText()), await sayac.innerText())
+    const bitisYaz = async (dk) => {
+      const b = new Date(Math.floor(Date.now() / 60_000) * 60_000 + dk * 60_000)
+      await saatYaz(`${gun} ${bas}-${saat(b)}`)
+      return b.getTime()
+    }
+    const kalanSn = async () => (await sayac.innerText()).replace(/[^\d:]/g, '').split(':').reduce((t, x) => t * 60 + Number(x), 0)
+    const uyar = async (b) => Math.abs((await kalanSn()) - (b - Date.now()) / 1000) <= 3
+    let b = await bitisYaz(37)
+    await perde.reload()
+    await bekle(5000)
+    denetle('ders 10 dakika geç başlasa da sayaç yazılı bitişe sayar', await uyar(b), await sayac.innerText())
+    const ilk = await kalanSn()
+    await bekle(3000)
+    denetle('geri sayım işler', (await kalanSn()) < ilk)
+    await perde.screenshot({ path: join(CIKTI, '58-sahne.png') })
+    const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
+    const tel = await sayfaAc(390, 844)
+    await tel.goto(`${BASE}#/kumanda?s=${s.id}&k=${anahtar}`)
+    const kalan = tel.locator('[data-denetim="kumanda-kalan"]')
+    denetle('kumandada aynı bitişe kalan dakika', (await gorunur(kalan, 20000)) && Math.abs(Number(/\d+/.exec(await kalan.innerText())?.[0]) - (b - Date.now()) / 60_000) <= 1.1, await kalan.innerText().catch(() => ''))
+    await tel.screenshot({ path: join(CIKTI, '58-kumanda.png') })
+    b = await bitisYaz(52)
+    await perde.reload()
+    await bekle(5000)
+    denetle('bitiş sonradan değişirse sayaç da değişir', await uyar(b), await sayac.innerText())
+    await sayac.click()
+    await perde.getByRole('button', { name: '+5 dk', exact: true }).click()
+    await perde.reload()
+    await bekle(5000)
+    denetle('elle eklenen 5 dakika yenileyince korunur', await uyar(b + 5 * 60_000), await sayac.innerText())
+  },
+
+  // 59 yalnız istenince koşar: kumandanın Dersler sekmesi başka şubenin dersini başlatır; perde ve telefon kendiliğinden geçer
+  async 59() {
+    const a = await sahneKur('59 A')
+    const b = await sahneKur('59 B', { bitti: new Date().toISOString() })
+    const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: a.id }))
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    await p.goto(`${BASE}#/sahne/${a.id}`)
+    await p.locator('[data-denetim="arac"]').waitFor({ timeout: 20000 })
+    const ogrenci = await telefonKatil(await kodAl(a.id), '901')
+    const k = await sayfaAc(390, 844)
+    await k.goto(`${BASE}#/kumanda?s=${a.id}&k=${anahtar}`)
+    await k.getByRole('tab', { name: /Dersler/ }).click({ timeout: 20000 })
+    const kart = k.locator('[data-denetim="kumanda-sube"]', { hasText: 'Gun 59 B' })
+    denetle('Dersler sekmesi öteki şubeyi listeler', await gorunur(kart, 20000))
+    await k.screenshot({ path: join(CIKTI, '59-dersler.png'), fullPage: true })
+    await kart.getByRole('button', { name: /Dersi başlat/ }).click()
+    await k.getByRole('button', { name: 'Bu dersi bitir ve geç' }).click({ timeout: 10000 })
+    const ilk = k.getByRole('button', { name: /O derse devam et|Boş olan|yaz$/ }).first()
+    let yeni = null
+    for (let i = 0; i < 50 && !yeni; i++) {
+      await bekle(500)
+      if (await ilk.isVisible().catch(() => false)) await ilk.click().catch(() => {})
+      yeni = tamam(await hoca.from('sessions').select('id').eq('course_id', b.ders.id).is('bitti', null))[0]?.id ?? null
+    }
+    denetle('öteki şubenin dersi açılır', !!yeni)
+    denetle('perde yeni derse kendiliğinden geçer', await p.waitForURL((u) => u.href.includes(yeni), { timeout: 20000 }).then(() => true, () => false), p.url().split('#')[1])
+    denetle('telefon yeni derse kendiliğinden geçer', await k.waitForURL((u) => u.href.includes(yeni), { timeout: 20000 }).then(() => true, () => false))
+    denetle('eski ders kapanır', !!(await oturumOku(a.id)).bitti)
+    denetle('eski dersin öğrencisi dersin bittiğini görür', await gorunur(ogrenci.getByText(/Ders bitti/i), 40000))
+    await k.screenshot({ path: join(CIKTI, '59-yeni-ders.png') })
+    await p.screenshot({ path: join(CIKTI, '59-perde.png') })
+  },
+
+  // 60 yalnız istenince koşar: akıştaki bulmaca kartı perdeden açılır, telefondan çözülür, sonunda derse dönülür; tekrar kartları
+  async 60() {
+    const s = await sahneKur('60')
+    const kelimeler = [['MUCİZE', 'Tabiat düzenini aşan olay'], ['MERAK', 'Bilme isteği'], ['KADER', 'Olacakların önceden bilinmesi'], ['ÂLEM', 'Var olanların tümü'], ['DELİL', 'Kanıt'], ['İRADE', 'Seçme gücü']]
+    const sorular = tamam(await hoca.from('questions').insert(kelimeler.map(([dogru, soru]) => ({ subject_id: s.ders.subject_id, soru, dogru, yanlislar: ['Bir', 'İki', 'Üç'], sure_sn: 60, ek: { paket: 'Gun Bulmaca' } }))).select('id'))
+    const kart = tamam(await hoca.from('lesson_steps').insert({ lesson_id: s.akis.id, sira: 9, tur: 'video', ayar: { kart: true, baslik: 'Sırada: 🧩 Kare bulmaca\nGun Bulmaca\n6 kelime', etkinlik: { tur: 'bulmaca', paket: 'Gun Bulmaca', sorular: sorular.map((q) => q.id), adet: 6, soruSure: 60 } } }).select('id').single()).id
+    tamam(await hoca.from('lesson_steps').insert({ lesson_id: s.akis.id, sira: 10, tur: 'fikir', ayar: { soru: 'Son söz?', mod: 'metin' } }).select('id'))
+    const t = await telefonKatil(await kodAl(s.id), '901')
+    const p = await sayfaAc(1366, 768, { girisli: true })
+    // Önce bir soru yanlış cevaplanır: ders sonunda tekrar kartına düşmeli
+    await yaz(s.id, { aktif_adim: s.adimlar[0].id, soru_durum: 'acik' })
+    await p.goto(`${BASE}#/sahne/${s.id}`)
+    await t.locator('button:has-text("İki")').first().click({ timeout: 20000 })
+    await bekle(1500)
+    await yaz(s.id, { soru_durum: 'sonuc' })
+    await bekle(4000)
+    await yaz(s.id, { aktif_adim: kart })
+    const perdeKarti = p.locator('[data-denetim="etkinlik-karti"]')
+    denetle('perdede bulmaca kartı görünür', await gorunur(perdeKarti, 15000))
+    await p.screenshot({ path: join(CIKTI, '60-kart.png') })
+    await perdeKarti.getByRole('button', { name: '▶ Başlat' }).click()
+    denetle('ızgara perdede açılır', await gorunur(p.locator('[data-denetim="bulmaca-izgara"]'), 20000))
+    const form = t.locator('[data-denetim="bulmaca-formu"]')
+    denetle('kelime telefona gelir', await gorunur(form, 15000))
+    const kelimeOku = async () => {
+      const o = await oturumOku(s.id)
+      return tamam(await hoca.from('lesson_steps').select('ayar').eq('id', o.aktif_adim).single()).ayar.bulmaca?.kelime
+    }
+    denetle('telefona kelimenin kendisi gönderilmez', !(await form.innerText()).includes(await kelimeOku()))
+    await form.getByLabel('Kelime', { exact: true }).fill('YANLIŞ')
+    await form.getByRole('button', { name: 'Gönder' }).click()
+    denetle('yanlış denemede kalan hak yazar', await gorunur(form.getByText(/değil\. 2 denemen kaldı/), 8000))
+    await t.screenshot({ path: join(CIKTI, '60-telefon-yanlis.png') })
+    await form.getByLabel('Kelime', { exact: true }).fill((await kelimeOku()).toLocaleLowerCase('tr'))
+    await form.getByRole('button', { name: 'Gönder' }).click()
+    denetle('küçük harfle yazılan doğru kelime kabul edilir', await gorunur(form.getByText(/Doğru!/), 8000))
+    await bekle(3000)
+    await p.screenshot({ path: join(CIKTI, '60-perde.png') })
+    denetle('bilenin adı perdede yazar', await gorunur(p.locator('[data-denetim="bulmaca-bilenler"]'), 15000))
+    // Sonuna kadar ilerle: her kelime açılır, sıradaki gelir, son kelimeden sonra karta dönülür
+    for (let i = 0; i < 20 && (await oturumOku(s.id)).lesson_id !== s.akis.id; i++) {
+      await p.keyboard.press('ArrowRight')
+      await bekle(1500)
+      if (await p.locator('[data-denetim="bulmaca-skor"]').isVisible().catch(() => false)) await p.screenshot({ path: join(CIKTI, '60-skor.png') })
+    }
+    const son = await oturumOku(s.id)
+    denetle('bulmaca bitince derse, aynı karta dönülür', son.lesson_id === s.akis.id && son.aktif_adim === kart)
+    denetle('oynanan kart "Derse devam" önerir', await gorunur(perdeKarti.getByRole('button', { name: /Derse devam/ }), 10000))
+    await yaz(s.id, { bitti: new Date().toISOString() })
+    const tekrar = t.locator('[data-denetim="tekrar-kartlari"]')
+    denetle('ders bitince kaçırılan soru tekrar kartında', (await gorunur(tekrar, 40000)) && /1 tanesini kaçırdın/.test(await tekrar.innerText()), await tekrar.innerText().catch(() => ''))
+    await t.screenshot({ path: join(CIKTI, '60-telefon-bitti.png'), fullPage: true })
+    await tekrar.getByRole('button', { name: /Kaçırdıklarımı çalış/ }).click()
+    await t.getByRole('button', { name: 'Cevabı göster' }).click()
+    denetle('kart doğru cevabı ve derste verileni gösterir', /Doğru 1[\s\S]*İki/.test(await t.locator('[data-denetim="tekrar-cevap"]').innerText()))
+    const o = await sayfaAc(1366, 768, { girisli: true })
+    await o.goto(`${BASE}#/panel/oturum/${s.id}`)
+    denetle('ders sayfasında bulmaca karnesi var', await gorunur(o.locator('[data-denetim="bulmaca-karnesi"]'), 20000))
+    await o.locator('[data-denetim="bulmaca-karnesi"]').screenshot({ path: join(CIKTI, '60-karne.png') }).catch(() => {})
   },
 
   // 57: ana sayfanın alt kısmı: dört büyük etkinlik kartı, tek sıra yönetim kartları; sorusu biten ders içeriği arşivden çıkar
@@ -1478,7 +1622,7 @@ const SENARYOLAR = {
     const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
     const k = await sayfaAc(390, 844)
     await k.goto(`${BASE}#/kumanda?s=${s.id}&k=${anahtar}`)
-    await k.getByRole('tab', { name: /Zapoot ve Quiz/ }).click({ timeout: 20000 })
+    await k.getByRole('tab', { name: /Etkinlik/ }).click({ timeout: 20000 })
     const kart = k.locator('[data-denetim="enerji-ozeti"]')
     denetle('Kumanda\'da özet kartı görünür', await gorunur(kart, 25000))
     denetle('en çok gelişen listesi çıkar', await gorunur(kart.locator('[data-denetim="ozet-gelisen"]'), 10000), await kart.innerText().catch(() => ''))
@@ -1582,7 +1726,7 @@ const SENARYOLAR = {
     await bekle(2500)
     const atla = /Dersi bitir|Etkinliği bitir|Kopyalandı|Kod:/
     async function tara(durum) {
-      for (const sekme of [/^🎬 Ders$/, /Zapoot ve Quiz/, /Ayarlar/]) {
+      for (const sekme of [/^🎬 Ders$/, /Etkinlik/, /Ayarlar/]) {
         await k.getByRole('tab', { name: sekme }).click().catch(() => {})
         await bekle(700)
         const yer = k.locator('main button:visible')
@@ -1591,7 +1735,7 @@ const SENARYOLAR = {
         for (let i = 0; i < n; i++) {
           const b = yer.nth(i)
           const ad = ((await b.innerText({ timeout: 1500 }).catch(() => '')) || (await b.getAttribute('aria-label').catch(() => '')) || '?').replace(/\s+/g, ' ').trim().slice(0, 50)
-          if (!ad || atla.test(ad) || goruldu.has(ad) || /^(🎬|🎮|⚙️)/.test(ad)) continue
+          if (!ad || atla.test(ad) || goruldu.has(ad) || /^(🎬|🎮|🔀|⚙️)/.test(ad)) continue
           goruldu.add(ad)
           if (!(await b.isEnabled().catch(() => false))) {
             console.log(`AUDIT ${durum} | ${sekme} | ${ad} -> devre dışı`)
@@ -1905,7 +2049,7 @@ const SENARYOLAR = {
     const k = await sayfaAc(390, 844)
     const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
     await k.goto(`${BASE}#/kumanda?s=${s.id}&k=${anahtar}`)
-    await k.getByRole('tab', { name: /Zapoot ve Quiz/ }).click({ timeout: 20000 })
+    await k.getByRole('tab', { name: /Etkinlik/ }).click({ timeout: 20000 })
     await k.getByRole('button', { name: /Oyun \/ Zapoot başlat/ }).click()
     denetle('sahne kapalıyken kumanda cevap gelmediğini söyler', await gorunur(k.locator('[data-denetim="kumanda-perde-yok"]'), 9000))
     await k.screenshot({ path: join(CIKTI, '46-kumanda-perde-yok.png') })
@@ -2079,7 +2223,7 @@ const SENARYOLAR = {
         const k = await sayfaAc(390, 844)
         const anahtar = tamam(await hoca.rpc('kumanda_anahtari', { p_session: s.id }))
         await k.goto(`${BASE}#/kumanda?s=${s.id}&k=${anahtar}`)
-        await k.getByRole('tab', { name: /Zapoot ve Quiz/ }).click({ timeout: 20000 })
+        await k.getByRole('tab', { name: /Etkinlik/ }).click({ timeout: 20000 })
         await k.getByRole('button', { name: /Oyun \/ Zapoot başlat/ }).click()
         const kOneri = k.locator('[data-denetim="kumanda-onerileri"] [data-oneri]')
         denetle('kumandada perdeden gelen üç öneri görünür', (await gorunur(kOneri, 8000)) && (await kOneri.count()) === 3)
@@ -2145,18 +2289,26 @@ const SENARYOLAR = {
     await p.getByRole('button', { name: 'Ders saatleri' }).first().click()
     const form = p.locator('[data-denetim="ders-saatleri"]')
     const gun = new Date().getDay() || 7
-    denetle('son dersin günü önerilir', (await form.getByLabel('A: ders günü').inputValue()) === String(gun) && /^\d{2}:(00|30)$/.test(await form.getByLabel('A: ders saati').inputValue()))
-    await form.getByLabel('A: ders saati').fill('00:10')
+    denetle('son dersin günü önerilir', (await form.getByLabel('A: ders günü').inputValue()) === String(gun) && /^\d{2}:(00|30)$/.test(await form.getByLabel('A: başlangıç saati').inputValue()))
+    await form.getByLabel('A: başlangıç saati').fill('00:10')
+    denetle('bitiş önerilmez, hoca yazar', (await form.getByLabel('A: bitiş saati').inputValue()) === '')
+    await form.getByLabel('A: bitiş saati').fill('00:05')
+    await form.getByLabel('B: bitiş saati').fill('23:59')
     await form.getByLabel('B: ders günü').selectOption(String((gun % 7) + 1))
     const satirC = form.locator('li', { hasText: '+ gün ekle' }).nth(2)
     await satirC.getByRole('button', { name: '+ gün ekle' }).click()
     await form.getByLabel('C: ders günü').selectOption(String(gun))
-    await form.getByLabel('C: ders saati').fill('23:50')
+    await form.getByLabel('C: başlangıç saati').fill('23:50')
+    await form.getByLabel('C: bitiş saati').fill('23:58')
+    await form.getByRole('button', { name: 'Ders saatlerini kaydet' }).click()
+    denetle('bitiş başlangıçtan önceyse kaydetmez', (await gorunur(form.getByText('A: bitiş saati başlangıçtan sonra olmalı.'), 5000)) && (await saatOku(idler.A)) === null)
+    await form.getByLabel('A: bitiş saati').fill('01:40')
+    denetle('süre yanında yazar', await gorunur(form.getByText('90 dk', { exact: true }).first(), 3000))
     await p.screenshot({ path: join(CIKTI, '44-ders-saatleri.png') })
     await form.getByRole('button', { name: 'Ders saatlerini kaydet' }).click()
     const gunun = p.locator('[data-denetim="gunun-dersleri"]')
     denetle('bugün dersi olan şubeler en üstte', await gorunur(gunun, 15000))
-    denetle('saatler kaydedildi, saatsiz şube boş kaldı', (await saatOku(idler.A)) === `${gun} 00:10` && (await saatOku(idler.C)) === `${gun} 23:50` && (await saatOku(idler.D)) === null)
+    denetle('saatler kaydedildi, saatsiz şube boş kaldı', (await saatOku(idler.A)) === `${gun} 00:10-01:40` && (await saatOku(idler.C)) === `${gun} 23:50-23:58` && (await saatOku(idler.D)) === null)
     const basliklar = await gunun.locator('h2').allInnerTexts()
     denetle('yalnız bugünküler, sıradaki ders önce', basliklar.length === 2 && basliklar.some((x) => x.includes('· C')) && basliklar.some((x) => x.includes('· A')) && (new Date().getHours() >= 2 ? basliklar[0].includes('· C') : true), JSON.stringify(basliklar))
     denetle('karttaki eş düğme kalkar, her şubenin tek düğmesi olur', (await p.getByRole('button', { name: /▶ Derse başla/ }).count()) === 4 && (await p.getByText(/● Bugün \d\d:\d\d, düğmesi yukarıda/).count()) === 2)
@@ -2787,7 +2939,7 @@ const SENARYOLAR = {
 
     // Baştan: hem sahne ilk adıma gider hem telefon yeni derse geçer
     await yaz(bir, { bitti: new Date().toISOString(), yoklama_acik: false })
-    denetle('ders bitince telefon sıradaki dersi beklediğini söyler', await gorunur(t.getByText('Sıradaki dersi bilgisayardan başlatınca'), 15000))
+    denetle('ders bitince telefon sıradaki dersi beklediğini söyler', await gorunur(t.getByRole('heading', { name: 'Sıradaki dersi buradan başlat' }), 15000))
     await p.goto(adres)
     await secim.getByRole('button', { name: 'Baştan' }).click({ timeout: 20000 })
     const ikinci = await baslat()
@@ -2824,7 +2976,7 @@ const SENARYOLAR = {
     const s = await sahneKur('52', { bitti: new Date().toISOString() })
     const p = await sayfaAc(1366, 768, { girisli: true })
     await p.goto(`${BASE}#/panel/akis/${s.akis.id}`)
-    await p.getByText('+ Adım ekle (slayt, etkinlik, soru paketi)').click({ timeout: 20000 })
+    await p.getByText('+ Adım ekle (slayt, Zapoot, oyun, quiz, bulmaca, etkinlik)').click({ timeout: 20000 })
     const adimlar = async () => tamam(await hoca.from('lesson_steps').select('tur, ayar').eq('lesson_id', s.akis.id).order('sira'))
     const secenek = p.locator('[data-denetim="anket-secenekleri-metin"]')
     const ekle = p.getByRole('button', { name: 'Akışa ekle', exact: true })

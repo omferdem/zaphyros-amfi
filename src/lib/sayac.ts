@@ -13,7 +13,8 @@ export interface SayacDurumu {
   oto?: boolean
 }
 
-export const SAYAC_BOS: SayacDurumu = { durum: 'hazir', toplamMs: 50 * 60_000 }
+/** Süre kurulmamış sayaç (0): hazır bir süre varsayılmaz */
+export const SAYAC_BOS: SayacDurumu = { durum: 'hazir', toplamMs: 0 }
 
 /** Şu an için kalan süre (ms); bitince 0. */
 export function kalanSure(s: SayacDurumu, simdi: number): number {

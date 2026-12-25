@@ -73,8 +73,8 @@ h1, h2, h3, .baslik {
 @keyframes kadro-belir { from { opacity: 0.15 } to { opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .kadro-sayfa { animation: none; } }
 
-/* Oyun sahnesinin sağında enerji paneli açıkken sahne daralır */
-.perde-alan[data-sahne='oyun'] { right: calc(var(--perde-sag, 0px) + var(--enerji-sag, 0px)); }
+/* Oyun sahnesinin (ilk sonuçtan önceki başlangıç sahnesi dahil) sağında enerji paneli açıkken sahne daralır */
+.perde-alan[data-sahne='oyun'], .perde-alan[data-sahne='onizleme'], .onizleme-sahne[data-sahne='onizleme'] .perde-alan { right: calc(var(--perde-sag, 0px) + var(--enerji-sag, 0px)); }
 
 /* Sahnedeki öğrenciler: doğru bilen blok taşır / ilerler, yanlış bilen elini boş çevirir / duraksar */
 .kisi-tasi { animation: kisi-tasi 1.6s ease-in-out 2; }

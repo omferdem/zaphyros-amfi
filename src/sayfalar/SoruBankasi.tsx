@@ -135,8 +135,10 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti }: { iceri
           }
         }
       } else {
-        const { error } = await supabase.from('questions').update({ sure_sn: sn }).in('id', g.sorular.map((s) => s.id))
-        if (error) throw error
+        for (let i = 0; i < g.sorular.length; i += 100) {
+          const { error } = await supabase.from('questions').update({ sure_sn: sn }).in('id', g.sorular.slice(i, i + 100).map((s) => s.id))
+          if (error) throw error
+        }
       }
       setMesaj(`${g.ad || 'Paketsiz'} paketindeki ${g.sorular.length} sorunun süresi ayarlandı.`)
     } catch {

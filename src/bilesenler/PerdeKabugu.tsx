@@ -93,14 +93,15 @@ export function KodSerit({
   if (kapali)
     return (
       <button
-        data-denetim="kod"
+        data-denetim={dar ? 'kod-kulakcik' : 'kod'}
         onClick={() => setKapali(false)}
         aria-label="Kod şeridini göster"
         title="Katılım kodunu göster"
-        className={`fixed right-0 z-[64] bg-slate-900/70 text-slate-300 hover:text-white text-xs ${dar ? 'rounded-l-xl border border-r-0 border-white/15 !p-0' : ''}`}
-        style={dar ? { top: '45%', height: 64, width: 22, minWidth: 0 } : { top: ARAC_YUKSEKLIK, bottom: 0, width: 40 }}
+        className={`fixed right-0 z-[64] text-slate-300 hover:text-white text-xs ${dar ? 'flex justify-end !bg-transparent !p-0' : 'bg-slate-900/70'}`}
+        style={dar ? { top: '45%', height: 64, width: 40, minWidth: 0 } : { top: ARAC_YUKSEKLIK, bottom: 0, width: 40 }}
       >
-        ◂
+        {/* Telefonda görünen kulakçık ince kalır, dokunma alanı 40 pikseldir */}
+        <span className={dar ? 'grid h-full w-[22px] place-items-center rounded-l-xl border border-r-0 border-white/15 bg-slate-900/70' : ''}>◂</span>
       </button>
     )
   return (
@@ -122,7 +123,7 @@ export function KodSerit({
         <p className="whitespace-nowrap text-center font-bold leading-tight text-[clamp(18px,2.8vh,22px)] [writing-mode:vertical-rl] rotate-180">
           <span className="text-slate-300">Kod </span>
           <span className="font-mono text-sari tracking-widest text-[1.4em]">{kod}</span>
-          <span className="text-slate-400"> · {adres}</span>
+          <span className="text-slate-400 [@media(max-height:480px)]:hidden"> · {adres}</span>
           <span className="text-emerald-300"> · {katilan}</span>
         </p>
       </div>

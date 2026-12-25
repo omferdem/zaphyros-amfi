@@ -1,5 +1,6 @@
 // Sunumlar, ders akışları ve akış adımları için veri işlemleri (hoca tarafı).
 import { supabase } from './supabase'
+import { parcaliCek } from './veri'
 import type { Adim, AdimAyari, Akis, Soru, Sunum } from './tipler'
 import type { ZomrSorusu } from './zomr'
 import { adimSirasi, type Konum } from './paket'
@@ -287,9 +288,7 @@ export async function sorulariGetir(icerikId: string): Promise<Soru[]> {
 
 export async function sorulariGetirIdIle(idler: string[]): Promise<Soru[]> {
   if (idler.length === 0) return []
-  const { data, error } = await supabase.from('questions').select(SORU_ALANLARI).in('id', idler)
-  if (error) throw error
-  return data as Soru[]
+  return parcaliCek<Soru>(idler, (parca, bas) => supabase.from('questions').select(SORU_ALANLARI).in('id', parca).order('id').range(bas, bas + 999))
 }
 
 /**
@@ -373,11 +372,12 @@ export async function soruKullanimi(sorular: Soru[]): Promise<Map<string, string
   const idler = sorular.map((s) => s.id)
   const sonuc = new Map<string, Set<string>>()
   if (idler.length === 0) return new Map()
-  const { data } = await supabase.from('lesson_steps').select('question_id, lessons(ad)').in('question_id', idler)
+  // Yüzlerce kimlik tek adrese sığmaz (sunucu 400 döner); parça parça sorulur
+  const data = await parcaliCek<unknown>(idler, (parca, bas) => supabase.from('lesson_steps').select('question_id, lessons(ad)').in('question_id', parca).order('id').range(bas, bas + 999))
   // Etkinlik kartları soruları ayarlarında taşır
   const { data: kartlar } = await supabase.from('lesson_steps').select('ayar, lessons(ad)').not('ayar->etkinlik', 'is', null)
   const kartSatirlari = ((kartlar ?? []) as unknown as { ayar: AdimAyari; lessons: { ad: string } | null }[]).flatMap((k) => (k.ayar.etkinlik?.sorular ?? []).map((question_id) => ({ question_id, lessons: k.lessons })))
-  for (const r of [...((data ?? []) as unknown as { question_id: string; lessons: { ad: string } | null }[]), ...kartSatirlari]) {
+  for (const r of [...(data as unknown as { question_id: string; lessons: { ad: string } | null }[]), ...kartSatirlari]) {
     const p = paketOf.get(r.question_id) ?? ''
     if (!p || !r.lessons) continue
     ad.set(p, p)
@@ -388,9 +388,10 @@ export async function soruKullanimi(sorular: Soru[]): Promise<Map<string, string
 
 /** Paketteki bütün soruları bankadan (ve onları kullanan akışlardan) siler. */
 export async function paketiSil(sorular: Soru[]): Promise<void> {
-  if (sorular.length === 0) return
-  const { error } = await supabase.from('questions').delete().in('id', sorular.map((s) => s.id))
-  if (error) throw error
+  for (let i = 0; i < sorular.length; i += 100) {
+    const { error } = await supabase.from('questions').delete().in('id', sorular.slice(i, i + 100).map((s) => s.id))
+    if (error) throw error
+  }
 }
 
 /** Adları verilen akışları sırayla, mevcut akışların arkasına açar. */

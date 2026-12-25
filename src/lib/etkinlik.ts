@@ -114,8 +114,8 @@ export async function etkinlikSil(e: EtkinlikSatiri, icerikId: string): Promise<
   const kalan = [...(await etkinlikleriGetir(e.course_id, false)), ...(await etkinlikleriGetir(e.course_id, true))]
   if (e.paket && !kalan.some((k) => k.paket === e.paket)) {
     const idler = (await sorulariGetir(icerikId)).filter((q) => (q.ek?.paket ?? '') === e.paket).map((q) => q.id)
-    if (idler.length > 0) {
-      const sonuc = await supabase.from('questions').delete().in('id', idler)
+    for (let i = 0; i < idler.length; i += 100) {
+      const sonuc = await supabase.from('questions').delete().in('id', idler.slice(i, i + 100))
       if (sonuc.error) throw sonuc.error
     }
   }

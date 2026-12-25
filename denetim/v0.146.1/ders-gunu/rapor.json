@@ -1,0 +1,251 @@
+{
+  "sonuclar": [
+    {
+      "senaryo": 50,
+      "ad": "ders açılmadan eşleştirme karekodu çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "karekod kesilmeden görünür",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "telefon girişsiz bağlanır ve dersi bekler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "eşleşme kodu telefonun adres çubuğunda kalmaz",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "bilgisayarda \"Telefonun bağlı\" yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "yarım hafta kaldığın yerden seçili gelir, \"Baştan\" da sunulur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "yeni yoklama haftası önerilir",
+      "gecti": true,
+      "not": "2"
+    },
+    {
+      "senaryo": 50,
+      "ad": "ders başlayınca kumanda telefonda kendiliğinden açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "yoklama sürerken perdede kumanda karekodu kendiliğinden belirmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "istenirse karekod gösterilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "kaldığın yerden: kumandadan 2. adıma geçilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "ders bitince telefon sıradaki dersi beklediğini söyler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "telefon sıradaki derse kendiliğinden geçer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "baştan: ilk adım açılır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "başka hafta seçilince düğme onu söyler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "başka haftanın içeriğiyle başlar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "telefon üçüncü derse de geçer",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "başka telefon için yeni karekod çıkar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 50,
+      "ad": "eşleşme kimliği değişir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 58,
+      "ad": "bitiş yazılı değilse geri sayım yok, 50 ya da 90 dakika uydurulmaz",
+      "gecti": true,
+      "not": "⏱ Süre kur"
+    },
+    {
+      "senaryo": 58,
+      "ad": "ders 10 dakika geç başlasa da sayaç yazılı bitişe sayar",
+      "gecti": true,
+      "not": "⏱ 36:19"
+    },
+    {
+      "senaryo": 58,
+      "ad": "geri sayım işler",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 58,
+      "ad": "kumandada aynı bitişe kalan dakika",
+      "gecti": true,
+      "not": "⏳ 37 dk"
+    },
+    {
+      "senaryo": 58,
+      "ad": "bitiş sonradan değişirse sayaç da değişir",
+      "gecti": true,
+      "not": "⏱ 51:08"
+    },
+    {
+      "senaryo": 58,
+      "ad": "elle eklenen 5 dakika yenileyince korunur",
+      "gecti": true,
+      "not": "⏱ 56:03"
+    },
+    {
+      "senaryo": 44,
+      "ad": "ana sayfada haftasız ders uyarısı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "35 günlük yedek hatırlatılır (tarih hesaptan gelir)",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "son dersin günü önerilir",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "bitiş önerilmez, hoca yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "bitiş başlangıçtan önceyse kaydetmez",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "süre yanında yazar",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "bugün dersi olan şubeler en üstte",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "saatler kaydedildi, saatsiz şube boş kaldı",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "yalnız bugünküler, sıradaki ders önce",
+      "gecti": true,
+      "not": "[\"Cuma 23:50 · TEST-BOT Gun 44 · C\",\"Cuma 00:10 · TEST-BOT Gun 44 · A\"]"
+    },
+    {
+      "senaryo": 44,
+      "ad": "karttaki eş düğme kalkar, her şubenin tek düğmesi olur",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "390x844: en az iki \"Derse başla\" kaydırmadan görünür, taşma yok",
+      "gecti": true,
+      "not": "2"
+    },
+    {
+      "senaryo": 44,
+      "ad": "390: formlar açıkken taşma yok",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "haftalar tarihten önerilir, onaysız yazılmaz",
+      "gecti": true,
+      "not": "8,7"
+    },
+    {
+      "senaryo": 44,
+      "ad": "tek düğmeyle ikisi de haftasına bağlanır, uyarı kalkar",
+      "gecti": true,
+      "not": "{\"2b8428b0-bc07-410b-b9f4-508e4bdcef34\":7,\"e377f86e-61a8-42a0-9220-a296d4537f00\":8}"
+    },
+    {
+      "senaryo": 44,
+      "ad": "\"Sonra\" hatırlatmayı kapatır",
+      "gecti": true,
+      "not": ""
+    },
+    {
+      "senaryo": 44,
+      "ad": "yedek iner, tarihi hesaba yazılır",
+      "gecti": true,
+      "not": "tum-subeler-yedek-2026-12-25.amfi-yedek 2026-12-25T14:10:18.148Z"
+    }
+  ],
+  "sayfaHatalari": []
+}

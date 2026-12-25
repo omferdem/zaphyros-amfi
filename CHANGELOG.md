@@ -1,5 +1,15 @@
 # Sürüm Geçmişi
 
+## v0.146.1 (25 Aralık 2026)
+Baştan sona tarama. Yeni migration yoktur.
+
+- **Çok sorulu içerikte soru arşivi düzeldi.** Yüzlerce sorusu olan içerikte paketlerin yanındaki "kullanıldığı akışlar" yazısı hiç çıkmıyordu: soru kimlikleri tek isteğe sığmıyor, sunucu isteği geri çeviriyordu. İstek parçalara bölündü; aynı sınıra takılabilecek paket silme, etkinlik silme, toplu süre değiştirme ve ders raporu da bölündü.
+- **Perdedeki sayaç hazır süre uydurmaz.** Bitiş saati yazılmamış derste "50:00" yerine "Süre kur" yazar; süre girilmeden Başlat çalışmaz.
+- Ders sürerken bitiş saati değiştirilirse geri sayım yeni saate uyar. Hocanın elle eklediği süre korunur.
+- **Oyunun ilk sorusunda üçüncü takım sağdaki listenin altında kalmıyor.** İlk sonuç açılana kadar duran başlangıç sahnesi artık listeye yer bırakır.
+- Ders telefondan yönetilirken: perdenin kenarındaki kod kulakçığının dokunma alanı büyüdü; yatay telefonda ders kodunun başı kesilmiyor.
+- Denemeler: arayüzde adı değişen düğmeler yüzünden kalan senaryolar güncellendi; geri sayım (58), kumandadan ders değiştirme (59), bulmaca kartı ve tekrar kartları (60) için yeni senaryolar eklendi.
+
 ## v0.146.0 (25 Aralık 2026)
 Yeni migration: `0102_ders_bitis_saati.sql`.
 

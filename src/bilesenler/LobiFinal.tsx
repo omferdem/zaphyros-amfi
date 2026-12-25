@@ -370,7 +370,7 @@ export function Lobi({
             })()}
           {girisAdresi ? (
             <GirisEkrani
-              className={`max-w-6xl ${takimli ? "max-h-[68vh] flex-none" : "max-h-[62vh]"}`}
+              className={`max-w-6xl max-md:flex-none ${takimli ? "md:max-h-[68vh] flex-none" : "md:max-h-[62vh]"}`}
               sol={
                 <div
                   className="flex flex-col items-center gap-3"
@@ -382,8 +382,8 @@ export function Lobi({
                       alt="Giriş karekodu"
                       className="rounded-2xl bg-white p-2 [image-rendering:pixelated]"
                       style={{
-                        width: `min(${takimli ? 28 : 40}vh, 80vw, 420px)`,
-                        height: `min(${takimli ? 28 : 40}vh, 80vw, 420px)`,
+                        width: `min(${takimli ? 28 : 40}vh, 60vw, 420px)`,
+                        height: `min(${takimli ? 28 : 40}vh, 60vw, 420px)`,
                       }}
                     />
                   )}

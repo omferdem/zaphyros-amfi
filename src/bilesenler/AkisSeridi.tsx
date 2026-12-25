@@ -11,6 +11,13 @@ const TUR: Record<string, { ad: string; renk: string }> = {
 }
 
 /** Araç şeridinin alt kenarında akışın tamamı: her adım türüne göre renkli bir parça; bulunulan adım parlak ve yüksek. */
+/** Adımın kısa adı (listelerde): türü ve varsa kendi metninin ilk satırı */
+export function adimEtiketi(a: Adim): string {
+  const ad = TUR[a.tur]?.ad ?? a.tur
+  const metin = (a.ayar.soru ?? a.ayar.baslik ?? '').split('\n')[0].replace(/^Sırada: /, '').slice(0, 60)
+  return a.tur === 'slayt' ? `${ad} ${a.sayfa_no ?? ''}`.trim() : metin ? `${ad}: ${metin}` : ad
+}
+
 export default function AkisSeridi({ adimlar, sira, git }: { adimlar: Adim[]; sira: number; git: (a: Adim) => void }) {
   if (adimlar.length < 2) return null
   const sonraki = adimlar[sira + 1]

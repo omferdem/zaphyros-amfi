@@ -14,7 +14,7 @@ import { secenekSor } from '../lib/pencere'
 import { CikisSahnesi, GecenDersSahnesi } from '../bilesenler/CikisSahnesi'
 import { beceriOyunuMu, hedefBicimiMi } from '../lib/hedef'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import GerideUyarisi from '../bilesenler/GerideUyarisi'
 import { geridekiVar } from '../lib/geride'
@@ -86,7 +86,13 @@ import { seritGorunsunMu, seritTercihiOku, seritTercihiYaz, type SeritTercihi } 
 import { DURUM_OLAYI, PERDE_OLAYI, yanitGecerli } from '../lib/oturumYazimi'
 import { tazeleGonder, useTazele, useTazeleKanali } from '../lib/tazele'
 import { useNabiz } from '../lib/nabiz'
-import { useDersDuyurusu } from '../lib/kumandaEsi'
+import { useDokunus } from '../lib/dokunus'
+import { useDersDuyurusu, useKumandaEsi } from '../lib/kumandaEsi'
+import { useKopruBilgisayar, type PerdeDurumu, type PerdeIsi } from '../lib/kopru'
+import { dersAc, dersleriOku } from '../lib/kopruIsleri'
+import { girisDenemeleri, ogrenciEkle } from '../lib/ogrenciEkle'
+import { videoKomutu, youtubeGomme } from '../lib/video'
+import OgrenciEkle from '../bilesenler/OgrenciEkle'
 import { useEkranUyanik } from '../lib/ekranUyanik'
 
 /** Telefon kumandasının bıraktığı istek (veritabanında sessions.kumanda_istek). */
@@ -158,6 +164,7 @@ function useDersKodu(oturumId: string, etkin: boolean) {
 
 export default function Sahne() {
   const { oturumId = '' } = useParams()
+  const gezin = useNavigate()
   const [aramaParametreleri, setAramaParametreleri] = useSearchParams()
   const etkinlikKimligi = aramaParametreleri.get('etkinlik')
   // Canlı prova çerçevesi: karekod ve ders kodu gösterilmez, üstte "PROVA" bandı ve Sıfırla durur
@@ -179,6 +186,19 @@ export default function Sahne() {
   const [kodGoster, setKodGoster] = useState(true)
   // Sade görünüm (S tuşu ya da ⋯ menüsü): enerji paneli, alt öğrenci şeridi ve kod şeridi kapanır (hata bildirimleri açık kalır); yalnız oyun alanı ve araç çubuğu kalır
   const [sade, setSade] = useState(false)
+  // Telefondan ders: slayt tam ekranı adımlar arasında hatırlanır (araya soru girip slayta dönünce yine tam ekran)
+  const [slaytTam, setSlaytTam] = useState(false)
+  const slaytTamAyarla = useCallback((a: boolean) => {
+    setSlaytTam(a)
+    if (a) void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {})
+    else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+  }, [])
+  useEffect(() => {
+    // Telefonun geri tuşu tarayıcının tam ekranından çıkarır
+    const degisti = () => !document.fullscreenElement && setSlaytTam(false)
+    document.addEventListener('fullscreenchange', degisti)
+    return () => document.removeEventListener('fullscreenchange', degisti)
+  }, [])
   // Sınıf nabzı: açık soruda cevap veren / çevrimiçi sayısı araç çubuğunda küçük bir çubukla görünür (SoruSahnesi bildirir)
   const [nabiz, setNabiz] = useState<{ cevap: number; cevrimici: number } | null>(null)
   const [kumandaAcik, setKumandaAcik] = useState(false)
@@ -1391,6 +1411,106 @@ export default function Sahne() {
   }
   yoklamadanGec.current = oturum?.tur === 'ders' && oturum.lesson_id && dersegecHedefi ? () => void derseGec(false) : null
 
+  // Kumanda köprüsü: telefondan ders değiştirme, listeye öğrenci ekleme ve perdedeki pencereleri yönetme
+  const [kopruEsi] = useKumandaEsi(!provaMi)
+  const [kopruAnahtari, setKopruAnahtari] = useState<string | null>(null)
+  useEffect(() => {
+    if (provaMi) return
+    void supabase.rpc('kumanda_anahtari', { p_session: oturumId }).then(({ data }) => typeof data === 'string' && setKopruAnahtari(data))
+  }, [oturumId, provaMi])
+  const [ogrenciEkleAcik, setOgrenciEkleAcik] = useState(false)
+  const perdeDurumu: PerdeDurumu | null = oturum
+    ? {
+        lobi: lobi ? lobi.ad : quizLobi ? (quizLobi.paket ?? 'Quiz') : null,
+        oyun: oyunAkisi ? (zapootOyunu ? OYUNLAR[zapootOyunu].ad : 'Zapoot') : null,
+        final: finalAcik,
+        quiz: quizAcik,
+        yarim: yarim ? `${yarim.ad} (soru ${yarim.soru}/${yarim.toplam})` : null,
+        puan: puanAcik,
+        puanVar: !!kahootAkisi || adimlar.some((a) => a.tur === 'soru'),
+        kod: kodGoster,
+        sade,
+        karekod: acik && !!aktif && aktif.tur !== 'yoklama' ? yoklamaKatmani : null,
+        video: aktif?.tur === 'video' && !!aktif.ayar.url && !!youtubeGomme(aktif.ayar.url),
+        slayt: slaytGorunumu,
+        tahta: cizimModu === 'tahta',
+        akislar: kahootAkisi ? [] : akislar,
+        akis: aktif ? (oturum.lesson_id ?? null) : null,
+      }
+    : null
+  async function perdeIsi(is: PerdeIsi, deger?: string) {
+    if (!oturum || oturum.bitti) return false
+    if (is === 'basla') {
+      if (lobi) await lobidenBasla()
+      else if (quizLobi) {
+        setQuizLobi(null)
+        await istekIsleyici.current({ ...quizLobi, t: Date.now() })
+      } else return false
+    } else if (is === 'vazgec') {
+      if (lobi) await dersedon()
+      else setQuizLobi(null)
+    } else if (is === 'final_ac') {
+      if (!oyunAkisi || lobi) return false
+      setFinalAcik(true)
+    } else if (is === 'final_kapat') finaliKapat()
+    else if (is === 'quiz_ac') tekAc('quiz')
+    else if (is === 'quiz_bitir') {
+      setQuizBitirSinyali((n) => n + 1)
+      tekAc('quiz')
+    } else if (is === 'quiz_kapat') setQuizAcik(false)
+    else if (is === 'oyuna_don') await oyunaDon()
+    else if (is === 'puan') tekAc(puanAcik ? null : 'puan')
+    else if (is === 'kod') setKodGoster((g) => !g)
+    else if (is === 'sade') setSade((x) => !x)
+    else if (is === 'karekod') setYoklamaKatmani((a) => !a)
+    else if (is === 'akis') await akisSec(deger ?? '')
+    else if (is === 'video') return videoKomutu(deger ?? 'oynat')
+    else if (is === 'tahta') setCizimModu((m) => (m === 'tahta' ? 'kapali' : 'tahta'))
+    else {
+      // "Perdeyi temizle": açık kalmış pencere ve araçlar kapanır, ders ekranı kalır (oyun ve lobi etkilenmez)
+      tekAc(null)
+      setKartOyunu(null)
+      setNotAcik(false)
+      setCizimModu('kapali')
+      setYoklamaKatmani(false)
+      setPaketKartiKapali(true)
+      setOgrenciEkleAcik(false)
+    }
+    return true
+  }
+  useKopruBilgisayar({
+    anahtar: kopruAnahtari,
+    es: kopruEsi,
+    yer: 'sahne',
+    oturum: oturumId,
+    perde: perdeDurumu,
+    isler: {
+      dersler: dersleriOku,
+      ac: async (i) => {
+        const s = await dersAc(i)
+        if ('yol' in s) gezin(s.yol)
+        return s
+      },
+      denemeler: ({ oturum: o }) => girisDenemeleri(o),
+      ekle: async (i) => {
+        const s = await ogrenciEkle(i)
+        // Kumandadan yapılan ekleme perdede de duyulur: hoca kendi yapmadıysa fark eder
+        if (s.durum === 'eklendi') toastGoster('Kumandadan sınıf listesine öğrenci eklendi', 'tamam', 4000)
+        void gelenleriYukle()
+        return s
+      },
+      perde: async ({ is, deger }) => ({ tamam: await perdeIsi(is, deger) }),
+    },
+  })
+  function finaliKapat() {
+    bitisKapisi.current?.kapandi(finalAnahtari)
+    setFinalAcik(false)
+    if (bitirSonra.current) {
+      bitirSonra.current = false
+      void sorupKapat()
+    }
+  }
+
   if (oturum === undefined)
     return <main className="min-h-screen flex items-center justify-center text-slate-400">Yükleniyor…</main>
   if (oturum === null)
@@ -1510,6 +1630,7 @@ export default function Sahne() {
       yoklama={[acik, (a) => void yoklamaDurumu(a)]}
       karekod={acik && !yoklamaSahnesiMi ? [yoklamaKatmani, setYoklamaKatmani] : null}
       yoklamaSayisi={gelenler.length}
+      ogrenciEkle={() => setOgrenciEkleAcik(true)}
       kodGoster={[kodGoster, setKodGoster]}
       mevcutGoster={!aktif || aktif.tur === 'yoklama' ? [mevcutGoster, setMevcutGoster] : null}
       sade={[sade, setSade]}
@@ -1608,6 +1729,9 @@ export default function Sahne() {
           ileri={aktifSira < adimlar.length - 1 ? ileri : undefined}
           geri={aktifSira > 0 ? geri : undefined}
           sira={`${aktifSira + 1} / ${adimlar.length}`}
+          tam={slaytTam}
+          tamAyarla={slaytTamAyarla}
+          not={aktif.ayar.not}
         />
       ) : etkinlikMi && (lobi || quizLobi || etkinlikHazirlaniyor) ? null : (
         // Etkinlikte lobi açıkken altta yoklama bileşeni hiç kurulmaz
@@ -1625,6 +1749,7 @@ export default function Sahne() {
       )}
       </div>
       {kumandaAcik && <KumandaQr oturumId={oturum.id} yoklamada={acik} telefon={esTelefon.telefon} sor={esTelefon.sor} kapat={() => setKumandaAcik(false)} />}
+      {ogrenciEkleAcik && <OgrenciEklePenceresi oturum={oturum.id} eklendi={() => void gelenleriYukle()} kapat={() => setOgrenciEkleAcik(false)} />}
       <BaglantiUyarisi />
       <HocaToast />
       {provaAcik && <OyunProvasi kapat={() => setProvaAcik(false)} />}
@@ -1727,14 +1852,7 @@ export default function Sahne() {
           {geriAl.kural && <p className="rounded-2xl bg-slate-950/90 border border-white/15 px-4 py-2 text-center font-bold text-lg" data-denetim="kural">{geriAl.kural}</p>}
         </div>
       )}
-      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} beceri={zapootOyunu === 'nisan' ? 'nisan' : hedefBicimiMi(zapootOyunu) ? 'hedef' : null} kavga={zapootOyunu === 'kavga'} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={() => {
-        bitisKapisi.current?.kapandi(finalAnahtari)
-        setFinalAcik(false)
-        if (bitirSonra.current) {
-          bitirSonra.current = false
-          void sorupKapat()
-        }
-      }} />}
+      {finalAcik && <Final oturumId={oturum.id} takimli={turTakimli} beceri={zapootOyunu === 'nisan' ? 'nisan' : hedefBicimiMi(zapootOyunu) ? 'hedef' : null} kavga={zapootOyunu === 'kavga'} paylasim={etkinlikMi ? (oturum.baslik ?? 'Etkinlik') : undefined} kapat={finaliKapat} />}
       {!paketKartiKapali && !sade && !kahootAkisi && !oturum.bitti && !lobi && !finalAcik && icerikId && haftaNo !== null && adimlar.length > 1 && aktifSira === adimlar.length - 1 && !aktif?.ayar.etkinlik && ustKatman < KATMAN.menu && (
         <HaftaninPaketleri oturumId={oturumId} icerikId={icerikId} hafta={haftaNo} soruSure={oturum.sure_ezme ?? null} basla={turuBaslat} ac={tekAc} kapat={() => setPaketKartiKapali(true)} />
       )}
@@ -1890,33 +2008,45 @@ function SlaytSahnesi({
   ileri,
   geri,
   sira,
+  tam,
+  tamAyarla,
+  not,
 }: {
   belge: Parameters<typeof SlaytCizimi>[0]['belge']
   sayfaNo: number
   ileri?: () => void
   geri?: () => void
   sira: string
+  /** Telefonda slayt tam ekran: çift dokunma açar ve kapatır */
+  tam: boolean
+  tamAyarla: (a: boolean) => void
+  /** Adımın hoca notu: yalnız telefon genişliğinde ve hoca dokununca görünür, projeksiyona çıkmaz */
+  not?: string
 }) {
-  // Telefonda kaydırarak geçiş: sola kaydır = sonraki, sağa kaydır = önceki
-  const baslangic = useRef<{ x: number; y: number } | null>(null)
+  const [dar] = useState(() => window.innerWidth < 640 || (window.innerHeight < 500 && 'ontouchstart' in window))
+  const [notAcik, setNotAcik] = useState(false)
+  useEffect(() => setNotAcik(false), [not])
+  // Sola kaydır = sonraki, sağa kaydır = önceki. Tek dokunuşla geçiş yalnız tam ekrandadır: dersi izlerken yanlışlıkla ilerlemesin
+  const dokunus = useDokunus((h) => {
+    if (h === 'cift') tamAyarla(!tam)
+    else (h === 'ileri' ? ileri : geri)?.()
+  })
+  const kaydirma = useDokunus((h) => (h === 'cift' ? tamAyarla(true) : (h === 'ileri' ? ileri : geri)?.()), false, false)
+  const dokunmatik = tam ? dokunus : kaydirma
   return (
     <main
-      data-denetim="icerik" className="bg-black flex flex-col relative group" style={{ height: `calc(100dvh - ${ARAC_YUKSEKLIK}px - var(--perde-alt, 0px))` }}
-      onTouchStart={(e) => {
-        baslangic.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
-      }}
-      onTouchEnd={(e) => {
-        const b = baslangic.current
-        baslangic.current = null
-        if (!b) return
-        const dx = e.changedTouches[0].clientX - b.x
-        const dy = e.changedTouches[0].clientY - b.y
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? ileri : geri)?.()
-      }}
+      data-denetim="icerik" data-tam={tam ? '' : undefined} className={`bg-black flex flex-col select-none ${tam ? 'fixed inset-0 z-[66] touch-none' : 'relative group touch-pan-y'}`} style={tam ? undefined : { height: `calc(100dvh - ${ARAC_YUKSEKLIK}px - var(--perde-alt, 0px))` }}
+      {...(tam || dar ? dokunmatik : {})}
     >
       <SlaytCizimi belge={belge} sayfaNo={sayfaNo} className="flex-1 min-h-0" />
+      {notAcik && not && <p className="max-h-[35dvh] flex-none overflow-y-auto whitespace-pre-line border-t border-amber-300/40 bg-amber-950 p-3 text-sm text-amber-50">{not}</p>}
       {/* Adım okları slaydın altında ayrı bir şerittedir; slaydın üstüne binmez (telefonda da okunur) */}
-      <div className="flex-none h-12 flex items-center justify-center gap-4 pl-24 bg-slate-950/90 border-t border-white/10">
+      <div className={`flex-none h-12 flex items-center justify-center gap-4 bg-slate-950/90 border-t border-white/10 ${dar ? 'px-2 !gap-2' : 'pl-24'}`}>
+        {dar && not && (
+          <button className="h-10 rounded-xl bg-amber-500/25 px-3 text-xs font-bold text-amber-100" aria-pressed={notAcik} onClick={() => setNotAcik((a) => !a)}>
+            📝 Not
+          </button>
+        )}
         <button onClick={geri} disabled={!geri} aria-label="Önceki adım" className="h-10 w-16 rounded-xl bg-white/10 text-white text-2xl disabled:opacity-25 active:scale-95">
           ‹
         </button>
@@ -1924,6 +2054,11 @@ function SlaytSahnesi({
         <button onClick={ileri} disabled={!ileri} aria-label="Sonraki adım" className="h-10 w-16 rounded-xl bg-white/10 text-white text-2xl disabled:opacity-25 active:scale-95">
           ›
         </button>
+        {(dar || tam) && (
+          <button className="h-10 rounded-xl bg-white/10 px-3 text-xs font-bold text-white" data-denetim="slayt-tam" onClick={() => tamAyarla(!tam)}>
+            {tam ? '✕ Küçült' : '⛶ Tam'}
+          </button>
+        )}
       </div>
     </main>
   )
@@ -2160,6 +2295,23 @@ function YoklamaSahnesi({
 }
 
 /** Hocanın telefonuyla okutacağı kumanda QR'ı. Öğrencilere gösterilmemeli. */
+function OgrenciEklePenceresi({ oturum, eklendi, kapat }: { oturum: string; eklendi: () => void; kapat: () => void }) {
+  const katman = useSahne('menu')
+  return (
+    <div {...katman} className={`fixed inset-0 bg-black/80 flex items-center justify-center p-4 ${KATMAN_SINIFI.menu}`} onClick={kapat}>
+      <div role="dialog" aria-modal="true" aria-label="Sınıf listesine öğrenci ekle" className="cam-panel max-h-[90dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-3xl p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-3">
+          <h2 className="flex-1 text-lg font-bold">Sınıf listesine öğrenci ekle</h2>
+          <button className="ikincil-buton !py-1" onClick={kapat}>
+            Kapat
+          </button>
+        </div>
+        <OgrenciEkle oturum={oturum} eklendi={eklendi} />
+      </div>
+    </div>
+  )
+}
+
 function KumandaQr({ oturumId, yoklamada, telefon, sor, kapat }: { oturumId: string; yoklamada: boolean; telefon: boolean; sor: () => void; kapat: () => void }) {
   const katman = useSahne('menu')
   const [qr, setQr] = useState<string | null>(null)
@@ -2772,7 +2924,7 @@ function EtkinlikSahnesi({
               </div>
             ) : acik ? (
               <div className="text-center space-y-3">
-                <div className="flex items-center justify-center gap-6 text-3xl lg:text-5xl font-extrabold">
+                <div className="flex items-center justify-center gap-6 text-3xl lg:text-5xl font-extrabold max-sm:flex-col max-sm:gap-1 max-sm:text-2xl">
                   <span className="text-sky-300">{(durum?.etiketler ?? adim.ayar.etiketler ?? ['Katılıyorum', 'Katılmıyorum'])[0]}</span>
                   <span className="text-slate-400 text-2xl">ya da</span>
                   <span className="text-rose-300">{(durum?.etiketler ?? adim.ayar.etiketler ?? ['Katılıyorum', 'Katılmıyorum'])[1]}</span>

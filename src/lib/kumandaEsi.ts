@@ -46,11 +46,15 @@ async function esOku(): Promise<string | null> {
   return esGecerliMi(v) ? v : null
 }
 
+/** Eşleşme kimliği yenilendi: sayfadaki öbür dinleyiciler yeni kimliğe geçer */
+const ES_DEGISTI = 'amfi-kumanda-es'
+
 /** Yeni kimlik üretir; eski kimlikle eşleşmiş telefonlar sonraki dersleri almaz */
 export async function esYenile(): Promise<string> {
   const yeni = uret()
   const { error } = await supabase.auth.updateUser({ data: { kumanda_es: yeni } })
   if (error) throw error
+  window.dispatchEvent(new CustomEvent(ES_DEGISTI, { detail: yeni }))
   return yeni
 }
 
@@ -62,8 +66,11 @@ export function useKumandaEsi(etkin = true): [string | null | undefined, (es: st
     void esOku()
       .catch(() => null)
       .then((v) => !iptal && setEs(v))
+    const degisti = (e: Event) => setEs((e as CustomEvent<string>).detail)
+    window.addEventListener(ES_DEGISTI, degisti)
     return () => {
       iptal = true
+      window.removeEventListener(ES_DEGISTI, degisti)
     }
   }, [etkin])
   return [es, setEs]

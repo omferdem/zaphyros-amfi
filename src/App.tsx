@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import HataSiniri from './bilesenler/HataSiniri'
 import Marka from './bilesenler/Marka'
 import PencereKatmani from './bilesenler/PencereKatmani'
@@ -43,6 +43,11 @@ function KokSayfa() {
   return hoca || girisDonusu ? <Navigate to="/panel" replace /> : <Katil />
 }
 
+/** Kumandadan başka derse geçilince perde baştan kurulur: önceki dersin lobisi, podyumu ya da penceresi yeni derse taşınmaz */
+function DersSahnesi() {
+  return <Sahne key={useParams().oturumId} />
+}
+
 export default function App() {
   const konum = useLocation()
   return (
@@ -66,7 +71,7 @@ export default function App() {
           <Route path="/panel/beceri-ozeti" element={<BeceriOzeti />} />
         </Route>
         <Route element={<HocaAlani cercevesiz />}>
-          <Route path="/sahne/:oturumId" element={<Sahne />} />
+          <Route path="/sahne/:oturumId" element={<DersSahnesi />} />
           <Route path="/prova" element={<Prova />} />
           <Route path="/film/:icerikId" element={<Film />} />
         </Route>

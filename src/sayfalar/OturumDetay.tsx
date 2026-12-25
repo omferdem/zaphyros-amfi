@@ -8,6 +8,7 @@ import DersRaporu from '../bilesenler/DersRaporu'
 import DersSonuKarti from '../bilesenler/DersSonuKarti'
 import EtkinlikSonuclari from '../bilesenler/EtkinlikSonuclari'
 import KayipDenemeleri from '../bilesenler/KayipDenemeleri'
+import OgrenciEkle from '../bilesenler/OgrenciEkle'
 import { bitirOnayi, ogrencileriGetir, ortakTelefonlar, oturumGetir, oturumlariGetir, oturumYoklamalari, oturumuBitir, oturumuYenidenAc } from '../lib/veri'
 import { oturumuExceleAktar, yarismayiExceleAktar } from '../lib/rapor'
 import { dersEtiketi, oturumAdi, saat, tarihSaat } from '../lib/bicim'
@@ -198,6 +199,14 @@ export default function OturumDetay() {
       <EtkinlikSonuclari oturum={oturumId} />
 
       <KayipDenemeleri oturum={oturumId} ogrenciler={ogrenciler} varOlanlar={new Set(kayit.keys())} degisti={() => void yukle()} />
+      {oturum.tur !== 'etkinlik' && (
+        <details className="cam-panel rounded-2xl p-4">
+          <summary className="cursor-pointer font-bold">➕ Sınıf listesine öğrenci ekle</summary>
+          <div className="max-w-md pt-3">
+            <OgrenciEkle oturum={oturumId} eklendi={() => void yukle()} />
+          </div>
+        </details>
+      )}
 
       {puanlar.length > 0 && (
         <section className="cam-panel rounded-2xl p-5 space-y-3">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useGiris, useHocaMi } from '../lib/giris'
 import { SURUM } from '../surum'
@@ -7,6 +7,9 @@ import BaglantiGostergesi from './BaglantiGostergesi'
 import SifreBelirle from './SifreBelirle'
 import Giris from './Giris'
 import Rehber from './Rehber'
+import { useKopruBilgisayar } from '../lib/kopru'
+import { dersAc, dersleriOku } from '../lib/kopruIsleri'
+import { useKumandaEsi } from '../lib/kumandaEsi'
 
 function Bekle() {
   return (
@@ -72,6 +75,28 @@ function YetkiYok({ eposta }: { eposta: string }) {
   )
 }
 
+/** Panelin herhangi bir sayfası açıkken eşleşmiş telefon dersi buradan başlatır: kimsenin bilgisayara gelmesi gerekmez */
+function PanelKoprusu() {
+  const gezin = useNavigate()
+  const [es] = useKumandaEsi()
+  useKopruBilgisayar({
+    anahtar: null,
+    es,
+    yer: 'panel',
+    oturum: null,
+    perde: null,
+    isler: {
+      dersler: dersleriOku,
+      ac: async (i) => {
+        const s = await dersAc(i)
+        if ('yol' in s) gezin(s.yol)
+        return s
+      },
+    },
+  })
+  return null
+}
+
 /** Giriş yapmış ve izin listesinde olan hocaya içeriği gösterir. cercevesiz: sahne ekranı için. */
 export default function HocaAlani({ cercevesiz = false }: { cercevesiz?: boolean }) {
   const oturum = useGiris()
@@ -94,6 +119,7 @@ export default function HocaAlani({ cercevesiz = false }: { cercevesiz?: boolean
 
   return (
     <div className="min-h-screen">
+      <PanelKoprusu />
       {rehberAcik && <Rehber kapat={() => setRehberAcik(false)} />}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070a1f]/70 backdrop-blur-xl">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1">

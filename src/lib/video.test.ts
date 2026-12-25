@@ -13,7 +13,7 @@ describe('videoAdresi', () => {
 })
 
 describe('youtubeGomme', () => {
-  const beklenen = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0'
+  const beklenen = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&enablejsapi=1'
   it('farklı YouTube biçimlerini gömme adresine çevirir', () => {
     expect(youtubeGomme('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe(beklenen)
     expect(youtubeGomme('https://youtu.be/dQw4w9WgXcQ')).toBe(beklenen)

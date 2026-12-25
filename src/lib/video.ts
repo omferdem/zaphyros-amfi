@@ -1,5 +1,5 @@
 // Video adımı: yalnızca https adresleri kabul edilir. YouTube bağlantıları perdede gömülü oynatılır
-// (çerezsiz alan adıyla); başka adresler için "Videoyu aç" bağlantısı gösterilir.
+// (çerezsiz alan adıyla; enablejsapi, kumandadan oynatıp durdurmak için); başka adresler için "Videoyu aç" bağlantısı gösterilir.
 
 /** Adres https ile başlıyorsa temizlenmiş halini, değilse null döndürür. */
 export function videoAdresi(girdi: string): string | null {
@@ -33,5 +33,17 @@ export function youtubeGomme(adres: string): string | null {
   if (!id || !/^[\w-]{6,20}$/.test(id)) return null
   const bas = u.searchParams.get('t') ?? u.searchParams.get('start')
   const sn = bas && /^\d+s?$/.test(bas) ? parseInt(bas, 10) : 0
-  return `https://www.youtube-nocookie.com/embed/${id}?rel=0${sn ? `&start=${sn}` : ''}`
+  return `https://www.youtube-nocookie.com/embed/${id}?rel=0&enablejsapi=1${sn ? `&start=${sn}` : ''}`
+}
+
+export type VideoKomutu = 'oynat' | 'durdur' | 'bastan'
+
+/** Sayfadaki gömülü YouTube oynatıcısına komut yollar; oynatıcı yoksa false */
+export function videoKomutu(k: string): boolean {
+  const cerceve = document.querySelector<HTMLIFrameElement>('iframe[src*="youtube-nocookie.com/embed/"]')
+  if (!cerceve?.contentWindow) return false
+  const yolla = (func: string, args: unknown[] = []) => cerceve.contentWindow!.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube-nocookie.com')
+  if (k === 'bastan') yolla('seekTo', [0, true])
+  yolla(k === 'durdur' ? 'pauseVideo' : 'playVideo')
+  return true
 }

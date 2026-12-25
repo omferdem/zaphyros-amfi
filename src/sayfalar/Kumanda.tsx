@@ -37,6 +37,14 @@ import { tazeleGonder, useTazeleKanali } from '../lib/tazele'
 import { DURUM_OLAYI } from '../lib/oturumYazimi'
 import { useNabiz } from '../lib/nabiz'
 import { hedefAdimAnahtari } from '../lib/veri'
+import { useKopruTelefon } from '../lib/kopru'
+import { useDokunus } from '../lib/dokunus'
+import { useEkranUyanik } from '../lib/ekranUyanik'
+import { girisDenemeleri, type OgrenciEkleIstegi } from '../lib/ogrenciEkle'
+import KumandaDersler, { useTelefondaHoca } from '../bilesenler/KumandaDersler'
+import KumandaPerde from '../bilesenler/KumandaPerde'
+import OgrenciEkle from '../bilesenler/OgrenciEkle'
+import SlaytTamEkran from '../bilesenler/SlaytTamEkran'
 import { esGecerliMi, esKarari, useDersDuyurusu, useEsTelefon, type EsDersi } from '../lib/kumandaEsi'
 
 interface KumandaDurumu extends DersDurumu {
@@ -62,6 +70,18 @@ const ES_YERI = 'amfi_kumanda_es'
 
 function ilkSatir(metin: string | null | undefined): string {
   return slaytMetniniTemizle(metin).split('\n')[0] ?? ''
+}
+
+/** Adımın listede ve "Sırada" satırında görünen kısa adı */
+function adimAdi(a: KumandaDurumu['adimlar'][number]): string {
+  const ilk = ilkSatir(a.ozet)
+  if (a.tur === 'yoklama') return 'Yoklama'
+  if (a.tur === 'soru') return `Soru: ${ilk}`
+  if (a.tur === 'fikir') return `Beyin fırtınası: ${ilk}`
+  if (a.tur === 'oylama') return `Oylama: ${ilk}`
+  if (a.tur === 'video') return ilk.startsWith('Sırada: ') ? ilk.slice(8) : `Video: ${ilk}`
+  if (a.tur === 'oyun') return '🎮 Oyun'
+  return ilk || `${a.sunum ?? 'Slayt'} s. ${a.sayfa_no}`
 }
 
 /**
@@ -107,23 +127,23 @@ export default function Kumanda() {
           </button>
         </div>
       )}
-      {!oturum && es ? <Bekleme /> : <DersKumandasi key={oturum} esli={!!es} suruyorBildir={setSuruyor} />}
+      {!oturum && es ? <Bekleme es={es} gec={gec} /> : <DersKumandasi key={oturum} es={es} gec={gec} suruyorBildir={setSuruyor} />}
     </>
   )
 }
 
-function Bekleme() {
+function Bekleme({ es, gec }: { es: string; gec: (d: EsDersi) => void }) {
+  const kopru = useKopruTelefon({ oturum: '', anahtar: null, es })
   return (
-    <Kabuk>
-      <p className="text-4xl" aria-hidden>
-        📱
-      </p>
-      <h1 className="text-xl font-extrabold text-white" data-denetim="kumanda-bekliyor">
-        Telefonun bağlı
-      </h1>
-      <p className="text-sm">Dersi bilgisayardan başlat. Kumanda burada kendiliğinden açılır.</p>
-      <p className="text-xs text-slate-400">Bu sayfayı kapatma. Telefon kilitlenirse açman yeter.</p>
-    </Kabuk>
+    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 p-4">
+      <header className="space-y-1 pt-2 text-center">
+        <h1 className="text-xl font-extrabold text-white" data-denetim="kumanda-bekliyor">
+          📱 Telefonun bağlı
+        </h1>
+        <p className="text-sm text-slate-300">Dersi buradan başlat; perde bilgisayarda kendiliğinden açılır. Bilgisayardan başlatırsan kumanda burada açılır.</p>
+      </header>
+      <KumandaDersler kopru={kopru} oturum="" suruyor={false} gec={gec} />
+    </main>
   )
 }
 
@@ -131,11 +151,15 @@ function Bekleme() {
  * Hocanın telefonundaki kumanda. Sahnedeki kumanda QR'ı okutularak açılır (giriş gerekmez);
  * telefonda hoca girişi yapılmışsa anahtar sunucudan da alınabilir.
  */
-function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: (s: boolean) => void }) {
+function DersKumandasi({ es, gec, suruyorBildir }: { es: string | null; gec: (d: EsDersi) => void; suruyorBildir: (s: boolean) => void }) {
+  const esli = !!es
   const [parametreler, setParametreler] = useSearchParams()
   const oturum = parametreler.get('s') ?? ''
   const [anahtar, setAnahtar] = useState<string | null | undefined>(undefined)
-  const [sekme, setSekme] = useState<'ders' | 'oyun' | 'ayar'>('ders')
+  const [sekme, setSekme] = useState<'ders' | 'oyun' | 'dersler' | 'ayar'>('ders')
+  const [tamEkran, setTamEkran] = useState(false)
+  const [ekleAcik, setEkleAcik] = useState(false)
+  const [denemeSayisi, setDenemeSayisi] = useState(0)
   const [kopyalandi, setKopyalandi] = useState(false)
   const [durum, setDurum] = useState<KumandaDurumu | null>(null)
   // Perde açık değilse (telefondan ders) nabzı kumanda yollar; perdeyi duyuyorsa susar
@@ -143,6 +167,24 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
   useNabiz(oturum, 'kumanda', !!durum && !durum.bitti)
   const suruyor = !!durum && !durum.bitti
   const telefon = useTelefonSayisi(oturum, suruyor)
+  // Ders sürerken telefon kilitlenmesin: kumanda hep elin altında dursun
+  useEkranUyanik(suruyor)
+  const kopru = useKopruTelefon({ oturum, anahtar: anahtar ?? null, es })
+  const telefondaHoca = useTelefondaHoca()
+  const { iste: kopruIste } = kopru
+  const ogrenciIste = useCallback((i: OgrenciEkleIstegi) => kopruIste('ekle', i), [kopruIste])
+  const denemeIste = useCallback((o: string) => kopruIste('denemeler', { oturum: o }), [kopruIste])
+  const perdeVar = !!kopru.perde
+  const yoklamaAcik = suruyor && !!durum?.yoklama_acik
+  // Listede olmadığı için giremeyen varsa yoklama kartında sayısı görünür
+  useEffect(() => {
+    if (!yoklamaAcik || (!telefondaHoca && !perdeVar)) return setDenemeSayisi(0)
+    const bak = () => void (telefondaHoca ? girisDenemeleri(oturum) : denemeIste(oturum)).then((l) => setDenemeSayisi(l.length)).catch(() => {})
+    bak()
+    const t = setInterval(() => !document.hidden && bak(), 15_000)
+    return () => clearInterval(t)
+  }, [yoklamaAcik, telefondaHoca, perdeVar, oturum, denemeIste])
+  const slayttaCift = useDokunus((h) => h === 'cift' && setTamEkran(true), true)
   const bildirildi = useRef(false)
   useEffect(() => {
     // İlk cevap gelene kadar "sürmüyor" denmez: yeni geçilen ders açılırken ikinci bir duyuru onu değiştirmesin
@@ -282,7 +324,6 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
         <UiGorsel ad={etkinlik ? 'bitti-etkinlik' : 'bitti-ders'} boyut={160} />
         <h1 className="text-2xl font-extrabold renkli-yazi pb-1">{metin.bitti}</h1>
         <p className="text-sm text-slate-400">{durum.ders}</p>
-        {esli && <p className="text-sm text-slate-300">Sıradaki dersi bilgisayardan başlatınca kumanda burada kendiliğinden açılır.</p>}
         {hata && <p className="text-sm text-rose-200 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
         <div className="flex flex-col gap-2 pt-2">
           <Link to="/panel" className="parlak-buton rounded-full px-5 py-3">
@@ -296,6 +337,10 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
           <button className="ikincil-buton !py-3" disabled={mesgul} onClick={() => komut('ders_ac')}>
             {etkinlik ? 'Etkinliği yeniden aç' : 'Dersi yeniden aç'}
           </button>
+        </div>
+        <div className="space-y-2 pt-3 text-left">
+          <h2 className="font-bold text-white">Sıradaki dersi buradan başlat</h2>
+          <KumandaDersler kopru={kopru} oturum={oturum} suruyor={false} gec={gec} />
         </div>
       </Kabuk>
     )
@@ -315,7 +360,7 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
     const { data, error } = await supabase.rpc('kumanda_istek', { p_session: oturum, p_anahtar: anahtar, p_istek: istek })
     if (error || (data as { hata?: string } | null)?.hata) return void bildir('Gönderilemedi. Bağlantını kontrol edip tekrar dene.')
     tazeleGonder(oturum, 'perde')
-    setPerdeMesaji('Gönderildi. Bilgisayardaki sahne ekranı açık olmalı.')
+    setPerdeMesaji(kopru.perde ? '✓ Perdeye gönderildi' : 'Gönderildi. Bilgisayardaki sahne ekranı açık olmalı.')
     setTimeout(() => setPerdeMesaji(null), 6000)
   }
   const derseGec = async (yoklamayiBitir: boolean) => {
@@ -324,58 +369,9 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
     await komut('git', hedef.id)
   }
 
-  return (
-    <main className="min-h-screen p-4 flex flex-col gap-4 max-w-md mx-auto">
-      <header className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-mono font-bold text-turkuaz truncate">{durum.ders}</p>
-          {ozet && (
-            <p data-denetim="mod" className={`inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold ${etkinlik ? 'border-fuchsia-300/60 text-fuchsia-200' : 'border-emerald-300/60 text-emerald-200'}`}>
-              {metin.rozet}
-            </p>
-          )}
-          <h1 className="text-base font-extrabold truncate">{durum.baslik ?? 'Ders'}</h1>
-        </div>
-        {durum.kod && (
-          <button
-            className="shrink-0 rounded-xl bg-sari/15 border border-sari/40 px-2.5 py-1 font-mono text-xs font-extrabold text-sari"
-            title={`${metin.kod}: kopyala`}
-            onClick={() => {
-              void navigator.clipboard?.writeText(durum.kod!.kod).then(() => {
-                setKopyalandi(true)
-                setTimeout(() => setKopyalandi(false), 1500)
-              })
-            }}
-          >
-            {kopyalandi ? 'Kopyalandı' : `Kod: ${durum.kod.kod.slice(0, 3)} ${durum.kod.kod.slice(3)}`}
-          </button>
-        )}
-      </header>
-
-      <nav className="grid grid-cols-3 gap-1.5" role="tablist" aria-label="Kumanda bölümleri">
-        {(
-          [
-            ['ders', '🎬 Ders'],
-            ['oyun', '🎮 Zapoot ve Quiz'],
-            ['ayar', '⚙️ Ayarlar'],
-          ] as const
-        ).map(([k, etiket]) => (
-          <button
-            key={k}
-            role="tab"
-            aria-selected={sekme === k}
-            onClick={() => setSekme(k)}
-            className={`rounded-xl px-2 py-2.5 text-xs font-bold transition-colors ${sekme === k ? 'bg-pembe text-white shadow-[0_6px_20px_rgba(255,77,157,0.35)]' : 'bg-white/[0.06] border border-white/10 text-slate-300'}`}
-          >
-            {etiket}
-          </button>
-        ))}
-      </nav>
-
-      {hata && <p className="text-sm text-rose-200 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
-
-      <BaglantiUyarisi />
-      {sekme === 'ders' && ozet && !etkinlik && (
+  const yoklamaKarti = (
+    <>
+      {ozet && !etkinlik && (
         <section className="cam-panel rounded-2xl p-4 space-y-3" data-denetim="kumanda-yoklama">
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
@@ -397,66 +393,23 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
               <YedekYoklama ozet={ozet} ayarla={kodAyarla} />
             </div>
           </details>
+          <details onToggle={(e) => setEkleAcik(e.currentTarget.open)} data-denetim="kumanda-ogrenci-ekle">
+            <summary className="cursor-pointer py-1 text-sm text-slate-300">
+              ➕ Listeye öğrenci ekle
+              {!!denemeSayisi && <b className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs text-slate-950">{denemeSayisi} kişi listede yok</b>}
+            </summary>
+            {ekleAcik && (
+              <div className="pt-2">
+                <OgrenciEkle oturum={oturum} ekle={telefondaHoca ? undefined : ogrenciIste} denemeler={telefondaHoca ? undefined : denemeIste} eklendi={() => window.dispatchEvent(new Event(DURUM_OLAYI))} />
+              </div>
+            )}
+          </details>
         </section>
       )}
-      {sekme === 'ders' && !etkinlik && sira < 0 && hedef && ozet?.acik && (
-        <section className="cam-panel rounded-2xl p-3 space-y-2" data-denetim="derse-gec">
-          <button className="parlak-buton w-full rounded-xl py-3 font-bold" disabled={mesgul} onClick={() => void derseGec(true)}>
-            ▶ Yoklamayı bitir ve derse geç
-          </button>
-          <button className="ikincil-buton w-full" disabled={mesgul} onClick={() => void derseGec(false)}>
-            Yoklama açık kalsın, derse geç
-          </button>
-        </section>
-      )}
-      {/* Atış oyunlarında ısınma ve durdurma tuşları ders sekmesinin üstündedir: soru sürerken hoca bu sekmededir */}
-      {(durum.adim?.soru_durum || durum.quiz) && (
-        <button
-          className={durum.adim?.duraklatildi || durum.quiz?.duraklatildi ? 'parlak-buton w-full rounded-xl py-4 text-lg font-bold' : 'ikincil-buton w-full !py-3 font-bold'}
-          data-denetim="kumanda-duraklat"
-          onClick={() => {
-            if (!anahtar) return
-            void oyunDuraklat(oturum, !(durum.adim?.duraklatildi || durum.quiz?.duraklatildi), anahtar).then(() => yenile())
-          }}
-        >
-          {durum.adim?.duraklatildi || durum.quiz?.duraklatildi ? '▶ Devam et' : `⏸ Duraklat${durum.quiz ? ' (quiz dahil)' : ''}`}
-        </button>
-      )}
-      {sekme === 'ders' && anahtar && <AtisDugmeleri oturum={oturum} anahtar={anahtar} soruDurumu={durum.adim?.soru_durum ?? null} />}
-      {sekme === 'ders' && anahtar && <KumandaDurak oturum={oturum} anahtar={anahtar} adimTuru={durum.adim?.tur} sessizSn={durum.sessiz_sn} engel={durum.yoklama_acik || !!durum.quiz || !!sinif.d?.mola || !!durum.adim?.duraklatildi} />}
-      {sekme === 'ders' && <LazerYuzeyi oturum={oturum} />}
-      {sekme === 'ders' && anahtar && <KumandaNotu oturum={oturum} anahtar={anahtar} />}
-      {sekme === 'ders' && <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} girisYanitla={sinif.girisYanitla} mod="kumanda" />}
-      {sekme === 'oyun' && (
-        <>
-          {anahtar && <TakimPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
-          {anahtar && <HocaYarisiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
-          {anahtar && <MerdivenPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
-          {anahtar && <KumandaBaslat oturum={oturum} anahtar={anahtar} />}
-          {anahtar && !bulmaca && !cikista && (
-            <button className="ikincil-buton w-full !py-3 text-left" data-denetim="kumanda-bulmaca" disabled={mesgul} onClick={() => void perdeyeIste({ tur: 'kahoot', paket: BULMACA_ISTEGI, mod: '' }).then(() => setSekme('ders'))}>
-              <b className="block">🧩 Kare bulmaca</b>
-              <span className="block text-xs text-slate-300">Bu haftanın 8 kelimesi, kelime başına 45 sn</span>
-            </button>
-          )}
-          {anahtar && <EnerjiOzeti oturum={oturum} anahtar={anahtar} />}
-          {anahtar && <ZombiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-          {anahtar && <RoketPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-          {anahtar && <EjderhaPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-          {anahtar && <ArenaPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-          {anahtar && <OrmanPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-          {anahtar && <KulePaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-          {anahtar && <KalePaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-          {anahtar && <HedefPaneli bicim="okculuk" oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-          {anahtar && <HedefPaneli bicim="dart" oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-          {anahtar && <NisanPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-          {anahtar && <KavgaPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
-        </>
-      )}
-
-      {sekme === 'ders' && (
-        <>
-      <section className="cam-panel rounded-3xl p-5 space-y-2 min-h-40">
+    </>
+  )
+  const adimIcerigi = (
+    <>
         {durum.adim ? (
           <>
             <p className="text-xs font-mono uppercase tracking-widest text-slate-400">
@@ -467,11 +420,17 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
               <div className="space-y-2">
                 {durum.adim.gorsel &&
                   (gorsel.url ? (
+                    <div {...slayttaCift} className="relative touch-manipulation select-none" data-denetim="kumanda-slayt">
                     <img
                       src={gorsel.url}
                       alt={`Slayt ${durum.adim.sayfa_no}`}
+                      draggable={false}
                       className={`w-full rounded-xl bg-white transition-opacity ${gorsel.gecis ? 'opacity-50' : ''}`}
                     />
+                    <button className="absolute bottom-2 right-2 rounded-lg bg-slate-950/80 px-3 py-2 text-xs font-bold" onClick={() => setTamEkran(true)}>
+                      ⛶ Tam ekran
+                    </button>
+                    </div>
                   ) : (
                     <div className="aspect-video rounded-xl bg-white/5 flex items-center justify-center text-sm text-slate-400">
                       {gorsel.hata ? 'Görsel yüklenemedi.' : 'Slayt yükleniyor…'}
@@ -561,7 +520,24 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
             ) : durum.adim.tur === 'video' ? (
               <div className="space-y-2">
                 <p className="font-bold whitespace-pre-line">{durum.adim.soru || 'Video'}</p>
-                {durum.adim.video && <VideoOynatici adres={durum.adim.video} baslik={durum.adim.soru} />}
+                {durum.adim.video && kopru.perde?.video ? (
+                  <div className="grid grid-cols-3 gap-2" data-denetim="kumanda-video">
+                    {(
+                      [
+                        ['oynat', '▶ Oynat'],
+                        ['durdur', '⏸ Durdur'],
+                        ['bastan', '⏮ Baştan'],
+                      ] as const
+                    ).map(([k, ad]) => (
+                      <button key={k} className={k === 'oynat' ? 'parlak-buton rounded-xl py-3 font-bold' : 'ikincil-buton !py-3 text-sm'} onClick={() => void kopru.iste('perde', { is: 'video', deger: k }).catch(() => void bildir('Perdeden cevap gelmedi. Tekrar dene.'))}>
+                        {ad}
+                      </button>
+                    ))}
+                    <p className="col-span-3 text-xs text-slate-400">Video perdede oynar. İlk oynatmada tarayıcı izin vermezse bilgisayarda videoya bir kez tıkla.</p>
+                  </div>
+                ) : (
+                  durum.adim.video && <VideoOynatici adres={durum.adim.video} baslik={durum.adim.soru} />
+                )}
               </div>
             ) : (
               <p className="text-2xl font-extrabold">Yoklama</p>
@@ -570,34 +546,230 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
         ) : (
           <p className="text-sm text-slate-300">{adimlar.length ? 'Henüz bir adım seçilmedi.' : 'Bu oturumda akış yok.'}</p>
         )}
-      </section>
+    </>
+  )
+  const adimListesi = (
+    <>
+      {adimlar.length > 0 && (
+        <section className="cam-panel rounded-2xl p-4 space-y-2">
+          <button className="text-sm font-semibold w-full text-left" onClick={() => setListeAcik(!listeAcik)}>
+            {listeAcik ? '▾' : '▸'} 📑 Slayta git: bütün adımlar ({adimlar.length})
+          </button>
+          {listeAcik && (
+            <ol className="divide-y divide-white/5">
+              {adimlar.map((a, i) => (
+                <li key={a.id}>
+                  <button
+                    onClick={() => void komut('git', a.id).then(() => window.scrollTo({ top: 0, behavior: 'smooth' }))}
+                    className={`w-full text-left py-2 flex gap-3 text-sm ${i === sira ? 'text-indigo-300 font-bold' : 'text-slate-300'}`}
+                  >
+                    <span className="w-6 text-right font-mono text-xs text-slate-400">{i + 1}</span>
+                    <span className="truncate">
+                      {adimAdi(a)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
+    </>
+  )
+  const lobide = !!kopru.perde?.lobi
+  const yoklamaUstte = !lobide && (sira < 0 || !!ozet?.acik)
+  const ileriGit = () => {
+    if (gecende) void perdeyeIste({ tur: 'derse_don' })
+    else if (sonraki) void komut('git', sonraki.id)
+  }
+  const geriGit = () => onceki && void komut('git', onceki.id)
+  const sirada = sonraki ? adimAdi(sonraki) : null
 
-      {adimlar[sira]?.not && (
+  return (
+    <main className="min-h-screen p-4 flex flex-col gap-4 max-w-md mx-auto">
+      {tamEkran && (
+        <SlaytTamEkran
+          gorsel={durum.adim?.tur === 'slayt' ? gorsel.url : null}
+          gecis={gorsel.gecis}
+          sira={durum.adim ? `${durum.adim.sira} / ${durum.adim.toplam}` : ''}
+          sirada={sirada}
+          durum={mesgul ? 'Gönderiliyor…' : (hata ?? '')}
+          not={adimlar[sira]?.not ?? null}
+          ileri={ileriGit}
+          geri={() => void geriGit()}
+          kapat={() => setTamEkran(false)}
+        >
+          {durum.adim?.tur === 'slayt' && durum.adim.gorsel ? undefined : adimIcerigi}
+        </SlaytTamEkran>
+      )}
+      <header className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+        <div className="min-w-0">
+          <p className="text-[11px] font-mono font-bold text-turkuaz truncate">{durum.ders}</p>
+          {ozet && (
+            <p data-denetim="mod" className={`inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold ${etkinlik ? 'border-fuchsia-300/60 text-fuchsia-200' : 'border-emerald-300/60 text-emerald-200'}`}>
+              {metin.rozet}
+            </p>
+          )}
+          <h1 className="text-base font-extrabold truncate">{durum.baslik ?? 'Ders'}</h1>
+        </div>
+        {durum.kod && (
+          <button
+            className="shrink-0 rounded-xl bg-sari/15 border border-sari/40 px-2.5 py-1 font-mono text-xs font-extrabold text-sari"
+            title={`${metin.kod}: kopyala`}
+            onClick={() => {
+              void navigator.clipboard?.writeText(durum.kod!.kod).then(() => {
+                setKopyalandi(true)
+                setTimeout(() => setKopyalandi(false), 1500)
+              })
+            }}
+          >
+            {kopyalandi ? 'Kopyalandı' : `Kod: ${durum.kod.kod.slice(0, 3)} ${durum.kod.kod.slice(3)}`}
+          </button>
+        )}
+      </header>
+
+      <nav className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Kumanda bölümleri">
+        {(
+          [
+            ['ders', '🎬 Ders'],
+            ['oyun', '🎮 Etkinlik'],
+            ['dersler', '🔀 Dersler'],
+            ['ayar', '⚙️ Ayarlar'],
+          ] as const
+        ).map(([k, etiket]) => (
+          <button
+            key={k}
+            role="tab"
+            aria-selected={sekme === k}
+            onClick={() => setSekme(k)}
+            className={`rounded-xl px-1 py-2.5 text-xs font-bold whitespace-nowrap transition-colors ${sekme === k ? 'bg-pembe text-white shadow-[0_6px_20px_rgba(255,77,157,0.35)]' : 'bg-white/[0.06] border border-white/10 text-slate-300'}`}
+          >
+            {etiket}
+          </button>
+        ))}
+      </nav>
+
+      {hata && <p className="text-sm text-rose-200 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
+
+      <BaglantiUyarisi />
+      {sekme === 'ders' && anahtar && <KumandaPerde kopru={kopru} derseDon={() => void perdeyeIste({ tur: 'derse_don' })} araclar={false} telefonSahnesi={telefondaHoca ? `/sahne/${oturum}` : null} />}
+      {/* Yoklama sürerken en üstte, ders işlenirken slaytın altında durur */}
+      {sekme === 'ders' && yoklamaUstte && yoklamaKarti}
+      {sekme === 'ders' && !etkinlik && sira < 0 && hedef && ozet?.acik && (
+        <section className="cam-panel rounded-2xl p-3 space-y-2" data-denetim="derse-gec">
+          <button className="parlak-buton w-full rounded-xl py-3 font-bold" disabled={mesgul} onClick={() => void derseGec(true)}>
+            ▶ Yoklamayı bitir ve derse geç
+          </button>
+          <button className="ikincil-buton w-full" disabled={mesgul} onClick={() => void derseGec(false)}>
+            Yoklama açık kalsın, derse geç
+          </button>
+        </section>
+      )}
+      {/* Atış oyunlarında ısınma ve durdurma tuşları ders sekmesinin üstündedir: soru sürerken hoca bu sekmededir */}
+      {(durum.adim?.soru_durum || durum.quiz) && (
+        <button
+          className={durum.adim?.duraklatildi || durum.quiz?.duraklatildi ? 'parlak-buton w-full rounded-xl py-4 text-lg font-bold' : 'ikincil-buton w-full !py-3 font-bold'}
+          data-denetim="kumanda-duraklat"
+          onClick={() => {
+            if (!anahtar) return
+            void oyunDuraklat(oturum, !(durum.adim?.duraklatildi || durum.quiz?.duraklatildi), anahtar).then(() => yenile())
+          }}
+        >
+          {durum.adim?.duraklatildi || durum.quiz?.duraklatildi ? '▶ Devam et' : `⏸ Duraklat${durum.quiz ? ' (quiz dahil)' : ''}`}
+        </button>
+      )}
+      {sekme === 'ders' && anahtar && <AtisDugmeleri oturum={oturum} anahtar={anahtar} soruDurumu={durum.adim?.soru_durum ?? null} />}
+      {sekme === 'ders' && !(lobide && !durum.adim) && (
+        <section className="cam-panel rounded-3xl p-5 space-y-2 min-h-40">{adimIcerigi}</section>
+      )}
+      {sekme === 'ders' && adimlar[sira]?.not && (
         <section className="rounded-2xl border border-amber-300/30 bg-amber-500/10 p-3 text-sm space-y-1">
           <p className="text-xs font-bold text-amber-200">📝 Bu adımın notu (yalnızca sen görürsün)</p>
           <p className="whitespace-pre-line">{adimlar[sira]?.not}</p>
         </section>
       )}
+      {sekme === 'ders' && anahtar && <KumandaDurak oturum={oturum} anahtar={anahtar} adimTuru={durum.adim?.tur} sessizSn={durum.sessiz_sn} engel={durum.yoklama_acik || !!durum.quiz || !!sinif.d?.mola || !!durum.adim?.duraklatildi} />}
+      {sekme === 'ders' && perdeMesaji && <p className="text-xs text-slate-300" role="status">{perdeMesaji}</p>}
+      {sekme === 'ders' && <LazerYuzeyi oturum={oturum} />}
+      {sekme === 'ders' && anahtar && <KumandaNotu oturum={oturum} anahtar={anahtar} />}
+      {sekme === 'ders' && <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} girisYanitla={sinif.girisYanitla} mod="kumanda" />}
+      {sekme === 'ders' && adimListesi}
+      {sekme === 'ders' && !yoklamaUstte && yoklamaKarti}
+      {sekme === 'dersler' && (
+        <>
+          {kopru.perde && !kopru.perde.oyun && !kopru.perde.lobi && kopru.perde.akislar.length > 0 && (
+            <label className="cam-panel block space-y-1.5 rounded-2xl p-3 text-sm" data-denetim="kumanda-hafta">
+              <span className="block font-bold">Bu derste başka haftaya geç</span>
+              <select
+                className="giris-kutusu !py-2 text-sm"
+                value={kopru.perde.akis ?? ''}
+                onChange={(e) => {
+                  const deger = e.target.value
+                  void kopru
+                    .iste('perde', { is: 'akis', deger })
+                    .then(() => yenile())
+                    .then(() => setSekme('ders'))
+                    .catch(() => void bildir('Perdeden cevap gelmedi. Tekrar dene.'))
+                }}
+              >
+                <option value="">{metin.anaEkran}</option>
+                {kopru.perde.akislar.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.ad}
+                  </option>
+                ))}
+              </select>
+              <span className="block text-xs text-slate-400">Aynı sınıf ve aynı yoklama sürer, yalnız işlenen konu değişir.</span>
+            </label>
+          )}
+          <KumandaDersler kopru={kopru} oturum={oturum} suruyor gec={gec} />
+        </>
+      )}
+      {sekme === 'oyun' && (
+        <>
+          {anahtar && <KumandaPerde kopru={kopru} derseDon={() => void perdeyeIste({ tur: 'derse_don' })} araclar telefonSahnesi={telefondaHoca ? `/sahne/${oturum}` : null} />}
+          {anahtar && <TakimPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
+          {anahtar && <HocaYarisiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
+          {anahtar && <MerdivenPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
+          {anahtar && <KumandaBaslat oturum={oturum} anahtar={anahtar} />}
+          {anahtar && !bulmaca && !cikista && (
+            <button className="ikincil-buton w-full !py-3 text-left" data-denetim="kumanda-bulmaca" disabled={mesgul} onClick={() => void perdeyeIste({ tur: 'kahoot', paket: BULMACA_ISTEGI, mod: '' }).then(() => setSekme('ders'))}>
+              <b className="block">🧩 Kare bulmaca</b>
+              <span className="block text-xs text-slate-300">Bu haftanın 8 kelimesi, kelime başına 45 sn</span>
+            </button>
+          )}
+          {anahtar && <EnerjiOzeti oturum={oturum} anahtar={anahtar} />}
+          {anahtar && <ZombiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <RoketPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <EjderhaPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <ArenaPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <OrmanPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <KulePaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <KalePaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <HedefPaneli bicim="okculuk" oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <HedefPaneli bicim="dart" oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <NisanPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
+          {anahtar && <KavgaPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" />}
         </>
       )}
 
-      {adimlar.length > 0 && (
+      {adimlar.length > 0 && sekme !== 'dersler' && (
         // Alta sabit: üstteki içerik uzayıp kısalsa da düğmeler yerinden oynamaz
         <div className="sticky bottom-0 z-10 -mx-1 px-1 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-slate-950/90 backdrop-blur space-y-1" data-denetim="kumanda-gecis">
-        <p className="text-center text-xs font-bold text-emerald-300 h-4" role="status">
-          {mesgul ? 'Gönderiliyor…' : gonderildi}
+        <p className={`h-4 truncate text-center text-xs font-bold ${mesgul || gonderildi ? 'text-emerald-300' : 'text-slate-400'}`} role="status">
+          {mesgul ? 'Gönderiliyor…' : gonderildi || (sirada && `Sırada: ${sirada}`)}
         </p>
         <div className="grid grid-cols-2 gap-3">
           <button
             disabled={!onceki || mesgul}
-            onClick={() => komut('git', onceki?.id)}
+            onClick={geriGit}
             className="ikincil-buton !py-6 !text-lg disabled:opacity-40"
           >
             ◀ Önceki
           </button>
           <button
             disabled={(!sonraki && !gecende) || mesgul}
-            onClick={() => (gecende ? void perdeyeIste({ tur: 'derse_don' }) : komut('git', sonraki?.id))}
+            onClick={ileriGit}
             className="parlak-buton rounded-xl py-6 text-lg font-bold disabled:opacity-40"
           >
             Sonraki ▶
@@ -697,42 +869,6 @@ function DersKumandasi({ esli, suruyorBildir }: { esli: boolean; suruyorBildir: 
         </section>
       )}
 
-      {adimlar.length > 0 && (
-        <section className="cam-panel rounded-2xl p-4 space-y-2">
-          <button className="text-sm font-semibold w-full text-left" onClick={() => setListeAcik(!listeAcik)}>
-            {listeAcik ? '▾' : '▸'} Bütün adımlar ({adimlar.length})
-          </button>
-          {listeAcik && (
-            <ol className="divide-y divide-white/5">
-              {adimlar.map((a, i) => (
-                <li key={a.id}>
-                  <button
-                    onClick={() => komut('git', a.id)}
-                    className={`w-full text-left py-2 flex gap-3 text-sm ${i === sira ? 'text-indigo-300 font-bold' : 'text-slate-300'}`}
-                  >
-                    <span className="w-6 text-right font-mono text-xs text-slate-400">{i + 1}</span>
-                    <span className="truncate">
-                      {a.tur === 'yoklama'
-                        ? 'Yoklama'
-                        : a.tur === 'soru'
-                          ? `Soru: ${ilkSatir(a.ozet)}`
-                          : a.tur === 'fikir'
-                            ? `Beyin fırtınası: ${ilkSatir(a.ozet)}`
-                            : a.tur === 'oylama'
-                              ? `Oylama: ${ilkSatir(a.ozet)}`
-                              : a.tur === 'video'
-                                ? (ilkSatir(a.ozet).startsWith('Sırada: ') ? ilkSatir(a.ozet).slice(8) : `Video: ${ilkSatir(a.ozet)}`)
-                                : a.tur === 'oyun'
-                                  ? '🎮 Oyun'
-                                  : ilkSatir(a.ozet) || `${a.sunum ?? 'Slayt'} s. ${a.sayfa_no}`}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-      )}
         </>
       )}
     </main>

@@ -27,7 +27,10 @@ export default function DersSaatleri({
   const [form, setForm] = useState<Record<string, DersSaati[]>>(() => Object.fromEntries(baslangic.map((s) => [s.id, s.liste])))
   const [mesgul, setMesgul] = useState(false)
   const [hata, setHata] = useState<string | null>(null)
-  const yaz = (id: string, liste: DersSaati[]) => setForm({ ...form, [id]: liste })
+  const yaz = (id: string, liste: DersSaati[]) => {
+    setHata(null)
+    setForm({ ...form, [id]: liste })
+  }
 
   async function kaydet(e: React.FormEvent) {
     e.preventDefault()

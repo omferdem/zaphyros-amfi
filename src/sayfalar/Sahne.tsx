@@ -87,6 +87,7 @@ import { DURUM_OLAYI, PERDE_OLAYI, yanitGecerli } from '../lib/oturumYazimi'
 import { tazeleGonder, useTazele, useTazeleKanali } from '../lib/tazele'
 import { useNabiz } from '../lib/nabiz'
 import { useDokunus } from '../lib/dokunus'
+import { kalanDakika, useDakikaSaati } from '../lib/dersBitisi'
 import { useDersDuyurusu, useKumandaEsi } from '../lib/kumandaEsi'
 import { useKopruBilgisayar, type PerdeDurumu, type PerdeIsi } from '../lib/kopru'
 import { dersAc, dersleriOku } from '../lib/kopruIsleri'
@@ -1418,6 +1419,7 @@ export default function Sahne() {
     if (provaMi) return
     void supabase.rpc('kumanda_anahtari', { p_session: oturumId }).then(({ data }) => typeof data === 'string' && setKopruAnahtari(data))
   }, [oturumId, provaMi])
+  const [dersBitis, setDersBitis] = useState<number | null>(null)
   const [ogrenciEkleAcik, setOgrenciEkleAcik] = useState(false)
   const perdeDurumu: PerdeDurumu | null = oturum
     ? {
@@ -1436,6 +1438,7 @@ export default function Sahne() {
         tahta: cizimModu === 'tahta',
         akislar: kahootAkisi ? [] : akislar,
         akis: aktif ? (oturum.lesson_id ?? null) : null,
+        bitis: dersBitis,
       }
     : null
   async function perdeIsi(is: PerdeIsi, deger?: string) {
@@ -1630,6 +1633,7 @@ export default function Sahne() {
       yoklama={[acik, (a) => void yoklamaDurumu(a)]}
       karekod={acik && !yoklamaSahnesiMi ? [yoklamaKatmani, setYoklamaKatmani] : null}
       yoklamaSayisi={gelenler.length}
+      bitisBildir={setDersBitis}
       ogrenciEkle={() => setOgrenciEkleAcik(true)}
       kodGoster={[kodGoster, setKodGoster]}
       mevcutGoster={!aktif || aktif.tur === 'yoklama' ? [mevcutGoster, setMevcutGoster] : null}
@@ -1732,6 +1736,7 @@ export default function Sahne() {
           tam={slaytTam}
           tamAyarla={slaytTamAyarla}
           not={aktif.ayar.not}
+          bitis={dersBitis}
         />
       ) : etkinlikMi && (lobi || quizLobi || etkinlikHazirlaniyor) ? null : (
         // Etkinlikte lobi açıkken altta yoklama bileşeni hiç kurulmaz
@@ -2011,6 +2016,7 @@ function SlaytSahnesi({
   tam,
   tamAyarla,
   not,
+  bitis,
 }: {
   belge: Parameters<typeof SlaytCizimi>[0]['belge']
   sayfaNo: number
@@ -2022,9 +2028,12 @@ function SlaytSahnesi({
   tamAyarla: (a: boolean) => void
   /** Adımın hoca notu: yalnız telefon genişliğinde ve hoca dokununca görünür, projeksiyona çıkmaz */
   not?: string
+  /** Ders sayacının biteceği an: telefonda çubukta yer olmadığı için burada yazar */
+  bitis: number | null
 }) {
   const [dar] = useState(() => window.innerWidth < 640 || (window.innerHeight < 500 && 'ontouchstart' in window))
   const [notAcik, setNotAcik] = useState(false)
+  const simdi = useDakikaSaati(dar && !!bitis)
   useEffect(() => setNotAcik(false), [not])
   // Sola kaydır = sonraki, sağa kaydır = önceki. Tek dokunuşla geçiş yalnız tam ekrandadır: dersi izlerken yanlışlıkla ilerlemesin
   const dokunus = useDokunus((h) => {
@@ -2050,7 +2059,10 @@ function SlaytSahnesi({
         <button onClick={geri} disabled={!geri} aria-label="Önceki adım" className="h-10 w-16 rounded-xl bg-white/10 text-white text-2xl disabled:opacity-25 active:scale-95">
           ‹
         </button>
-        <span className="text-xs text-slate-300 tabular-nums w-14 text-center">{sira}</span>
+        <span className="text-xs text-slate-300 tabular-nums w-14 text-center">
+          {sira}
+          {dar && bitis && <span className="block text-[11px] font-bold text-emerald-300">{kalanDakika(bitis, simdi)}</span>}
+        </span>
         <button onClick={ileri} disabled={!ileri} aria-label="Sonraki adım" className="h-10 w-16 rounded-xl bg-white/10 text-white text-2xl disabled:opacity-25 active:scale-95">
           ›
         </button>

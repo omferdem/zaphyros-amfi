@@ -66,6 +66,8 @@ export interface SahneAracCubuguOzellikleri {
   /** Yoklama ekranı dışında, yoklama açıkken karekod gösterilebilir */
   karekod: Anahtar | null
   yoklamaSayisi: number
+  /** Ders sayacının biteceği an (kumanda ve telefon görünümü için) */
+  bitisBildir: (bitis: number | null) => void
   /** Sınıf listesine öğrenci ekleme penceresini açar */
   ogrenciEkle: () => void
   // Görünüm
@@ -304,7 +306,7 @@ export default function SahneAracCubugu(o: SahneAracCubuguOzellikleri) {
         </button>
       )}
       <span data-etiket="3" className="hidden @[640px]:block">
-        <DersSayaci oturum={oturum.id} />
+        <DersSayaci oturum={oturum.id} bitisBildir={o.bitisBildir} />
       </span>
       <AcilirPanel ozet="⋯" baslik="Yoklama, kod, tam ekran ve diğer ayarlar" sinif="right-0 w-80 grid gap-1.5" kapatSinyali={o.kapatSinyali}>
         {() => (

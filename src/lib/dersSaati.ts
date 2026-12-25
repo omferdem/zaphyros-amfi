@@ -64,3 +64,25 @@ export function gununDersleri(subeler: { id: string; saatler: DersSaati[]; oturu
   dersler.sort((a, b) => gecti(a) - gecti(b) || a.saat.localeCompare(b.saat))
   return { dersler, yapilan }
 }
+
+/** Hoca başka bir süre yazmadıysa: iki ders saati ve arası */
+export const DERS_DK = 90
+/** Ders, saatinden en çok bu kadar önce açılmışsa o dersin saatine sayılır */
+const ERKEN_DK = 45
+
+/**
+ * Oturumun ait olduğu dersin bitiş anı (ms). Oturum bugün açılmış ve kayıtlı bir ders saatine denk geliyorsa o saat + süre;
+ * ders saati girilmemişse, oturum başka saatte açılmışsa ya da süre zaten dolmuşsa null.
+ */
+export function dersBitisi(saatler: DersSaati[], basladi: string, sureDk: number, simdi: Date): number | null {
+  const acilis = new Date(basladi)
+  if (Number.isNaN(acilis.getTime()) || !ayniGun(acilis, simdi)) return null
+  const adaylar = saatler
+    .filter((s) => s.gun === haftaninGunu(acilis))
+    .map((s) => new Date(acilis).setHours(Number(s.saat.slice(0, 2)), Number(s.saat.slice(3)), 0, 0))
+    .filter((bas) => acilis.getTime() >= bas - ERKEN_DK * 60_000 && acilis.getTime() < bas + sureDk * 60_000)
+    .sort((a, b) => Math.abs(acilis.getTime() - a) - Math.abs(acilis.getTime() - b))
+  if (adaylar.length === 0) return null
+  const bitis = adaylar[0] + sureDk * 60_000
+  return bitis > simdi.getTime() ? bitis : null
+}

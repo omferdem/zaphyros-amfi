@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGiris, useHocaMi } from '../lib/giris'
+import YenidenBak from './YenidenBak'
 import type { Kopru } from '../lib/kopru'
 import { dersAc, dersleriOku, type AcmaIstegi, type KopruListesi, type KopruSubesi } from '../lib/kopruIsleri'
 import type { EsDersi } from '../lib/kumandaEsi'
@@ -92,9 +93,7 @@ export default function KumandaDersler({ kopru, oturum, suruyor, gec }: { kopru:
               <b className="block text-white">Bilgisayar cevap vermiyor</b>
               Bilgisayarda ZAPEDU açık olunca derslerin burada listelenir. Bu telefonda hoca girişi yaparsan bilgisayar kapalıyken de ders açabilirsin.
             </p>
-            <button className="ikincil-buton w-full" onClick={() => void kopru.ara()}>
-              Yeniden bak
-            </button>
+            <YenidenBak ara={kopru.ara} sinif="ikincil-buton w-full" />
           </>
         )}
       </section>

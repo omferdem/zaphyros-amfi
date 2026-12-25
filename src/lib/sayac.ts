@@ -9,6 +9,8 @@ export interface SayacDurumu {
   bitis?: number
   /** Durdurulduğunda kalan süre (ms) */
   kalanMs?: number
+  /** Ders saatinden kendiliğinden başladı: bitince perdeyi kaplayan uyarı ve ses çıkmaz */
+  oto?: boolean
 }
 
 export const SAYAC_BOS: SayacDurumu = { durum: 'hazir', toplamMs: 50 * 60_000 }
@@ -24,12 +26,12 @@ export function kalanSure(s: SayacDurumu, simdi: number): number {
 export function sayaciBaslat(s: SayacDurumu, simdi: number): SayacDurumu {
   const kalan = s.durum === 'durdu' ? (s.kalanMs ?? s.toplamMs) : s.toplamMs
   if (kalan <= 0) return { ...s, durum: 'bitti' }
-  return { durum: 'calisiyor', toplamMs: s.toplamMs, bitis: simdi + kalan }
+  return { durum: 'calisiyor', toplamMs: s.toplamMs, bitis: simdi + kalan, ...(s.durum === 'durdu' && s.oto ? { oto: true } : {}) }
 }
 
 export function sayaciDurdur(s: SayacDurumu, simdi: number): SayacDurumu {
   if (s.durum !== 'calisiyor') return s
-  return { durum: 'durdu', toplamMs: s.toplamMs, kalanMs: kalanSure(s, simdi) }
+  return { durum: 'durdu', toplamMs: s.toplamMs, kalanMs: kalanSure(s, simdi), ...(s.oto ? { oto: true } : {}) }
 }
 
 export function sayaciSifirla(s: SayacDurumu): SayacDurumu {
@@ -40,7 +42,7 @@ export function sayaciSifirla(s: SayacDurumu): SayacDurumu {
 export function sureEkle(s: SayacDurumu, dakika: number, simdi: number): SayacDurumu {
   const ek = dakika * 60_000
   if (s.durum === 'calisiyor') return { ...s, bitis: (s.bitis ?? simdi) + ek, toplamMs: s.toplamMs + ek }
-  if (s.durum === 'bitti') return { durum: 'calisiyor', toplamMs: ek, bitis: simdi + ek }
+  if (s.durum === 'bitti') return { durum: 'calisiyor', toplamMs: ek, bitis: simdi + ek, ...(s.oto ? { oto: true } : {}) }
   return { ...s, toplamMs: s.toplamMs + ek, kalanMs: s.durum === 'durdu' ? (s.kalanMs ?? 0) + ek : undefined }
 }
 

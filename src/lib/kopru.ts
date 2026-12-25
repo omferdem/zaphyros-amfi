@@ -35,6 +35,8 @@ export interface PerdeDurumu {
   tahta: boolean
   akislar: { id: string; ad: string }[]
   akis: string | null
+  /** Ders sayacının biteceği an (ms); çalışmıyorsa null */
+  bitis: number | null
 }
 export type PerdeIsi = 'basla' | 'vazgec' | 'final_ac' | 'final_kapat' | 'quiz_ac' | 'quiz_bitir' | 'quiz_kapat' | 'oyuna_don' | 'puan' | 'kod' | 'sade' | 'karekod' | 'akis' | 'video' | 'temizle' | 'tahta'
 

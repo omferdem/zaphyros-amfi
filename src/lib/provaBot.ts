@@ -10,6 +10,7 @@ import { hizSiniri } from './hizSiniri'
 import { HAMLELER } from './kavga'
 import { KALE_HAMLELERI } from './kaleKusatma'
 import { NISAN_BOY, NISAN_EN, NISAN_SURESI_MS, nisanHedefleri } from './nisan'
+import { CENGEL_KANALI } from './cengel'
 
 const BASARI = 0.6
 const TUR = 2000
@@ -64,6 +65,7 @@ export function provaBotlari(oturum: string, sayi: number, takim: number | 'ders
   }
   const cevaplanan = new Set<string>()
   const atilan = new Set<string>()
+  const cengelKanallari: ReturnType<typeof sb.channel>[] = []
 
   async function katil() {
     for (let i = 0; i < botlar.length && !dur; i += 10) await Promise.all(botlar.slice(i, i + 10).map((b) => rpc('takma_ad_al', { p_session: oturum, p_cihaz: b.cihaz, p_ad: b.ad })))
@@ -144,6 +146,19 @@ export function provaBotlari(oturum: string, sayi: number, takim: number | 'ders
   /** Fikir, oylama, görselli anket ve bulmaca kelimesi: hepsi aynı fonksiyonla gönderilir */
   async function katkilar(adim: BotAdimi) {
     const { data } = adim.tur === 'fikir' ? await supabase.from('lesson_steps').select('ayar').eq('id', adim.id).maybeSingle() : { data: null }
+    const cengel = (data?.ayar as { cengel?: { kelimeler: { kelime: string }[] } } | undefined)?.cengel
+    if (cengel?.kelimeler?.length) {
+      const k = sb.channel(CENGEL_KANALI(oturum)).subscribe((s) => {
+        if (s !== 'SUBSCRIBED') return
+        cengel.kelimeler.forEach((w, idx) => {
+          if (Math.random() > BASARI) return
+          const b = botlar[idx % botlar.length]
+          sonra(rastgele(2200, 18000), async () => k.send({ type: 'broadcast', event: 'coz', payload: { idx, kelime: w.kelime, kisi: b.ad, cihaz: b.cihaz } }))
+        })
+      })
+      cengelKanallari.push(k)
+      return
+    }
     const kelime = (data?.ayar as { bulmaca?: { kelime: string } } | undefined)?.bulmaca?.kelime
     const n = adim.anket_secenekleri?.length ?? 2
     for (const b of botlar) {
@@ -225,6 +240,7 @@ export function provaBotlari(oturum: string, sayi: number, takim: number | 'ders
       clearTimeout(zamanlayici)
       bekleyenler.forEach(clearTimeout)
       bekleyenler.clear()
+      cengelKanallari.splice(0).forEach((k) => void sb.removeChannel(k))
     },
   }
 }

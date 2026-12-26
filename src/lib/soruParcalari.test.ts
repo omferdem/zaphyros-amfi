@@ -15,11 +15,13 @@ vi.mock('./supabase', () => {
         istekler.push({ islem, adet: idler.length })
         return zincirSonuc((idler[0] === 'icerik' ? ['s0'] : idler).map((id) => ({ id, question_id: id, lessons: { ad: 'Akış 1' } })))
       },
+      // oxlint-disable-next-line unicorn/no-thenable
       then: (f: (s: unknown) => unknown) => f({ data: [], error: null }),
     }
     return z
   }
   const zincirSonuc = (data: unknown[]) => {
+    // oxlint-disable-next-line unicorn/no-thenable
     const z = { order: () => z, range: () => z, then: (f: (s: unknown) => unknown) => f({ data, error: null }) }
     return z
   }

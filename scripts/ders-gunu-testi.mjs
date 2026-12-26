@@ -1180,7 +1180,7 @@ const SENARYOLAR = {
     ).sort((a, b) => a.sira - b.sira)
     await hoca.from('sessions').update({ aktif_adim: secim.id, soru_durum: 'acik', soru_basladi: new Date().toISOString() }).eq('id', s.id)
     const cihazlar = Array.from({ length: 100 }, (_, i) => `anketbot-${i}-${Date.now()}`)
-    const oyla = (adim) => async (tur) => {
+    const oyla = (_adim) => async (tur) => {
       for (let i = 0; i < cihazlar.length; i += 10)
         await Promise.all(cihazlar.slice(i, i + 10).map((c, k) => anon.rpc('katki_gonder', { p_session: s.id, p_cihaz: c, p_metin: tur === 'siralama' ? ((i + k) % 2 ? '2,0,1' : '0,1,2') : '', p_taraf: tur === 'siralama' ? null : (i + k) % 5 === 0 ? 1 : 0 })))
     }

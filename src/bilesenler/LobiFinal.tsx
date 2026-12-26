@@ -52,11 +52,14 @@ export function Lobi({
   ornekTakimSayisi,
   quizMi = false,
   bulmacaMi = false,
+  cengelMi = false,
 }: {
   /** Quiz lobisi: başlık ve kural Zapoot değil quiz anlatır */
   quizMi?: boolean;
-  /** Kare bulmaca etkinliğinin lobisi (quizMi ile birlikte gelir) */
+  /** Kare ya da çengel bulmaca etkinliğinin lobisi (quizMi ile birlikte gelir) */
   bulmacaMi?: boolean;
+  /** Çengel bulmaca lobisi */
+  cengelMi?: boolean;
   /** Hızlı prova: sunucu yok; verilirse adlar bu sayıda örnek takıma bölünür */
   ornekTakimSayisi?: number;
   /** Ders dışı etkinlik: oyuncu gelmeden başlamaz, bekleme müziği çalar. Verilmezse karekodlu lobi etkinlik sayılır */
@@ -342,13 +345,13 @@ export function Lobi({
               {mod ? (
                 <OyunKapagi oyun={mod} boyut={56} />
               ) : bulmacaMi ? (
-                <span className="text-5xl leading-none" aria-hidden>🧩</span>
+                <span className="text-5xl leading-none" aria-hidden>{cengelMi ? '🗂️' : '🧩'}</span>
               ) : quizMi ? (
                 <UiGorsel ad="quiz" boyut={56} />
               ) : (
                 <UiGorsel ad="oyunlar" boyut={56} />
               )}
-              {mod ? OYUNLAR[mod].ad : bulmacaMi ? "Kare bulmaca" : quizMi ? "Quiz" : "Zapoot"}
+              {mod ? OYUNLAR[mod].ad : cengelMi ? "Çengel bulmaca" : bulmacaMi ? "Kare bulmaca" : quizMi ? "Quiz" : "Zapoot"}
             </h2>
             <p className="text-slate-300">
               {paketAdi} · {sureDk ? `${sureDk} dakika` : `${soruSayisi} ${bulmacaMi ? "kelime" : "soru"}`}

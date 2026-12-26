@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { sorulariGetir } from '../lib/akis'
 import { grupSayilari } from '../lib/oyunAc'
 import { paketleriSirala } from '../lib/gecis'
-import { OYUNLAR, OYUN_BASLIKLARI, type OyunAnahtari } from '../lib/oyun'
+import { OYUNLAR, OYUN_BASLIKLARI, OYUN_GRUBU, TAKIM_SECILEBILIR, type OyunAnahtari } from '../lib/oyun'
 import { onerileriGetir } from '../lib/oyunKullanimi'
 import type { OyunOnerisi } from '../lib/oyunOnerisi'
 import { paketleriGrupla } from '../lib/paket'
@@ -40,29 +40,13 @@ export interface TurIstegi {
   zombiBeceriKapali?: boolean
 }
 
-type Etiket = 'bireysel' | 'takim' | 'ikisi'
-const OYUN_LISTESI: { anahtar: OyunAnahtari; etiket: Etiket }[] = [
-  { anahtar: 'orman', etiket: 'bireysel' },
-  { anahtar: 'zombi', etiket: 'bireysel' },
-  { anahtar: 'roket', etiket: 'bireysel' },
-  { anahtar: 'arena', etiket: 'bireysel' },
-  { anahtar: 'kavga', etiket: 'takim' },
-  { anahtar: 'nisan', etiket: 'ikisi' },
-  { anahtar: 'okculuk', etiket: 'ikisi' },
-  { anahtar: 'dart', etiket: 'ikisi' },
-  { anahtar: 'ejderha', etiket: 'ikisi' },
-  { anahtar: 'merdiven', etiket: 'ikisi' },
-  { anahtar: 'hoca', etiket: 'ikisi' },
-  { anahtar: 'halat', etiket: 'takim' },
-  { anahtar: 'kule', etiket: 'takim' },
-  { anahtar: 'kale', etiket: 'takim' },
-  { anahtar: 'takim', etiket: 'takim' },
-]
-const ETIKETLER = Object.fromEntries(OYUN_LISTESI.map((o) => [o.anahtar, o.etiket])) as Record<OyunAnahtari, Etiket>
+type Etiket = 'bireysel' | 'takim' | 'ikisi' | 'birlikte'
+const oyunEtiketi = (o: OyunAnahtari): Etiket => (TAKIM_SECILEBILIR.includes(o) ? 'ikisi' : OYUN_GRUBU[o])
 const ETIKET_METNI: Record<Etiket, string> = {
   bireysel: 'bireysel',
   takim: 'takım',
   ikisi: 'bireysel / takım',
+  birlikte: 'bütün sınıf',
 }
 const SORU_SAYILARI = [10, 20, 30, 40]
 const SURELER = [5, 10, 15]
@@ -159,9 +143,9 @@ export function OyunSihirbazi({
   const elle = secim ? elleSecilenler(seciliPaketler, secim) : null
   const secimAnahtari = secili.join('|')
   useEffect(() => setSecim(null), [secimAnahtari])
-  const bilgi = OYUN_LISTESI.find((o) => o.anahtar === oyun)
-  const oyunGruplu = tur === 'oyun' && bilgi?.etiket === 'takim'
-  const takimiGerekli = tur === 'zapoot' ? takimli : oyunGruplu || (bilgi?.etiket === 'ikisi' && oyunTakimi)
+  const etiket = oyunEtiketi(oyun)
+  const oyunGruplu = tur === 'oyun' && etiket === 'takim'
+  const takimiGerekli = tur === 'zapoot' ? takimli : oyunGruplu || (etiket === 'ikisi' && oyunTakimi)
   const mod: OyunAnahtari | null = tur === 'zapoot' ? (takimli ? 'takim' : null) : oyun
   const grupSayisi = takimiGerekli && mod !== 'halat' ? Math.min(grup, grupSayilari(mod).at(-1) ?? grup) : null
 
@@ -263,7 +247,7 @@ export function OyunSihirbazi({
             )}
             <p className="text-xs text-slate-400">{OYUNLAR[oyun].kural}</p>
             <details data-denetim="butun-oyunlar" className="rounded-2xl border border-white/10 p-2">
-              <summary className="cursor-pointer select-none px-1 py-1 text-sm font-bold">Bütün oyunlar ({OYUN_LISTESI.length})</summary>
+              <summary className="cursor-pointer select-none px-1 py-1 text-sm font-bold">Bütün oyunlar ({Object.keys(OYUNLAR).length})</summary>
               <div className="space-y-3 pt-2">
                 {OYUN_BASLIKLARI.map((b) => (
                   <div key={b.grup} className="space-y-1.5">
@@ -273,7 +257,7 @@ export function OyunSihirbazi({
                         <button key={a} onClick={() => oyunSec(a)} aria-pressed={oyun === a} className={kart(oyun === a)}>
                           <OyunKapagi oyun={a} boyut={56} className="float-left mr-3 mb-1" />
                           <b className="text-sm">{OYUNLAR[a].ad}</b>
-                          <span className="ml-2 text-[11px] rounded-full bg-white/10 px-2 py-0.5 text-slate-300">{ETIKET_METNI[ETIKETLER[a]]}</span>
+                          <span className="ml-2 text-[11px] rounded-full bg-white/10 px-2 py-0.5 text-slate-300">{ETIKET_METNI[oyunEtiketi(a)]}</span>
                           <span className="block text-xs text-slate-400 mt-1">{OYUNLAR[a].kural}</span>
                         </button>
                       ))}
@@ -343,41 +327,29 @@ export function OyunSihirbazi({
                 </div>
               </div>
             )}
-            <div className="space-y-1.5 pt-1">
-              <p className="text-xs font-bold text-slate-300">Nasıl oynansın?</p>
-              <div className="flex flex-wrap gap-2 items-center">
-                {(
-                  <>
-                    <button
-                      disabled={bilgi?.etiket === 'takim'}
-                      onClick={() => setOyunTakimi(false)}
-                      className={`${dugme(!takimiGerekli)} disabled:opacity-30`}
-                      title={bilgi?.etiket === 'takim' ? 'Bu oyun yalnızca takımla oynanır' : undefined}
-                    >
-                      🧑 Bireysel
-                    </button>
-                    <button
-                      disabled={bilgi?.etiket === 'bireysel'}
-                      onClick={() => setOyunTakimi(true)}
-                      className={`${dugme(takimiGerekli)} disabled:opacity-30`}
-                      title={bilgi?.etiket === 'bireysel' ? 'Bu oyun yalnızca bireysel oynanır' : undefined}
-                    >
-                      👥 Takım
-                    </button>
-                    {takimiGerekli &&
-                      (mod === 'halat' ? (
-                        <span className="text-sm text-slate-300">Halat çekme her zaman 2 takımdır.</span>
-                      ) : (
-                        grupSayilari(mod).map((n) => (
-                          <button key={n} onClick={() => setGrup(n)} className={dugme(Math.min(grup, grupSayilari(mod).at(-1) ?? grup) === n, 'emerald')}>
-                            {n} takım
-                          </button>
-                        ))
-                      ))}
-                  </>
-                )}
+            {(etiket === 'ikisi' || (etiket === 'takim' && mod !== 'halat')) && (
+              <div className="space-y-1.5 pt-1">
+                <p className="text-xs font-bold text-slate-300">{etiket === 'takim' ? 'Kaç takım?' : 'Nasıl oynansın?'}</p>
+                <div className="flex flex-wrap gap-2 items-center">
+                  {etiket === 'ikisi' && (
+                    <>
+                      <button onClick={() => setOyunTakimi(false)} className={dugme(!takimiGerekli)}>
+                        🧑 Bireysel
+                      </button>
+                      <button onClick={() => setOyunTakimi(true)} className={dugme(takimiGerekli)}>
+                        👥 Takım
+                      </button>
+                    </>
+                  )}
+                  {takimiGerekli &&
+                    grupSayilari(mod).map((n) => (
+                      <button key={n} onClick={() => setGrup(n)} className={dugme(Math.min(grup, grupSayilari(mod).at(-1) ?? grup) === n, 'emerald')}>
+                        {n} takım
+                      </button>
+                    ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 

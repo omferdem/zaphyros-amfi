@@ -61,8 +61,10 @@ export async function oturumunBulmacalari(oturumId: string): Promise<{ id: strin
   if (!akislar?.length) return []
   const { data: adimlar, error: hata } = await supabase.from('lesson_steps').select('id, lesson_id, sira, ayar').in('lesson_id', akislar.map((a) => a.id)).order('sira')
   if (hata) throw hata
-  return akislar.map((a) => ({
-    id: a.id as string,
-    kelimeler: ((adimlar ?? []) as Pick<Adim, 'id' | 'lesson_id' | 'ayar'>[]).flatMap((s) => (s.lesson_id === a.id && s.ayar.bulmaca ? [{ id: s.id, kelime: s.ayar.bulmaca.kelime, ipucu: s.ayar.bulmaca.ipucu }] : [])),
-  }))
+  return akislar
+    .map((a) => ({
+      id: a.id as string,
+      kelimeler: ((adimlar ?? []) as Pick<Adim, 'id' | 'lesson_id' | 'ayar'>[]).flatMap((s) => (s.lesson_id === a.id && s.ayar.bulmaca ? [{ id: s.id, kelime: s.ayar.bulmaca.kelime, ipucu: s.ayar.bulmaca.ipucu }] : [])),
+    }))
+    .filter((b) => b.kelimeler.length > 0)
 }

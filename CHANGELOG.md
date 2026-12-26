@@ -1,5 +1,12 @@
 # Sürüm Geçmişi
 
+## v0.148.3 (26 Aralık 2026)
+Baştan sona tarama. Yeni migration yoktur.
+
+- **Ders içi Oyun Sihirbazı ve Kumanda takım seçenekleri eşitlendi.** Oyun Sihirbazı kendi ayrı listesi yerine `OYUN_GRUBU` ve `TAKIM_SECILEBILIR` kaynaklarını kullanır: sınıfça birlikte ve bireysel oyunlarda devre dışı Bireysel/Takım düğmeleri hiç görünmez; Kumanda'da yalnız takımlı oyunlardaki çelişkili "Herkes bireysel" düğmesi kaldırıldı, seçmeli takımlı oyunlara takım seçimi eklendi.
+- **Çengel bulmacanın Kumanda, Prova, Lobi ve Sahne kenar durumları tamamlandı.** Çengel bulmaca açıkken sağ ok / sunum kumandası tuşu bulmacayı yanlışlıkla yarıda kapatmaz; telefon kumandasında kelime bulutu yerine çengel bulmaca durumu ve "Bulmacadan çık" düğmesi çıkar; önizleme/prova sanal öğrencileri çengel bulmaca kelimelerini canlı çözer; etkinlik lobisi ve karne filtreleri çengel bulmacayı doğru ayırır.
+- Tüm `oxlint` uyarıları temizlendi (`0 hata, 0 uyarı`).
+
 ## v0.148.2 (26 Aralık 2026)
 Yeni migration yoktur.
 

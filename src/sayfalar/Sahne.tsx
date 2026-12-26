@@ -715,7 +715,8 @@ export default function Sahne() {
     setOturum((o) => (o ? { ...o, soru_durum: 'acik' } : o))
     void git(sonraki)
   }, [soruAcikMi, kelimeyiAc, adimlar, aktifSira, bulmacaSonu, git])
-  const ileri = useCallback(() => (cikista ? undefined : bulmacada ? bulmacaIleri() : durakta ? durakDonus() : aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : kartIleri.current() ? undefined : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira, cikista, bulmacada, bulmacaIleri, durakta, durakDonus])
+  const cengelde = bulmacada && !!aktif?.ayar.cengel
+  const ileri = useCallback(() => (cikista ? undefined : bulmacada ? (cengelde ? undefined : bulmacaIleri()) : durakta ? durakDonus() : aktifSira < 0 && yoklamadanGec.current ? yoklamadanGec.current() : kartIleri.current() ? undefined : git(adimlar[aktifSira + 1])), [git, adimlar, aktifSira, cikista, bulmacada, cengelde, bulmacaIleri, durakta, durakDonus])
   const geri = useCallback(() => (bulmacada ? undefined : durakta ? durakDonus() : git(adimlar[aktifSira - 1])), [git, adimlar, aktifSira, bulmacada, durakta, durakDonus])
 
   // Klavye ve sunum kumandası (clicker): sağ ok, PageDown, boşluk ileri; sol ok, PageUp geri.
@@ -1638,7 +1639,7 @@ export default function Sahne() {
       ileri={() => void ileri()}
       kahootAkisi={kahootAkisi}
       durakta={durakta}
-      araAdi={cikista ? { ad: 'Çıkış sorusu', don: '↩ Derse dön' } : gecende ? { ad: 'Geçen ders', don: 'Derse geç ▶' } : bulmacada ? { ad: 'Kare bulmaca', don: etkinlikMi ? '↩ Bulmacadan çık' : '↩ Derse dön' } : { ad: 'Hızlı durak', don: '↩ Slayta dön' }}
+      araAdi={cikista ? { ad: 'Çıkış sorusu', don: '↩ Derse dön' } : gecende ? { ad: 'Geçen ders', don: 'Derse geç ▶' } : bulmacada ? { ad: cengelde ? 'Çengel bulmaca' : 'Kare bulmaca', don: etkinlikMi ? '↩ Bulmacadan çık' : '↩ Derse dön' } : { ad: 'Hızlı durak', don: '↩ Slayta dön' }}
       hizliDurak={slaytGorunumu ? durakRef.current : null}
       oyun={zapootOyunu}
       yarim={yarim}
@@ -1817,6 +1818,7 @@ export default function Sahne() {
           mod={null}
           quizMi
           bulmacaMi={quizLobi.mod === 'bulmaca' || quizLobi.mod === 'cengel'}
+          cengelMi={quizLobi.mod === 'cengel'}
           takimliAyar={false}
           paketAdi={quizLobi.paket ?? 'Quiz'}
           soruSayisi={quizLobi.adet ?? 0}

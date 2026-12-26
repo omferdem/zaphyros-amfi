@@ -23,7 +23,6 @@ mkdirSync(CIKTI, { recursive: true })
 const SIFRE = readFileSync(join(KOK, 'denetim', '.gizli-sifre'), 'utf8').trim()
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms))
 const hoca = createClient(AYAR.supabaseUrl, AYAR.supabaseKey, { auth: { persistSession: false } })
-const anon = createClient(AYAR.supabaseUrl, AYAR.supabaseKey, { auth: { persistSession: false } })
 
 const bulgular = []
 const gecikmeler = []
@@ -117,7 +116,8 @@ async function main() {
         await s.locator('#ogrenci-no').fill(no)
         await s.getByRole('button', { name: /Yoklamamı ver/ }).click()
         const v = await s.getByText('yoklama alındı').waitFor({ timeout: 10000 }).then(() => true, () => false)
-        v ? tamam('yoklama', `karekodla giriş ${Date.now() - t0} ms`) : bulgu('kritik', 'yoklama', 'karekodla gelen telefonda "yoklama alındı" görünmedi')
+        if (v) tamam('yoklama', `karekodla giriş ${Date.now() - t0} ms`)
+        else bulgu('kritik', 'yoklama', 'karekodla gelen telefonda "yoklama alındı" görünmedi')
       } else {
         const kod = (await hoca.rpc('ders_kodu', { p_session: o.id })).data.kod
         await s.goto(`${BASE}#/katil?kod=${kod}`)
@@ -125,7 +125,8 @@ async function main() {
         await s.getByPlaceholder('Öğrenci numarası').fill(no)
         await s.getByRole('button', { name: 'Katıl', exact: true }).click()
         const v = await s.getByText('olarak girdin').waitFor({ timeout: 10000 }).then(() => true, () => false)
-        v ? tamam('kodla giriş', 'numarayla girdi') : bulgu('kritik', 'kodla giriş', 'kodla gelen telefon derse giremedi')
+        if (v) tamam('kodla giriş', 'numarayla girdi')
+        else bulgu('kritik', 'kodla giriş', 'kodla gelen telefon derse giremedi')
       }
       telefonlar.push({ s, b, ad: i === 0 ? 'Ayşe Ö.' : 'Burak D.' })
     }
@@ -139,7 +140,8 @@ async function main() {
     await uclu('yoklama')
     const katilan = (await P.locator('[data-denetim="katilan-sayisi"]').locator('visible=true').first().innerText()).replace(/\s+/g, '')
     const kk = (await K.locator('[data-denetim="kumanda-yoklama"]').innerText()).replace(/\s+/g, ' ')
-    katilan.startsWith('1') && kk.startsWith('1') ? tamam('yoklama', `perde ${katilan}, kumanda ${kk.slice(0, 12)}`) : bulgu('orta', 'yoklama', `yoklama sayısı uyuşmuyor: perde ${katilan}, kumanda ${kk.slice(0, 20)}`)
+    if (katilan.startsWith('1') && kk.startsWith('1')) tamam('yoklama', `perde ${katilan}, kumanda ${kk.slice(0, 12)}`)
+    else bulgu('orta', 'yoklama', `yoklama sayısı uyuşmuyor: perde ${katilan}, kumanda ${kk.slice(0, 20)}`)
 
     const istek = (i) => hoca.from('sessions').update({ kumanda_istek: { ...i, t: Date.now() } }).eq('id', o.id)
 
@@ -210,12 +212,17 @@ async function main() {
         const tel = await T.locator('[data-denetim="telefon-enerji"]').innerText({ timeout: 3000 }).catch(() => '')
         const benim = Number(tel.match(/⚡\s*(\d+)/)?.[1])
         const perdede = await P.evaluate((a) => [...document.querySelectorAll('[data-enerji]')].filter((e) => e.textContent.includes(a)).map((e) => Number(e.getAttribute('data-enerji'))), telefonlar[0].ad)
-        if (perdede.length && Number.isFinite(benim)) perdede.includes(benim) ? tamam(`${ad} enerji`, `telefon ${benim} = perde`) : bulgu('orta', `${ad} enerji`, `telefon ${benim}, perde ${perdede.join(',')}`)
-        else if (takim) bulgu('kucuk', `${ad} enerji`, `karşılaştırılamadı (telefon "${tel}", perdede ${perdede.length} kayıt)`)
+        if (perdede.length && Number.isFinite(benim)) {
+          if (perdede.includes(benim)) tamam(`${ad} enerji`, `telefon ${benim} = perde`)
+          else bulgu('orta', `${ad} enerji`, `telefon ${benim}, perde ${perdede.join(',')}`)
+        } else if (takim) bulgu('kucuk', `${ad} enerji`, `karşılaştırılamadı (telefon "${tel}", perdede ${perdede.length} kayıt)`)
         if (takim) {
           const tt = tel.match(/(Kırmızı|Mavi|Yeşil):\s*(\d+)/)
           const pt = tt ? await P.evaluate((no) => document.querySelector(`[data-takim="${no}"]`)?.getAttribute('data-takim-enerji') ?? null, { Kırmızı: 1, Mavi: 2, Yeşil: 3 }[tt[1]]) : null
-          if (tt && pt !== null) Number(pt) === Number(tt[2]) ? tamam(`${ad} takım toplamı`, `${tt[1]} ${tt[2]}`) : bulgu('orta', `${ad} takım toplamı`, `telefon ${tt[2]}, perde ${pt}`)
+          if (tt && pt !== null) {
+            if (Number(pt) === Number(tt[2])) tamam(`${ad} takım toplamı`, `${tt[1]} ${tt[2]}`)
+            else bulgu('orta', `${ad} takım toplamı`, `telefon ${tt[2]}, perde ${pt}`)
+          }
         }
         if (q < 2) {
           const t1 = Date.now()
@@ -234,7 +241,8 @@ async function main() {
         await P.waitForTimeout(9000)
         await telefonlar[1].s.screenshot({ path: join(CIKTI, 'kopma-geri.png') })
         const geri = await telefonlar[1].s.evaluate(() => document.body.innerText)
-        ;/Burak|Soru \d/.test(geri) && !/Sunucuya ulaşılamadı/.test(geri) ? tamam('kopma', 'telefon geri döndü') : bulgu('kritik', 'kopma', `telefon toparlanmadı: ${geri.slice(0, 80)}`)
+        if (/Burak|Soru \d/.test(geri) && !/Sunucuya ulaşılamadı/.test(geri)) tamam('kopma', 'telefon geri döndü')
+        else bulgu('kritik', 'kopma', `telefon toparlanmadı: ${geri.slice(0, 80)}`)
       }
       // Final ve derse dönüş
       await P.locator('button[title^="Oyunu bitir"]').first().click({ timeout: 3000 }).catch(() => bulgu('orta', ad, 'final düğmesi basılamadı'))
@@ -272,7 +280,8 @@ async function main() {
     await hoca.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Etk', mod: 'okculuk', adet: 5, zorluk: 'orta', sure: 0, lobi: true, t: Date.now() } }).eq('id', e.id)
     await P.waitForTimeout(6000)
     const qrVar = await P.locator('img[alt="Giriş karekodu"]').locator('visible=true').count()
-    qrVar === 1 ? tamam('etkinlik', 'lobide tek karekod') : bulgu('kritik', 'etkinlik', `lobide karekod sayısı ${qrVar}`)
+    if (qrVar === 1) tamam('etkinlik', 'lobide tek karekod')
+    else bulgu('kritik', 'etkinlik', `lobide karekod sayısı ${qrVar}`)
     const ekod = (await hoca.rpc('ders_kodu', { p_session: e.id })).data.kod
     await T.goto(`${BASE}#/katil?kod=${ekod}`)
     await T.getByPlaceholder('2-16 harf').waitFor({ timeout: 10000 })
@@ -288,7 +297,8 @@ async function main() {
     await uclu('etkinlik-soru')
     await hoca.from('sessions').update({ bitti: new Date().toISOString() }).eq('id', e.id)
     const ekapandi = await T.getByText('Etkinlik bitti').first().waitFor({ timeout: 12000 }).then(() => true, () => false)
-    ekapandi ? tamam('etkinlik', 'telefon kapandı') : bulgu('kritik', 'etkinlik', 'telefon "Etkinlik bitti" ekranına geçmedi')
+    if (ekapandi) tamam('etkinlik', 'telefon kapandı')
+    else bulgu('kritik', 'etkinlik', 'telefon "Etkinlik bitti" ekranına geçmedi')
     if (hatalar.length) bulgu('kritik', 'sayfa hataları', hatalar.join(' | ').slice(0, 600))
   } catch (e) {
     bulgu('kritik', 'deneme', `senaryo yarıda kaldı: ${e.message.split('\n')[0]}`)

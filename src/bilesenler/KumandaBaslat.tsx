@@ -4,7 +4,7 @@ import { OYUNLAR, OYUN_BASLIKLARI, type OyunAnahtari } from '../lib/oyun'
 import { useOneriIste } from '../lib/oyunKullanimi'
 import { oyunKisaAdi, type OyunOnerisi } from '../lib/oyunOnerisi'
 import { OyunKapagi } from './UiGorsel'
-import { GRUPLU_OYUNLAR, grupSayilari } from '../lib/oyunAc'
+import { GRUPLU_OYUNLAR, TAKIM_SECILEBILIR, grupSayilari } from '../lib/oyunAc'
 import { ZORLUKLAR, ZORLUK_OYUNLARI, type Zorluk } from '../lib/zorluk'
 import { adaGoreHafta, bulmacaPaketiMi, paketTuru } from '../lib/gecis'
 import { tazeleGonder } from '../lib/tazele'
@@ -32,6 +32,7 @@ export default function KumandaBaslat({ oturum, anahtar }: { oturum: string; ana
   const [paketler, setPaketler] = useState<Paket[] | null>(null)
   const [mod, setMod] = useState('oneri')
   const [grup, setGrup] = useState(3)
+  const [secmeliTakim, setSecmeliTakim] = useState(false)
   const [adet, setAdet] = useState(20)
   const [zorluk, setZorluk] = useState<Zorluk>('orta')
   const [bilgi, setBilgi] = useState<string | null>(null)
@@ -143,16 +144,35 @@ export default function KumandaBaslat({ oturum, anahtar }: { oturum: string; ana
             <p className="text-[11px] text-slate-400">{MODLAR.find((m) => m.anahtar === mod)?.nasil}</p>
             {GRUPLU_OYUNLAR.includes(mod as OyunAnahtari) && (
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-300">Kaç grup?</p>
+                <p className="text-xs font-bold text-slate-300">Kaç takım?</p>
                 <div className="flex flex-wrap gap-1.5">
                   {grupSayilari(mod).map((n) => (
-                    <button key={n} onClick={() => setGrup(n)} className={`rounded-full border px-2.5 py-1 text-xs ${grup === n ? 'border-emerald-300 bg-emerald-500/25 font-bold' : 'border-white/10 bg-white/5'}`}>
-                      {n} grup
+                    <button key={n} onClick={() => setGrup(n)} className={`rounded-full border px-2.5 py-1 text-xs ${Math.min(grup, grupSayilari(mod).at(-1) ?? grup) === n ? 'border-emerald-300 bg-emerald-500/25 font-bold' : 'border-white/10 bg-white/5'}`}>
+                      {n} takım
                     </button>
                   ))}
-                  <button onClick={() => setMod('')} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs">
-                    🧑 Herkes bireysel
+                </div>
+              </div>
+            )}
+            {TAKIM_SECILEBILIR.includes(mod as OyunAnahtari) && (
+              <div className="space-y-1">
+                <p className="text-xs font-bold text-slate-300">Takım düzeni</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <button onClick={() => setSecmeliTakim(false)} className={`rounded-full border px-2.5 py-1 text-xs ${!secmeliTakim ? 'border-indigo-300 bg-indigo-500/25 font-bold' : 'border-white/10 bg-white/5'}`}>
+                    🧑 Bireysel
                   </button>
+                  {grupSayilari(mod).map((n) => (
+                    <button
+                      key={n}
+                      onClick={() => {
+                        setSecmeliTakim(true)
+                        setGrup(n)
+                      }}
+                      className={`rounded-full border px-2.5 py-1 text-xs ${secmeliTakim && grup === n ? 'border-emerald-300 bg-emerald-500/25 font-bold' : 'border-white/10 bg-white/5'}`}
+                    >
+                      {n} takım
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
@@ -183,7 +203,19 @@ export default function KumandaBaslat({ oturum, anahtar }: { oturum: string; ana
                 <button
                   disabled={mesgul}
                   className="w-full text-left rounded-xl border border-white/10 bg-white/5 p-3 active:scale-[0.99]"
-                  onClick={() => istekGonder({ tur: 'kahoot', paket: p.ad, mod, adet, zorluk: ZORLUK_OYUNLARI.includes(mod as OyunAnahtari) ? zorluk : 'orta', sure: GRUPLU_OYUNLAR.includes(mod as OyunAnahtari) ? grup : 0 }, `"${p.ad}" başlatılıyor (${Math.min(adet, p.sayi)} soru).`)}
+                  onClick={() =>
+                    istekGonder(
+                      {
+                        tur: 'kahoot',
+                        paket: p.ad,
+                        mod,
+                        adet,
+                        zorluk: ZORLUK_OYUNLARI.includes(mod as OyunAnahtari) ? zorluk : 'orta',
+                        sure: GRUPLU_OYUNLAR.includes(mod as OyunAnahtari) ? Math.min(grup, grupSayilari(mod).at(-1) ?? grup) : TAKIM_SECILEBILIR.includes(mod as OyunAnahtari) && secmeliTakim ? grup : 0,
+                      },
+                      `"${p.ad}" başlatılıyor (${Math.min(adet, p.sayi)} soru).`,
+                    )
+                  }
                 >
                   <b className="block text-sm">{p.ad}</b>
                   <span className="text-xs text-slate-400">{p.sayi} soru</span>

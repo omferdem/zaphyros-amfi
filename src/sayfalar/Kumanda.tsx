@@ -20,6 +20,7 @@ import KumandaDurak from '../bilesenler/KumandaDurak'
 import CevapDurumu from '../bilesenler/CevapDurumu'
 import { KART_ISTEGI, kartOku } from '../lib/etkinlikKarti'
 import { BULMACA_ISTEGI, bulmacaOku } from '../lib/bulmaca'
+import { cengelMi } from '../lib/cengel'
 import { CIKIS_ISTEGI, cikisSorusuMu, gecenDersMi } from '../lib/cikisSorusu'
 import { useTelefonSayisi } from '../lib/varlik'
 import KumandaBaslat from '../bilesenler/KumandaBaslat'
@@ -481,8 +482,15 @@ function DersKumandasi({ es, gec, suruyorBildir }: { es: string | null; gec: (d:
                   {durum.adim.cevap_sayisi ?? 0} {durum.adim.tur === 'fikir' ? 'kişi yazdı' : 'oy'} ·{' '}
                   {durum.adim.soru_durum === 'acik' ? 'açık' : 'kapalı'}
                 </p>
-                <CevapDurumu key={durum.adim.id} oturum={oturum} adim={durum.adim} telefon={telefon} />
-                {cikista ? (
+                  <CevapDurumu key={durum.adim.id} oturum={oturum} adim={durum.adim} telefon={telefon} />
+                {cengelMi(durum.adim) ? (
+                  <>
+                    <p className="text-sm text-slate-300">Öğrenciler telefonlarından numaralı kelimeleri seçip çözüyor; tahta ve sıralama perdede.</p>
+                    <button className="ikincil-buton w-full" disabled={mesgul} onClick={() => void perdeyeIste({ tur: 'derse_don' })}>
+                      ↩ Bulmacadan çık
+                    </button>
+                  </>
+                ) : cikista ? (
                   <>
                     <p className="text-sm text-slate-300">Cevaplar perdeye gelmez, ders bitince ders sonu kartında görünür.</p>
                     <button className="ikincil-buton w-full" disabled={mesgul} onClick={() => void perdeyeIste({ tur: 'derse_don' })}>
@@ -494,7 +502,7 @@ function DersKumandasi({ es, gec, suruyorBildir }: { es: string | null; gec: (d:
                 ) : (
                   <OylamaSonucu adim={durum.adim} />
                 )}
-                {!cikista && <button
+                {!cikista && !cengelMi(durum.adim) && <button
                   className="parlak-buton rounded-xl px-4 py-2 text-sm font-bold w-full"
                   disabled={mesgul}
                   onClick={() => komut(durum.adim?.soru_durum === 'acik' ? 'sonuc_goster' : 'yeniden_ac')}
@@ -744,7 +752,7 @@ function DersKumandasi({ es, gec, suruyorBildir }: { es: string | null; gec: (d:
           {anahtar && <HocaYarisiPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
           {anahtar && <MerdivenPaneli oturum={oturum} anahtar={anahtar} mod="kumanda" dugme={false} />}
           {anahtar && <KumandaBaslat oturum={oturum} anahtar={anahtar} />}
-          {anahtar && !bulmaca && !cikista && (
+          {anahtar && !bulmaca && !cengelMi(durum?.adim) && !cikista && (
             <button className="ikincil-buton w-full !py-3 text-left" data-denetim="kumanda-bulmaca" disabled={mesgul} onClick={() => void perdeyeIste({ tur: 'kahoot', paket: BULMACA_ISTEGI, mod: '' }).then(() => setSekme('ders'))}>
               <b className="block">🧩 Kare bulmaca</b>
               <span className="block text-xs text-slate-300">Bu haftanın 8 kelimesi, kelime başına 45 sn</span>

@@ -238,7 +238,6 @@ async function main() {
 
   for (let g = 0; g < OYUNLAR.length && !dur; g++) {
     const oyun = OYUNLAR[g]
-    const t0 = Date.now()
     log(`oyun ${g + 1}/${OYUNLAR.length}: ${oyun}`)
     tamam(await hoca.from('sessions').update({ kumanda_istek: { tur: 'kahoot', paket: 'Yuk', mod: oyun, adet: SORU, zorluk: 'orta', sure: 0, lobi: true, t: Date.now() } }).eq('id', SID).select('id'))
     const basla = perde.getByRole('button', { name: /Başlat/ }).first()

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
+import { OYUNLAR, OYUN_BASLIKLARI, type OyunAnahtari } from '../lib/oyun'
 import { HIZLAR, HIZ_OYUNLARI } from '../lib/zorluk'
 import { baslatmaOzeti, hizAdi, zorlukOzeti } from '../lib/zorlukOzeti'
 import { akisOlustur, sorulariGetir } from '../lib/akis'
@@ -353,13 +353,23 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                   ))}
                 </select>}
                 {!e.akis_id && modlar.length > 0 && (
-                  <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={e.mod} onChange={(ev) => degistir(e, { mod: ev.target.value })} aria-label={bolum === 'bulmaca' ? 'Kelime süresi' : 'Oyun modu'}>
+                  <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={e.mod} onChange={(ev) => degistir(e, { mod: ev.target.value })} aria-label={bolum === 'bulmaca' ? 'Bulmaca türü ve süresi' : 'Oyun modu'}>
                     {bolum !== 'bulmaca' && !modlar.some((m) => m.anahtar === e.mod) && <option value={e.mod}>✨ Paketin önerilen modu</option>}
-                    {modlar.map((m) => (
-                      <option key={m.anahtar} value={m.anahtar}>
-                        {m.ad}
-                      </option>
-                    ))}
+                    {bolum === 'oyun'
+                      ? OYUN_BASLIKLARI.map((g) => (
+                          <optgroup key={g.grup} label={g.ad}>
+                            {g.oyunlar.map((k) => (
+                              <option key={k} value={k}>
+                                {OYUNLAR[k].emoji} {OYUNLAR[k].ad}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))
+                      : modlar.map((m) => (
+                          <option key={m.anahtar} value={m.anahtar}>
+                            {m.ad}
+                          </option>
+                        ))}
                   </select>
                 )}
                 {!e.akis_id && e.mod === 'oneri' && (

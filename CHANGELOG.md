@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.148.2 (26 Aralık 2026)
+Yeni migration yoktur.
+
+- **Oyun grupları ve takım seçenekleri netleşti.** "Bütün sınıf birlikte" oynanan Ejderha savaşı, Bilgi merdiveni ve Hocayla yarış oyunlarından takım bölünmesi seçeneği kaldırıldı, anlatımları düzeltildi. Etkinlikler ve Akış Düzenle içindeki oyun seçim listeleri `🧑 Bireysel`, `👥 Takım` ve `🤝 Bütün sınıf birlikte` başlıklarıyla gruplandı.
+- **Çengel bulmaca akış kartı olarak öne çıkarıldı.** Akış Düzenle'de "Etkinlik ekle" bölümünde `🗂️ Çengel bulmaca` kendi düğmesiyle (Kare bulmacanın yanında) seçilebilir; kart başlığı ve özeti ("14 kelime · 3 takım · 5 dakika") çengel bulmacaya göre görünür. Ana sayfa ve serbest etkinlik başlığı "Bulmaca" (Kare ve çengel bulmaca) olarak güncellendi.
+
 ## v0.148.1 (26 Aralık 2026)
 Yeni migration yoktur.
 

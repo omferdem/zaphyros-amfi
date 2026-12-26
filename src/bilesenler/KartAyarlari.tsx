@@ -1,7 +1,7 @@
 import { EN_AZ_KELIME, EN_COK_KELIME, KELIME_SURELERI } from '../lib/bulmaca'
 import { CENGEL_SURELERI, CENGEL_TAKIMLARI } from '../lib/cengel'
 import { KART_TURLERI, takimDurumu, type KartTuru } from '../lib/etkinlikKarti'
-import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
+import { OYUNLAR, OYUN_BASLIKLARI, type OyunAnahtari } from '../lib/oyun'
 import { grupSayilari } from '../lib/oyunAc'
 import type { KartEtkinligi } from '../lib/tipler'
 import { ZORLUK_OYUNLARI, ZORLUKLAR } from '../lib/zorluk'
@@ -15,33 +15,59 @@ export default function KartAyarlari({ deger, degistir, turler = Object.keys(KAR
   const takim = deger.tur === 'zapoot' ? 'secmeli' : deger.tur === 'oyun' ? takimDurumu(oyun) : 'yok'
   const gruplar = grupSayilari(deger.tur === 'oyun' ? oyun : 'takim')
   const oyunSec = (o: OyunAnahtari) => degistir({ oyun: o, grup: takimDurumu(o) === 'hep' ? Math.min(deger.grup ?? 3, grupSayilari(o).at(-1)!) : null })
+  const bulmacaVar = turler.includes('bulmaca')
+  const secenekler: { anahtar: string; tur: KartTuru; cengel?: boolean; emoji: string; ad: string; nasil: string }[] = []
+  for (const t of turler) {
+    if (t === 'bulmaca') {
+      secenekler.push(
+        { anahtar: 'bulmaca-kare', tur: 'bulmaca', cengel: false, emoji: '🧩', ad: 'Kare bulmaca', nasil: KART_TURLERI.bulmaca.nasil },
+        { anahtar: 'bulmaca-cengel', tur: 'bulmaca', cengel: true, emoji: '🗂️', ad: 'Çengel bulmaca', nasil: 'Bütün tahta baştan açılır; öğrenciler istedikleri numaralı kelimeyi seçip çözer (bireysel ya da takımlı).' },
+      )
+    } else {
+      secenekler.push({ anahtar: t, tur: t, emoji: KART_TURLERI[t].emoji, ad: KART_TURLERI[t].ad, nasil: KART_TURLERI[t].nasil })
+    }
+  }
+  const aktifAnahtar = deger.tur === 'bulmaca' ? (deger.cengel ? 'bulmaca-cengel' : 'bulmaca-kare') : deger.tur
+  const aktifAciklama = deger.tur === 'oyun' ? OYUNLAR[oyun].nasil : (secenekler.find((s) => s.anahtar === aktifAnahtar)?.nasil ?? KART_TURLERI[deger.tur].nasil)
   return (
     <div className="space-y-3" data-denetim="kart-ayarlari">
-      <div className="grid gap-2 grid-cols-2 sm:grid-cols-4" role="radiogroup" aria-label="Nasıl oynansın?">
-        {turler.map((t) => (
+      <div className={`grid gap-2 grid-cols-2 ${bulmacaVar && turler.length >= 4 ? 'sm:grid-cols-5' : 'sm:grid-cols-4'}`} role="radiogroup" aria-label="Nasıl oynansın?">
+        {secenekler.map((s) => (
           <button
             type="button"
-            key={t}
+            key={s.anahtar}
             role="radio"
-            aria-checked={deger.tur === t}
-            title={KART_TURLERI[t].nasil}
-            onClick={() => degistir({ tur: t, soruSure: null, grup: t === 'oyun' && takimDurumu(oyun) === 'hep' ? 3 : null, ...(t === 'oyun' ? { oyun } : {}) })}
-            className={`rounded-xl border p-3 text-sm font-bold ${deger.tur === t ? 'border-indigo-300 bg-indigo-500/25' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
+            aria-checked={aktifAnahtar === s.anahtar}
+            title={s.nasil}
+            onClick={() =>
+              degistir({
+                tur: s.tur,
+                cengel: s.tur === 'bulmaca' ? !!s.cengel : undefined,
+                soruSure: s.tur === 'bulmaca' ? (s.cengel ? 300 : 45) : null,
+                grup: s.tur === 'oyun' && takimDurumu(oyun) === 'hep' ? 3 : null,
+                ...(s.tur === 'oyun' ? { oyun } : {}),
+              })
+            }
+            className={`rounded-xl border p-3 text-sm font-bold ${aktifAnahtar === s.anahtar ? 'border-indigo-300 bg-indigo-500/25' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
           >
-            <span className="text-xl mr-1.5">{KART_TURLERI[t].emoji}</span>
-            {KART_TURLERI[t].ad}
+            <span className="text-xl mr-1.5">{s.emoji}</span>
+            {s.ad}
           </button>
         ))}
       </div>
-      <p className="text-xs text-slate-300">{deger.tur === 'oyun' ? OYUNLAR[oyun].nasil : KART_TURLERI[deger.tur].nasil}</p>
+      <p className="text-xs text-slate-300">{aktifAciklama}</p>
       <div className="flex flex-wrap gap-3 items-end text-sm">
         {deger.tur === 'oyun' && (
           <Alan ad="Hangi oyun?">
             <select className={KUTU} value={oyun} onChange={(e) => oyunSec(e.target.value as OyunAnahtari)}>
-              {(Object.keys(OYUNLAR) as OyunAnahtari[]).map((k) => (
-                <option key={k} value={k}>
-                  {OYUNLAR[k].emoji} {OYUNLAR[k].ad}
-                </option>
+              {OYUN_BASLIKLARI.map((b) => (
+                <optgroup key={b.grup} label={b.ad}>
+                  {b.oyunlar.map((k) => (
+                    <option key={k} value={k}>
+                      {OYUNLAR[k].emoji} {OYUNLAR[k].ad}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </Alan>
@@ -94,12 +120,6 @@ export default function KartAyarlari({ deger, degistir, turler = Object.keys(KAR
         )}
         {deger.tur === 'bulmaca' && (
           <>
-            <Alan ad="Tür">
-              <select className={KUTU} value={deger.cengel ? 'cengel' : 'kare'} onChange={(e) => degistir({ cengel: e.target.value === 'cengel', soruSure: e.target.value === 'cengel' ? 300 : 45 })}>
-                <option value="kare">🧩 Sıralı kare bulmaca</option>
-                <option value="cengel">🗂️ Serbest çengel bulmaca</option>
-              </select>
-            </Alan>
             <Alan ad="Kelime sayısı">
               <input
                 type="number"

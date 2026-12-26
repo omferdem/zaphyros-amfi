@@ -65,7 +65,7 @@ const ETKINLIK_KARTI: Record<EtkinlikBolumu, { gorsel: UiAdi; renk: string; not:
   zapoot: { gorsel: 'zapoot', renk: 'from-amber-400 to-pink-500', not: 'Hızlı soru yarışması' },
   oyun: { gorsel: 'oyunlar', renk: 'from-violet-500 to-fuchsia-500', not: 'Ejderha, halat, merdiven ve diğerleri' },
   quiz: { gorsel: 'quiz', renk: 'from-cyan-400 to-blue-500', not: 'Süreli sınav, sonuç sende kalır' },
-  bulmaca: { gorsel: 'bulmaca', renk: 'from-emerald-400 to-lime-400', not: 'İpucu perdede, kelime telefonda' },
+  bulmaca: { gorsel: 'bulmaca', renk: 'from-emerald-400 to-lime-400', not: 'Kare ve çengel bulmaca (bireysel / takım)' },
   ders: { gorsel: 'bos-akis', renk: 'from-emerald-400 to-cyan-400', not: 'Sınıf listesi olmadan slaytlı ders' },
 }
 

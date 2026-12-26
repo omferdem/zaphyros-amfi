@@ -161,6 +161,7 @@ export const OYUN_BASLIKLARI = (
 ).map(([grup, ad]) => ({ grup, ad, oyunlar: (Object.keys(OYUN_GRUBU) as OyunAnahtari[]).filter((o) => OYUN_GRUBU[o] === grup) }))
 
 const TAKIMLI_ANLATIM = 'Doğru cevap takımınızı ileri taşır.'
+const SINIF_ANLATIM = 'Doğru cevap sınıfı ileri taşır.'
 const BIREYSEL_ANLATIM = 'Doğru cevap sizi ileri taşır.'
 
 /** Hocanın öğrenciye söyleyeceği kısa anlatım */
@@ -174,8 +175,8 @@ export const OYUN_ANLATIMI: Record<OyunAnahtari, string> = {
   kule: TAKIMLI_ANLATIM,
   kale: 'Soruyu doğru bilen 10 saniye içinde hedef kaleyi seçer; mancınık zamanlama atışı, asker hücumu ya da kalkan-onarım komutu verir.',
   ejderha: 'Soruyu doğru bilen telefonundan ejderhanın göz, kalp ya da kafasına nişan alıp ok atar; zayıf noktalar çok daha fazla hasar verir.',
-  merdiven: TAKIMLI_ANLATIM,
-  hoca: TAKIMLI_ANLATIM,
+  merdiven: SINIF_ANLATIM,
+  hoca: SINIF_ANLATIM,
   arena: BIREYSEL_ANLATIM,
   orman: BIREYSEL_ANLATIM,
   roket: 'Soruyu doğru bilen roketini ilerletir, ardından telefonunda turbo ibresini yeşilde durdurup ek itki kazanır.',
@@ -185,5 +186,5 @@ export const OYUN_ANLATIMI: Record<OyunAnahtari, string> = {
 /** Başka panellerin (takım, merdiven) dinlediği, oyunun başlatıldığını bildiren tarayıcı olayı. */
 export const OYUN_OLAYI = 'amfi-oyun'
 
-/** Hem bireysel hem takımla oynanabilen oyunlar: takım seçilirse (grup sayısı verilirse) öğrenciler takımlara ayrılır, oyunun sahnesi aynı kalır, sıralama ve final takım bazında da gösterilir. */
-export const TAKIM_SECILEBILIR: OyunAnahtari[] = ['ejderha', 'merdiven', 'hoca', 'okculuk', 'dart', 'nisan']
+/** Hem bireysel hem takımla oynanabilen oyunlar: takım seçilirse (grup sayısı verilirse) öğrenciler takımlara ayrılır, oyunun sahnesi aynı kalır, sıralama ve final takım bazında da gösterilir. Sınıfça birlikte oynanan oyunlarda (ejderha, zombi, merdiven, hoca) takım bölünmesi açılmaz. */
+export const TAKIM_SECILEBILIR: OyunAnahtari[] = ['okculuk', 'dart', 'nisan']

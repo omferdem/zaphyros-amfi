@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { haftaninKartlari, kartAyari, kartOku, kartOyunu, kartOzeti, kartPaketleri, kartSorulari, ortakPaket } from './etkinlikKarti'
+import { haftaninKartlari, kartAdi, kartAyari, kartOku, kartOyunu, kartOzeti, kartPaketleri, kartSorulari, ortakPaket, takimDurumu } from './etkinlikKarti'
 import type { KartEtkinligi, Soru } from './tipler'
 
 const soru = (id: string, paket: string, dogru = 'İki kelime'): Soru => ({ id, subject_id: 's', soru: `Soru ${id}?`, dogru, yanlislar: ['x'], sure_sn: 20, ek: { paket }, olusturuldu: '' }) as Soru
@@ -20,6 +20,11 @@ describe('etkinlik kartı', () => {
     expect(kartOyunu({ ...e, tur: 'zapoot' })).toBe('takim')
     expect(kartOyunu({ ...e, tur: 'zapoot', grup: null })).toBeNull()
     expect(kartOzeti({ ...e, tur: 'quiz', sureDk: 10 })).toBe('2 soru · 10 dakika')
+    expect(kartAdi({ ...e, tur: 'bulmaca', cengel: true })).toBe('🗂️ Çengel bulmaca')
+    expect(kartOzeti({ ...e, tur: 'bulmaca', cengel: true, adet: 14, grup: 3, soruSure: 300 })).toBe('14 kelime · 3 takım · 5 dakika')
+    expect([takimDurumu('ejderha'), takimDurumu('merdiven'), takimDurumu('hoca'), takimDurumu('zombi')]).toEqual(['yok', 'yok', 'yok', 'yok'])
+    expect([takimDurumu('okculuk'), takimDurumu('dart'), takimDurumu('nisan')]).toEqual(['secmeli', 'secmeli', 'secmeli'])
+    expect([takimDurumu('kale'), takimDurumu('kule'), takimDurumu('kavga')]).toEqual(['hep', 'hep', 'hep'])
   })
   it('sorular kart sırasıyla gelir; kimlikler yoksa aynı adlı paket kullanılır', () => {
     const s = [soru('a', e.paket), soru('b', e.paket), soru('c', 'Başka')]

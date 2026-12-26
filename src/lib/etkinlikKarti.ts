@@ -23,12 +23,13 @@ export const takimDurumu = (oyun: OyunAnahtari): 'hep' | 'secmeli' | 'yok' => (H
 export const kartOyunu = (e: KartEtkinligi): OyunAnahtari | null =>
   e.tur !== 'oyun' ? (e.tur === 'zapoot' && e.grup ? 'takim' : null) : e.oyun && e.oyun in OYUNLAR ? (e.oyun as OyunAnahtari) : 'zombi'
 
-/** "🏰 Kale Kuşatması", "⚡ Zapoot" */
+/** "🏰 Kale Kuşatması", "⚡ Zapoot", "🗂️ Çengel bulmaca" */
 export function kartAdi(e: KartEtkinligi): string {
   if (e.tur === 'oyun') {
     const o = OYUNLAR[kartOyunu(e)!]
     return `${o.emoji} ${o.ad}`
   }
+  if (e.tur === 'bulmaca' && e.cengel) return '🗂️ Çengel bulmaca'
   return `${KART_TURLERI[e.tur].emoji} ${KART_TURLERI[e.tur].ad}`
 }
 /** Paket adından konu: "4. hafta: Âlem anlayışları | Zapoot" -> "Âlem anlayışları" */
@@ -44,8 +45,16 @@ export const kartSayisi = (e: KartEtkinligi): string => (e.tur === 'bulmaca' ? `
 export function kartOzeti(e: KartEtkinligi): string {
   return [
     kartSayisi(e),
-    e.tur !== 'quiz' && e.tur !== 'bulmaca' && e.grup && `${e.grup} takım`,
-    e.tur === 'quiz' ? `${e.sureDk ?? 15} dakika` : e.tur === 'bulmaca' ? `kelime başına ${e.soruSure ?? 45} sn` : e.soruSure ? `soru başına ${e.soruSure} sn` : null,
+    e.tur !== 'quiz' && (e.tur !== 'bulmaca' || e.cengel) && e.grup && `${e.grup} takım`,
+    e.tur === 'quiz'
+      ? `${e.sureDk ?? 15} dakika`
+      : e.tur === 'bulmaca'
+        ? e.cengel
+          ? `${Math.max(1, Math.round((e.soruSure ?? 300) / 60))} dakika`
+          : `kelime başına ${e.soruSure ?? 45} sn`
+        : e.soruSure
+          ? `soru başına ${e.soruSure} sn`
+          : null,
     e.tur === 'oyun' && e.zorluk && e.zorluk !== 'orta' && e.zorluk,
   ]
     .filter(Boolean)

@@ -12,6 +12,7 @@ import { BICIMLER, metniIndir, soruMetniOku, soruMetniYaz, type SoruBicimi } fro
 import { metinSor, onayla } from '../lib/pencere'
 import { soruCevaplari } from '../lib/veri'
 import { zorlukEtiketi, zorlukOzeti, type ZorlukKaydi } from '../lib/soruZorlugu'
+import { EN_COK_CALISMA_SORUSU, calismaAdresi, calismaPaketiKodla, zorlanilanSorularSec } from '../lib/calismaPaketi'
 
 const SURELER = [10, 15, 20, 30, 45, 60, 90, 120]
 
@@ -45,6 +46,7 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti, bulmaca =
   const [secili, setSecili] = useState<Map<string, Soru>>(new Map())
   const [acikBaska, setAcikBaska] = useState<string | null>(null)
   const [baska, setBaska] = useState<{ icerik: { id: string; ad: string }; sorular: Soru[] }[] | null>(null)
+  const [kopyalananLink, setKopyalananLink] = useState<string | null>(null)
 
   const yukle = useCallback(async () => {
     try {
@@ -73,6 +75,47 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti, bulmaca =
 
   const onizleme = useMemo(() => (metin.trim() ? soruMetniOku(metin, bicim) : null), [metin, bicim])
   const gruplar = useMemo(() => paketleriGrupla(sorular ?? []), [sorular])
+  const zorlanilanlar = useMemo(() => zorlanilanSorularSec(sorular ?? [], zorluk), [sorular, zorluk])
+
+  async function calismaLinkiKopyala(baslik: string, liste: Soru[]) {
+    setHata(null)
+    try {
+      const kod = await calismaPaketiKodla({
+        baslik,
+        sorular: liste.map((s) => ({ soru: s.soru, dogru: s.dogru, yanlislar: s.yanlislar })),
+      })
+      const adres = calismaAdresi(kod)
+      await navigator.clipboard.writeText(adres)
+      setKopyalananLink(baslik)
+      setMesaj(
+        `📲 "${baslik}" için öğrenci çalışma bağlantısı kopyalandı (${Math.min(liste.length, EN_COK_CALISMA_SORUSU)} soru; kart, test, eşleştirme ve bulmaca modlarıyla). OBS ya da WhatsApp grubunda paylaşabilirsin.`,
+      )
+      setTimeout(() => setKopyalananLink((once) => (once === baslik ? null : once)), 3000)
+    } catch {
+      setHata('Çalışma bağlantısı panoya kopyalanamadı.')
+    }
+  }
+
+  async function zorlanilanPaketiUret() {
+    if (zorlanilanlar.length === 0) return
+    const varsayilan = `Tekrar: En Çok Yanıltan Sorular (${new Date().toLocaleDateString('tr-TR')})`
+    const ad = await metinSor({
+      baslik: `Geçmişte öğrencilerin en çok zorlandığı ${zorlanilanlar.length} sorudan tekrar paketi oluştur`,
+      deger: varsayilan,
+      onayEtiketi: 'Tekrar paketini oluştur',
+    })
+    if (!ad?.trim()) return
+    setMesgul(true)
+    setHata(null)
+    try {
+      await paketiKopyala(zorlanilanlar, icerikId, ad.trim())
+      setMesaj(`🎯 "${ad.trim()}" tekrar paketi ${zorlanilanlar.length} soruyla oluşturuldu. İstersen derste oynatabilir ya da "📲 Çalışma linki" ile öğrencilere gönderebilirsin.`)
+      await yukle()
+    } catch {
+      setHata('Tekrar paketi oluşturulamadı.')
+    }
+    setMesgul(false)
+  }
   const paketAdlari = gruplar.filter((g) => g.ad).map((g) => g.ad)
   // Dosyada #PAKET satırı olan sorular kendi paketlerine girer (paket adı kutusu boşsa)
   const dosyadakiPaketler = useMemo(() => [...new Set((onizleme?.sorular ?? []).map((s) => s.ek.paket).filter(Boolean))], [onizleme])
@@ -342,6 +385,23 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti, bulmaca =
       {hata && <p className="text-sm text-rose-300 bg-rose-500/10 rounded-xl p-3">{hata}</p>}
       {mesaj && <p className="text-sm text-emerald-300">{mesaj}</p>}
 
+      {zorlanilanlar.length > 0 && (
+        <div className="rounded-2xl border border-amber-300/35 bg-amber-500/10 p-4 flex flex-wrap items-center justify-between gap-3" data-denetim="zorlanilan-tekrar-kutusu">
+          <div className="space-y-0.5 min-w-56 flex-1">
+            <p className="text-sm font-extrabold text-amber-200">🎯 Geçmiş derslerde öğrencilerin zorlandığı {zorlanilanlar.length} soru tespit edildi</p>
+            <p className="text-xs text-slate-300">Doğru oranı %60'ın altında kalan bu sorulardan tek tıkla sınav öncesi tekrar paketi üretebilir ya da ders dışı çalışma bağlantısı paylaşabilirsin.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="parlak-buton rounded-full px-4 py-2 text-xs font-bold" disabled={mesgul} onClick={() => void zorlanilanPaketiUret()}>
+              🎯 Tekrar paketi üret ({zorlanilanlar.length})
+            </button>
+            <button type="button" className="ikincil-buton !py-2 text-xs" onClick={() => void calismaLinkiKopyala('Zorlanılan Sorular Tekrarı', zorlanilanlar)}>
+              📲 Çalışma linki kopyala
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="space-y-2">
         <p className="text-sm font-semibold">Yeni paket yükle</p>
         <div className="flex flex-wrap gap-2 items-center">
@@ -521,6 +581,14 @@ export default function SoruBankasi({ icerikId, yuklendi, sayiDegisti, bulmaca =
                 <div className="flex flex-wrap gap-2">
                   <button className="parlak-buton rounded-full px-4 py-2 text-sm disabled:opacity-60" disabled={mesgul} onClick={() => yarismaAkisiOlustur(g)}>
                     🚀 Yarışma akışı oluştur
+                  </button>
+                  <button
+                    type="button"
+                    className="ikincil-buton border-cyan-300/40 text-cyan-100"
+                    title="Öğrencilerin ders dışında giriş yapmadan kendi hızında (kartlar, test, eşleştirme ve çengel bulmacayla) çalışabileceği bağlantıyı kopyalar"
+                    onClick={() => void calismaLinkiKopyala(g.ad || 'Çalışma Paketi', g.sorular)}
+                  >
+                    {kopyalananLink === (g.ad || 'Çalışma Paketi') ? '✓ Çalışma linki kopyalandı' : '📲 Çalışma linki kopyala'}
                   </button>
                   <button
                     className="ikincil-buton"

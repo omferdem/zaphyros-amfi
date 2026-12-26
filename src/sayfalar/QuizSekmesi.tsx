@@ -25,7 +25,7 @@ import {
   type QuizSoruBagi,
 } from '../lib/quiz'
 import { onayla } from '../lib/pencere'
-import { kisaAdres } from '../lib/adres'
+import { kisaAdres, kokAdres } from '../lib/adres'
 
 function kodBicimle(kod: string): string {
   return `${kod.slice(0, 3)} ${kod.slice(3)}`
@@ -53,6 +53,7 @@ export default function QuizSekmesi({ ders, ogrenciler }: { ders: Ders; ogrencil
   const [hata, setHata] = useState<string | null>(null)
   const [acik, setAcik] = useState<string | null>(null)
   const [perde, setPerde] = useState<string | null>(null)
+  const [kopyaId, setKopyaId] = useState<string | null>(null)
 
   const yukle = useCallback(async () => {
     try {
@@ -187,6 +188,18 @@ export default function QuizSekmesi({ ders, ogrenciler }: { ders: Ders; ogrencil
                       </p>
                     </div>
                     <div className="ml-auto flex flex-wrap gap-2">
+                      <button
+                        className="ikincil-buton border-cyan-300/40 text-cyan-100"
+                        title="Öğrencilerin ders dışında doğrudan açıp öğrenci numarasıyla kendi hızında çözebileceği bağlantıyı kopyalar"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(`${kokAdres()}#/quiz?k=${q.kod}`).then(() => {
+                            setKopyaId(q.id)
+                            setTimeout(() => setKopyaId((once) => (once === q.id ? null : once)), 2500)
+                          })
+                        }}
+                      >
+                        {kopyaId === q.id ? '✓ Bağlantı kopyalandı' : '🔗 Ödev linkini kopyala'}
+                      </button>
                       <button className="ikincil-buton" onClick={() => setPerde(q.id)}>
                         🖥️ Kodu perdede göster
                       </button>
@@ -298,7 +311,22 @@ function YeniQuiz({
 
   return (
     <form onSubmit={baslat} className="cam-panel rounded-3xl p-5 space-y-4">
-      <h2 className="font-extrabold text-lg">Yeni quiz</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-extrabold text-lg">Yeni quiz / ders dışı ödev</h2>
+        {sorular.length > 0 && (
+          <button
+            type="button"
+            className="ikincil-buton !py-1.5 text-xs border-cyan-300/40 text-cyan-100"
+            onClick={() => {
+              setSonuc(true)
+              setSure('45')
+              if (!baslik.trim()) setBaslik(`Ders dışı tekrar çalışması (${new Date().toLocaleDateString('tr-TR')})`)
+            }}
+          >
+            🏠 Ders dışı ödev ayarı doldur
+          </button>
+        )}
+      </div>
       {sorular.length === 0 ? (
         <p className="text-sm text-slate-400">Bu dersin soru bankası boş. "Ders akışları" sekmesinden bir ZOMR soru paketi yükle.</p>
       ) : (

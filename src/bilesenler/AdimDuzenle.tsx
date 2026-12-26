@@ -3,6 +3,8 @@ import type { Adim, AdimAyari, Soru } from '../lib/tipler'
 import { videoAdresi } from '../lib/video'
 import { gorselMi } from '../lib/foto'
 import { secenekleriOku, secenekleriYaz } from '../lib/anket'
+import { VARSAYILAN_PIN, barometreSecenekleriKur, dogruSiralamaKur, dogruSiralamaYaz, eslestirmeOku, eslestirmeYaz, gelismisKip, pinAlaniTemizle, pinSecenekleriKur } from '../lib/etkinlikTurleri'
+import PinSecici from './PinSecici'
 
 export interface SoruDegisikligi {
   soru: string
@@ -31,10 +33,19 @@ export default function AdimDuzenle({ adim, soru, ayarKaydet, soruKaydet, kapat 
   const [yanlislar, setYanlislar] = useState<string[]>(soru?.yanlislar ?? [])
   const [sure, setSure] = useState(adim.tur === 'soru' ? (soru?.sure_sn ?? 20) : (a.sure_sn ?? 0))
   const [mod, setMod] = useState<'bulut' | 'firtina' | 'acik'>(a.mod === 'firtina' || a.mod === 'acik' ? a.mod : 'bulut')
-  const anketMi = adim.tur === 'oylama' && (a.mod === 'gorsel_secim' || a.mod === 'gorsel_siralama')
-  const [secenekMetni, setSecenekMetni] = useState(secenekleriYaz(a.secenekler))
-  const [sol, setSol] = useState(a.etiketler?.[0] ?? '')
-  const [sag, setSag] = useState(a.etiketler?.[1] ?? '')
+  const kip = gelismisKip(a.secenekler)
+  const anketMi = adim.tur === 'oylama' && (a.mod === 'gorsel_secim' || a.mod === 'gorsel_siralama') && !kip
+  const [secenekMetni, setSecenekMetni] = useState(() =>
+    kip === 'eslestir'
+      ? eslestirmeYaz(a.secenekler, a.dogruSira)
+      : kip === 'dogru_sira'
+        ? dogruSiralamaYaz(a.secenekler, a.dogruSira)
+        : secenekleriYaz(a.secenekler),
+  )
+  const [pinAlan, setPinAlan] = useState(a.pin ?? VARSAYILAN_PIN)
+  const [pinUrl, setPinUrl] = useState(a.secenekler?.[0]?.gorsel ?? '')
+  const [sol, setSol] = useState(kip === 'barometre' ? (a.secenekler?.[0]?.ad.replace(/^1\s*·\s*/, '') ?? '') : (a.etiketler?.[0] ?? ''))
+  const [sag, setSag] = useState(kip === 'barometre' ? (a.secenekler?.[4]?.ad.replace(/^5\s*·\s*/, '') ?? '') : (a.etiketler?.[1] ?? ''))
   const [baslik, setBaslik] = useState(a.baslik ?? '')
   const [url, setUrl] = useState(a.url ?? '')
   const [hata, setHata] = useState<string | null>(null)
@@ -64,7 +75,24 @@ export default function AdimDuzenle({ adim, soru, ayarKaydet, soruKaydet, kapat 
           else delete yeni.sure_sn
         }
         if (adim.tur === 'fikir') yeni.mod = mod
-        if (anketMi) {
+        if (kip === 'pin') {
+          if (!/^https:\/\/\S+$/i.test(pinUrl.trim())) return setHata('Görsel adresi https:// ile başlamalı.')
+          yeni.secenekler = pinSecenekleriKur(pinUrl.trim())
+          yeni.pin = pinAlaniTemizle(pinAlan)
+        } else if (kip === 'barometre') {
+          yeni.secenekler = barometreSecenekleriKur(sol, sag)
+        } else if (kip === 'eslestir') {
+          const es = eslestirmeOku(secenekMetni)
+          if (es.hata) return setHata(es.hata)
+          yeni.secenekler = es.secenekler
+          yeni.dogruSira = es.dogruSira
+        } else if (kip === 'dogru_sira') {
+          const oku = secenekleriOku(secenekMetni)
+          if (oku.hata) return setHata(oku.hata)
+          const kur = dogruSiralamaKur(oku.secenekler)
+          yeni.secenekler = kur.secenekler
+          yeni.dogruSira = kur.dogruSira
+        } else if (anketMi) {
           const oku = secenekleriOku(secenekMetni)
           if (oku.hata) return setHata(oku.hata)
           yeni.secenekler = oku.secenekler
@@ -172,13 +200,25 @@ export default function AdimDuzenle({ adim, soru, ayarKaydet, soruKaydet, kapat 
         </label>
       )}
 
-      {anketMi && (
-        <textarea className="giris-kutusu text-sm font-mono" rows={4} value={secenekMetni} onChange={(e) => setSecenekMetni(e.target.value)} aria-label="Seçenekler (her satır bir seçenek; görsel için | https adresi)" />
+      {kip === 'pin' && (
+        <div className="space-y-2">
+          <input className="giris-kutusu text-sm" placeholder="Görsel adresi (https://...)" value={pinUrl} onChange={(e) => setPinUrl(e.target.value)} />
+          {/^https:\/\/\S+$/i.test(pinUrl.trim()) && <PinSecici gorsel={pinUrl.trim()} alan={pinAlan} degisti={setPinAlan} />}
+        </div>
       )}
-      {adim.tur === 'oylama' && !anketMi && (
+      {(anketMi || kip === 'eslestir' || kip === 'dogru_sira') && (
+        <textarea
+          className="giris-kutusu text-sm font-mono"
+          rows={4}
+          value={secenekMetni}
+          onChange={(e) => setSecenekMetni(e.target.value)}
+          aria-label={kip === 'eslestir' ? 'Kavram = Karşılığı satırları' : 'Seçenekler'}
+        />
+      )}
+      {adim.tur === 'oylama' && (!anketMi && (!kip || kip === 'barometre')) && (
         <div className="grid gap-2 sm:grid-cols-2">
-          <input className="giris-kutusu text-sm" placeholder="Sol seçenek (Katılıyorum)" value={sol} maxLength={40} onChange={(e) => setSol(e.target.value)} />
-          <input className="giris-kutusu text-sm" placeholder="Sağ seçenek (Katılmıyorum)" value={sag} maxLength={40} onChange={(e) => setSag(e.target.value)} />
+          <input className="giris-kutusu text-sm" placeholder={kip === 'barometre' ? '1 ucu (Kesinlikle katılmıyorum)' : 'Sol seçenek (Katılıyorum)'} value={sol} maxLength={40} onChange={(e) => setSol(e.target.value)} />
+          <input className="giris-kutusu text-sm" placeholder={kip === 'barometre' ? '5 ucu (Kesinlikle katılıyorum)' : 'Sağ seçenek (Katılmıyorum)'} value={sag} maxLength={40} onChange={(e) => setSag(e.target.value)} />
         </div>
       )}
 

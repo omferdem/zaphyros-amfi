@@ -4,6 +4,8 @@ import { adimlarEkle, adimlariGetir, akislariGetir, sorulariGetirIdIle } from '.
 import { etkinlikOzeti, type KatkiSatiri, type OzetAdimi } from '../lib/anket'
 import { raporHtml, soruOzetleri, zorSorular, type RaporSorusu } from '../lib/dersRaporu'
 import { oturumCevaplari } from '../lib/veri'
+import { sahneNotuOku } from '../lib/sahneNotu'
+import type { KarisikSlayt } from '../lib/sahneNotuMantik'
 import type { Akis, Ogrenci, PuanSatiri, Yoklama } from '../lib/tipler'
 
 interface Props {
@@ -32,6 +34,7 @@ async function etkinlikleriGetir(oturumId: string) {
 /** Oturum sayfası: yazdırılabilir ders raporu ve zor soruları bir akışa tekrar sorusu olarak ekleme. */
 export default function DersRaporu({ oturumId, icerikId, ders, oturumAdi, tarih, ogrenciler, yoklamalar, puanlar }: Props) {
   const [sorular, setSorular] = useState<RaporSorusu[]>([])
+  const [karisikSlaytlar, setKarisikSlaytlar] = useState<KarisikSlayt[]>([])
   const [akislar, setAkislar] = useState<Akis[]>([])
   const [akis, setAkis] = useState('')
   const [secili, setSecili] = useState<Set<string>>(new Set())
@@ -42,11 +45,11 @@ export default function DersRaporu({ oturumId, icerikId, ders, oturumAdi, tarih,
   useEffect(() => {
     let iptal = false
     ;(async () => {
-      const cevaplar = await oturumCevaplari([oturumId])
+      const [cevaplar, a, not] = await Promise.all([oturumCevaplari([oturumId]), akislariGetir(icerikId), sahneNotuOku(oturumId)])
       const liste = soruOzetleri(cevaplar, await sorulariGetirIdIle([...new Set(cevaplar.map((c) => c.question_id))]))
-      const a = await akislariGetir(icerikId)
       if (iptal) return
       setSorular(liste)
+      setKarisikSlaytlar(not.karisik ?? [])
       setSecili(new Set(zorSorular(liste).map((s) => s.id)))
       setAkislar(a)
     })().catch(() => !iptal && setHata('Soru sonuçları yüklenemedi.'))
@@ -68,6 +71,7 @@ export default function DersRaporu({ oturumId, icerikId, ders, oturumAdi, tarih,
         siralama: puanlar,
         sorular,
         etkinlikler: await etkinlikleriGetir(oturumId),
+        karisikSlaytlar,
       })
       const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
       const a = document.createElement('a')
@@ -148,6 +152,19 @@ export default function DersRaporu({ oturumId, icerikId, ders, oturumAdi, tarih,
             </button>
           </div>
           {mesaj && <p className="text-sm text-emerald-300">{mesaj}</p>}
+        </div>
+      )}
+      {karisikSlaytlar.length > 0 && (
+        <div className="space-y-1.5" data-denetim="karisik-slaytlar">
+          <p className="text-sm text-amber-200 font-bold">😕 Öğrencilerin en çok zorlandığı slaytlar:</p>
+          <ul className="space-y-1 text-sm">
+            {karisikSlaytlar.map((k, i) => (
+              <li key={i} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-1.5">
+                <span className="truncate">{k.e}</span>
+                <span className="font-mono font-bold text-amber-300 shrink-0">{k.n} kişi</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </section>

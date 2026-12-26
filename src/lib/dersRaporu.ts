@@ -32,6 +32,7 @@ export interface RaporVerisi {
   siralama: { sira: number; ad: string; puan: number; dogru: number }[]
   sorular: RaporSorusu[]
   etkinlikler: { baslik: string; kisi: number; satirlar: { etiket: string; deger: number }[] }[]
+  karisikSlaytlar?: { e: string; n: number }[]
 }
 
 const kac = (v: string | number) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -52,6 +53,7 @@ export function raporHtml(v: RaporVerisi): string {
     v.siralama.length ? bolum('Yarışma sıralaması', tablo(['Sıra', 'Ad', 'Puan', 'Doğru'], v.siralama.map((p) => [p.sira, p.ad, p.puan, p.dogru]))) : '',
     v.sorular.length ? bolum('Sorular (zordan kolaya)', tablo(['Soru', 'Doğru cevap', 'Cevap', 'Doğru %'], v.sorular.map((s) => [s.metin, s.dogru, s.n, s.oran]))) : '',
     zor.length ? bolum('Tekrar edilmeye değer sorular', `<ol>${zor.map((s) => `<li>${kac(s.metin)} (%${s.oran} doğru)</li>`).join('')}</ol>`) : '',
+    v.karisikSlaytlar?.length ? bolum('Öğrencilerin zorlandığı slaytlar (Anlamadım işareti)', tablo(['Slayt', 'Kişi'], v.karisikSlaytlar.map((k) => [k.e, k.n]))) : '',
     ...v.etkinlikler.map((e) => bolum(`${e.baslik || 'Etkinlik'} (${e.kisi} katkı)`, tablo(['Cevap', 'Sayı'], e.satirlar.map((s) => [s.etiket, s.deger])))),
     '</body></html>',
   ].join('')

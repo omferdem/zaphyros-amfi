@@ -1,4 +1,6 @@
 import { EN_AZ_SECENEK, EN_COK_SECENEK, otomatikSecenekler, secenekleriOku } from '../lib/anket'
+import { VARSAYILAN_PIN, barometreSecenekleriKur, dogruSiralamaKur, eslestirmeOku, gelismisKip, pinAlaniTemizle, pinSecenekleriKur, type PinAlani } from '../lib/etkinlikTurleri'
+import PinSecici from '../bilesenler/PinSecici'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -6,7 +8,7 @@ import type { Adim, AdimAyari, Akis, KartEtkinligi, Soru, Sunum } from '../lib/t
 import { videoAdresi } from '../lib/video'
 import { sunumYazisiz } from '../lib/slaytYolu'
 import { adimlarEkle, adimlariGetir, akislariGetir, akisGetir, akisSirala, sorulariAkisaYerlestir, sorulariEkle, sorulariGetir, sunumYukle, sunumlariGetir } from '../lib/akis'
-import { adimSirasi, konumuCoz } from '../lib/paket'
+import { adimSirasi, konumuCoz, paketleriGrupla } from '../lib/paket'
 import SoruPaketiEkle from '../bilesenler/SoruPaketiEkle'
 import KartDuzenle from '../bilesenler/KartDuzenle'
 import { KART_TURLERI, haftaninKartlari, kartAdi, kartAyari, kartKonusu, kartOzeti, ortakPaket } from '../lib/etkinlikKarti'
@@ -38,7 +40,14 @@ function kartTuru(a: Adim): { ad: string; renk: string } {
   if (a.ayar.etkinlik) return { ad: kartAdi(a.ayar.etkinlik).split(' ').slice(1).join(' ').toLocaleUpperCase('tr'), renk: KART_TURLERI[a.ayar.etkinlik.tur].renk }
   if (a.tur === 'soru') return { ad: 'SORU', renk: '#ff4d9d' }
   if (a.tur === 'fikir') return a.ayar.mod === 'acik' ? { ad: 'AÇIK UÇLU', renk: '#ffd23f' } : a.ayar.mod === 'firtina' ? { ad: 'BEYİN FIRTINASI', renk: '#b8ff4a' } : { ad: 'KELİME BULUTU', renk: '#b8ff4a' }
-  if (a.tur === 'oylama') return { ad: 'OYLAMA', renk: '#7c5cff' }
+  if (a.tur === 'oylama') {
+    const kip = gelismisKip(a.ayar.secenekler)
+    if (kip === 'pin') return { ad: 'GÖRSELDE PİN', renk: '#22e3d2' }
+    if (kip === 'barometre') return { ad: 'BAROMETRE', renk: '#ffd23f' }
+    if (kip === 'eslestir') return { ad: 'EŞLEŞTİRME', renk: '#b8ff4a' }
+    if (kip === 'dogru_sira') return { ad: 'DOĞRU SIRA', renk: '#38bdf8' }
+    return { ad: 'OYLAMA', renk: '#7c5cff' }
+  }
   if (a.tur === 'oyun') return { ad: 'OYUN', renk: '#7c5cff' }
   if (a.tur === 'video') return !a.ayar.url ? { ad: 'METİN', renk: '#22e3d2' } : gorselMi(a.ayar.url) ? { ad: 'FOTOĞRAF', renk: '#22e3d2' } : { ad: 'VİDEO', renk: '#ffd23f' }
   return { ad: 'YOKLAMA', renk: '#34d399' }
@@ -66,9 +75,13 @@ export default function AkisDuzenle() {
   const [konum, setKonum] = useState('son')
   const [bilgi, setBilgi] = useState<string | null>(null)
   const soruPaneli = useRef<HTMLDivElement>(null)
-  const [etkinlikTuru, setEtkinlikTuru] = useState<'bulut' | 'firtina' | 'acik' | 'oylama' | 'gsecim' | 'gsiralama' | 'video' | 'foto' | 'metin'>('bulut')
+  const [etkinlikTuru, setEtkinlikTuru] = useState<'bulut' | 'firtina' | 'acik' | 'oylama' | 'barometre' | 'pin' | 'eslestir' | 'gsecim' | 'gsiralama' | 'video' | 'foto' | 'metin'>('bulut')
   const [secenekMetni, setSecenekMetni] = useState('')
   const [secenekSayisi, setSecenekSayisi] = useState(4)
+  const [dogruSiraliMi, setDogruSiraliMi] = useState(false)
+  const [eslestirMetni, setEslestirMetni] = useState('')
+  const [pinGorselUrl, setPinGorselUrl] = useState('')
+  const [pinAlan, setPinAlan] = useState<PinAlani>(VARSAYILAN_PIN)
   const [etkinlikSorusu, setEtkinlikSorusu] = useState('')
   // Cevap süresi (saniye); 0 = süresiz. Açık uçlu soruda varsayılan 90 sn.
   const [etkinlikSuresi, setEtkinlikSuresi] = useState(0)
@@ -403,14 +416,42 @@ export default function AkisDuzenle() {
       }
       ayar = { url, ...(videoBaslik.trim() ? { baslik: videoBaslik.trim().slice(0, 120) } : {}) }
     } else {
-      // Anket ve sıralamada soru boş bırakılabilir
-      const soru = etkinlikSorusu.trim().slice(0, 300) || (etkinlikTuru === 'gsiralama' ? VARSAYILAN_SIRALAMA : etkinlikTuru === 'gsecim' ? VARSAYILAN_ANKET : '')
+      const soru =
+        etkinlikSorusu.trim().slice(0, 300) ||
+        (etkinlikTuru === 'gsiralama'
+          ? VARSAYILAN_SIRALAMA
+          : etkinlikTuru === 'gsecim'
+            ? VARSAYILAN_ANKET
+            : etkinlikTuru === 'eslestir'
+              ? 'Kavramları doğru karşılıklarıyla eşleştir'
+              : '')
       if (!soru) {
-        setEkHata(etkinlikTuru === 'oylama' ? 'Oylanacak önermeyi yaz.' : 'Soruyu yaz.')
+        setEkHata(etkinlikTuru === 'oylama' || etkinlikTuru === 'barometre' ? 'Oylanacak önermeyi yaz.' : 'Soruyu yaz.')
         return
       }
       ayar = { soru }
-      if (etkinlikTuru === 'gsecim' || etkinlikTuru === 'gsiralama') {
+      if (etkinlikTuru === 'pin') {
+        const gorsel = pinGorselUrl.trim()
+        if (!/^https:\/\/\S+$/i.test(gorsel)) {
+          setEkHata('Önce bir görsel yükle ya da https:// ile başlayan görsel adresi gir.')
+          return
+        }
+        ayar.mod = 'gorsel_secim'
+        ayar.secenekler = pinSecenekleriKur(gorsel)
+        ayar.pin = pinAlaniTemizle(pinAlan)
+      } else if (etkinlikTuru === 'barometre') {
+        ayar.mod = 'gorsel_secim'
+        ayar.secenekler = barometreSecenekleriKur(etiketSol, etiketSag)
+      } else if (etkinlikTuru === 'eslestir') {
+        const es = eslestirmeOku(eslestirMetni)
+        if (es.hata) {
+          setEkHata(es.hata)
+          return
+        }
+        ayar.mod = 'gorsel_siralama'
+        ayar.secenekler = es.secenekler
+        ayar.dogruSira = es.dogruSira
+      } else if (etkinlikTuru === 'gsecim' || etkinlikTuru === 'gsiralama') {
         // Ad yazılmadıysa seçenekler otomatik adlanır (A, B, C... ya da 1, 2, 3...); resimler slaytta durur
         const oku = secenekMetni.trim() ? secenekleriOku(secenekMetni) : { secenekler: otomatikSecenekler(etkinlikTuru === 'gsecim' ? 'secim' : 'siralama', secenekSayisi), hata: null }
         if (oku.hata) {
@@ -418,7 +459,17 @@ export default function AkisDuzenle() {
           return
         }
         ayar.mod = etkinlikTuru === 'gsecim' ? 'gorsel_secim' : 'gorsel_siralama'
-        ayar.secenekler = oku.secenekler
+        if (etkinlikTuru === 'gsiralama' && dogruSiraliMi) {
+          if (!secenekMetni.trim()) {
+            setEkHata('Doğru sıralama puanlaması için maddeleri doğru sırasıyla alt alta yaz.')
+            return
+          }
+          const kur = dogruSiralamaKur(oku.secenekler)
+          ayar.secenekler = kur.secenekler
+          ayar.dogruSira = kur.dogruSira
+        } else {
+          ayar.secenekler = oku.secenekler
+        }
       }
       if (etkinlikTuru === 'firtina' || etkinlikTuru === 'acik') ayar.mod = etkinlikTuru
       const sure = etkinlikSuresi || (etkinlikTuru === 'acik' ? 90 : 0)
@@ -429,11 +480,29 @@ export default function AkisDuzenle() {
     }
     setEkleniyor(true)
     try {
-      const yeniIdler = await adimlarEkle(akis.id, adimlar.length, [{ tur: etkinlikTuru === 'bulut' || etkinlikTuru === 'firtina' || etkinlikTuru === 'acik' ? 'fikir' : etkinlikTuru === 'foto' || etkinlikTuru === 'metin' ? 'video' : etkinlikTuru === 'gsecim' || etkinlikTuru === 'gsiralama' ? 'oylama' : etkinlikTuru, ayar }])
+      const yeniIdler = await adimlarEkle(
+        akis.id,
+        adimlar.length,
+        [
+          {
+            tur:
+              etkinlikTuru === 'bulut' || etkinlikTuru === 'firtina' || etkinlikTuru === 'acik'
+                ? 'fikir'
+                : etkinlikTuru === 'foto' || etkinlikTuru === 'metin' || etkinlikTuru === 'video'
+                  ? 'video'
+                  : 'oylama',
+            ayar,
+          },
+        ],
+      )
       // Ekleme konumu seçilmişse ("+ Ekle" ya da konum kutusu) etkinlik oraya yerleşir
       if (konum !== 'son' && yeniIdler.length) await akisSirala(akis.id, adimSirasi(adimlar.map((a) => a.id), yeniIdler, konumuCoz(konum)))
       setEtkinlikSorusu('')
       setSecenekMetni('')
+      setEslestirMetni('')
+      setPinGorselUrl('')
+      setPinAlan(VARSAYILAN_PIN)
+      setDogruSiraliMi(false)
       setVideoUrl('')
       setVideoBaslik('')
       setFotoDosya(null)
@@ -720,8 +789,11 @@ export default function AkisDuzenle() {
                   ['bulut', '☁️', 'Kelime bulutu', 'Tek kelimelik cevaplar; çok yazılan büyür'],
                   ['firtina', '💡', 'Beyin fırtınası', 'Kısa cümlelik fikirler (en çok 3), perdede kartlar'],
                   ['oylama', '😈', 'Şeytanın avukatı', 'İki taraflı oylama; isteyen gerekçe yazar'],
+                  ['barometre', '🌡️', 'Görüş barometresi', '1-5 arası katılım ölçeği; sınıfın ağırlıklı ortalaması, dağılımı ve gerekçeler çıkar'],
+                  ['pin', '📍', 'Görselde pin', 'Harita, şema ya da fotoğrafta doğru bölgeyi seçersin; öğrenci pin koyar, doğru/yanlış sayılır'],
+                  ['eslestir', '🔗', 'Kavram eşleştirme', 'Kavram = Karşılığı çiftlerini öğrenciler telefonda eşleştirir; başarı oranı çıkar'],
                   ['gsecim', '📊', 'Anket (A, B, C…)', 'Seçenek sayısını sen belirlersin (2-10); kaç kişi hangisini seçti yüzde olarak çıkar'],
-                  ['gsiralama', '🔢', 'Sıralama (matrisli)', 'Önceki slayttaki 1-10 numaralı resimleri öğrenci sıralar; kaç kişi hangi sıraya koydu matrisi çıkar'],
+                  ['gsiralama', '🔢', 'Sıralama', 'Maddeleri ya da resim numaralarını sıralat; görüş matrisi ya da doğru sıra puanlamasıyla'],
                   ['video', '🎬', 'Video', 'Perdede ve telefonda oynatılır'],
                   ['metin', '📝', 'Metin kartı', 'İstediğini yazarsın (not, tanım, ayet/metin, ödev); perdede büyük, telefonda okunur görünür'],
                   ['foto', '🖼️', 'Fotoğraf', 'Bilgisayardan ya da telefondan yüklenir; perdede büyük gösterilir'],
@@ -799,36 +871,118 @@ export default function AkisDuzenle() {
               <input
                 className="giris-kutusu text-sm"
                 placeholder={
-                  etkinlikTuru === 'oylama'
+                  etkinlikTuru === 'oylama' || etkinlikTuru === 'barometre'
                     ? 'Önerme: Tanrı kötülüğü engellemeye mecburdur.'
-                    : etkinlikTuru === 'gsiralama'
-                      ? `Soru (boş bırakırsan: ${VARSAYILAN_SIRALAMA})`
-                      : etkinlikTuru === 'gsecim'
-                        ? `Soru (boş bırakırsan: ${VARSAYILAN_ANKET})`
-                    : etkinlikTuru === 'acik'
-                      ? 'Soru: Sence Tanrı kötülüğe neden izin veriyor? Gerekçeni yaz.'
-                      : 'Soru: Kötülük problemi deyince aklına ne geliyor?'
+                    : etkinlikTuru === 'pin'
+                      ? 'Soru: Haritada Endülüs merkezini ya da resimde ilgili kişiyi işaretle.'
+                      : etkinlikTuru === 'eslestir'
+                        ? 'Başlık (boş bırakırsan: Kavramları doğru karşılıklarıyla eşleştir)'
+                        : etkinlikTuru === 'gsiralama'
+                          ? `Soru (boş bırakırsan: ${VARSAYILAN_SIRALAMA})`
+                          : etkinlikTuru === 'gsecim'
+                            ? `Soru (boş bırakırsan: ${VARSAYILAN_ANKET})`
+                            : etkinlikTuru === 'acik'
+                              ? 'Soru: Sence Tanrı kötülüğe neden izin veriyor? Gerekçeni yaz.'
+                              : 'Soru: Kötülük problemi deyince aklına ne geliyor?'
                 }
                 value={etkinlikSorusu}
                 maxLength={300}
                 onChange={(e) => setEtkinlikSorusu(e.target.value)}
               />
+              {etkinlikTuru === 'pin' && (
+                <div className="space-y-3 rounded-xl bg-white/5 border border-white/10 p-3">
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <label className="text-xs text-slate-300 space-y-1">
+                      <span>Bilgisayardan görsel yükle (harita, resim, şema)</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="giris-kutusu text-sm"
+                        onChange={async (e) => {
+                          const dosya = e.target.files?.[0]
+                          e.target.value = ''
+                          if (!dosya || !akis) return
+                          try {
+                            setYukleme('Görsel yükleniyor…')
+                            const adres = await fotoYukle(akis.subject_id, dosya)
+                            setPinGorselUrl(adres)
+                          } catch {
+                            setEkHata('Görsel yüklenemedi. Dosya türünü ve bağlantını kontrol et.')
+                          }
+                          setYukleme(null)
+                        }}
+                      />
+                    </label>
+                    <label className="text-xs text-slate-300 space-y-1">
+                      <span>veya doğrudan görsel adresi (https://…)</span>
+                      <input className="giris-kutusu text-sm" placeholder="https://..." value={pinGorselUrl} onChange={(e) => setPinGorselUrl(e.target.value)} />
+                    </label>
+                  </div>
+                  {/^https:\/\/\S+$/i.test(pinGorselUrl.trim()) && <PinSecici gorsel={pinGorselUrl.trim()} alan={pinAlan} degisti={setPinAlan} />}
+                </div>
+              )}
+              {etkinlikTuru === 'eslestir' && (
+                <div className="space-y-2">
+                  {sorular.length >= 2 && (
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                      <span>Hazır soru/bulmaca paketinden doldur:</span>
+                      <select
+                        className="giris-kutusu !w-auto !py-1 text-xs"
+                        value=""
+                        onChange={(e) => {
+                          const pAd = e.target.value
+                          const g = paketleriGrupla(sorular).find((x) => x.ad === pAd)
+                          if (!g) return
+                          const ciftler = g.sorular
+                            .slice(0, 8)
+                            .map((q) => `${q.dogru.trim().slice(0, 50)} = ${q.soru.replace(/\s+/g, ' ').trim().slice(0, 85)}`)
+                          setEslestirMetni(ciftler.join('\n'))
+                        }}
+                      >
+                        <option value="">Paket seç (en çok 8 çift alır)…</option>
+                        {paketleriGrupla(sorular)
+                          .filter((g) => g.ad && g.sorular.length >= 2)
+                          .map((g) => (
+                            <option key={g.ad} value={g.ad}>
+                              {g.ad} ({g.sorular.length})
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                  )}
+                  <textarea
+                    className="giris-kutusu text-sm font-mono"
+                    rows={5}
+                    placeholder={'Her satıra bir eşleşme yaz (2-10 satır):\nİbn Sina = Kitabü\'ş-Şifa\nGazali = Tehafütü\'l-Felasife\nİbn Rüşd = Faslü\'l-Makal'}
+                    value={eslestirMetni}
+                    onChange={(e) => setEslestirMetni(e.target.value)}
+                  />
+                </div>
+              )}
               {(etkinlikTuru === 'gsecim' || etkinlikTuru === 'gsiralama') && (
                 <div className="space-y-2" data-denetim="anket-secenekleri">
-                  <label className="text-sm text-slate-300 flex flex-wrap items-center gap-2">
-                    Seçenek sayısı
-                    <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={secenekSayisi} onChange={(e) => setSecenekSayisi(Number(e.target.value))} disabled={!!secenekMetni.trim()}>
-                      {Array.from({ length: EN_COK_SECENEK - EN_AZ_SECENEK + 1 }, (_, i) => EN_AZ_SECENEK + i).map((n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="text-xs text-slate-400">
-                      {etkinlikTuru === 'gsiralama' ? 'Seçenekler 1, 2, 3… diye numaralanır. Resimleri önceki bir slayta yan yana koy; perdede o slayt görünür.' : 'Seçenekler A, B, C… diye adlanır.'}
-                    </span>
-                  </label>
                   {etkinlikTuru === 'gsiralama' && (
+                    <label className="flex items-center gap-2 text-xs text-emerald-200 cursor-pointer">
+                      <input type="checkbox" className="accent-emerald-400" checked={dogruSiraliMi} onChange={(e) => setDogruSiraliMi(e.target.checked)} />
+                      <span>Doğru bir sırası var (kronolojik ya da mantıksal sıra olarak puanla; öğrencilere karışık gider)</span>
+                    </label>
+                  )}
+                  {!dogruSiraliMi && (
+                    <label className="text-sm text-slate-300 flex flex-wrap items-center gap-2">
+                      Seçenek sayısı
+                      <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={secenekSayisi} onChange={(e) => setSecenekSayisi(Number(e.target.value))} disabled={!!secenekMetni.trim()}>
+                        {Array.from({ length: EN_COK_SECENEK - EN_AZ_SECENEK + 1 }, (_, i) => EN_AZ_SECENEK + i).map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="text-xs text-slate-400">
+                        {etkinlikTuru === 'gsiralama' ? 'Seçenekler 1, 2, 3… diye numaralanır. Resimleri önceki bir slayta yan yana koy; perdede o slayt görünür.' : 'Seçenekler A, B, C… diye adlanır.'}
+                      </span>
+                    </label>
+                  )}
+                  {etkinlikTuru === 'gsiralama' && !dogruSiraliMi && (
                     <p className="text-xs text-amber-200" data-denetim="siralama-uyarisi">
                       Resimlerinde 1'den başlayarak seçenek sayısı kadar numara olduğundan emin ol; sistem resme numara basmaz, öğrenciler bu numaraları sıralar.
                     </p>
@@ -836,17 +990,33 @@ export default function AkisDuzenle() {
                   <textarea
                     className="giris-kutusu text-sm"
                     rows={3}
-                    placeholder={'İstersen seçeneklere kendi adını ver (her satıra bir seçenek ya da virgülle ayır, 2-10). Boş bırakırsan yukarıdaki sayı kadar otomatik adlanır.'}
+                    placeholder={
+                      dogruSiraliMi
+                        ? 'Maddeleri DOĞRU sırasıyla her satıra bir tane yaz (2-10 satır). Öğrencinin telefonuna otomatik karışık sırada gider.'
+                        : 'İstersen seçeneklere kendi adını ver (her satıra bir seçenek ya da virgülle ayır, 2-10). Boş bırakırsan yukarıdaki sayı kadar otomatik adlanır.'
+                    }
                     value={secenekMetni}
                     onChange={(e) => setSecenekMetni(e.target.value)}
                     data-denetim="anket-secenekleri-metin"
                   />
                 </div>
               )}
-              {etkinlikTuru === 'oylama' && (
+              {(etkinlikTuru === 'oylama' || etkinlikTuru === 'barometre') && (
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <input className="giris-kutusu text-sm" placeholder="Sol seçenek (Katılıyorum)" value={etiketSol} maxLength={40} onChange={(e) => setEtiketSol(e.target.value)} />
-                  <input className="giris-kutusu text-sm" placeholder="Sağ seçenek (Katılmıyorum)" value={etiketSag} maxLength={40} onChange={(e) => setEtiketSag(e.target.value)} />
+                  <input
+                    className="giris-kutusu text-sm"
+                    placeholder={etkinlikTuru === 'barometre' ? '1 ucu (Kesinlikle katılmıyorum)' : 'Sol seçenek (Katılıyorum)'}
+                    value={etiketSol}
+                    maxLength={40}
+                    onChange={(e) => setEtiketSol(e.target.value)}
+                  />
+                  <input
+                    className="giris-kutusu text-sm"
+                    placeholder={etkinlikTuru === 'barometre' ? '5 ucu (Kesinlikle katılıyorum)' : 'Sağ seçenek (Katılmıyorum)'}
+                    value={etiketSag}
+                    maxLength={40}
+                    onChange={(e) => setEtiketSag(e.target.value)}
+                  />
                 </div>
               )}
             </div>

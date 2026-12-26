@@ -1,6 +1,7 @@
 // Görselli anket (seçim ve sıralama): ayar.secenekler, sonuç hesapları ve CSV. Saf fonksiyonlar, birim testli.
 
 import { CIKIS_SORUSU, cikisOku } from './cikisSorusu'
+import { barometreOrtalamasi, dizilimBasarisi, gelismisKip, pinOzetiHesapla } from './etkinlikTurleri'
 
 /** Anket ve sıralamada seçenek sınırı (veritabanı 0090 ile aynı). */
 export const EN_AZ_SECENEK = 2
@@ -9,6 +10,10 @@ export const EN_COK_SECENEK = 10
 export interface AnketSecenegi {
   ad: string
   gorsel?: string
+  /** Kavram eşleştirmede sağ sütundaki karışık karşılık */
+  sag?: string
+  /** Gelişmiş oylama/sıralama alt kipi (ilk seçenekte taşınır) */
+  kip?: 'pin' | 'barometre' | 'eslestir' | 'dogru_sira'
 }
 
 /** "Ad | https://gorsel" satırlarından seçenekleri okur (2-10 seçenek; görsel isteğe bağlı, yalnız https). */
@@ -82,7 +87,15 @@ export interface KatkiSatiri {
 }
 export interface OzetAdimi {
   tur: string
-  ayar: { soru?: string; mod?: string; etiketler?: string[]; secenekler?: AnketSecenegi[]; bulmaca?: { kelime: string; ipucu: string } }
+  ayar: {
+    soru?: string
+    mod?: string
+    etiketler?: string[]
+    secenekler?: AnketSecenegi[]
+    bulmaca?: { kelime: string; ipucu: string }
+    pin?: { x: number; y: number; g: number; yk: number }
+    dogruSira?: number[]
+  }
 }
 
 /** Oturum özeti için bir etkinlik adımının sonucu: satırlar (etiket ve değer) ve indirilebilir CSV. */
@@ -99,6 +112,48 @@ export function etkinlikOzeti(adim: OzetAdimi, hamKatkilar: KatkiSatiri[]): { ba
       : hamKatkilar
   const kisi = katkilar.length
   if (adim.tur === 'oylama' && (a.mod === 'gorsel_secim' || a.mod === 'gorsel_siralama') && a.secenekler) {
+    const kip = gelismisKip(a.secenekler)
+    if (kip === 'pin' && a.pin) {
+      const oz = pinOzetiHesapla(katkilar.map((k) => k.metin), a.pin)
+      return {
+        baslik,
+        kisi: oz.dogru + oz.yanlis,
+        satirlar: [
+          { etiket: '✓ Doğru alan', deger: oz.dogru },
+          { etiket: '✗ Alan dışı', deger: oz.yanlis },
+        ],
+        csv: ['Sonuç,Kişi', `"Doğru alan",${oz.dogru}`, `"Alan dışı",${oz.yanlis}`].join('\n'),
+      }
+    }
+    if (kip === 'barometre') {
+      const sayilar = Array.from({ length: 5 }, (_, i) => katkilar.filter((k) => k.taraf === i).length)
+      const ort = barometreOrtalamasi(sayilar)
+      return {
+        baslik: ort.toplam > 0 ? `${baslik} (Ortalama: ${ort.ortalama} / 5)` : baslik,
+        kisi,
+        satirlar: a.secenekler.map((s, i) => ({ etiket: s.ad, deger: sayilar[i] })),
+        csv: anketCsv('secim', a.secenekler, sayilar),
+      }
+    }
+    if ((kip === 'eslestir' || kip === 'dogru_sira') && a.dogruSira && a.dogruSira.length === a.secenekler.length) {
+      const grup = new Map<string, number>()
+      for (const k of katkilar) grup.set(k.metin, (grup.get(k.metin) ?? 0) + 1)
+      const siralamalar = [...grup].map(([o, c]) => ({ o, n: c }))
+      const b = dizilimBasarisi(siralamalar, a.dogruSira)
+      const satirlar = [
+        { etiket: '★ Tam doğru', deger: b.tamDogru },
+        ...a.dogruSira.map((hedefIdx, i) => {
+          const etiket =
+            kip === 'eslestir'
+              ? `${a.secenekler![i].ad} → ${a.secenekler![hedefIdx]?.sag ?? ''}`
+              : `${i + 1}. ${a.secenekler![hedefIdx]?.ad ?? ''}`
+          return { etiket, deger: b.maddeDogru[i] }
+        }),
+      ]
+      const kac = (v: string) => `"${v.replace(/"/g, '""')}"`
+      const csv = ['Madde,Doğru Kişi', ...satirlar.map((s) => `${kac(s.etiket)},${s.deger}`)].join('\n')
+      return { baslik, kisi: b.toplamKisi, satirlar, csv }
+    }
     const n = a.secenekler.length
     if (a.mod === 'gorsel_secim') {
       const sayilar = Array.from({ length: n }, (_, i) => katkilar.filter((k) => k.taraf === i).length)

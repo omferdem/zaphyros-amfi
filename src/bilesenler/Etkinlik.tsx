@@ -13,6 +13,9 @@ import type { DersDurumu } from '../lib/tipler'
 import { youtubeGomme } from '../lib/video'
 import { gorselMi } from '../lib/foto'
 import { bordaMatrisi, genelSiralama, siralamaOku, siralamaYaz } from '../lib/anket'
+import { gelismisKip } from '../lib/etkinlikTurleri'
+import { AKRAN_TUR2_OLAYI } from '../lib/tazele'
+import { BarometreFormu, BarometreSonucu, EslestirmeFormu, PinFormu, useSonucAnahtari } from './GelismisEtkinlik'
 
 type Adim = NonNullable<DersDurumu['adim']>
 
@@ -100,6 +103,7 @@ export function KelimeBulutu({
 
 /** İki taraflı oylamanın sonucu: oran çubuğu ve gerekçeler. */
 export function OylamaSonucu({ adim, buyuk = false }: { adim: Adim; buyuk?: boolean }) {
+  if (gelismisKip(adim.anket_secenekleri) === 'barometre') return <BarometreSonucu adim={adim} buyuk={buyuk} />
   if (adim.anket && adim.anket_secenekleri) return <AnketSonucu adim={adim} buyuk={buyuk} />
   const [sol, sag] = adim.etiketler ?? ['Katılıyorum', 'Katılmıyorum']
   const [a, b] = adim.sayilar ?? [0, 0]
@@ -468,7 +472,21 @@ function AnketFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
   const [gonderildi, setGonderildi] = useState(!!kayit)
   const [hata, setHata] = useState<string | null>(null)
   const [mesgul, setMesgul] = useState(false)
+  const [akranTur2, setAkranTur2] = useState(false)
   const sonuc = adim.soru_durum === 'sonuc'
+  useEffect(() => {
+    setAkranTur2(false)
+    const dinle = (e: Event) => {
+      if ((e as CustomEvent<{ adimId?: string } | null>).detail?.adimId !== adim.id) return
+      setGonderildi(false)
+      setAkranTur2(true)
+    }
+    window.addEventListener(AKRAN_TUR2_OLAYI, dinle)
+    return () => window.removeEventListener(AKRAN_TUR2_OLAYI, dinle)
+  }, [adim.id])
+  const dogruSiraKipi = gelismisKip(secenekler) === 'dogru_sira'
+  const ekAnahtar = useSonucAnahtari(oturum, adim.id, sonuc && dogruSiraKipi)
+  const beklenenSira = ekAnahtar?.dogruSira ?? null
 
   function tasi(k: number, yon: -1 | 1) {
     const h = k + yon
@@ -500,8 +518,30 @@ function AnketFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
         <span className="font-mono text-[11px] uppercase text-ze-yellow font-bold">{siralama ? 'Sırala' : 'Birini seç'}</span>
         <h1 className="font-display font-bold text-base leading-snug whitespace-pre-line">{adim.soru}</h1>
       </div>
+      {akranTur2 && !sonuc && (
+        <p role="status" className="rounded-xl border border-cyan-300/50 bg-cyan-500/15 px-3 py-2 text-center text-xs font-bold text-cyan-100">
+          🗣️ 2. Tur: Arkadaşınla tartış; fikrin değiştiyse seçimini güncelleyip yeniden gönder!
+        </p>
+      )}
       {sonuc ? (
-        <AnketSonucu adim={adim} buyuk={false} />
+        dogruSiraKipi && beklenenSira ? (
+          <ol className="space-y-2" data-denetim="dogru-sira-sonuc">
+            {beklenenSira.map((dogruIdx, k) => {
+              const benimIdx = dizi[k]
+              const ok = benimIdx === dogruIdx
+              return (
+                <li key={k} className={`rounded-2xl border px-3 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 ${ok ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-100' : 'border-rose-400/50 bg-rose-500/15 text-rose-100'}`}>
+                  <span>
+                    {k + 1}. {secenekler[dogruIdx]?.ad}
+                  </span>
+                  <span>{ok ? '✓ Doğru' : `✗ (Sen: ${secenekler[benimIdx]?.ad ?? '–'})`}</span>
+                </li>
+              )
+            })}
+          </ol>
+        ) : (
+          <AnketSonucu adim={adim} buyuk={false} />
+        )
       ) : !siralama ? (
         <div className="grid grid-cols-2 gap-3">
           {secenekler.map((s, i) => (
@@ -545,6 +585,10 @@ function AnketFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: 
 }
 
 function OyFormu({ oturum, adim, acik }: { oturum: string; adim: Adim; acik: boolean }) {
+  const kip = gelismisKip(adim.anket_secenekleri)
+  if (kip === 'pin') return <PinFormu oturum={oturum} adim={adim} acik={acik} />
+  if (kip === 'barometre') return <BarometreFormu oturum={oturum} adim={adim} acik={acik} />
+  if (kip === 'eslestir') return <EslestirmeFormu oturum={oturum} adim={adim} acik={acik} />
   if (adim.anket && adim.anket_secenekleri) return <AnketFormu oturum={oturum} adim={adim} acik={acik} />
   return <IkiTarafliOyFormu oturum={oturum} adim={adim} acik={acik} />
 }
@@ -563,8 +607,19 @@ function IkiTarafliOyFormu({ oturum, adim, acik }: { oturum: string; adim: Adim;
   const [gonderildi, setGonderildi] = useState(!!kayit)
   const [hata, setHata] = useState<string | null>(null)
   const [mesgul, setMesgul] = useState(false)
+  const [akranTur2, setAkranTur2] = useState(false)
   const [sol, sag] = adim.etiketler ?? ['Katılıyorum', 'Katılmıyorum']
   const sonuc = adim.soru_durum === 'sonuc'
+  useEffect(() => {
+    setAkranTur2(false)
+    const dinle = (e: Event) => {
+      if ((e as CustomEvent<{ adimId?: string } | null>).detail?.adimId !== adim.id) return
+      setGonderildi(false)
+      setAkranTur2(true)
+    }
+    window.addEventListener(AKRAN_TUR2_OLAYI, dinle)
+    return () => window.removeEventListener(AKRAN_TUR2_OLAYI, dinle)
+  }, [adim.id])
 
   async function gonder() {
     if (taraf === null) return
@@ -591,6 +646,11 @@ function IkiTarafliOyFormu({ oturum, adim, acik }: { oturum: string; adim: Adim;
         <span className="font-mono text-[11px] uppercase text-ze-yellow font-bold">Şeytanın avukatı oylaması</span>
         <h1 className="font-display font-bold text-base leading-snug whitespace-pre-line">{adim.soru}</h1>
       </div>
+      {akranTur2 && !sonuc && (
+        <p role="status" className="rounded-xl border border-cyan-300/50 bg-cyan-500/15 px-3 py-2 text-center text-xs font-bold text-cyan-100">
+          🗣️ 2. Tur: Yanındaki arkadaşınla tartış; fikrin değiştiyse tarafını güncelleyip tekrar gönder!
+        </p>
+      )}
       {!sonuc && (
         <>
           <div className="grid grid-cols-2 gap-3">

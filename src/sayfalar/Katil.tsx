@@ -32,6 +32,7 @@ import { useTazele, useTazeleKanali } from '../lib/tazele'
 import { cevapAnahtari } from '../lib/cevapKaydi'
 import { kartEkle } from '../lib/tekrarKartlari'
 import { biletHatasindaDonus, yoklamaVarAnahtari } from '../lib/yenidenBaglan'
+import { slaytKaristiGonder } from '../lib/sinifNabzi'
 
 // Öğrenci telefonu ilk açılışta (QR / kod ekranı) oyun ve etkinlik bileşenlerini indirmez; adım gelince yüklenir
 const SoruCevabi = lazy(() => import('../bilesenler/SoruCevabi'))
@@ -69,6 +70,33 @@ const HATALAR: Record<string, string> = {
 
 // Form hatası sayılmayan, akışı bitiren hatalar
 const KALICI = new Set(['oturum_yok', 'yoklama_kapali', 'kod_eski', 'bilet_gecersiz', 'cihaz_kullanildi', 'cihaz_gecersiz'])
+
+function SlaytKaristiDugmesi({ oturum, adimId, sayfaNo, baslik }: { oturum: string; adimId: string; sayfaNo: number | null; baslik?: string }) {
+  const anahtar = `amfi_karisti_${oturum}_${adimId}`
+  const [aktif, setAktif] = useState(() => oku(anahtar) === '1')
+  useEffect(() => {
+    setAktif(oku(anahtar) === '1')
+  }, [anahtar])
+  return (
+    <button
+      type="button"
+      data-denetim="slayt-karisti-dugmesi"
+      onClick={() => {
+        const yeni = !aktif
+        setAktif(yeni)
+        if (yeni) sakla(anahtar, '1')
+        else sil(anahtar)
+        const etiket = [sayfaNo ? `Slayt ${sayfaNo}` : 'Slayt', baslik?.trim().slice(0, 42)].filter(Boolean).join(' · ')
+        slaytKaristiGonder(oturum, { adimId, etiket, durum: yeni })
+      }}
+      className={`w-full rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold border transition active:scale-98 ${
+        aktif ? 'bg-amber-400/20 border-amber-300 text-amber-100' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+      }`}
+    >
+      {aktif ? '😕 Bu slaytta zorlandığını hocana bildirdin (geri al)' : '😕 Bu slaytta anlamadığım yer var'}
+    </button>
+  )
+}
 
 function biletAnahtari(s: string) {
   return `amfi_bilet_${s}`
@@ -928,6 +956,7 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
             ) : gorselGoster ? null : (
               <p className="text-slate-400">Bu slaytta yazı yok; perdeye bak.</p>
             )}
+            <SlaytKaristiDugmesi oturum={oturum} adimId={adim.id} sayfaNo={adim.sayfa_no} baslik={satirlar[0]} />
             {durum?.ekran_goruntusu !== false && (satirlar.length > 0 || gorsel.url) && (
               <button
                 className="ikincil-buton w-full !py-2.5 text-sm"

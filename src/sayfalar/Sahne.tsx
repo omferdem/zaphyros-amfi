@@ -65,6 +65,11 @@ import { dersEtiketi, kisaAd, oturumAdi } from '../lib/bicim'
 import { SlaytCizimi, usePdfBelgeleri } from '../bilesenler/Slayt'
 import { SIKLAR } from '../lib/yarisma'
 import { KelimeBulutu, OylamaSonucu, VideoOynatici, useKalanSaniye } from '../bilesenler/Etkinlik'
+import { DizilimBasariSahnesi, PinSahneGorunumu } from '../bilesenler/GelismisEtkinlik'
+import { VARSAYILAN_PIN, gelismisKip } from '../lib/etkinlikTurleri'
+import AkranKarsilastirma from '../bilesenler/AkranKarsilastirma'
+import { dagilimHesapla } from '../lib/akranTartismasi'
+import { yayinGonder } from '../lib/yayin'
 import SinifPaneli, { useSinifDurumu } from '../bilesenler/SinifPaneli'
 import TakimPaneli from '../bilesenler/TakimPaneli'
 import HocaYarisiPaneli from '../bilesenler/HocaYarisiPaneli'
@@ -86,7 +91,7 @@ import SiganMetin from '../bilesenler/SiganMetin'
 import SahneKadro from '../bilesenler/SahneKadro'
 import { seritGorunsunMu, seritTercihiOku, seritTercihiYaz, type SeritTercihi } from '../lib/kadroKurali'
 import { DURUM_OLAYI, PERDE_OLAYI, yanitGecerli } from '../lib/oturumYazimi'
-import { tazeleGonder, useTazele, useTazeleKanali } from '../lib/tazele'
+import { tazeleGonder, tazeleKonusu, useTazele, useTazeleKanali } from '../lib/tazele'
 import { useNabiz } from '../lib/nabiz'
 import { useDokunus } from '../lib/dokunus'
 import { kalanDakika, useDakikaSaati } from '../lib/dersBitisi'
@@ -410,7 +415,7 @@ export default function Sahne() {
   const acik = !!oturum && oturum.yoklama_acik && !oturum.bitti
   const kod = useDersKodu(oturumId, !!oturum && !oturum.bitti)
   const [yoklamaOzeti, kodYoklamaAyarla] = useYoklamaOzeti(oturumId, null, oturum?.tur === 'ders' && !oturum.bitti)
-  const sinif = useSinifDurumu(oturumId, null, !!oturum && !oturum.bitti, true)
+  const sinif = useSinifDurumu(oturumId, null, !!oturum && !oturum.bitti, true, oturum?.aktif_adim ?? null)
 
   // Oturum, sınıf mevcudu ve akış
   useEffect(() => {
@@ -1745,8 +1750,8 @@ export default function Sahne() {
           durakladi={durakladi}
           kod={null}
           slayt={(() => {
-            // Anket ve sıralamada ekrandaki resimler önceki slayttadır: o slayt etkinliğin üstünde görünür
-            if (aktif.tur !== 'oylama' || (aktif.ayar.mod !== 'gorsel_secim' && aktif.ayar.mod !== 'gorsel_siralama')) return undefined
+            // Anket ve sıralamada ekrandaki resimler önceki slayttadır: o slayt etkinliğin üstünde görünür (pin, barometre ve eşleştirmede kendi ekranı vardır)
+            if (aktif.tur !== 'oylama' || (aktif.ayar.mod !== 'gorsel_secim' && aktif.ayar.mod !== 'gorsel_siralama') || gelismisKip(aktif.ayar.secenekler)) return undefined
             for (let i = aktifSira - 1; i >= 0; i--) {
               const a = adimlar[i]
               if (a?.tur === 'slayt' && a.presentation_id) return { belge: belgeler.get(a.presentation_id), sayfaNo: a.sayfa_no ?? 1 }
@@ -1902,7 +1907,7 @@ export default function Sahne() {
       )}
       {quizAcik && icerikId && <QuizPaneli etkinlik={etkinlikMi} dersId={oturum.course_id} icerikId={icerikId} hafta={haftaNo} katilan={gelenler.length} bitirSinyali={quizBitirSinyali} kapat={() => setQuizAcik(false)} />}
       {puanAcik && <PuanTablosu oturumId={oturum.id} kapat={() => setPuanAcik(false)} />}
-      <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} girisYanitla={sinif.girisYanitla} mod="perde" />
+      <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} girisYanitla={sinif.girisYanitla} mod="perde" nabiz={sinif.nabiz} aktifAdimId={aktif?.id ?? null} />
       <TakimPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} oyun={zapootOyunu} kaydir={!!oyunAkisi && zapootOyunu === null} />
       <HocaYarisiPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />
       <MerdivenPaneli oturum={oturum.id} anahtar={null} mod="perde" dugme={false} />
@@ -2503,8 +2508,17 @@ function SoruSahnesi({
   const [durum, setDurum] = useState<DersDurumu['adim']>(null)
   const [kalan, kalanKur] = useSayac(durakladi)
   const [cevap, setCevap] = useState(0)
+  const [ilkTur, setIlkTur] = useState<number[] | null>(null)
+  const [akranMesgul, setAkranMesgul] = useState(false)
   const kapatildi = useRef<string | null>(null)
   const sonuc = soruDurum === 'sonuc'
+
+  useEffect(() => {
+    setIlkTur(null)
+    void sahneNotuOku(oturumId).then((not) => {
+      if (not.tur1?.a === adimId) setIlkTur(not.tur1.d)
+    })
+  }, [oturumId, adimId])
   // İlk 5 her soruda değil, her 3 soruda bir (son soruda finalin podyumu vardır)
   const araTablo = !durak && !!durum && durum.sira % 3 === 0 && durum.sira < durum.toplam
   const puanlar = usePuanlar(oturumId, sonuc && araTablo, 5)
@@ -2599,6 +2613,33 @@ function SoruSahnesi({
     },
     [oturumId, kalanKur],
   )
+
+  const akranTurunuBaslat = useCallback(async () => {
+    if (akranMesgul || ilkTur || !durum?.secenekler?.length) return
+    setAkranMesgul(true)
+    try {
+      const { data } = await supabase.from('responses').select('secim').eq('session_id', oturumId).eq('step_id', adimId)
+      const kayit = dagilimHesapla(
+        ((data ?? []) as { secim: number }[]).map((r) => r.secim),
+        durum.secenekler.length,
+      )
+      await supabase.from('responses').delete().eq('session_id', oturumId).eq('step_id', adimId)
+      await supabase.from('sessions').update({ soru_durum: 'acik', soru_basladi: new Date().toISOString() }).eq('id', oturumId)
+      // Tartışma için ek 60 saniye kazandır
+      const { data: uzat } = await supabase.rpc('soru_suresi_uzat', { p_session: oturumId, p_sn: 60 })
+      const yeniKalan = (uzat as { kalan_ms?: number } | null)?.kalan_ms
+      if (typeof yeniKalan === 'number') kalanKur(yeniKalan)
+      kapatildi.current = null
+      setCevap(0)
+      setIlkTur(kayit)
+      void sahneNotuYaz(oturumId, { tur1: { a: adimId, d: kayit } })
+      void yayinGonder(tazeleKonusu(oturumId), 'akran_tur2', { adimId })
+      tazeleGonder(oturumId, 'perde', 'bilgi')
+      toastGoster('🗣️ 2. Tur başladı: Yanınızdakiyle tartışıp yeniden oylayın')
+    } finally {
+      setAkranMesgul(false)
+    }
+  }, [akranMesgul, ilkTur, durum?.secenekler, oturumId, adimId, kalanKur])
 
   // Süre bitince doğru cevap kendiliğinden açıklanır (bir kez).
   useEffect(() => {
@@ -2770,10 +2811,15 @@ function SoruSahnesi({
     <main className="h-full min-h-0 overflow-hidden flex flex-col p-3 lg:p-5 gap-[clamp(6px,1.6vh,16px)]">
       {sonuc && durum?.dagilim && !herkesYanlis && <Konfeti adet={40} />}
       {durum?.final_turu && !sonuc && <FinalTuruDuyurusu />}
-      <header className="flex items-center gap-4">
+      <header className="flex flex-wrap items-center gap-4">
         <p className="text-sm font-mono uppercase tracking-widest text-fuchsia-300">
           {durak ? '⏱ Hızlı durak' : `🎯 Soru ${durum ? `${durum.sira} / ${durum.toplam}` : ''}`}
         </p>
+        {ilkTur && !sonuc && (
+          <span className="rounded-full bg-cyan-500/20 border border-cyan-300/50 px-3.5 py-1 text-xs lg:text-sm font-extrabold text-cyan-100 nabiz">
+            🗣️ 2. Tur (Akran tartışması): Yanındaki arkadaşınla tartışıp yeniden oy ver (1. turda {ilkTur.reduce((a, b) => a + b, 0)} oy kaydedildi)
+          </span>
+        )}
       </header>
 
       <section data-denetim="icerik" className="cam-panel rounded-3xl p-[clamp(10px,2.2vh,32px)] flex items-center gap-3 sm:gap-6 flex-none max-h-[42%] max-sm:max-h-[32%] min-h-0">
@@ -2835,6 +2881,16 @@ function SoruSahnesi({
             Cevabı göster
           </button>
         )}
+        {!sonuc && !ilkTur && cevap > 0 && (
+          <button
+            className="ikincil-buton border-cyan-300/40 text-cyan-100"
+            disabled={akranMesgul}
+            onClick={() => void akranTurunuBaslat()}
+            title="Sonucu göstermeden 1. tur oylarını kaydeder, öğrencileri yanındakilerle tartıştırıp 2. tur oylaması açar"
+          >
+            🔄 Tartıştır, yeniden oylat
+          </button>
+        )}
         {!sonuc && (
           <button className="ikincil-buton" onClick={() => sureUzat(10)} title="Bu sorunun süresini 10 saniye uzat">
             ⏱ +10 sn
@@ -2851,6 +2907,15 @@ function SoruSahnesi({
           </button>
         )}
       </footer>
+
+      {sonuc && ilkTur && durum?.dagilim && (
+        <AkranKarsilastirma
+          etiketler={secenekler.map((x, i) => `${SIKLAR[i % SIKLAR.length].harf}) ${x}`)}
+          ilkDagilim={ilkTur}
+          sonDagilim={durum.dagilim}
+          dogruIndex={durum.dogru_index}
+        />
+      )}
 
       {sonuc && araTablo && puanlar && puanlar.length > 0 && (
         <section className="cam-panel rounded-3xl p-5 lg:p-6">
@@ -2886,8 +2951,37 @@ function EtkinlikSahnesi({
   slayt?: { belge: Parameters<typeof SlaytCizimi>[0]['belge']; sayfaNo: number }
 }) {
   const [durum, setDurum] = useState<DersDurumu['adim']>(null)
+  const [ilkTurOy, setIlkTurOy] = useState<number[] | null>(null)
+  const [akranOyMesgul, setAkranOyMesgul] = useState(false)
   const acik = soruDurum === 'acik'
   const tartisma = adim.tur === 'fikir' || adim.tur === 'oylama'
+
+  useEffect(() => {
+    setIlkTurOy(null)
+    void sahneNotuOku(oturumId).then((not) => {
+      if (not.tur1?.a === adim.id) setIlkTurOy(not.tur1.d)
+    })
+  }, [oturumId, adim.id])
+
+  async function oylamaAkranBaslat() {
+    if (akranOyMesgul || ilkTurOy || adim.tur !== 'oylama') return
+    setAkranOyMesgul(true)
+    try {
+      const n = adim.ayar.secenekler?.length ?? 2
+      const { data } = await supabase.from('contributions').select('taraf').eq('session_id', oturumId).eq('step_id', adim.id)
+      const kayit = dagilimHesapla(
+        ((data ?? []) as { taraf: number | null }[]).map((r) => r.taraf),
+        n,
+      )
+      await supabase.from('sessions').update({ soru_durum: 'acik', soru_basladi: new Date().toISOString() }).eq('id', oturumId)
+      setIlkTurOy(kayit)
+      void sahneNotuYaz(oturumId, { tur1: { a: adim.id, d: kayit } })
+      void yayinGonder(tazeleKonusu(oturumId), 'akran_tur2', { adimId: adim.id })
+      toastGoster('🗣️ 2. Tur başladı: Yanınızdakiyle tartışıp gerekiyorsa oyunuzu güncelleyin')
+    } finally {
+      setAkranOyMesgul(false)
+    }
+  }
 
   const yenile = useCallback(async () => {
     const { data } = await supabase.rpc('ders_durumu', { p_session: oturumId })
@@ -2925,13 +3019,34 @@ function EtkinlikSahnesi({
   }
 
   const acikUclu = (durum?.mod ?? adim.ayar.mod) === 'acik'
+  const oylamaKipi = adim.tur === 'oylama' ? gelismisKip(adim.ayar.secenekler) : null
   const kalanSn = useKalanSaniye(durum?.kalan_ms, adim.id, durakladi)
-  const baslikEtiketi = adim.tur === 'fikir' ? '🧠 Beyin fırtınası' : adim.tur === 'oylama' ? '⚖️ Şeytanın avukatı' : adim.ayar.url ? '🎬 Video' : '📝 Not'
+  const baslikEtiketi =
+    adim.tur === 'fikir'
+      ? '🧠 Beyin fırtınası'
+      : oylamaKipi === 'pin'
+        ? '📍 Görselde işaretle'
+        : oylamaKipi === 'barometre'
+          ? '🌡️ Görüş barometresi'
+          : oylamaKipi === 'eslestir'
+            ? '🔗 Kavram eşleştirme'
+            : oylamaKipi === 'dogru_sira'
+              ? '🔢 Doğru sıralama'
+              : adim.tur === 'oylama'
+                ? '⚖️ Şeytanın avukatı'
+                : adim.ayar.url
+                  ? '🎬 Video'
+                  : '📝 Not'
 
   return (
     <main className="min-h-full flex flex-col p-5 lg:p-8 gap-5">
-      <header className="flex items-center gap-4">
+      <header className="flex flex-wrap items-center gap-4">
         <p className="text-sm font-mono uppercase tracking-widest text-amber-300">{baslikEtiketi}</p>
+        {ilkTurOy && acik && (
+          <span className="rounded-full bg-cyan-500/20 border border-cyan-300/50 px-3.5 py-1 text-xs lg:text-sm font-extrabold text-cyan-100 nabiz">
+            🗣️ 2. Tur (Akran tartışması): Yanındakiyle tartış; fikrin değiştiyse telefonundan oyunu güncelle (1. tur: {ilkTurOy.reduce((a, b) => a + b, 0)} oy)
+          </span>
+        )}
       </header>
 
       {adim.tur === 'video' ? (
@@ -2968,6 +3083,38 @@ function EtkinlikSahnesi({
               </div>
             ) : adim.tur === 'fikir' ? (
               <KelimeBulutu fikirler={durum?.fikirler ?? []} buyuk gizle={fikriGizle} mod={(() => { const m = durum?.mod ?? adim.ayar.mod; return m === 'firtina' || m === 'acik' || m === 'bulut' ? m : undefined })()} />
+            ) : oylamaKipi === 'pin' ? (
+              <PinSahneGorunumu
+                oturumId={oturumId}
+                adimId={adim.id}
+                gorsel={adim.ayar.secenekler?.[0]?.gorsel ?? ''}
+                hedef={adim.ayar.pin ?? VARSAYILAN_PIN}
+                acik={acik}
+              />
+            ) : (oylamaKipi === 'eslestir' || oylamaKipi === 'dogru_sira') && adim.ayar.dogruSira ? (
+              <DizilimBasariSahnesi
+                oturumId={oturumId}
+                adimId={adim.id}
+                adim={durum}
+                dogruSira={adim.ayar.dogruSira}
+                kip={oylamaKipi}
+                acik={acik}
+              />
+            ) : acik && oylamaKipi === 'barometre' ? (
+              <div className="space-y-5 text-center" data-denetim="barometre-acik-perde">
+                <div className="grid grid-cols-5 gap-3 max-w-3xl mx-auto">
+                  {[1, 2, 3, 4, 5].map((p) => (
+                    <div key={p} className="rounded-2xl bg-white/5 border border-white/10 py-5 text-3xl lg:text-5xl font-display font-extrabold">
+                      {p}
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-between max-w-3xl mx-auto text-lg lg:text-2xl font-bold px-2">
+                  <span className="text-rose-300">{adim.ayar.secenekler?.[0]?.ad ?? '1 · Kesinlikle katılmıyorum'}</span>
+                  <span className="text-emerald-300">{adim.ayar.secenekler?.[4]?.ad ?? '5 · Kesinlikle katılıyorum'}</span>
+                </div>
+                <p className="text-slate-300 text-lg">Telefonundan 1 ile 5 arasında puan ver. Sınıfın ortalaması sonuç açılınca görünür.</p>
+              </div>
             ) : acik && (adim.ayar.mod === 'gorsel_secim' || adim.ayar.mod === 'gorsel_siralama') ? (
               <div className="space-y-4" data-denetim="anket-secenekleri-perde">
                 <ul className="grid gap-4 grid-cols-2 lg:grid-cols-3">
@@ -2990,15 +3137,40 @@ function EtkinlikSahnesi({
                 <p className="text-slate-300 text-lg">Telefonundan oyunu ver. Sayılar sen açana kadar gizli.</p>
               </div>
             ) : durum ? (
-              <OylamaSonucu adim={durum} buyuk />
+              <div className="space-y-4">
+                <OylamaSonucu adim={durum} buyuk />
+                {ilkTurOy && durum.sayilar && (
+                  <AkranKarsilastirma
+                    etiketler={
+                      adim.ayar.secenekler?.length
+                        ? adim.ayar.secenekler.map((s) => s.ad)
+                        : (durum.etiketler ?? adim.ayar.etiketler ?? ['Katılıyorum', 'Katılmıyorum'])
+                    }
+                    ilkDagilim={ilkTurOy}
+                    sonDagilim={durum.sayilar}
+                  />
+                )}
+              </div>
             ) : null}
           </section>
 
           <footer className="flex flex-wrap items-center gap-4">
             {acik ? (
-              <button className="parlak-buton rounded-xl px-5 py-2.5 font-bold" onClick={() => durumDegistir('sonuc')}>
-                {adim.tur === 'fikir' ? (acikUclu ? '📣 Cevapları yansıt' : 'Toplamayı bitir') : 'Sonucu göster'}
-              </button>
+              <>
+                <button className="parlak-buton rounded-xl px-5 py-2.5 font-bold" onClick={() => durumDegistir('sonuc')}>
+                  {adim.tur === 'fikir' ? (acikUclu ? '📣 Cevapları yansıt' : 'Toplamayı bitir') : 'Sonucu göster'}
+                </button>
+                {adim.tur === 'oylama' && !ilkTurOy && (durum?.cevap_sayisi ?? 0) > 0 && oylamaKipi !== 'pin' && oylamaKipi !== 'eslestir' && oylamaKipi !== 'dogru_sira' && (
+                  <button
+                    className="ikincil-buton border-cyan-300/40 text-cyan-100"
+                    disabled={akranOyMesgul}
+                    onClick={() => void oylamaAkranBaslat()}
+                    title="Sonucu göstermeden 1. tur oylarını kaydeder ve öğrencilerin yanındakilerle tartışıp oylarını güncellemesini sağlar"
+                  >
+                    🔄 Tartıştır, yeniden oylat
+                  </button>
+                )}
+              </>
             ) : (
               <button className="ikincil-buton" onClick={() => durumDegistir('acik')}>
                 Yeniden aç

@@ -244,7 +244,7 @@ function DersKumandasi({ es, gec, suruyorBildir }: { es: string | null; gec: (d:
     })
   }, [oturum, parametreler, setParametreler])
 
-  const sinif = useSinifDurumu(oturum, anahtar ?? null, !!oturum && !!anahtar, false)
+  const sinif = useSinifDurumu(oturum, anahtar ?? null, !!oturum && !!anahtar, false, durum?.adim?.id ?? null)
 
   const yenile = useCallback(async () => {
     if (!anahtar) return
@@ -712,7 +712,7 @@ function DersKumandasi({ es, gec, suruyorBildir }: { es: string | null; gec: (d:
       {sekme === 'ders' && perdeMesaji && <p className="text-xs text-slate-300" role="status">{perdeMesaji}</p>}
       {sekme === 'ders' && <LazerYuzeyi oturum={oturum} />}
       {sekme === 'ders' && anahtar && <KumandaNotu oturum={oturum} anahtar={anahtar} />}
-      {sekme === 'ders' && <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} girisYanitla={sinif.girisYanitla} mod="kumanda" />}
+      {sekme === 'ders' && <SinifPaneli d={sinif.d} komut={sinif.komut} hata={sinif.hata} girisYanitla={sinif.girisYanitla} mod="kumanda" nabiz={sinif.nabiz} aktifAdimId={durum.adim?.id ?? null} />}
       {sekme === 'ders' && adimListesi}
       {sekme === 'ders' && !yoklamaUstte && yoklamaKarti}
       {sekme === 'dersler' && (
@@ -833,6 +833,27 @@ function DersKumandasi({ es, gec, suruyorBildir }: { es: string | null; gec: (d:
             </button>
           ))}
         </div>
+      </section>
+      <section className="cam-panel rounded-2xl p-4 space-y-2">
+        <h3 className="text-xs font-bold text-slate-300">📋 Öğrenci soruları görünümü</h3>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ['zarf', '✉️ Kapalı zarf'],
+              ['pano', '📋 Açık pano (+1)'],
+            ] as const
+          ).map(([k, etiket]) => (
+            <button
+              key={k}
+              aria-pressed={sinif.nabiz.soruKipi === k}
+              className={sinif.nabiz.soruKipi === k ? 'parlak-buton rounded-xl !py-2 text-sm font-bold' : 'ikincil-buton !py-2 text-sm'}
+              onClick={() => sinif.nabiz.kipDegistir(k)}
+            >
+              {etiket}
+            </button>
+          ))}
+        </div>
+        <p className="text-[11px] text-slate-400">Açık panoda öğrenciler birbirinin sorusuna +1 beğeni verir, çok oy alan soru en üste çıkar.</p>
       </section>
       {etkinlik && (
         <section className="cam-panel rounded-2xl p-4">

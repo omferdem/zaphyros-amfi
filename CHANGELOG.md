@@ -1,5 +1,16 @@
 # Sürüm Geçmişi
 
+## v0.149.0 (27 Aralık 2026)
+Yeni etkileşimli amfi ve ders dışı çalışma araçları. Yeni migration yoktur.
+
+- **📍 Görselde Pin Sorusu eklendi.** Akış Düzenle'de harita, şema ya da fotoğraf yüklenip doğru hedef bölgesi sürüklenerek çizilir; öğrenciler telefonlarında görsele pin koyar, sonuç açıldığında bütün sınıfın pin haritası ile doğru/yanlış oranı perdede, telefonda ve ders raporunda görünür.
+- **🌡️ Görüş Barometresi (1-5 katılım ölçeği) eklendi.** İki uçlu önermelerde öğrenciler 1 ile 5 arasında puan ve isteğe bağlı gerekçe gönderir; sonuçta sınıfın ağırlıklı ortalaması, termometre ibresi ve 1-5 dağılımı yansır.
+- **🔗 Kavram Eşleştirme ve 🔢 Doğru Sıralama puanlaması eklendi.** `Kavram = Karşılığı` çiftleri (elle ya da hazır soru/bulmaca paketinden tek tıkla) telefonlarda eşleştirilir; sıralama etkinliğine de "Doğru bir sırası var (puanla)" kipi eklendi.
+- **📋 Beğenili Açık Soru Panosu (kapalı zarfa alternatif).** Mevcut kapalı zarf kipi korunurken sahne ve telefon kumandasından tek dokunuşla "Açık pano" kipine geçilebilir; öğrenciler birbirinin sorusuna `+1` beğeni verir, çok oy alan soru en üste çıkar.
+- **😕 Slayt bazlı "Bu slaytta anlamadığım yer var" sayacı.** Öğrenci telefonunda slayt izlerken zorlandığı slaytı işaretleyebilir; eşik aşılınca sahne ve kumandada uyarı çıkar, oturum detayında ve indirilen ders raporunda en çok zorlanılan slaytlar listelenir.
+- **🔄 İki Turlu Akran Tartışması (Peer Instruction).** Çoktan seçmeli soru ve oylama/anket/barometre adımlarında hoca sonucu göstermeden "Tartıştır, yeniden oylat" diyerek 2. tur başlatabilir; sonuç açıldığında 1. Tur ve 2. Tur yüzdelik değişimi yan yana gösterilir.
+- **🏠 Ders Dışı Kendi Hızında Çalışma (`/calis`) ve 🎯 Yanlışlardan Tekrar Paketi üretici.** Soru bankasındaki her paket için tek tıkla girişsiz çalışma bağlantısı (Kartlar, Kendini Dene Testi, Eşleştirme ve Çengel Bulmaca modlarıyla) kopyalanabilir; geçmiş oturumlarda doğru oranı düşük sorulardan tek tıkla tekrar paketi üretilir; Quiz sekmesine de paylaşılabilir ödev bağlantısı eklendi.
+
 ## v0.148.3 (26 Aralık 2026)
 Baştan sona tarama. Yeni migration yoktur.
 

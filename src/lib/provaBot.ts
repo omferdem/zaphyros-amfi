@@ -11,6 +11,8 @@ import { HAMLELER } from './kavga'
 import { KALE_HAMLELERI } from './kaleKusatma'
 import { NISAN_BOY, NISAN_EN, NISAN_SURESI_MS, nisanHedefleri } from './nisan'
 import { CENGEL_KANALI } from './cengel'
+import { gelismisKip, pinYaz, type PinAlani } from './etkinlikTurleri'
+import type { AnketSecenegi } from './anket'
 
 const BASARI = 0.6
 const TUR = 2000
@@ -145,8 +147,15 @@ export function provaBotlari(oturum: string, sayi: number, takim: number | 'ders
 
   /** Fikir, oylama, görselli anket ve bulmaca kelimesi: hepsi aynı fonksiyonla gönderilir */
   async function katkilar(adim: BotAdimi) {
-    const { data } = adim.tur === 'fikir' ? await supabase.from('lesson_steps').select('ayar').eq('id', adim.id).maybeSingle() : { data: null }
-    const cengel = (data?.ayar as { cengel?: { kelimeler: { kelime: string }[] } } | undefined)?.cengel
+    const { data } = adim.tur === 'fikir' || adim.tur === 'oylama' ? await supabase.from('lesson_steps').select('ayar').eq('id', adim.id).maybeSingle() : { data: null }
+    const ayar = data?.ayar as {
+      cengel?: { kelimeler: { kelime: string }[] }
+      bulmaca?: { kelime: string }
+      pin?: PinAlani
+      dogruSira?: number[]
+      secenekler?: AnketSecenegi[]
+    } | undefined
+    const cengel = ayar?.cengel
     if (cengel?.kelimeler?.length) {
       const k = sb.channel(CENGEL_KANALI(oturum)).subscribe((s) => {
         if (s !== 'SUBSCRIBED') return
@@ -159,18 +168,31 @@ export function provaBotlari(oturum: string, sayi: number, takim: number | 'ders
       cengelKanallari.push(k)
       return
     }
-    const kelime = (data?.ayar as { bulmaca?: { kelime: string } } | undefined)?.bulmaca?.kelime
+    const kelime = ayar?.bulmaca?.kelime
+    const kip = gelismisKip(ayar?.secenekler ?? (adim.anket_secenekleri as AnketSecenegi[] | undefined))
     const n = adim.anket_secenekleri?.length ?? 2
     for (const b of botlar) {
       const metin =
-        adim.anket === 'siralama'
-          ? Array.from({ length: n }, (_, i) => ({ i, r: Math.random() })).sort((x, y) => x.r - y.r).map((x) => x.i).join(',')
-          : adim.tur === 'oylama'
-            ? adim.anket || Math.random() < 0.6 ? '' : 'Örnek gerekçe'
-            : kelime
-              ? Math.random() < BASARI ? kelime : 'BİLMEM'
-              : sec(adim.mod === 'acik' || adim.mod === 'firtina' ? CUMLELER : KELIMELER)
-      const taraf = adim.tur === 'oylama' ? Math.floor(Math.random() * n) : null
+        kip === 'pin' && ayar?.pin
+          ? pinYaz(
+              Math.random() < BASARI
+                ? { x: ayar.pin.x + rastgele(1, Math.max(2, ayar.pin.g - 1)), y: ayar.pin.y + rastgele(1, Math.max(2, ayar.pin.yk - 1)) }
+                : { x: rastgele(2, 98), y: rastgele(2, 98) },
+            )
+          : (kip === 'eslestir' || kip === 'dogru_sira') && ayar?.dogruSira?.length === n && Math.random() < BASARI
+            ? ayar.dogruSira.join(',')
+            : adim.anket === 'siralama'
+              ? Array.from({ length: n }, (_, i) => ({ i, r: Math.random() })).sort((x, y) => x.r - y.r).map((x) => x.i).join(',')
+              : adim.tur === 'oylama'
+                ? (adim.anket && kip !== 'barometre') || Math.random() < 0.6
+                  ? ''
+                  : 'Örnek gerekçe'
+                : kelime
+                  ? Math.random() < BASARI
+                    ? kelime
+                    : 'BİLMEM'
+                  : sec(adim.mod === 'acik' || adim.mod === 'firtina' ? CUMLELER : KELIMELER)
+      const taraf = kip === 'pin' ? 0 : adim.tur === 'oylama' && adim.anket !== 'siralama' ? Math.floor(Math.random() * n) : null
       sonra(rastgele(2000, 14000), async () => rpc('katki_gonder', { p_session: oturum, p_cihaz: b.cihaz, p_metin: metin, p_taraf: taraf }))
     }
   }

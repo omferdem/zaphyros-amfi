@@ -137,8 +137,12 @@ export interface AdimAyari {
   sure_sn?: number
   /** Fikir adımının kipi: 'bulut' (varsayılan), 'firtina' ya da 'acik' */
   mod?: 'bulut' | 'firtina' | 'acik' | 'gorsel_secim' | 'gorsel_siralama'
-  /** Görselli anketin seçenekleri (2-6) */
-  secenekler?: { ad: string; gorsel?: string }[]
+  /** Görselli anketin seçenekleri (2-10) ve gelişmiş etkinlik alt kipi */
+  secenekler?: { ad: string; gorsel?: string; sag?: string; kip?: 'pin' | 'barometre' | 'eslestir' | 'dogru_sira' }[]
+  /** Görselde bul (pin) sorusunun doğru hedef bölgesi (0-100 yüzde; yalnız hocada durur) */
+  pin?: { x: number; y: number; g: number; yk: number }
+  /** Eşleştirme ve doğru sıralamada beklenen seçenek dizilimi (yalnız hocada durur) */
+  dogruSira?: number[]
   /** Metin kartı: adresi olmayan video adımı; metin baslik alanında durur */
   kart?: boolean
   /** Etkinlik kartı (Zapoot, oyun, quiz, bulmaca); `kart` da true olur */
@@ -213,7 +217,7 @@ export interface DersDurumu {
     etiketler?: string[]
     /** Görselli anket: 'secim' ya da 'siralama'; seçenekler ve sonuçta dizilimler */
     anket?: 'secim' | 'siralama'
-    anket_secenekleri?: { ad: string; gorsel?: string }[]
+    anket_secenekleri?: { ad: string; gorsel?: string; sag?: string; kip?: 'pin' | 'barometre' | 'eslestir' | 'dogru_sira' }[]
     siralamalar?: { o: string; n: number }[] | null
     /** Oylamada sonuç açıklanınca [sol, sağ] oy sayısı */
     sayilar?: number[] | null

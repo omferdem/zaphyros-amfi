@@ -13,7 +13,13 @@ const OLAY = 'amfi-tazele'
 export const NABIZ_OLAYI = 'amfi-nabiz'
 /** Hoca açık soruya cevap vermeyenlere hatırlattı */
 export const HATIRLAT_OLAYI = 'amfi-hatirlat'
+/** Açık soru panosu ya da akran tartışması 2. tur haberi */
+export const SORU_PANOSU_OLAYI = 'amfi-soru-panosu'
+export const AKRAN_TUR2_OLAYI = 'amfi-akran-tur2'
 const kanalAdi = (oturum: string) => `tazele:${oturum}`
+
+let sonPanoHaberi: unknown = null
+export const sonPanoDurumu = () => sonPanoHaberi
 /** Bütün sınıf aynı anda sormasın */
 const DAGILIM = 2500
 
@@ -40,6 +46,15 @@ export function useTazeleKanali(oturum: string, kanalNo = 0): void {
       .on('broadcast', { event: 'hatirlat' }, ({ payload }) => {
         kanalSagligi.haber()
         window.dispatchEvent(new CustomEvent(HATIRLAT_OLAYI, { detail: payload }))
+      })
+      .on('broadcast', { event: 'soru_panosu' }, ({ payload }) => {
+        kanalSagligi.haber()
+        sonPanoHaberi = payload
+        window.dispatchEvent(new CustomEvent(SORU_PANOSU_OLAYI, { detail: payload }))
+      })
+      .on('broadcast', { event: 'akran_tur2' }, ({ payload }) => {
+        kanalSagligi.haber()
+        window.dispatchEvent(new CustomEvent(AKRAN_TUR2_OLAYI, { detail: payload }))
       })
       .subscribe()
     return () => {

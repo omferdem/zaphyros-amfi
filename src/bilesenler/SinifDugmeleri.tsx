@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { cihazKimligi, sakla } from '../lib/cihaz'
+import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import { takimBilgisi } from '../lib/takim'
 import UiGorsel, { TakimAmblemi } from './UiGorsel'
 import { SINIF_HIZLI, aralik } from '../lib/yoklamaAraligi'
 import { periyodik } from '../lib/yukKalkani'
-import { useTazele } from '../lib/tazele'
+import { SORU_PANOSU_OLAYI, sonPanoDurumu, useTazele } from '../lib/tazele'
 import { ENERJIM_OLAYI } from '../lib/telefonSonucu'
+import { soruOyGonder, type PanoYayini } from '../lib/sinifNabzi'
 
 interface Durumum {
   el: boolean
@@ -41,6 +42,39 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
   }, [mesaj])
   const [bekleyen, setBekleyen] = useState<{ tur: string; metin?: string } | null>(null)
   const [adGirdisi, setAdGirdisi] = useState('')
+  const [pano, setPano] = useState<PanoYayini | null>(() => (sonPanoDurumu() as PanoYayini | null) ?? null)
+  const oyKayitAnahtari = `amfi_soru_oy_${oturum}`
+  const [begendiklerim, setBegendiklerim] = useState<string[]>(() => {
+    try {
+      return JSON.parse(oku(oyKayitAnahtari) ?? '[]') as string[]
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    const dinle = (e: Event) => setPano(((e as CustomEvent).detail as PanoYayini | null) ?? null)
+    window.addEventListener(SORU_PANOSU_OLAYI, dinle)
+    return () => window.removeEventListener(SORU_PANOSU_OLAYI, dinle)
+  }, [])
+
+  function soruBegen(soruId: string) {
+    const var_ = begendiklerim.includes(soruId)
+    const yeni = var_ ? begendiklerim.filter((x) => x !== soruId) : [...begendiklerim, soruId]
+    setBegendiklerim(yeni)
+    sakla(oyKayitAnahtari, JSON.stringify(yeni))
+    soruOyGonder(oturum, soruId, !var_)
+    setPano((once) =>
+      once
+        ? {
+            ...once,
+            sorular: once.sorular
+              .map((s) => (s.id === soruId ? { ...s, oy: Math.max(0, s.oy + (var_ ? -1 : 1)) } : s))
+              .sort((a, b) => b.oy - a.oy),
+          }
+        : once,
+    )
+  }
 
   useEffect(() => {
     elDurumu?.(!!d?.el)
@@ -272,7 +306,7 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
             autoFocus
             rows={3}
             maxLength={280}
-            placeholder="Sorunu yaz. Adınla birlikte perdede zarf olarak görünür."
+            placeholder={pano?.acik ? 'Sorunu yaz. Açık panoda arkadaşların da görüp +1 beğeni verebilir.' : 'Sorunu yaz. Adınla birlikte perdede zarf olarak görünür.'}
             className="giris-kutusu"
             value={metin}
             onChange={(e) => setMetin(e.target.value)}
@@ -298,6 +332,34 @@ export default function SinifDugmeleri({ oturum, numarali = false, oyunda = fals
             <button disabled={mesgul} className="parlak-buton rounded-xl px-4 py-2 text-sm font-bold">Tamam</button>
           </div>
         </form>
+      )}
+
+      {pano?.acik && pano.sorular.length > 0 && (
+        <div className="cam-panel rounded-2xl p-3 space-y-2" data-denetim="ogrenci-soru-panosu">
+          <p className="text-xs font-bold text-amber-200">📋 Açık soru panosu (merak ettiğin soruya +1 ver, üste çıksın)</p>
+          <ul className="space-y-1.5">
+            {pano.sorular.slice(0, 8).map((s) => {
+              const begendim = begendiklerim.includes(s.id)
+              return (
+                <li key={s.id} className="rounded-xl bg-white/5 border border-white/10 p-2.5 flex items-start gap-2.5">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <p className="text-[11px] font-bold text-slate-400">{s.ad}</p>
+                    <p className="text-xs text-slate-100 leading-snug break-words">{s.metin}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => soruBegen(s.id)}
+                    className={`shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-mono font-extrabold border transition active:scale-95 ${
+                      begendim ? 'bg-amber-400/25 border-amber-300 text-amber-100' : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    👍 {s.oy}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       )}
 
       {d && d.sorular.length > 0 && (

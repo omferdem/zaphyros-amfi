@@ -7,7 +7,8 @@ import ZombiBecerisi from './ZombiBecerisi'
 import NisanAtisi from './NisanAtisi'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { cihazKimligi, oku, sakla } from '../lib/cihaz'
+import { cihazKimligi, oku, sakla, sil } from '../lib/cihaz'
+import { AKRAN_TUR2_OLAYI } from '../lib/tazele'
 import { cevapAnahtari } from '../lib/cevapKaydi'
 import type { DersDurumu, PuanSatiri } from '../lib/tipler'
 import { ZE_SIKLAR } from '../lib/yarisma'
@@ -83,6 +84,22 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
   const [hata, setHata] = useState<string | null>(null)
   const [adSor, setAdSor] = useState(false)
   const [sonucum, setSonucum] = useState<Sonucum | null>(null)
+  const [akranTur2, setAkranTur2] = useState(false)
+
+  useEffect(() => {
+    setAkranTur2(false)
+    const dinle = (e: Event) => {
+      const p = (e as CustomEvent<{ adimId?: string } | null>).detail
+      if (p?.adimId !== adim.id) return
+      sil(cevapAnahtari(adim.id))
+      setSecim(null)
+      setSonucum(null)
+      setHata(null)
+      setAkranTur2(true)
+    }
+    window.addEventListener(AKRAN_TUR2_OLAYI, dinle)
+    return () => window.removeEventListener(AKRAN_TUR2_OLAYI, dinle)
+  }, [adim.id])
   const [takim, setTakim] = useState<number | null>(() => {
     if (typeof document === 'undefined') return null
     const t = Number(document.querySelector('[data-denetim="telefon-enerji"]')?.getAttribute('data-takim'))
@@ -327,6 +344,11 @@ export default function SoruCevabi({ oturum, adim, yoklamali, numarali = false, 
       {/* Oyunu ilk kez gören cihaz, ilk soruda cevap süresi işlerken puansız bir deneme yapabilir */}
       {atis?.mod && !sonucta && adim.sira === 1 && !isinmaGoruldu(atis.mod) && <IsinmaKarti mod={atis.mod} />}
 
+      {akranTur2 && !sonucta && (
+        <p role="status" data-denetim="akran-tur2-telefon" className="rounded-xl border border-cyan-300/50 bg-cyan-500/15 px-3 py-2 text-center text-xs sm:text-sm font-bold text-cyan-100">
+          🗣️ 2. Tur (Akran tartışması): Yanındaki arkadaşınla tartışıp cevabını yeniden seç!
+        </p>
+      )}
       {/* Şıklar: açıkken dokunma kartları, sonuçta yüzdeli çubuklar */}
       {!sonucta ? (
         <div className="grid grid-cols-1 gap-2.5" role="radiogroup" aria-label="Yarışma şıkları">

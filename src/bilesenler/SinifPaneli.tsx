@@ -1,17 +1,109 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { sikildiSayisi, sikildiUyarisi, type SinifDurumu, type SinifKomutu, type SinifOlayi } from '../lib/sinif'
 import { useSahne } from '../lib/katmanlar'
-import { tazeleGonder } from '../lib/tazele'
+import { SORU_PANOSU_OLAYI, sonPanoDurumu, tazeleGonder, tazeleKonusu } from '../lib/tazele'
+import { yayinGonder } from '../lib/yayin'
+import { sahneNotuOku, sahneNotuYaz } from '../lib/sahneNotu'
+import { toastGoster } from '../lib/hocaToast'
+import {
+  SINIF_NABIZ_KANALI,
+  karisikSlaytOzeti,
+  karistiUyarisiMi,
+  soruKipiGonder,
+  sorulariSirala,
+  type PanoYayini,
+  type SoruKipi,
+} from '../lib/sinifNabzi'
+
+export interface SinifNabizDurumu {
+  soruKipi: SoruKipi
+  kipDegistir: (yeni: SoruKipi) => void
+  oylar: Record<string, number>
+  karisti: (adimId: string | null) => { sayi: number; uyari: boolean }
+}
 
 /**
  * Sınıf etkileşiminin hoca tarafı durumu. Sahne giriş yapmış hoca olarak anahtarsız çağırır ve veritabanı
  * değişikliklerini canlı izler; kumanda anahtarıyla çağırır ve birkaç saniyede bir sorar.
  */
-export function useSinifDurumu(oturum: string, anahtar: string | null, etkin: boolean, canli: boolean) {
+export function useSinifDurumu(oturum: string, anahtar: string | null, etkin: boolean, canli: boolean, aktifAdimId: string | null = null) {
   const [d, setD] = useState<SinifDurumu | null>(null)
   const [hata, setHata] = useState<string | null>(null)
+  const [soruKipi, setSoruKipi] = useState<SoruKipi>('zarf')
+  const [oySayilari, setOySayilari] = useState<Record<string, number>>({})
+  const [uzakKaristi, setUzakKaristi] = useState<{ adimId: string; sayi: number; uyari: boolean } | null>(null)
+  const [karistiSayac, setKaristiSayac] = useState(0)
+  const oyHaritasi = useRef<Map<string, Set<string>>>(new Map())
+  const karistiHaritasi = useRef<Map<string, { etiket: string; kisiler: Set<string> }>>(new Map())
+  const uyarılanAdimlar = useRef<Set<string>>(new Set())
   const sonIstek = useRef(0)
+
+  // Sahne açılışında oturum notundaki soru kipini geri yükler
+  useEffect(() => {
+    if (!etkin || !canli || !oturum) return
+    void sahneNotuOku(oturum).then((not) => {
+      if (not.soruKipi === 'pano') setSoruKipi('pano')
+    })
+  }, [oturum, etkin, canli])
+
+  // Sahne: öğrencilerin soru beğenilerini, slayt "anlamadım" bildirimlerini ve kumandanın kip seçimini dinler
+  useEffect(() => {
+    if (!etkin || !canli || !oturum) return
+    const kanal = supabase
+      .channel(SINIF_NABIZ_KANALI(oturum), { config: { broadcast: { self: false } } })
+      .on('broadcast', { event: 'soru_oy' }, ({ payload }) => {
+        const p = payload as { id?: string; k?: string; oy?: boolean } | null
+        if (!p?.id || !p.k) return
+        const kume = oyHaritasi.current.get(p.id) ?? new Set<string>()
+        if (p.oy) kume.add(p.k)
+        else kume.delete(p.k)
+        oyHaritasi.current.set(p.id, kume)
+        const yeni: Record<string, number> = {}
+        for (const [id, s] of oyHaritasi.current) if (s.size > 0) yeni[id] = s.size
+        setOySayilari(yeni)
+      })
+      .on('broadcast', { event: 'karisti' }, ({ payload }) => {
+        const p = payload as { adimId?: string; etiket?: string; k?: string; durum?: boolean } | null
+        if (!p?.adimId || !p.k) return
+        const kayit = karistiHaritasi.current.get(p.adimId) ?? { etiket: p.etiket || 'Slayt', kisiler: new Set<string>() }
+        if (p.etiket) kayit.etiket = p.etiket
+        if (p.durum) kayit.kisiler.add(p.k)
+        else kayit.kisiler.delete(p.k)
+        karistiHaritasi.current.set(p.adimId, kayit)
+        setKaristiSayac((x) => x + 1)
+        void sahneNotuYaz(oturum, { karisik: karisikSlaytOzeti(karistiHaritasi.current) })
+      })
+      .on('broadcast', { event: 'soru_kipi' }, ({ payload }) => {
+        const kip = (payload as { kip?: SoruKipi } | null)?.kip
+        if (kip === 'zarf' || kip === 'pano') {
+          setSoruKipi(kip)
+          void sahneNotuYaz(oturum, { soruKipi: kip })
+        }
+      })
+      .subscribe()
+    return () => {
+      void supabase.removeChannel(kanal)
+    }
+  }, [oturum, etkin, canli])
+
+  // Kumanda: sahnenin tazele kanalından yayınladığı soru panosu ve "kafam karıştı" özetini dinler
+  useEffect(() => {
+    if (!etkin || canli) return
+    const uygula = (veri: unknown) => {
+      const p = veri as PanoYayini | null
+      if (!p) return
+      setSoruKipi(p.acik ? 'pano' : 'zarf')
+      const o: Record<string, number> = {}
+      for (const s of p.sorular ?? []) if (s.oy > 0) o[s.id] = s.oy
+      setOySayilari(o)
+      setUzakKaristi(p.karisti ?? null)
+    }
+    uygula(sonPanoDurumu())
+    const dinle = (e: Event) => uygula((e as CustomEvent).detail)
+    window.addEventListener(SORU_PANOSU_OLAYI, dinle)
+    return () => window.removeEventListener(SORU_PANOSU_OLAYI, dinle)
+  }, [etkin, canli])
 
   const yenile = useCallback(async () => {
     const n = ++sonIstek.current
@@ -56,7 +148,52 @@ export function useSinifDurumu(oturum: string, anahtar: string | null, etkin: bo
     [oturum, anahtar, yenile],
   )
 
-  return { d, komut, hata, girisYanitla }
+  const kipDegistir = useCallback(
+    (yeni: SoruKipi) => {
+      setSoruKipi(yeni)
+      if (canli) void sahneNotuYaz(oturum, { soruKipi: yeni })
+      else soruKipiGonder(oturum, yeni)
+    },
+    [oturum, canli],
+  )
+
+  const katilan = d?.katilan ?? 0
+  // Sahne: aktif slaytta takılanlar eşiği ilk kez aştığında kısa bildirim verir ve telefonlara/kumandaya durumu yayınlar
+  useEffect(() => {
+    if (!etkin || !canli || !oturum) return
+    const sorular = sorulariSirala((d?.olaylar ?? []).filter((o) => o.tur === 'soru'), oySayilari)
+    const aktifKayit = aktifAdimId ? karistiHaritasi.current.get(aktifAdimId) : undefined
+    const sayi = aktifKayit?.kisiler.size ?? 0
+    const uyari = sayi > 0 && karistiUyarisiMi(sayi, katilan)
+    if (uyari && aktifAdimId && !uyarılanAdimlar.current.has(aktifAdimId)) {
+      uyarılanAdimlar.current.add(aktifAdimId)
+      toastGoster(`😕 Bu slaytta ${sayi} öğrenci zorlandı`)
+    }
+    const yayin: PanoYayini = {
+      acik: soruKipi === 'pano',
+      sorular: sorular.map((s) => ({ id: s.id, ad: s.ad, metin: s.metin, oy: s.oy })),
+      karisti: aktifAdimId && sayi > 0 ? { adimId: aktifAdimId, sayi, uyari } : null,
+    }
+    void yayinGonder(tazeleKonusu(oturum), 'soru_panosu', { ...yayin })
+  }, [oturum, etkin, canli, d, soruKipi, oySayilari, aktifAdimId, katilan, karistiSayac])
+
+  const nabiz = useMemo<SinifNabizDurumu>(
+    () => ({
+      soruKipi,
+      kipDegistir,
+      oylar: oySayilari,
+      karisti: (adimId: string | null) => {
+        if (!adimId) return { sayi: 0, uyari: false }
+        if (!canli) return uzakKaristi?.adimId === adimId ? { sayi: uzakKaristi.sayi, uyari: uzakKaristi.uyari } : { sayi: 0, uyari: false }
+        const sayi = karistiHaritasi.current.get(adimId)?.kisiler.size ?? 0
+        return { sayi, uyari: sayi > 0 && karistiUyarisiMi(sayi, katilan) }
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [soruKipi, kipDegistir, oySayilari, canli, uzakKaristi, katilan, karistiSayac],
+  )
+
+  return { d, komut, hata, girisYanitla, nabiz }
 }
 
 /** Seçilen kişi: çekilişte "cekildi" durumundaki sıkıldım kaydı */
@@ -74,12 +211,16 @@ export default function SinifPaneli({
   hata,
   girisYanitla,
   mod,
+  nabiz,
+  aktifAdimId = null,
 }: {
   d: SinifDurumu | null
   komut: (k: SinifKomutu, id?: string) => Promise<unknown>
   hata: string | null
   girisYanitla: (cihaz: string, izin: boolean) => Promise<void>
   mod: 'perde' | 'kumanda'
+  nabiz?: SinifNabizDurumu
+  aktifAdimId?: string | null
 }) {
   const [acikSoru, setAcikSoru] = useState<string | null>(null)
   const [susturulan, setSusturulan] = useState(false)
@@ -95,7 +236,10 @@ export default function SinifPaneli({
   const soruKatmani = useSahne('menu', mod === 'perde' && !!d?.olaylar.some((o) => o.tur === 'soru' && o.id === acikSoru))
   if (!d) return null
   const eller = d.olaylar.filter((o) => o.tur === 'el')
-  const sorular = d.olaylar.filter((o) => o.tur === 'soru')
+  const hamSorular = d.olaylar.filter((o) => o.tur === 'soru')
+  const sorular = sorulariSirala(hamSorular, nabiz?.oylar ?? {})
+  const acikPano = nabiz?.soruKipi === 'pano'
+  const karistiDurum = nabiz ? nabiz.karisti(aktifAdimId) : { sayi: 0, uyari: false }
   const engelli = d.engelli ?? []
   const sikilan = sikildiSayisi(d)
   const secilen = secilenKisi(d)
@@ -164,20 +308,53 @@ export default function SinifPaneli({
   )
 
   const sorularPaneli = sorular.length > 0 && (
-    <div className={perde ? 'flex flex-col gap-2 items-end' : 'space-y-2'}>
-      {sorular.slice(0, perde ? 4 : sorular.length).map((s) => (
-        <button
-          key={s.id}
-          onClick={() => setAcikSoru(s.id)}
-          className="pop flex items-center gap-2 rounded-2xl bg-sky-500/20 border border-sky-300/40 px-4 py-2 text-left hover:bg-sky-500/30"
-        >
-          <span className={perde ? 'text-3xl' : 'text-xl'} aria-hidden>
-            ✉️
-          </span>
-          <span className="font-bold truncate">{s.ad}</span>
-          {!perde && <span className="text-xs text-slate-300 truncate">{s.metin}</span>}
-        </button>
-      ))}
+    <div className={perde ? 'flex flex-col gap-2 items-end max-w-sm' : 'space-y-2'}>
+      {nabiz && (
+        <div className="flex items-center gap-1 rounded-full bg-slate-950/80 border border-white/15 p-0.5 text-[11px] font-bold">
+          <button
+            type="button"
+            onClick={() => nabiz.kipDegistir('zarf')}
+            className={`rounded-full px-2.5 py-1 transition ${!acikPano ? 'bg-sky-500/35 text-white' : 'text-slate-400 hover:text-white'}`}
+          >
+            ✉️ Zarf
+          </button>
+          <button
+            type="button"
+            onClick={() => nabiz.kipDegistir('pano')}
+            className={`rounded-full px-2.5 py-1 transition ${acikPano ? 'bg-amber-400/35 text-amber-100' : 'text-slate-400 hover:text-white'}`}
+          >
+            📋 Açık pano
+          </button>
+        </div>
+      )}
+      {sorular.slice(0, perde ? 4 : sorular.length).map((s) =>
+        acikPano ? (
+          <button
+            key={s.id}
+            onClick={() => setAcikSoru(s.id)}
+            className="pop w-full rounded-2xl bg-slate-950/85 border border-amber-300/45 px-4 py-2.5 text-left hover:border-amber-300 shadow-lg space-y-1"
+          >
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-amber-200 truncate">{s.ad}</span>
+              <span className="rounded-full bg-amber-400/20 px-2 py-0.5 font-mono font-extrabold text-amber-200 shrink-0">👍 {s.oy}</span>
+            </div>
+            <p className={`${perde ? 'text-sm' : 'text-xs'} font-semibold text-slate-100 line-clamp-2`}>{s.metin}</p>
+          </button>
+        ) : (
+          <button
+            key={s.id}
+            onClick={() => setAcikSoru(s.id)}
+            className="pop flex items-center gap-2 rounded-2xl bg-sky-500/20 border border-sky-300/40 px-4 py-2 text-left hover:bg-sky-500/30"
+          >
+            <span className={perde ? 'text-3xl' : 'text-xl'} aria-hidden>
+              ✉️
+            </span>
+            <span className="font-bold truncate">{s.ad}</span>
+            {s.oy > 0 && <span className="text-xs font-mono font-bold text-amber-200">👍 {s.oy}</span>}
+            {!perde && <span className="text-xs text-slate-300 truncate">{s.metin}</span>}
+          </button>
+        ),
+      )}
       {perde && sorular.length > 4 && <span className="text-xs font-bold text-sky-200">+{sorular.length - 4} soru daha</span>}
     </div>
   )
@@ -264,8 +441,23 @@ export default function SinifPaneli({
     </div>
   )
 
+  const karistiGostergesi = karistiDurum.sayi > 0 && !d.mola && (
+    <div
+      data-denetim="slayt-karisti-sayaci"
+      className={
+        perde
+          ? `fixed left-4 ${sikilan > 0 ? 'bottom-14' : 'bottom-4'} z-30 rounded-full px-4 py-1.5 text-sm font-bold border ${
+              karistiDurum.uyari ? 'bg-amber-400/25 border-amber-300 text-amber-100 nabiz' : 'bg-slate-900/80 border-white/20 text-slate-200'
+            }`
+          : `text-sm font-bold ${karistiDurum.uyari ? 'text-amber-300' : 'text-slate-300'}`
+      }
+    >
+      😕 {karistiDurum.sayi} kişi bu slaytta zorlandı
+    </div>
+  )
+
   if (!perde) {
-    const bos = !eller.length && !sorular.length && !sikilan && !d.mola && !engelli.length
+    const bos = !eller.length && !sorular.length && !sikilan && !karistiDurum.sayi && !d.mola && !engelli.length
     if (bos) return null
     return (
       <section className="cam-panel rounded-2xl p-4 space-y-3">
@@ -273,6 +465,7 @@ export default function SinifPaneli({
         {engelliPaneli}
         {ellerPaneli}
         {sorularPaneli}
+        {karistiGostergesi}
         {gosterge}
         {sikilan > 0 && !d.mola && (
           <button
@@ -304,6 +497,7 @@ export default function SinifPaneli({
           {sorularPaneli}
         </div>
       )}
+      {karistiGostergesi}
       {gosterge}
       {uyariPaneli}
       {molaPaneli}

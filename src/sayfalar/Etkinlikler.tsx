@@ -9,7 +9,7 @@ import { metniIndir, soruMetniYaz } from '../lib/soruBicimi'
 import type { Soru } from '../lib/tipler'
 import { paketleriGrupla } from '../lib/paket'
 import { kartPaketleri } from '../lib/etkinlikKarti'
-import { KELIME_SAYILARI, KELIME_SURELERI } from '../lib/bulmaca'
+import { EN_AZ_KELIME, EN_COK_KELIME, KELIME_SURELERI, haftaninKelimeleri } from '../lib/bulmaca'
 import { oturumBaslat } from '../lib/veri'
 import {
   BOLUMLER,
@@ -61,6 +61,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
   const [satirlar, setSatirlar] = useState<EtkinlikSatiri[] | null>(null)
   const [paketAdlari, setPaketAdlari] = useState<string[]>([])
   const [paketModlari, setPaketModlari] = useState<Record<string, string>>({})
+  const [paketKelimeSayisi, setPaketKelimeSayisi] = useState<Record<string, number>>({})
   const [hata, setHata] = useState<string | null>(null)
   const [mesgul, setMesgul] = useState<string | null>(null)
   const [yenileniyor, setYenileniyor] = useState<string | null>(null)
@@ -91,6 +92,7 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
       const gruplar = bolum === 'bulmaca' ? kartPaketleri(sorular, 'bulmaca') : paketleriGrupla(sorular).filter((g) => g.ad)
       setPaketAdlari(gruplar.map((g) => g.ad))
       setPaketModlari(Object.fromEntries(gruplar.map((g) => [g.ad, String(g.sorular[0]?.ek?.mod ?? '')])))
+      setPaketKelimeSayisi(bolum === 'bulmaca' ? Object.fromEntries(gruplar.map((g) => [g.ad, haftaninKelimeleri(g.sorular, null).length])) : {})
     } catch {
       setHata('Etkinlikler yüklenemedi. Sayfayı yenileyip tekrar dene.')
     }
@@ -360,14 +362,26 @@ function EtkinlikAlani({ bolum }: { bolum: EtkinlikBolumu }) {
                   </span>
                 )}
                 {paketiSilinmis(e) && <span className="text-xs text-amber-200" data-denetim="paketi-silinmis">Soru yok: başka paket seç ya da satırı sil</span>}
-                {!e.akis_id && bolum === 'bulmaca' && (
-                  <select className="giris-kutusu !w-auto !py-1.5 text-sm" value={e.adet} onChange={(ev) => degistir(e, { adet: Number(ev.target.value) })} aria-label="Kelime sayısı">
-                    {[...new Set([...KELIME_SAYILARI, e.adet])].sort((a, b) => a - b).map((n) => (
-                      <option key={n} value={n}>
-                        {n} kelime
-                      </option>
-                    ))}
-                  </select>
+                {!e.akis_id && bolum === 'bulmaca' && !paketiSilinmis(e) && (
+                  <label className="flex items-center gap-1 text-xs text-slate-300">
+                    Kelime
+                    <input
+                      type="number"
+                      min={EN_AZ_KELIME}
+                      max={Math.min(EN_COK_KELIME, Math.max(EN_AZ_KELIME, paketKelimeSayisi[e.paket] || EN_COK_KELIME))}
+                      className="giris-kutusu !w-20 !px-3 !py-1.5 text-sm"
+                      aria-label="Kelime sayısı"
+                      key={`${e.id}-${e.adet}`}
+                      defaultValue={e.adet}
+                      onBlur={(ev) => {
+                        const ust = Math.min(EN_COK_KELIME, Math.max(EN_AZ_KELIME, paketKelimeSayisi[e.paket] || EN_COK_KELIME))
+                        const n = Math.min(ust, Math.max(EN_AZ_KELIME, Math.round(Number(ev.target.value)) || BULMACA_VARSAYILAN.adet))
+                        if (n !== e.adet) degistir(e, { adet: n })
+                        else ev.target.value = String(n)
+                      }}
+                    />
+                    {paketKelimeSayisi[e.paket] > 0 && <span className="text-slate-400">/ {paketKelimeSayisi[e.paket]}</span>}
+                  </label>
                 )}
                 {!e.akis_id && bolum !== 'bulmaca' && !paketiSilinmis(e) && <label className="flex items-center gap-1 text-xs text-slate-300">
                   Soru

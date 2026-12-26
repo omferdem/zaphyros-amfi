@@ -1,5 +1,11 @@
 # Sürüm Geçmişi
 
+## v0.147.1 (26 Aralık 2026)
+Yeni migration yoktur.
+
+- **Kare bulmacada 12 kelime sınırı kalktı.** Etkinlik satırında, ders içi bulmaca penceresinde ve akış kartı ayarlarında kelime sayısı paketteki uygun soru sayısına göre (100 kelimeye kadar) serbestçe artırılabilir.
+- 12 kelimenin üstündeki bulmacalarda ızgara eni ve boyu orantılı olarak büyür; 12 ve altındaki bulmacalar projeksiyon okunurluğunu korur.
+
 ## v0.147.0 (26 Aralık 2026)
 Yeni migration yoktur.
 

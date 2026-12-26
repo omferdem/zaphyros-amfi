@@ -24,15 +24,22 @@ export interface Izgara {
 }
 
 export const EN_AZ_KELIME = 4
+export const EN_COK_KELIME = 100
 export const KELIME_SAYILARI = [6, 8, 10, 12]
 export const KELIME_SURELERI = [20, 30, 45, 60]
 const EN_KISA = 3
 const EN_UZUN = 13
 /** Adım metni veritabanında 300 harfle sınırlıdır; kalanı başlık ve desen kullanır */
 const IPUCU_SINIRI = 210
-/** Bundan büyük ızgara projeksiyonda okunmaz */
+/** 12 kelimeye kadar projeksiyonda en okunaklı ızgara; fazlasında oran korunarak büyür */
 const EN_GENIS = 17
 const EN_YUKSEK = 11
+
+export function izgaraSiniri(kac: number): { en: number; boy: number } {
+  if (kac <= 12) return { en: EN_GENIS, boy: EN_YUKSEK }
+  const olcek = Math.sqrt(kac / 12)
+  return { en: Math.ceil(EN_GENIS * olcek), boy: Math.ceil(EN_YUKSEK * olcek) }
+}
 
 const SAPKALI: Record<string, string> = { Â: 'A', Î: 'İ', Û: 'U', Ô: 'O' }
 /** Izgaraya yazılacak hâl. İçinde harften başka bir şey (boşluk, rakam, tire) varsa null: tek kelime değildir. */
@@ -101,6 +108,7 @@ function uyum(harfler: Map<string, string>, k: string, x: number, y: number, yat
 }
 
 function dene(kelimeler: Kelime[], kac: number, rastgele: () => number): Konulan[] {
+  const { en: enSinir, boy: boySinir } = izgaraSiniri(kac)
   const harfler = new Map<string, string>()
   const konulan: Konulan[] = []
   let [x0, y0, x1, y1] = [0, 0, -1, -1]
@@ -128,7 +136,7 @@ function dene(kelimeler: Kelime[], kac: number, rastgele: () => number): Konulan
             const [x, y] = yatay ? [hx - i, hy] : [hx, hy - i]
             const en = Math.max(x1, x + (yatay ? k.kelime.length - 1 : 0)) - Math.min(x0, x) + 1
             const boy = Math.max(y1, y + (yatay ? 0 : k.kelime.length - 1)) - Math.min(y0, y) + 1
-            if (en > EN_GENIS || boy > EN_YUKSEK) continue
+            if (en > enSinir || boy > boySinir) continue
             const kesisme = uyum(harfler, k.kelime, x, y, yatay)
             if (kesisme < 1) continue
             const puan = kesisme * 20 - (en * boy) / 8 + rastgele()
@@ -148,19 +156,22 @@ function dene(kelimeler: Kelime[], kac: number, rastgele: () => number): Konulan
 /** En çok `kac` kelimelik ızgara; birbirine bağlanan en az EN_AZ_KELIME kelime yoksa null */
 export function izgaraKur(kelimeler: Kelime[], kac: number, rastgele: () => number = Math.random): Izgara | null {
   if (kelimeler.length < EN_AZ_KELIME) return null
+  const hedefKac = Math.min(Math.max(EN_AZ_KELIME, Math.round(kac)), EN_COK_KELIME, kelimeler.length)
   let secilen: Konulan[] = []
   let alan = Infinity
-  for (let d = 0; d < 60; d++) {
+  const deneme = hedefKac > 20 ? 30 : 60
+  for (let d = 0; d < deneme; d++) {
     const karisik = kelimeler
       .map((k) => ({ k, r: rastgele() }))
       .sort((a, b) => a.r - b.r)
       .map((x) => x.k)
-    const t = dene(karisik, kac, rastgele)
+    const t = dene(karisik, hedefKac, rastgele)
     const a = Math.max(...t.map((k) => k.x + (k.yatay ? k.kelime.length : 1))) * Math.max(...t.map((k) => k.y + (k.yatay ? 1 : k.kelime.length)))
     if (t.length > secilen.length || (t.length === secilen.length && a < alan)) {
       secilen = t
       alan = a
     }
+    if (hedefKac > 12 && secilen.length >= hedefKac && d >= 14) break
   }
   if (secilen.length < EN_AZ_KELIME) return null
   // Numaralar soldan sağa, yukarıdan aşağıya

@@ -51,7 +51,7 @@ export default function BulmacaSahnesi({
     let iptal = false
     const bak = async () => {
       const [{ data }, { data: d }, kisi] = await Promise.all([
-        supabase.from('contributions').select('step_id, kisi, metin').eq('session_id', oturumId).in('step_id', adimlar.map((a) => a.id)).order('id').limit(1000),
+        supabase.from('contributions').select('step_id, kisi, metin').eq('session_id', oturumId).in('step_id', adimlar.map((a) => a.id)).order('id').limit(5000),
         supabase.rpc('ders_durumu', { p_session: oturumId }),
         bulmacaKisileri(oturumId),
       ])

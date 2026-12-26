@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bulmacaKarnesi, karneCsv, adimMetni, ayikla, bulmacaAkisAdi, bulmacaAkisiMi, bulmacaOku, desen, haftaninKelimeleri, hedef, hucreleri, izgaraKur, kelimeSonucu, kelimeYap, ozetle, sadelestir, satirlardanKelimeler, sinifBuldu } from './bulmaca'
+import { bulmacaKarnesi, karneCsv, adimMetni, ayikla, bulmacaAkisAdi, bulmacaAkisiMi, bulmacaOku, desen, haftaninKelimeleri, hedef, hucreleri, izgaraKur, izgaraSiniri, kelimeSonucu, kelimeYap, ozetle, sadelestir, satirlardanKelimeler, sinifBuldu } from './bulmaca'
 import type { Soru } from './tipler'
 
 const sozluk = 'akıl septisizm idealizm realizm rasyonalizm duyumculuk pragmatizm basiret tertullianus idea ilim sezgi'.split(' ').map((k) => ({ kelime: k, ipucu: `İpucu ${k.length}` }))
@@ -44,6 +44,16 @@ describe('kare bulmaca', () => {
           for (const parca of Array.from({ length: b }, (_, j) => al(i, j) ?? ' ').join('').split(' ')) if (parca.length > 1) expect(kelimeler.has(parca)).toBe(true)
     }
   })
+  it('12 kelimeden fazlası da ızgara genişleyerek kurulur', () => {
+    const genis = 'akıl septisizm idealizm realizm rasyonalizm duyumculuk pragmatizm basiret tertullianus idea ilim sezgi hikmet varlık mantık ahlak bilgi adalet irade kelam felsefe hakikat erdem vicdan'.split(' ').map((k) => ({ kelime: k, ipucu: `İpucu ${k.length}` }))
+    const z = izgaraKur(ayikla(genis), 20, rasgele(7))!
+    expect(z.kelimeler.length).toBeGreaterThan(12)
+    const sinir = izgaraSiniri(20)
+    expect(z.en).toBeLessThanOrEqual(sinir.en)
+    expect(z.boy).toBeLessThanOrEqual(sinir.boy)
+    expect(izgaraSiniri(12)).toEqual({ en: 17, boy: 11 })
+  })
+
   it('kesişmeyen ya da az kelimede ızgara kurulmaz', () => {
     expect(izgaraKur(ayikla(sozluk).slice(0, 3), 8)).toBeNull()
     expect(izgaraKur(['AAA', 'BBB', 'CCC', 'DDD'].map((kelime) => ({ kelime, ipucu: 'x' })), 8)).toBeNull()

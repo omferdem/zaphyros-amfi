@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sorulariGetir } from '../lib/akis'
-import { EN_AZ_KELIME, KELIME_SAYILARI, KELIME_SURELERI, haftaninKelimeleri, izgaraKur, satirlardanKelimeler, type Izgara } from '../lib/bulmaca'
+import { EN_AZ_KELIME, EN_COK_KELIME, KELIME_SAYILARI, KELIME_SURELERI, haftaninKelimeleri, izgaraKur, satirlardanKelimeler, type Izgara } from '../lib/bulmaca'
 import { adaGoreHafta } from '../lib/gecis'
 import { useSahne } from '../lib/katmanlar'
 import { paketAdi } from '../lib/paket'
@@ -35,6 +35,13 @@ export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { i
   // Bu haftanın yeterli kelimesi yoksa bütün dönem seçilir
   const gecerli = secim === 'benim' || secim === 'hepsi' || haftalar.some((x) => String(x.h) === secim) ? secim : 'hepsi'
   const kelimeler = useMemo(() => (gecerli === 'benim' ? satirlardanKelimeler(benim) : haftaninKelimeleri(sorular ?? [], gecerli === 'hepsi' ? null : Number(gecerli))), [gecerli, benim, sorular])
+  const enCok = Math.min(EN_COK_KELIME, Math.max(EN_AZ_KELIME, kelimeler.length))
+  const sayiSecenekleri = useMemo(() => {
+    const ekstra = [16, 20, 25, 30].filter((n) => n < enCok)
+    const liste = [...KELIME_SAYILARI.filter((n) => n <= enCok || n <= 12), ...ekstra]
+    if (enCok > 12) liste.push(enCok)
+    return [...new Set(liste)].sort((a, b) => a - b)
+  }, [enCok])
 
   async function basla() {
     const z = izgaraKur(kelimeler, adet)
@@ -77,7 +84,29 @@ export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { i
             <textarea className="giris-kutusu font-mono" rows={6} value={benim} onChange={(e) => setBenim(e.target.value)} placeholder={'arkhe: İlkçağ felsefesinde âlemin ana maddesi\nseptisizm: Bilginin imkânsız olduğunu savunan görüş'} />
           </label>
         )}
-        <Dugmeler ad="Kaç kelime?" secenekler={KELIME_SAYILARI} deger={adet} sec={setAdet} birim="kelime" />
+        <div className="space-y-1.5" role="group" aria-label="Kaç kelime?">
+          <p className="text-sm font-bold">Kaç kelime?</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {sayiSecenekleri.map((n) => (
+              <button key={n} aria-pressed={adet === n} onClick={() => setAdet(n)} className={`rounded-full border px-4 py-1.5 text-sm ${adet === n ? secili : bos}`}>
+                {n === enCok && n > 12 ? `Tümü (${n})` : `${n} kelime`}
+              </button>
+            ))}
+            <input
+              type="number"
+              min={EN_AZ_KELIME}
+              max={enCok}
+              value={adet}
+              aria-label="Özel kelime sayısı"
+              onChange={(e) => {
+                const v = Math.round(Number(e.target.value))
+                if (v >= 1) setAdet(Math.min(EN_COK_KELIME, v))
+              }}
+              onBlur={() => setAdet((n) => Math.min(enCok, Math.max(EN_AZ_KELIME, n)))}
+              className="giris-kutusu !w-20 !px-3 !py-1.5 text-sm"
+            />
+          </div>
+        </div>
         <Dugmeler ad="Kelime başına süre" secenekler={KELIME_SURELERI} deger={sure} sec={setSure} birim="sn" />
         {hata && <p role="alert" className="text-rose-300 text-sm">{hata}</p>}
         <div className="flex flex-wrap items-center gap-4">

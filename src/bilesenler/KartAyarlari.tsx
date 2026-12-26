@@ -1,4 +1,4 @@
-import { KELIME_SAYILARI, KELIME_SURELERI } from '../lib/bulmaca'
+import { EN_AZ_KELIME, EN_COK_KELIME, KELIME_SURELERI } from '../lib/bulmaca'
 import { KART_TURLERI, takimDurumu, type KartTuru } from '../lib/etkinlikKarti'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { grupSayilari } from '../lib/oyunAc'
@@ -94,13 +94,19 @@ export default function KartAyarlari({ deger, degistir, turler = Object.keys(KAR
         {deger.tur === 'bulmaca' && (
           <>
             <Alan ad="Kelime sayısı">
-              <select className={KUTU} value={deger.adet ?? 8} onChange={(e) => degistir({ adet: Number(e.target.value) })}>
-                {KELIME_SAYILARI.map((n) => (
-                  <option key={n} value={n}>
-                    {n} kelime
-                  </option>
-                ))}
-              </select>
+              <input
+                type="number"
+                min={EN_AZ_KELIME}
+                max={EN_COK_KELIME}
+                className="giris-kutusu !w-24 !px-3 !py-2 text-sm"
+                aria-label="Kelime sayısı"
+                value={deger.adet ?? 8}
+                onChange={(e) => {
+                  const v = Math.round(Number(e.target.value))
+                  if (v >= 1) degistir({ adet: Math.min(EN_COK_KELIME, v) })
+                }}
+                onBlur={() => degistir({ adet: Math.min(EN_COK_KELIME, Math.max(EN_AZ_KELIME, deger.adet ?? 8)) })}
+              />
             </Alan>
             <Alan ad="Kelime süresi">
               <select className={KUTU} value={deger.soruSure ?? 45} onChange={(e) => degistir({ soruSure: Number(e.target.value) })}>

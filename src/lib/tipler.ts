@@ -148,7 +148,7 @@ export interface AdimAyari {
   /** Kare bulmacanın kelimesi: yalnız hocanın ekranı okur, telefona gitmez */
   bulmaca?: { no: number; yatay: boolean; x: number; y: number; kelime: string; ipucu: string }
   /** Serbest çengel bulmaca tahtası: yalnız hocanın ekranı okur, telefona gitmez */
-  cengel?: { en: number; boy: number; kelimeler: { no: number; yatay: boolean; x: number; y: number; kelime: string; ipucu: string }[] }
+  cengel?: { en: number; boy: number; takim?: number; kelimeler: { no: number; yatay: boolean; x: number; y: number; kelime: string; ipucu: string }[] }
   /** Hocanın bu adım için notu (yalnızca düzenleme ekranında görünür) */
   not?: string
 }

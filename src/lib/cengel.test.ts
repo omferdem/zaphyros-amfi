@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ayikla, izgaraKur } from './bulmaca'
-import { cengelAdimMetni, cengelDesen, cengelDogruMu, cengelDurumuKur, cengelMi, cengelModSuresi, cengelModuMu, cengelSiralama, rastgeleKapaliHucre, type CengelCozum } from './cengel'
+import { cengelAdimMetni, cengelDesen, cengelDogruMu, cengelDurumuKur, cengelMi, cengelModSuresi, cengelModTakimi, cengelModuMu, cengelSiralama, cengelTakimSiralamasi, cengelTakimi, rastgeleKapaliHucre, type CengelCozum } from './cengel'
 
 const sozluk = 'akıl septisizm idealizm realizm rasyonalizm duyumculuk pragmatizm basiret idea ilim sezgi hikmet'.split(' ').map((k) => ({ kelime: k, ipucu: `Kavram ${k.length}` }))
 const rasgele = (t: number) => () => (t = (t * 16807) % 2147483647) / 2147483647
@@ -44,6 +44,28 @@ describe('serbest çengel bulmaca', () => {
       ['Ece', 2],
       ['Ali', 2],
       ['Can', 1],
+    ])
+  })
+
+  it('takım modu ayrıştırılır, cihaz aynı takıma düşer ve takım sıralaması doğru hesaplanır', () => {
+    expect(cengelModuMu('cengel:300:3')).toBe(true)
+    expect(cengelModSuresi('cengel:300:3')).toBe(300)
+    expect(cengelModTakimi('cengel:300:3')).toBe(3)
+    expect(cengelModTakimi('cengel:300')).toBe(0)
+    expect(cengelModTakimi('45')).toBe(0)
+    const t = cengelTakimi('cihaz-abc', 3)
+    expect(t).toBeGreaterThanOrEqual(1)
+    expect(t).toBeLessThanOrEqual(3)
+    expect(cengelTakimi('cihaz-abc', 3)).toBe(t)
+    const cozulen = new Map<number, CengelCozum>([
+      [0, { kisi: 'Ali', cihaz: 'a', z: 100, takim: 2 }],
+      [1, { kisi: 'Ece', cihaz: 'e', z: 120, takim: 1 }],
+      [2, { kisi: 'Can', cihaz: 'c', z: 150, takim: 2 }],
+    ])
+    expect(cengelTakimSiralamasi(cozulen, 3).map((x) => [x.takim, x.sayi, x.katilan])).toEqual([
+      [2, 2, 2],
+      [1, 1, 1],
+      [3, 0, 0],
     ])
   })
 

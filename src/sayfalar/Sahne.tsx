@@ -2,7 +2,7 @@ import { BitisKapisi } from '../lib/bitisKapisi'
 import { useHafifGorunum } from '../lib/hafifGorunum'
 import { sahneNotuOku, sahneNotuYaz, type DonusNotu } from '../lib/sahneNotu'
 import { BULMACA_ISTEGI, bulmacaAkisiMi, haftaninKelimeleri, izgaraKur, type Izgara } from '../lib/bulmaca'
-import { cengelModSuresi, cengelModuMu } from '../lib/cengel'
+import { cengelModSuresi, cengelModTakimi, cengelModuMu } from '../lib/cengel'
 import { KART_ISTEGI, kartOyunu as kartKipi, kartSorulari } from '../lib/etkinlikKarti'
 import { bosBulmacayiSil, bulmacaHazirla, cengelHazirla } from '../lib/bulmacaAc'
 import BulmacaPenceresi from '../bilesenler/BulmacaPenceresi'
@@ -112,6 +112,8 @@ interface KumandaIstegi {
   hiz?: string
   /** Etkinlik alanından: oyun hemen başlamaz, önce lobi (kod, katılan sayısı, ▶ Başlat) açılır */
   lobi?: boolean
+  /** Çengel bulmacada takım sayısı (0 ya da boşsa bireysel) */
+  grup?: number
   t: number
 }
 
@@ -1141,12 +1143,12 @@ export default function Sahne() {
   }
 
   /** Kare ya da serbest çengel bulmaca: gizli bir akışta açılır, bitince kalınan yere dönülür. Açılamazsa hata fırlatır. */
-  async function bulmacaAc(z: Izgara, sureSn: number, cengel = false) {
+  async function bulmacaAc(z: Izgara, sureSn: number, cengel = false, takimSayisi = 0) {
     if (!oturum || !icerikId || durakta) return
     if (oyunAkisi || oturum.aktif_tur) await dersedon({ sakla: false })
     const { data, error } = await supabase.from('sessions').select('lesson_id, aktif_adim, sure_ezme').eq('id', oturumId).single()
     if (error) throw error
-    await araAdimaGec(await (cengel ? cengelHazirla : bulmacaHazirla)(icerikId, oturumId, z, sureSn), data as Omit<DonusNotu, 'ad'>, null)
+    await araAdimaGec(await (cengel ? cengelHazirla(icerikId, oturumId, z, sureSn, takimSayisi) : bulmacaHazirla(icerikId, oturumId, z, sureSn)), data as Omit<DonusNotu, 'ad'>, null)
   }
   /** Quiz ve bulmaca etkinliğinin lobisindeki ▶ Başlat */
   async function quizLobisindenBasla() {
@@ -1159,7 +1161,7 @@ export default function Sahne() {
     try {
       const z = izgaraKur(haftaninKelimeleri((await sorulariGetir(icerikId!)).filter((s) => paketAdi(s) === i.paket), null), i.adet ?? 8)
       if (!z) return toastGoster('Bu paketin kelimeleri birbirine bağlanamadı. Pakete kelime ekle.', 'hata')
-      await bulmacaAc(z, i.sure, i.mod === 'cengel')
+      await bulmacaAc(z, i.sure, i.mod === 'cengel', i.grup ?? 0)
       setQuizLobi(null)
     } catch {
       toastGoster('Bulmaca açılamadı. Bağlantını kontrol edip tekrar dene', 'hata')
@@ -1324,8 +1326,9 @@ export default function Sahne() {
       if (BULMACA_BOLUMU === (data as unknown as { courses: { kod: string | null } | null } | null)?.courses?.kod) {
         const b = data as unknown as { paket: string; mod: string; adet: number }
         const cengel = cengelModuMu(b.mod)
-        // Süre etkinliğin mod alanındadır; önce lobi açılır, ▶ Başlat bulmacayı kurar
-        setQuizLobi({ tur: 'kahoot', paket: b.paket, mod: cengel ? 'cengel' : 'bulmaca', adet: b.adet, sure: cengel ? cengelModSuresi(b.mod) : Number(b.mod) || 45, lobi: true, t: Date.now() })
+        const takim = cengel ? cengelModTakimi(b.mod) : 0
+        // Süre ve takım sayısı etkinliğin mod alanındadır; önce lobi açılır, ▶ Başlat bulmacayı kurar
+        setQuizLobi({ tur: 'kahoot', paket: b.paket, mod: cengel ? 'cengel' : 'bulmaca', adet: b.adet, sure: cengel ? cengelModSuresi(b.mod) : Number(b.mod) || 45, grup: takim || undefined, lobi: true, t: Date.now() })
         setAramaParametreleri({}, { replace: true })
         return setEtkinlikHazirlaniyor(false)
       }
@@ -1579,7 +1582,7 @@ export default function Sahne() {
       if (e.tur === 'bulmaca') {
         const z = izgaraKur(haftaninKelimeleri(sorular, null), e.adet ?? 8)
         if (!z) return toastGoster('Bu kartın kelimeleri birbirine bağlanamadı. Karta kelime ekle.', 'hata')
-        await bulmacaAc(z, e.soruSure ?? (e.cengel ? 300 : 45), !!e.cengel)
+        await bulmacaAc(z, e.soruSure ?? (e.cengel ? 300 : 45), !!e.cengel, e.cengel ? (e.grup ?? 0) : 0)
       } else if (e.tur === 'quiz') {
         await quizOlustur(oturum.course_id, e.paket.slice(0, 200), e.sureDk ?? 15, sorular.map((s) => s.id), false)
         tazeleGonder(oturum.id, 'quiz')
@@ -1720,7 +1723,7 @@ export default function Sahne() {
       ) : aktif && gecende && (aktif.ayar as { gecen?: GecenDers }).gecen ? (
         <GecenDersSahnesi g={(aktif.ayar as { gecen: GecenDers }).gecen} ileri={durakDonus} />
       ) : aktif && bulmacada && aktif.ayar.cengel ? (
-        <CengelSahnesi oturumId={oturum.id} adimId={aktif.id} izgara={aktif.ayar.cengel} sureSn={aktif.ayar.sure_sn ?? 300} durakladi={durakladi} don={bulmacaSonu} donYazisi={etkinlikMi ? 'Etkinliği bitir' : 'Derse dön ▶'} />
+        <CengelSahnesi oturumId={oturum.id} adimId={aktif.id} izgara={aktif.ayar.cengel} sureSn={aktif.ayar.sure_sn ?? 300} takimSayisi={aktif.ayar.cengel.takim ?? 0} durakladi={durakladi} don={bulmacaSonu} donYazisi={etkinlikMi ? 'Etkinliği bitir' : 'Derse dön ▶'} />
       ) : aktif && bulmacada ? (
         <BulmacaSahnesi oturumId={oturum.id} adimlar={adimlar} sira={aktifSira} acik={soruAcikMi} durakladi={durakladi} cevrimici={provaMi ? Math.max(cevrimici, gelenler.length) : cevrimici} kelimeyiAc={kelimeyiAc} ileri={bulmacaIleri} don={bulmacaSonu} donYazisi={etkinlikMi ? 'Etkinliği bitir' : 'Derse dön ▶'} />
       ) : aktif && aktif.ayar.etkinlik ? (
@@ -1889,8 +1892,8 @@ export default function Sahne() {
           icerikId={icerikId}
           hafta={haftaNo}
           kapat={() => setBulmacaAcik(false)}
-          baslat={async (z, sn, cengel) => {
-            await bulmacaAc(z, sn, cengel)
+          baslat={async (z, sn, cengel, takim) => {
+            await bulmacaAc(z, sn, cengel, takim)
             setBulmacaAcik(false)
           }}
         />

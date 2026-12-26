@@ -1,5 +1,10 @@
 # Sürüm Geçmişi
 
+## v0.148.1 (26 Aralık 2026)
+Yeni migration yoktur.
+
+- **Serbest Çengel Bulmacaya takım modu eklendi.** Etkinliklerde, ders içi bulmaca penceresinde ve akış kartlarında 2, 3 ya da 4 takımlı çengel bulmaca seçilebilir. Öğrenciler telefonlarında kendi takım renklerini ve takım skorunu görür; çözülen kelimeler perdedeki tahtada o takımın rengiyle boyanır ve sonunda kazanan takım ilan edilir.
+
 ## v0.148.0 (26 Aralık 2026)
 Yeni migration yoktur.
 

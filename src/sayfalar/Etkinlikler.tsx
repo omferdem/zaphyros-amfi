@@ -43,7 +43,8 @@ function modSecenekleri(bolum: EtkinlikBolumu): { anahtar: string; ad: string }[
   if (bolum === 'bulmaca')
     return [
       ...KELIME_SURELERI.map((s) => ({ anahtar: String(s), ad: `🧩 Kare bulmaca · ${s} sn/kelime` })),
-      ...CENGEL_SURELERI.map((s) => ({ anahtar: `cengel:${s}`, ad: `🗂️ Çengel bulmaca · ${Math.round(s / 60)} dk` })),
+      ...CENGEL_SURELERI.map((s) => ({ anahtar: `cengel:${s}`, ad: `🗂️ Çengel · ${Math.round(s / 60)} dk (Bireysel)` })),
+      ...[300, 480].flatMap((s) => [2, 3, 4].map((t) => ({ anahtar: `cengel:${s}:${t}`, ad: `🏆 Çengel ${t} Takım · ${Math.round(s / 60)} dk` }))),
     ]
   if (bolum === 'zapoot') return [{ anahtar: 'oneri', ad: '✨ Paketin önerilen modu' }, { anahtar: 'bireysel', ad: '🧑 Bireysel' }]
   return (Object.keys(OYUNLAR) as OyunAnahtari[]).map((k) => ({ anahtar: k, ad: `${OYUNLAR[k].emoji} ${OYUNLAR[k].ad}` }))

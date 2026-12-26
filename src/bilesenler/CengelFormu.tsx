@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ozetle } from '../lib/bulmaca'
-import { CENGEL_KANALI, cengelDesen, type CengelDurumu } from '../lib/cengel'
+import { CENGEL_KANALI, cengelDesen, cengelTakimi, type CengelDurumu } from '../lib/cengel'
 import { cihazKimligi, oku } from '../lib/cihaz'
 import { supabase } from '../lib/supabase'
+import { takimBilgisi } from '../lib/takim'
 import type { DersDurumu } from '../lib/tipler'
 import { titret } from '../lib/titresim'
 import { takmaAnahtari } from './KimlikKarti'
@@ -97,9 +98,20 @@ export default function CengelFormu({ oturum, adim }: { oturum: string; adim: No
 
   const dk = durum.kalanSn !== null ? Math.floor(durum.kalanSn / 60) : null
   const sn = durum.kalanSn !== null ? durum.kalanSn % 60 : null
+  const benimTakimNo = durum.takimSayisi >= 2 ? cengelTakimi(cihazKimligi(), durum.takimSayisi) : 0
+  const benimTakim = benimTakimNo >= 1 ? takimBilgisi(benimTakimNo) : null
+  const takimPuani = benimTakimNo >= 1 ? durum.kelimeler.filter((k) => k.takim === benimTakimNo).length : 0
 
   return (
     <div className="glass-panel p-4 space-y-4 animate-pop" data-denetim="cengel-formu">
+      {benimTakim && (
+        <div className={`rounded-2xl bg-gradient-to-r ${benimTakim.renk} px-3.5 py-2 text-white flex items-center justify-between text-xs font-extrabold shadow`}>
+          <span>
+            {benimTakim.emoji} {benimTakim.ad} Takımındasın
+          </span>
+          <span className="tabular-nums">Takım: {takimPuani} kelime</span>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-xs font-bold text-ze-lime">
           🗂️ {cozulenSayisi} / {durum.kelimeler.length} çözüldü · Sen: {benimCozduklerim.length}
@@ -201,7 +213,9 @@ export default function CengelFormu({ oturum, adim }: { oturum: string; adim: No
                     {k.yatay ? '→' : '↓'}
                   </span>
                   <span className="flex-1 leading-snug">{k.ipucu}</span>
-                  <span className="text-[11px] text-slate-400 shrink-0">{k.cozuldu ? `✓ ${k.cozen ?? ''}` : `${k.uzunluk}`}</span>
+                  <span className="text-[11px] text-slate-400 shrink-0">
+                    {k.cozuldu ? `✓ ${k.takim ? `${takimBilgisi(k.takim).emoji} ` : ''}${k.cozen ?? ''}` : `${k.uzunluk}`}
+                  </span>
                 </button>
               </li>
             )

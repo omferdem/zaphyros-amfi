@@ -24,13 +24,13 @@ export async function bulmacaHazirla(icerikId: string, oturumId: string, izgara:
   }
 }
 
-export async function cengelHazirla(icerikId: string, oturumId: string, izgara: Izgara, sureSn: number): Promise<{ akis: { id: string; ad: string }; adim: Adim; adimlar: Adim[] }> {
+export async function cengelHazirla(icerikId: string, oturumId: string, izgara: Izgara, sureSn: number, takimSayisi = 0): Promise<{ akis: { id: string; ad: string }; adim: Adim; adimlar: Adim[] }> {
   const ad = bulmacaAkisAdi(oturumId, Date.now())
   const { data, error } = await supabase.from('lessons').insert({ subject_id: icerikId, ad, sira: -1 }).select('id').single()
   if (error) throw error
   const id = data.id as string
   try {
-    await adimlarEkle(id, 0, [{ tur: 'fikir' as const, ayar: { soru: cengelAdimMetni(izgara, sureSn), mod: 'bulut' as const, sure_sn: sureSn, cengel: izgara } }])
+    await adimlarEkle(id, 0, [{ tur: 'fikir' as const, ayar: { soru: cengelAdimMetni(izgara, sureSn, takimSayisi), mod: 'bulut' as const, sure_sn: sureSn, cengel: { ...izgara, takim: takimSayisi >= 2 ? takimSayisi : 0 } } }])
     const adimlar = await adimlariGetir(id)
     return { akis: { id, ad }, adim: adimlar[0], adimlar }
   } catch (e) {

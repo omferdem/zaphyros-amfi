@@ -1,5 +1,5 @@
 import { EN_AZ_KELIME, EN_COK_KELIME, KELIME_SURELERI } from '../lib/bulmaca'
-import { CENGEL_SURELERI } from '../lib/cengel'
+import { CENGEL_SURELERI, CENGEL_TAKIMLARI } from '../lib/cengel'
 import { KART_TURLERI, takimDurumu, type KartTuru } from '../lib/etkinlikKarti'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { grupSayilari } from '../lib/oyunAc'
@@ -115,6 +115,17 @@ export default function KartAyarlari({ deger, degistir, turler = Object.keys(KAR
                 onBlur={() => degistir({ adet: Math.min(EN_COK_KELIME, Math.max(EN_AZ_KELIME, deger.adet ?? 8)) })}
               />
             </Alan>
+            {deger.cengel && (
+              <Alan ad="Takım">
+                <select className={KUTU} value={deger.grup ?? 0} onChange={(e) => degistir({ grup: Number(e.target.value) || null })}>
+                  {CENGEL_TAKIMLARI.map((n) => (
+                    <option key={n} value={n}>
+                      {n === 0 ? 'Bireysel' : `${n} takım`}
+                    </option>
+                  ))}
+                </select>
+              </Alan>
+            )}
             <Alan ad={deger.cengel ? 'Toplam süre' : 'Kelime süresi'}>
               {deger.cengel ? (
                 <select className={KUTU} value={deger.soruSure ?? 300} onChange={(e) => degistir({ soruSure: Number(e.target.value) })}>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sorulariGetir } from '../lib/akis'
 import { EN_AZ_KELIME, EN_COK_KELIME, KELIME_SAYILARI, KELIME_SURELERI, haftaninKelimeleri, izgaraKur, satirlardanKelimeler, type Izgara } from '../lib/bulmaca'
-import { CENGEL_SURELERI } from '../lib/cengel'
+import { CENGEL_SURELERI, CENGEL_TAKIMLARI } from '../lib/cengel'
 import { adaGoreHafta } from '../lib/gecis'
 import { useSahne } from '../lib/katmanlar'
 import { paketAdi } from '../lib/paket'
@@ -11,7 +11,7 @@ const secili = 'border-emerald-300 bg-emerald-500/25 font-bold'
 const bos = 'border-white/10 bg-white/5 hover:bg-white/10'
 
 /** "Kare bulmaca" ayarı: hangi haftanın kelimeleri, kaç kelime, kelime başına süre. Kelimeler listelenmez: pencere perdede açılır. */
-export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { icerikId: string; hafta: number | null; baslat: (z: Izgara, sureSn: number, cengel?: boolean) => Promise<void>; kapat: () => void }) {
+export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { icerikId: string; hafta: number | null; baslat: (z: Izgara, sureSn: number, cengel?: boolean, takimSayisi?: number) => Promise<void>; kapat: () => void }) {
   const katman = useSahne('menu')
   const [sorular, setSorular] = useState<Soru[] | null>(null)
   const [hata, setHata] = useState<string | null>(null)
@@ -20,6 +20,7 @@ export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { i
   const [adet, setAdet] = useState(8)
   const [sure, setSure] = useState(45)
   const [cengelSure, setCengelSure] = useState(300)
+  const [takim, setTakim] = useState(0)
   const [benim, setBenim] = useState('')
   const [mesgul, setMesgul] = useState(false)
   useEffect(() => {
@@ -52,7 +53,7 @@ export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { i
     setMesgul(true)
     setHata(null)
     try {
-      await baslat(z, cengel ? cengelSure : sure, cengel)
+      await baslat(z, cengel ? cengelSure : sure, cengel, cengel ? takim : 0)
     } catch {
       setHata('Bulmaca açılamadı. Bağlantını kontrol edip tekrar dene.')
       setMesgul(false)
@@ -123,7 +124,19 @@ export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { i
           </div>
         </div>
         {cengel ? (
-          <Dugmeler ad="Toplam süre" secenekler={CENGEL_SURELERI.map((s) => Math.round(s / 60))} deger={Math.round(cengelSure / 60)} sec={(dk) => setCengelSure(dk * 60)} birim="dk" />
+          <>
+            <Dugmeler ad="Toplam süre" secenekler={CENGEL_SURELERI.map((s) => Math.round(s / 60))} deger={Math.round(cengelSure / 60)} sec={(dk) => setCengelSure(dk * 60)} birim="dk" />
+            <div className="space-y-1.5" role="group" aria-label="Takım düzeni">
+              <p className="text-sm font-bold">Takım</p>
+              <div className="flex flex-wrap gap-2">
+                {CENGEL_TAKIMLARI.map((n) => (
+                  <button key={n} type="button" aria-pressed={takim === n} onClick={() => setTakim(n)} className={`rounded-full border px-4 py-1.5 text-sm ${takim === n ? secili : bos}`}>
+                    {n === 0 ? 'Bireysel' : `${n} takım`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
         ) : (
           <Dugmeler ad="Kelime başına süre" secenekler={KELIME_SURELERI} deger={sure} sec={setSure} birim="sn" />
         )}

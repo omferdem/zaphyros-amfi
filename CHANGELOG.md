@@ -1,5 +1,13 @@
 # Sürüm Geçmişi
 
+## v0.148.0 (26 Aralık 2026)
+Yeni migration yoktur.
+
+- **Serbest Çengel Bulmaca eklendi.** Etkinlikler bölümünde, ders içi bulmaca penceresinde ve akış kartlarında artık "Sıralı kare bulmaca" yanında "Serbest çengel bulmaca" (3, 5, 8 veya 10 dakika) seçilebilir. Bütün tahta ve numaralı ipuçları baştan açılır; öğrenciler telefonlarından istedikleri numaralı kelimeyi seçip çözer, bir kelimenin açtığı harfler kesişen bütün kelimelerde herkese anında görünür. Perdede canlı sıralama ve hocanın "Harf aç" ipucu düğmesi bulunur.
+- **Prova odak ve klavye kısayolları düzeldi.** Prova içindeki öğrenci telefonu çerçevesi artık üst sayfanın odağını çalmaz; `PageDown`/`ArrowDown` ile adım geçişi ve `Esc` ile yalnız oyun provasını kapatma kararlı çalışır.
+- **Öğrenci telefonunda ilk açılış hafifledi.** Oyun, etkinlik, final ve tekrar kartı bileşenleri yalnız ilgili adım gelince indirilir (`App` ana paketi ~127 KB / ~35 KB gzip küçüldü).
+- Ana sayfadaki 5 etkinlik kartına göre denetim senaryosu (57) güncellendi.
+
 ## v0.147.1 (26 Aralık 2026)
 Yeni migration yoktur.
 

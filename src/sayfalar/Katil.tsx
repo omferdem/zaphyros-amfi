@@ -1,15 +1,13 @@
 import TepkiSeridi from '../bilesenler/TepkiSeridi'
-import TelefonFinali from '../bilesenler/TelefonFinali'
 import { kartiKaydet, slaytKartiOlustur } from '../lib/slaytKarti'
 import Gorsel from '../bilesenler/Gorsel'
 import { useVarlikBildir } from '../lib/varlik'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { cihazKimligi, oku, sakla, sil } from '../lib/cihaz'
 import EtkinlikKodKarti from '../bilesenler/EtkinlikKodKarti'
 import type { DersDurumu } from '../lib/tipler'
-import SoruCevabi from '../bilesenler/SoruCevabi'
 import HatirlatmaNotu from '../bilesenler/HatirlatmaNotu'
 import IsinmaKarti from '../bilesenler/IsinmaKarti'
 import { useOyunDurumu } from '../lib/atisKanali'
@@ -17,7 +15,6 @@ import { aralik } from '../lib/yoklamaAraligi'
 import { periyodik } from '../lib/yukKalkani'
 import { kanalSagligi } from '../lib/kanalSagligi'
 import { yenidenSorulsunMu } from '../lib/geride'
-import { EtkinlikCevabi } from '../bilesenler/Etkinlik'
 import { useOnYukle, useSlaytGorseli } from '../lib/gorsel'
 import { slaytGosterimi, sonrakiSlaytYolu } from '../lib/slaytYolu'
 import { slaytMetniniTemizle } from '../lib/slaytMetni'
@@ -31,12 +28,17 @@ import { MOD_METINLERI, useOturumBilgisi } from '../lib/oturumBaglami'
 import AvatarSimgesi from '../bilesenler/Avatar'
 import UiGorsel from '../bilesenler/UiGorsel'
 import { Rozetlerim } from '../bilesenler/Rozetler'
-import BeceriAnketi from '../bilesenler/BeceriAnketi'
 import { useTazele, useTazeleKanali } from '../lib/tazele'
-import TekrarKartlari from '../bilesenler/TekrarKartlari'
 import { cevapAnahtari } from '../lib/cevapKaydi'
 import { kartEkle } from '../lib/tekrarKartlari'
 import { biletHatasindaDonus, yoklamaVarAnahtari } from '../lib/yenidenBaglan'
+
+// Öğrenci telefonu ilk açılışta (QR / kod ekranı) oyun ve etkinlik bileşenlerini indirmez; adım gelince yüklenir
+const SoruCevabi = lazy(() => import('../bilesenler/SoruCevabi'))
+const EtkinlikCevabi = lazy(() => import('../bilesenler/Etkinlik').then((m) => ({ default: m.EtkinlikCevabi })))
+const TelefonFinali = lazy(() => import('../bilesenler/TelefonFinali'))
+const BeceriAnketi = lazy(() => import('../bilesenler/BeceriAnketi'))
+const TekrarKartlari = lazy(() => import('../bilesenler/TekrarKartlari'))
 
 interface Bilet {
   bilet: string
@@ -340,7 +342,9 @@ export default function Katil() {
             </button>
           )}
           <KodFormu gonder={kodlaKatil} />
-          <TekrarKartlari />
+          <Suspense fallback={null}>
+            <TekrarKartlari />
+          </Suspense>
         </div>
       )}
 
@@ -375,7 +379,7 @@ export default function Katil() {
               <input
                 id="ogrenci-no"
                 required
-                autoFocus
+                autoFocus={window.parent === window}
                 inputMode="numeric"
                 autoComplete="off"
                 maxLength={24}
@@ -856,8 +860,10 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
               </div>
             )}
             <Rozetlerim oturum={oturum} bitti />
-            {dersMi && <TekrarKartlari ders={durum.ders} />}
-            {tur === 'etkinlik' && <BeceriAnketi oturum={oturum} />}
+            <Suspense fallback={null}>
+              {dersMi && <TekrarKartlari ders={durum.ders} />}
+              {tur === 'etkinlik' && <BeceriAnketi oturum={oturum} />}
+            </Suspense>
             <p className="text-xs text-slate-400">Bu sayfayı kapatabilirsin.</p>
           </div>
         ) : adim?.tur === 'slayt' ? (
@@ -951,12 +957,16 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
         ) : adim?.tur === 'soru' ? (
           <>
             <HatirlatmaNotu oturum={oturum} adim={adim} />
-            <SoruCevabi key={`${adim.id}-${takma}`} oturum={oturum} adim={adim} yoklamali={ad !== null} numarali={dersMi} atis={atis} />
+            <Suspense fallback={<p className="text-center text-sm text-slate-400 py-6">Yükleniyor…</p>}>
+              <SoruCevabi key={`${adim.id}-${takma}`} oturum={oturum} adim={adim} yoklamali={ad !== null} numarali={dersMi} atis={atis} />
+            </Suspense>
           </>
         ) : adim?.tur === 'fikir' || adim?.tur === 'oylama' || adim?.tur === 'video' ? (
           <>
             <HatirlatmaNotu oturum={oturum} adim={adim} />
-            <EtkinlikCevabi key={adim.id} oturum={oturum} adim={adim} telefonModu={!!durum?.telefon_modu} />
+            <Suspense fallback={<p className="text-center text-sm text-slate-400 py-6">Yükleniyor…</p>}>
+              <EtkinlikCevabi key={adim.id} oturum={oturum} adim={adim} telefonModu={!!durum?.telefon_modu} />
+            </Suspense>
           </>
         ) : adim?.tur === 'yoklama' ? (
           <div className="m-auto text-center space-y-3 pop">
@@ -987,7 +997,9 @@ function DersTakibi({ oturum, ad: ilkAd, ders }: { oturum: string; ad: string | 
 
       {durum && !durum.bitti && ad !== null && buradaIstek > 0 && <BuradayimPenceresi oturum={oturum} istek={buradaIstek} />}
       {durum && !durum.bitti && !kimliksiz && !!adim && <SinifDugmeleri key={takma} oturum={oturum} numarali={dersMi} oyunda={adim?.tur === 'soru'} slaytta={adim?.tur === 'slayt'} sikildimVar={sikildimVar} elDurumu={setElAcik} />}
-      <TelefonFinali oturum={oturum} />
+      <Suspense fallback={null}>
+        <TelefonFinali oturum={oturum} />
+      </Suspense>
       {durum && !durum.bitti && !(adim?.tur === 'soru' && adim.soru_durum === 'acik') && <TepkiSeridi oturum={oturum} />}
       {tur !== 'etkinlik' && oturumKodu && !durum?.bitti && !bilgi?.bitti && (
         <span className="fixed right-3 bottom-3 z-20 rounded-lg bg-ze-bg/80 border border-white/10 px-2 py-1 font-mono text-[11px] text-slate-400 backdrop-blur" title="Katılım kodu (sayfa yenilenirse kod sorulmaz)">

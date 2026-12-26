@@ -1,4 +1,5 @@
 import { EN_AZ_KELIME, EN_COK_KELIME, KELIME_SURELERI } from '../lib/bulmaca'
+import { CENGEL_SURELERI } from '../lib/cengel'
 import { KART_TURLERI, takimDurumu, type KartTuru } from '../lib/etkinlikKarti'
 import { OYUNLAR, type OyunAnahtari } from '../lib/oyun'
 import { grupSayilari } from '../lib/oyunAc'
@@ -93,6 +94,12 @@ export default function KartAyarlari({ deger, degistir, turler = Object.keys(KAR
         )}
         {deger.tur === 'bulmaca' && (
           <>
+            <Alan ad="Tür">
+              <select className={KUTU} value={deger.cengel ? 'cengel' : 'kare'} onChange={(e) => degistir({ cengel: e.target.value === 'cengel', soruSure: e.target.value === 'cengel' ? 300 : 45 })}>
+                <option value="kare">🧩 Sıralı kare bulmaca</option>
+                <option value="cengel">🗂️ Serbest çengel bulmaca</option>
+              </select>
+            </Alan>
             <Alan ad="Kelime sayısı">
               <input
                 type="number"
@@ -108,14 +115,24 @@ export default function KartAyarlari({ deger, degistir, turler = Object.keys(KAR
                 onBlur={() => degistir({ adet: Math.min(EN_COK_KELIME, Math.max(EN_AZ_KELIME, deger.adet ?? 8)) })}
               />
             </Alan>
-            <Alan ad="Kelime süresi">
-              <select className={KUTU} value={deger.soruSure ?? 45} onChange={(e) => degistir({ soruSure: Number(e.target.value) })}>
-                {KELIME_SURELERI.map((n) => (
-                  <option key={n} value={n}>
-                    {n} sn
-                  </option>
-                ))}
-              </select>
+            <Alan ad={deger.cengel ? 'Toplam süre' : 'Kelime süresi'}>
+              {deger.cengel ? (
+                <select className={KUTU} value={deger.soruSure ?? 300} onChange={(e) => degistir({ soruSure: Number(e.target.value) })}>
+                  {CENGEL_SURELERI.map((n) => (
+                    <option key={n} value={n}>
+                      {Math.round(n / 60)} dk
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <select className={KUTU} value={deger.soruSure ?? 45} onChange={(e) => degistir({ soruSure: Number(e.target.value) })}>
+                  {KELIME_SURELERI.map((n) => (
+                    <option key={n} value={n}>
+                      {n} sn
+                    </option>
+                  ))}
+                </select>
+              )}
             </Alan>
           </>
         )}

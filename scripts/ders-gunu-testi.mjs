@@ -1022,11 +1022,11 @@ const SENARYOLAR = {
     const kartlar = p.locator('[data-denetim="serbest-etkinlik"] a')
     const yonetim = p.locator('[data-denetim="yonetim"]')
     await yonetim.waitFor({ timeout: 20000 })
-    for (const [w, h, sutun] of [[1366, 768, 4], [1920, 1080, 4], [820, 1180, 2], [390, 844, 2]]) {
+    for (const [w, h, sutun] of [[1366, 768, 5], [1920, 1080, 5], [820, 1180, 3], [390, 844, 2]]) {
       await p.setViewportSize({ width: w, height: h })
       await bekle(400)
       const k = await kartlar.evaluateAll((l) => l.map((e) => { const b = e.getBoundingClientRect(); return { x: Math.round(b.x), w: Math.round(b.width), h: Math.round(b.height) } }))
-      denetle(`${w}: dört etkinlik kartı büyük, eşit ve ${sutun} sütun`, k.length === 4 && k.every((x) => x.h >= 140 && x.w >= 150) && Math.max(...k.map((x) => x.w)) - Math.min(...k.map((x) => x.w)) <= 1 && new Set(k.map((x) => x.x)).size === sutun, JSON.stringify(k))
+      denetle(`${w}: beş etkinlik kartı büyük, eşit ve ${sutun} sütun`, k.length === 5 && k.every((x) => x.h >= 140 && x.w >= 150) && Math.max(...k.map((x) => x.w)) - Math.min(...k.map((x) => x.w)) <= 1 && new Set(k.map((x) => x.x)).size === sutun, JSON.stringify(k))
       denetle(`${w}: yana taşma yok`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await p.screenshot({ path: join(CIKTI, `57-panel-${w}.png`), fullPage: true })
     }

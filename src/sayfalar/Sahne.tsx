@@ -2,12 +2,14 @@ import { BitisKapisi } from '../lib/bitisKapisi'
 import { useHafifGorunum } from '../lib/hafifGorunum'
 import { sahneNotuOku, sahneNotuYaz, type DonusNotu } from '../lib/sahneNotu'
 import { BULMACA_ISTEGI, bulmacaAkisiMi, haftaninKelimeleri, izgaraKur, type Izgara } from '../lib/bulmaca'
+import { cengelModSuresi, cengelModuMu } from '../lib/cengel'
 import { KART_ISTEGI, kartOyunu as kartKipi, kartSorulari } from '../lib/etkinlikKarti'
-import { bosBulmacayiSil, bulmacaHazirla } from '../lib/bulmacaAc'
+import { bosBulmacayiSil, bulmacaHazirla, cengelHazirla } from '../lib/bulmacaAc'
 import BulmacaPenceresi from '../bilesenler/BulmacaPenceresi'
 import EtkinlikKartiSahnesi from '../bilesenler/EtkinlikKartiSahnesi'
 import HaftaninPaketleri from '../bilesenler/HaftaninPaketleri'
 import BulmacaSahnesi from '../bilesenler/BulmacaSahnesi'
+import CengelSahnesi from '../bilesenler/CengelSahnesi'
 import { CIKIS_ISTEGI, cikisAkisiMi, type GecenDers } from '../lib/cikisSorusu'
 import { cikisHazirla, gecenAkisiMi, gecenDersGetir, gecenHazirla, gecenSil } from '../lib/dersSonu'
 import { secenekSor } from '../lib/pencere'
@@ -1138,26 +1140,26 @@ export default function Sahne() {
     }
   }
 
-  /** Kare bulmaca: kelimeler gizli bir akışta sırayla sorulur, bitince kalınan yere dönülür. Açılamazsa hata fırlatır. */
-  async function bulmacaAc(z: Izgara, sureSn: number) {
+  /** Kare ya da serbest çengel bulmaca: gizli bir akışta açılır, bitince kalınan yere dönülür. Açılamazsa hata fırlatır. */
+  async function bulmacaAc(z: Izgara, sureSn: number, cengel = false) {
     if (!oturum || !icerikId || durakta) return
     if (oyunAkisi || oturum.aktif_tur) await dersedon({ sakla: false })
     const { data, error } = await supabase.from('sessions').select('lesson_id, aktif_adim, sure_ezme').eq('id', oturumId).single()
     if (error) throw error
-    await araAdimaGec(await bulmacaHazirla(icerikId, oturumId, z, sureSn), data as Omit<DonusNotu, 'ad'>, null)
+    await araAdimaGec(await (cengel ? cengelHazirla : bulmacaHazirla)(icerikId, oturumId, z, sureSn), data as Omit<DonusNotu, 'ad'>, null)
   }
   /** Quiz ve bulmaca etkinliğinin lobisindeki ▶ Başlat */
   async function quizLobisindenBasla() {
     const i = quizLobi
     if (!i) return
-    if (i.mod !== 'bulmaca') {
+    if (i.mod !== 'bulmaca' && i.mod !== 'cengel') {
       setQuizLobi(null)
       return void istekIsleyici.current({ ...i, t: Date.now() })
     }
     try {
       const z = izgaraKur(haftaninKelimeleri((await sorulariGetir(icerikId!)).filter((s) => paketAdi(s) === i.paket), null), i.adet ?? 8)
       if (!z) return toastGoster('Bu paketin kelimeleri birbirine bağlanamadı. Pakete kelime ekle.', 'hata')
-      await bulmacaAc(z, i.sure)
+      await bulmacaAc(z, i.sure, i.mod === 'cengel')
       setQuizLobi(null)
     } catch {
       toastGoster('Bulmaca açılamadı. Bağlantını kontrol edip tekrar dene', 'hata')
@@ -1321,8 +1323,9 @@ export default function Sahne() {
       const { data } = await supabase.from('etkinlikler').select('paket, mod, adet, zorluk, hiz, courses(kod)').eq('id', etkinlikKimligi).maybeSingle()
       if (BULMACA_BOLUMU === (data as unknown as { courses: { kod: string | null } | null } | null)?.courses?.kod) {
         const b = data as unknown as { paket: string; mod: string; adet: number }
-        // Kelime süresi etkinliğin mod alanındadır; önce lobi açılır, ▶ Başlat bulmacayı kurar
-        setQuizLobi({ tur: 'kahoot', paket: b.paket, mod: 'bulmaca', adet: b.adet, sure: Number(b.mod) || 45, lobi: true, t: Date.now() })
+        const cengel = cengelModuMu(b.mod)
+        // Süre etkinliğin mod alanındadır; önce lobi açılır, ▶ Başlat bulmacayı kurar
+        setQuizLobi({ tur: 'kahoot', paket: b.paket, mod: cengel ? 'cengel' : 'bulmaca', adet: b.adet, sure: cengel ? cengelModSuresi(b.mod) : Number(b.mod) || 45, lobi: true, t: Date.now() })
         setAramaParametreleri({}, { replace: true })
         return setEtkinlikHazirlaniyor(false)
       }
@@ -1576,7 +1579,7 @@ export default function Sahne() {
       if (e.tur === 'bulmaca') {
         const z = izgaraKur(haftaninKelimeleri(sorular, null), e.adet ?? 8)
         if (!z) return toastGoster('Bu kartın kelimeleri birbirine bağlanamadı. Karta kelime ekle.', 'hata')
-        await bulmacaAc(z, e.soruSure ?? 45)
+        await bulmacaAc(z, e.soruSure ?? (e.cengel ? 300 : 45), !!e.cengel)
       } else if (e.tur === 'quiz') {
         await quizOlustur(oturum.course_id, e.paket.slice(0, 200), e.sureDk ?? 15, sorular.map((s) => s.id), false)
         tazeleGonder(oturum.id, 'quiz')
@@ -1716,6 +1719,8 @@ export default function Sahne() {
         <CikisSahnesi oturumId={oturum.id} adimId={aktif.id} durakladi={durakladi} bitir={() => void dersiBitir()} />
       ) : aktif && gecende && (aktif.ayar as { gecen?: GecenDers }).gecen ? (
         <GecenDersSahnesi g={(aktif.ayar as { gecen: GecenDers }).gecen} ileri={durakDonus} />
+      ) : aktif && bulmacada && aktif.ayar.cengel ? (
+        <CengelSahnesi oturumId={oturum.id} adimId={aktif.id} izgara={aktif.ayar.cengel} sureSn={aktif.ayar.sure_sn ?? 300} durakladi={durakladi} don={bulmacaSonu} donYazisi={etkinlikMi ? 'Etkinliği bitir' : 'Derse dön ▶'} />
       ) : aktif && bulmacada ? (
         <BulmacaSahnesi oturumId={oturum.id} adimlar={adimlar} sira={aktifSira} acik={soruAcikMi} durakladi={durakladi} cevrimici={provaMi ? Math.max(cevrimici, gelenler.length) : cevrimici} kelimeyiAc={kelimeyiAc} ileri={bulmacaIleri} don={bulmacaSonu} donYazisi={etkinlikMi ? 'Etkinliği bitir' : 'Derse dön ▶'} />
       ) : aktif && aktif.ayar.etkinlik ? (
@@ -1808,11 +1813,11 @@ export default function Sahne() {
           oturumId={oturum.id}
           mod={null}
           quizMi
-          bulmacaMi={quizLobi.mod === 'bulmaca'}
+          bulmacaMi={quizLobi.mod === 'bulmaca' || quizLobi.mod === 'cengel'}
           takimliAyar={false}
           paketAdi={quizLobi.paket ?? 'Quiz'}
           soruSayisi={quizLobi.adet ?? 0}
-          sureDk={quizLobi.mod === 'bulmaca' ? null : quizLobi.sure || null}
+          sureDk={quizLobi.mod === 'bulmaca' || quizLobi.mod === 'cengel' ? null : quizLobi.sure || null}
           cevrimici={cevrimici}
           adlar={lobiAdlari}
           kod={kod ? kodBicimle(kod) : null}
@@ -1884,8 +1889,8 @@ export default function Sahne() {
           icerikId={icerikId}
           hafta={haftaNo}
           kapat={() => setBulmacaAcik(false)}
-          baslat={async (z, sn) => {
-            await bulmacaAc(z, sn)
+          baslat={async (z, sn, cengel) => {
+            await bulmacaAc(z, sn, cengel)
             setBulmacaAcik(false)
           }}
         />

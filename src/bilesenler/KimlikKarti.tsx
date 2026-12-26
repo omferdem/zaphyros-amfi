@@ -74,7 +74,7 @@ export default function KimlikKarti({
       <input
         id="kimlik"
         required
-        autoFocus
+        autoFocus={window.parent === window}
         autoComplete="off"
         inputMode={ders ? 'numeric' : undefined}
         minLength={ders ? 1 : 2}

@@ -121,6 +121,8 @@ export interface KartEtkinligi {
   sureDk?: number
   /** Bulmacada kelime sayısı */
   adet?: number
+  /** true ise serbest çengel bulmaca (tüm tahta açık); boşsa sıralı kare bulmaca */
+  cengel?: boolean
 }
 
 export interface AdimAyari {
@@ -145,6 +147,8 @@ export interface AdimAyari {
   durak?: boolean
   /** Kare bulmacanın kelimesi: yalnız hocanın ekranı okur, telefona gitmez */
   bulmaca?: { no: number; yatay: boolean; x: number; y: number; kelime: string; ipucu: string }
+  /** Serbest çengel bulmaca tahtası: yalnız hocanın ekranı okur, telefona gitmez */
+  cengel?: { en: number; boy: number; kelimeler: { no: number; yatay: boolean; x: number; y: number; kelime: string; ipucu: string }[] }
   /** Hocanın bu adım için notu (yalnızca düzenleme ekranında görünür) */
   not?: string
 }

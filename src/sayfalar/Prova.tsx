@@ -288,7 +288,7 @@ export default function Prova() {
       {hata && <p className="rounded-xl bg-rose-500/15 text-rose-200 p-3 text-sm">{hata}</p>}
       {!p && !hata && <p className="m-auto text-slate-400">Prova hazırlanıyor…</p>}
       {p && (
-        <div ref={perde} className={`flex-1 min-h-0 flex gap-2 ${dar ? 'flex-col' : ''}`}>
+        <div ref={perde} inert={oyunlar} className={`flex-1 min-h-0 flex gap-2 ${dar ? 'flex-col' : ''}`}>
           {akisId && adimlar.length > 0 && (
             <aside className={dar ? 'flex items-center gap-2' : 'w-52 shrink-0 min-h-0 flex flex-col gap-2'} aria-label="Adımlar" data-denetim="prova-adimlari">
               <div className="flex items-center gap-2">

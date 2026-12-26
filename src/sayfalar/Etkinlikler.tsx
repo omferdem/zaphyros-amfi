@@ -10,6 +10,7 @@ import type { Soru } from '../lib/tipler'
 import { paketleriGrupla } from '../lib/paket'
 import { kartPaketleri } from '../lib/etkinlikKarti'
 import { EN_AZ_KELIME, EN_COK_KELIME, KELIME_SURELERI, haftaninKelimeleri } from '../lib/bulmaca'
+import { CENGEL_SURELERI } from '../lib/cengel'
 import { oturumBaslat } from '../lib/veri'
 import {
   BOLUMLER,
@@ -39,7 +40,11 @@ const ZORLUKLAR = [
 /** Bölümün oyun modu seçenekleri. Quizde mod yoktur. */
 function modSecenekleri(bolum: EtkinlikBolumu): { anahtar: string; ad: string }[] {
   if (bolum === 'quiz') return []
-  if (bolum === 'bulmaca') return KELIME_SURELERI.map((s) => ({ anahtar: String(s), ad: `⏱ Kelime başına ${s} sn` }))
+  if (bolum === 'bulmaca')
+    return [
+      ...KELIME_SURELERI.map((s) => ({ anahtar: String(s), ad: `🧩 Kare bulmaca · ${s} sn/kelime` })),
+      ...CENGEL_SURELERI.map((s) => ({ anahtar: `cengel:${s}`, ad: `🗂️ Çengel bulmaca · ${Math.round(s / 60)} dk` })),
+    ]
   if (bolum === 'zapoot') return [{ anahtar: 'oneri', ad: '✨ Paketin önerilen modu' }, { anahtar: 'bireysel', ad: '🧑 Bireysel' }]
   return (Object.keys(OYUNLAR) as OyunAnahtari[]).map((k) => ({ anahtar: k, ad: `${OYUNLAR[k].emoji} ${OYUNLAR[k].ad}` }))
 }

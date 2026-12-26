@@ -50,6 +50,7 @@ export default function OyunProvasi({ kapat, baslangic = 'zombi' }: { kapat: () 
 
   // Çıkış: Esc ve tarayıcı geri tuşu da provayı kapatır (telefonda ekran dışında kalan düğmeye gerek kalmaz)
   useEffect(() => {
+    window.focus()
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') kapat()
     }

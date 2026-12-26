@@ -1,6 +1,7 @@
 // Bulmacanın veritabanı işleri: oturuma özel gizli akış, kelime başına bir adım.
 import { adimlarEkle, adimlariGetir } from './akis'
 import { adimMetni, bulmacaAkisAdi, bulmacaAkisOneki, type BulmacaKisisi, type Izgara } from './bulmaca'
+import { cengelAdimMetni } from './cengel'
 import { supabase } from './supabase'
 import type { Adim } from './tipler'
 
@@ -15,6 +16,21 @@ export async function bulmacaHazirla(icerikId: string, oturumId: string, izgara:
       0,
       izgara.kelimeler.map((k, i) => ({ tur: 'fikir' as const, ayar: { soru: adimMetni(izgara, i), mod: 'bulut' as const, sure_sn: sureSn, bulmaca: { ...k } } })),
     )
+    const adimlar = await adimlariGetir(id)
+    return { akis: { id, ad }, adim: adimlar[0], adimlar }
+  } catch (e) {
+    await supabase.from('lessons').delete().eq('id', id)
+    throw e
+  }
+}
+
+export async function cengelHazirla(icerikId: string, oturumId: string, izgara: Izgara, sureSn: number): Promise<{ akis: { id: string; ad: string }; adim: Adim; adimlar: Adim[] }> {
+  const ad = bulmacaAkisAdi(oturumId, Date.now())
+  const { data, error } = await supabase.from('lessons').insert({ subject_id: icerikId, ad, sira: -1 }).select('id').single()
+  if (error) throw error
+  const id = data.id as string
+  try {
+    await adimlarEkle(id, 0, [{ tur: 'fikir' as const, ayar: { soru: cengelAdimMetni(izgara, sureSn), mod: 'bulut' as const, sure_sn: sureSn, cengel: izgara } }])
     const adimlar = await adimlariGetir(id)
     return { akis: { id, ad }, adim: adimlar[0], adimlar }
   } catch (e) {

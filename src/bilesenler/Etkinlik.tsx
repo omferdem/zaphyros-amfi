@@ -5,7 +5,9 @@ import { fikirAnahtari, oyAnahtari } from '../lib/cevapKaydi'
 import { cikisSorusuMu } from '../lib/cikisSorusu'
 import CikisFormu from './CikisFormu'
 import { bulmacaOku } from '../lib/bulmaca'
+import { cengelMi } from '../lib/cengel'
 import BulmacaFormu from './BulmacaFormu'
+import CengelFormu from './CengelFormu'
 import { cihazKimligi, oku, sakla } from '../lib/cihaz'
 import type { DersDurumu } from '../lib/tipler'
 import { youtubeGomme } from '../lib/video'
@@ -213,6 +215,8 @@ export function EtkinlikCevabi({ oturum, adim, telefonModu }: { oturum: string; 
   const bulmaca = bulmacaOku(adim)
   return bulmaca ? (
     <BulmacaFormu oturum={oturum} adim={adim} b={bulmaca} />
+  ) : cengelMi(adim) ? (
+    <CengelFormu oturum={oturum} adim={adim} />
   ) : cikisSorusuMu(adim) ? (
     <CikisFormu oturum={oturum} adim={adim} />
   ) : adim.tur === 'fikir' ? (

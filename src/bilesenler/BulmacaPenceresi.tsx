@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sorulariGetir } from '../lib/akis'
 import { EN_AZ_KELIME, EN_COK_KELIME, KELIME_SAYILARI, KELIME_SURELERI, haftaninKelimeleri, izgaraKur, satirlardanKelimeler, type Izgara } from '../lib/bulmaca'
+import { CENGEL_SURELERI } from '../lib/cengel'
 import { adaGoreHafta } from '../lib/gecis'
 import { useSahne } from '../lib/katmanlar'
 import { paketAdi } from '../lib/paket'
@@ -10,13 +11,15 @@ const secili = 'border-emerald-300 bg-emerald-500/25 font-bold'
 const bos = 'border-white/10 bg-white/5 hover:bg-white/10'
 
 /** "Kare bulmaca" ayarı: hangi haftanın kelimeleri, kaç kelime, kelime başına süre. Kelimeler listelenmez: pencere perdede açılır. */
-export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { icerikId: string; hafta: number | null; baslat: (z: Izgara, sureSn: number) => Promise<void>; kapat: () => void }) {
+export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { icerikId: string; hafta: number | null; baslat: (z: Izgara, sureSn: number, cengel?: boolean) => Promise<void>; kapat: () => void }) {
   const katman = useSahne('menu')
   const [sorular, setSorular] = useState<Soru[] | null>(null)
   const [hata, setHata] = useState<string | null>(null)
   const [secim, setSecim] = useState<string>(hafta === null ? 'hepsi' : String(hafta))
+  const [cengel, setCengel] = useState(false)
   const [adet, setAdet] = useState(8)
   const [sure, setSure] = useState(45)
+  const [cengelSure, setCengelSure] = useState(300)
   const [benim, setBenim] = useState('')
   const [mesgul, setMesgul] = useState(false)
   useEffect(() => {
@@ -49,7 +52,7 @@ export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { i
     setMesgul(true)
     setHata(null)
     try {
-      await baslat(z, sure)
+      await baslat(z, cengel ? cengelSure : sure, cengel)
     } catch {
       setHata('Bulmaca açılamadı. Bağlantını kontrol edip tekrar dene.')
       setMesgul(false)
@@ -65,7 +68,19 @@ export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { i
             Kapat
           </button>
         </div>
-        <p className="text-sm text-slate-300">İpucu perdede ve telefonda çıkar, herkes kelimeyi telefonundan yazar. Telefonların yarısı bilince kelime açılır.</p>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Bulmaca türü">
+          <button type="button" role="radio" aria-checked={!cengel} onClick={() => setCengel(false)} className={`rounded-full border px-4 py-1.5 text-sm ${!cengel ? secili : bos}`}>
+            🧩 Sıralı kare bulmaca
+          </button>
+          <button type="button" role="radio" aria-checked={cengel} onClick={() => setCengel(true)} className={`rounded-full border px-4 py-1.5 text-sm ${cengel ? secili : bos}`}>
+            🗂️ Serbest çengel bulmaca
+          </button>
+        </div>
+        <p className="text-sm text-slate-300">
+          {cengel
+            ? 'Bütün tahta ve numaralı ipuçları baştan açılır. Öğrenciler telefonlarından istedikleri kelimeyi seçip çözer; açılan harfler kesişen kelimelerde herkese görünür.'
+            : 'İpucu perdede ve telefonda çıkar, herkes kelimeyi telefonundan yazar. Telefonların yarısı bilince kelime açılır.'}
+        </p>
         <label className="block space-y-1.5 text-sm">
           <span className="font-bold">Kelimeler</span>
           <select className="giris-kutusu" value={gecerli} onChange={(e) => setSecim(e.target.value)} disabled={!sorular} aria-label="Bulmaca kelimeleri">
@@ -107,14 +122,24 @@ export default function BulmacaPenceresi({ icerikId, hafta, baslat, kapat }: { i
             />
           </div>
         </div>
-        <Dugmeler ad="Kelime başına süre" secenekler={KELIME_SURELERI} deger={sure} sec={setSure} birim="sn" />
+        {cengel ? (
+          <Dugmeler ad="Toplam süre" secenekler={CENGEL_SURELERI.map((s) => Math.round(s / 60))} deger={Math.round(cengelSure / 60)} sec={(dk) => setCengelSure(dk * 60)} birim="dk" />
+        ) : (
+          <Dugmeler ad="Kelime başına süre" secenekler={KELIME_SURELERI} deger={sure} sec={setSure} birim="sn" />
+        )}
         {hata && <p role="alert" className="text-rose-300 text-sm">{hata}</p>}
         <div className="flex flex-wrap items-center gap-4">
           <button className="parlak-buton rounded-xl px-6 py-2.5 font-bold" disabled={mesgul || kelimeler.length < EN_AZ_KELIME} onClick={() => void basla()}>
-            {mesgul ? 'Hazırlanıyor…' : 'Bulmacayı başlat'}
+            {mesgul ? 'Hazırlanıyor…' : cengel ? 'Çengel bulmacayı başlat' : 'Bulmacayı başlat'}
           </button>
           <p className="text-sm text-slate-300" role="status">
-            {!sorular ? 'Kelimeler okunuyor…' : kelimeler.length < EN_AZ_KELIME ? `En az ${EN_AZ_KELIME} kelime gerekir (${kelimeler.length} var)` : `Yaklaşık ${Math.max(1, Math.round((Math.min(adet, kelimeler.length) * (sure + 10)) / 60))} dakika`}
+            {!sorular
+              ? 'Kelimeler okunuyor…'
+              : kelimeler.length < EN_AZ_KELIME
+                ? `En az ${EN_AZ_KELIME} kelime gerekir (${kelimeler.length} var)`
+                : cengel
+                  ? `${Math.min(adet, kelimeler.length)} kelime · ${Math.round(cengelSure / 60)} dakika`
+                  : `Yaklaşık ${Math.max(1, Math.round((Math.min(adet, kelimeler.length) * (sure + 10)) / 60))} dakika`}
           </p>
         </div>
       </section>
